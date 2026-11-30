@@ -36,6 +36,8 @@ export function DebugFooter() {
               value={serverOnline ? `Server online (tick ${lastServerTick})` : 'Server offline'}
               fontSize={isMobile() ? 18 : 12}
               color={serverOnline ? Color4.create(0.2, 0.7, 0.3, 1) : Color4.create(0.9, 0.3, 0.3, 1)}
+              // Explicit box: on the Unity explorer an unsized Label takes no layout space.
+              uiTransform={{ width: 260, height: (isMobile() ? 18 : 12) * 1.3 }}
             />
           </UiEntity>
         )
@@ -60,6 +62,7 @@ export function DebugFooter() {
                 }
                 fontSize={isMobile() ? 18 : 12}
                 color={Color4.Yellow()}
+                uiTransform={{ width: 380, height: (isMobile() ? 18 : 12) * 1.3 }}
               />
             </UiEntity>
           )

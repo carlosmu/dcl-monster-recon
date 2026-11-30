@@ -35,7 +35,8 @@ export function LeaderboardScreen() {
                 borderColor: DEBUG_BORDER_GREEN
               }}
             >
-              <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
+              {/* Rank, face and name take what the score leaves; a long name is cut, not pushed over it. */}
+              <UiEntity uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'row', alignItems: 'center', margin: { right: 12 } }}>
                 <Label
                   value={`${index + 1}.`}
                   fontSize={LEADERBOARD_ROW_NAME_FONT_SIZE_PX}
@@ -69,10 +70,12 @@ export function LeaderboardScreen() {
                   color={SCREEN_TEXT_COLOR}
                   textWrap="nowrap"
                   textAlign="middle-left"
+                  // Explicit box (width 0 + flexGrow fills the rest of the row): 'auto' has no width on
+                  // the Unity explorer, where an unsized Label takes no layout space.
                   uiTransform={{
-                    width: 'auto',
+                    width: 0,
+                    flexGrow: 1,
                     height: LEADERBOARD_ROW_NAME_FONT_SIZE_PX * 1.3,
-                    flexShrink: 0,
                     overflow: 'hidden'
                   }}
                 />
@@ -92,7 +95,7 @@ export function LeaderboardScreen() {
         fontSize={LEADERBOARD_RESET_NOTE_FONT_SIZE_PX}
         color={SCREEN_TEXT_COLOR}
         textAlign="middle-center"
-        uiTransform={{ width: '90%', margin: { top: 12 } }}
+        uiTransform={{ width: '90%', height: LEADERBOARD_RESET_NOTE_FONT_SIZE_PX * 1.3, margin: { top: 12 } }}
       />
     </Window>
   )

@@ -5,7 +5,7 @@ import { BACK_IMAGE, BACK_UVS, getUvsForQuadrant } from '../atlas'
 import { COLS, MATCH_ANIM_DURATION, NO_BEST_TIME, ROWS, bestTimeKey, cells, currentBoardIndex, currentCardGrid, currentCardImage, currentCheckpoint, elapsedTime, errors, flipCell, matchAnimStart, personalBests } from '../../game/gameFlow'
 import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE } from '../../bitmapFont'
 import { Window } from '../Window'
-import { BOARD_STATS_PLATE_COLOR, BOARD_STATS_PLATE_GAP_PX, BOARD_STATS_PLATE_HEIGHT_PX, BOARD_STATS_PLATE_WIDTH_PX, MATCH_ANIM_DISTANCE, MATCH_FADE_IN_END, MATCH_FADE_OUT_START, SCREEN_SUBTITLE_FONT_SIZE_PX, SCREEN_TEXT_COLOR, getBoardCellSizePx, getBoardGridWidthPx } from '../layout'
+import { BOARD_STATS_PLATE_COLOR, BOARD_STATS_PLATE_GAP_PX, BOARD_STATS_PLATE_HEIGHT_PX, BOARD_STATS_PLATE_WIDTH_PX, MATCH_ANIM_DISTANCE, MATCH_FADE_IN_END, MATCH_FADE_OUT_START, MATCH_LABEL_HEIGHT_PX, SCREEN_SUBTITLE_FONT_SIZE_PX, SCREEN_TEXT_COLOR, getBoardCellSizePx, getBoardGridWidthPx } from '../layout'
 import { getCollectionForCheckpoint } from '../../game/collections'
 
 export function BoardScreen() {
@@ -96,7 +96,8 @@ export function BoardScreen() {
                   fontSize={40}
                   color={Color4.create(1, 0.9, 0.2, opacity)}
                   textAlign="middle-center"
-                  uiTransform={{ margin: { bottom: progress * MATCH_ANIM_DISTANCE } }}
+                  // Explicit box: on the Unity explorer an unsized Label takes no layout space.
+                  uiTransform={{ width: '100%', height: MATCH_LABEL_HEIGHT_PX, margin: { bottom: progress * MATCH_ANIM_DISTANCE } }}
                 />
               </UiEntity>
             )

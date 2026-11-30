@@ -276,6 +276,8 @@ export const TOAST_SHAKE_OSCILLATIONS = 4 // full left-right cycles over TOAST_S
 export const MATCH_FADE_IN_END = 0.1
 export const MATCH_FADE_OUT_START = 0.6
 export const MATCH_ANIM_DISTANCE = 60
+// "MATCH!" is a 40px Label; its box is one line tall.
+export const MATCH_LABEL_HEIGHT_PX = 48
 
 // Timer text: below this many seconds remaining, it blinks white <-> red (ping-pong) instead of
 // staying solid white.

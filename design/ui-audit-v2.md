@@ -254,7 +254,7 @@ Una tarea a la vez, cada una verificable con `tsc` y en el Explorer:
 4. ✅ **Componente `Window`** (A3) y unificación de la X.
 5. ✅ **Unidades y altura** (A4/A5/A6): todo en px virtuales y medir también el alto disponible.
 6. ✅ **Reglas de visibilidad del HUD** (A12).
-7. **Pase de `Label`s y mobile** (A8/A9/A15) en Unity desktop y Moto G.
+7. ✅ **Pase de `Label`s** (A8): cajas explícitas en "MATCH!", leaderboard y debug. Pendiente de lo que observes en el Moto G: nine-slice en mobile (A9) y costo del texto bitmap (A15).
 8. Limpieza de constantes muertas (A22).
 
 Después de esto vendría "Navegación principal", que depende de D2.
