@@ -1,5 +1,6 @@
 import { Color4 } from '@dcl/sdk/math'
 import { isMobile } from '@dcl/sdk/platform'
+import { UiCanvasInformation, engine } from '@dcl/sdk/ecs'
 import { TOTAL_CHECKPOINTS } from '../game/collections'
 
 // Body text color for the memory board, checkpoint select, codex, and leaderboard screens.
@@ -96,46 +97,58 @@ export const BOARD_PROGRESS_BAR_COLOR = Color4.create(0, 0, 0, 1)
 export const BOARD_PROGRESS_PIP_SIZE_PX = 44
 // Shared by the "Board progression:" label and the pip numbers, which used to be 20 and 31.5.
 export const BOARD_PROGRESS_FONT_SIZE = 26
-// Memory-board grid container is width: '95%' of its frame (real, dynamic - see the JSX further
-// down). Cells must stay square: mixing a '%' width (resolves against the real, already-scaled
-// frame) with a 'vw' height (bypasses virtualWidth/virtualHeight entirely and reads the true
-// viewport instead) stretches them whenever the virtual canvas' scale factor isn't 1:1 with real
-// vw - which is exactly the case virtualWidth/virtualHeight was introduced to handle. So both
-// width and height are raw px at the 1920x1080 virtual reference (matching canvas_main's own
-// CANVAS_MAIN_WIDTH_PX anchor), scaled by the same factor as everything else - not '%'/'vw'.
-// Available width is the frame's content box (CANVAS_MAIN_WIDTH_PX minus its own padding on both
-// sides), same as getCodexIconSizePx/checkpoint-select icon sizing below - not the full
-// CANVAS_MAIN_WIDTH_PX, which overshoots the real space inside the frame's padding.
-// Lowered from 0.95: cell size (and thus total grid height, since cells are square) is driven
-// entirely by width/cols, with no read of the frame's real available height - canvas_main's height
-// stays real/'%' on purpose (see its own comment) while width is virtual-scaled raw px, so the two
-// are never guaranteed to agree. Across every board in checkpoints.json the 4x4 boards already have
-// the tallest rows/cols ratio in the game (1.0 - a 5x4 board is 0.8, shorter), so a cols/rows-aware
-// cap can't target this: whatever real aspect ratio makes a 5x4 board overflow would make a 4x4
-// board overflow at least as much. This fraction is the only lever that isn't board-specific - a
-// smaller value buys more vertical headroom for every board uniformly. It doesn't guarantee a fit
-// on every possible device aspect ratio (that needs the frame's real available height, e.g. via
-// UiCanvasInformation - not done here), so overflow: 'hidden' on the frame (below) is the backstop.
-export const BOARD_GRID_WIDTH_FRACTION = 0.85
-// Mobile phones can be much taller/narrower than desktop (e.g. ~20:9 vs 16:9) - the Godot mobile
-// client in particular showed the bottom row of the 4x4 board (rows/cols ratio of 1.0, the
-// tallest in checkpoints.json - see the comment above) spilling off the frame. Only boards at
-// least as tall as they are wide (rows >= cols - today that's just the 4x4s) get this smaller
-// fraction on mobile; shorter boards already fit. Starting guess - tune against a real device.
-export const BOARD_GRID_WIDTH_FRACTION_MOBILE_TALL = 0.7
-// Cells always fill the full grid width, whatever the row count - a height-derived cap here
-// (tried previously) shrinks cells below the container width on boards with more rows (4x4, 5x4),
-// leaving a gap on the right since the grid/row don't center leftover space. If a tall board
-// (many rows, few cols) ever needs to fit a constrained vertical area again, that has to be solved
-// without capping width - e.g. capping the grid's own font/padding budget, not the cell size.
-// The grid container's own width (see the JSX further down) must use this same fraction - a
-// mismatch would reproduce exactly that "gap on the right" problem for the mobile-tall case.
-export function getBoardGridWidthFraction(cols: number, rows: number): number {
-  return isMobile() && rows >= cols ? BOARD_GRID_WIDTH_FRACTION_MOBILE_TALL : BOARD_GRID_WIDTH_FRACTION
+// Height of the visible screen in virtual px. The renderer scales the virtual canvas to fit inside
+// the real one (scale = min(canvasW / virtualW, canvasH / virtualH), see @dcl/react-ecs
+// system.js), so a screen taller than the virtual aspect shows more than getVirtualHeightPx().
+// Falls back to the virtual height until the explorer reports its canvas.
+export function getVirtualHeightPx(): number {
+  return isMobile() ? 720 : 1080
 }
+export function getViewportHeightPx(): number {
+  const canvas = UiCanvasInformation.getOrNull(engine.RootEntity)
+  if (!canvas || canvas.width <= 0 || canvas.height <= 0) return getVirtualHeightPx()
+  const scale = Math.min(canvas.width / getVirtualWidthPx(), canvas.height / getVirtualHeightPx())
+  return canvas.height / scale
+}
+
+// Gaps above and below the board's "Mismatches / Best Time" row (BoardScreen.tsx). With the
+// window's title margin, the gap under the title is 16px, as before V2.
+export const BOARD_STATS_MARGIN_TOP_PX = 4
+export const BOARD_STATS_MARGIN_BOTTOM_PX = 12
+
+// Share of the board window's inner width the grid may take.
+export const BOARD_GRID_WIDTH_FRACTION = 0.85
+
+// Everything stacked above and below the grid on the board screen, top to bottom: canvas_main's
+// padding, the score pill, body padding, then inside the window: frame padding, title, the stats
+// row. Bitmap text is exactly fontSize tall (bitmapFont.tsx: rowHeight = fontSize). The board
+// progress strip floats over the window's top edge, so it takes no height.
+function getBoardChromeHeightPx(): number {
+  return (
+    2 * CANVAS_MAIN_PADDING_PX +
+    HEADER_LEFT_BOX_HEIGHT_PX +
+    2 * BODY_PADDING_PX +
+    2 * getFramePaddingPx() +
+    SCREEN_TITLE_FONT_SIZE_PX +
+    WINDOW_TITLE_MARGIN_BOTTOM_PX +
+    BOARD_STATS_MARGIN_TOP_PX +
+    SCREEN_SUBTITLE_FONT_SIZE_PX +
+    BOARD_STATS_MARGIN_BOTTOM_PX
+  )
+}
+
+// Square card size: as wide as BOARD_GRID_WIDTH_FRACTION of the window allows, but never so big
+// that `rows` cards stop fitting in the height left under the chrome. Both sides are virtual px, so
+// this holds on any screen aspect (it replaces the old mobile-only 0.7 width fraction for 4x4s).
 export function getBoardCellSizePx(cols: number, rows: number): number {
-  const availableWidth = getCanvasMainWidthPx() - 2 * getFramePaddingPx()
-  return (availableWidth * getBoardGridWidthFraction(cols, rows)) / cols
+  const byWidth = ((getCanvasMainWidthPx() - 2 * getFramePaddingPx()) * BOARD_GRID_WIDTH_FRACTION) / cols
+  const byHeight = (getViewportHeightPx() - getBoardChromeHeightPx()) / rows
+  return Math.max(0, Math.min(byWidth, byHeight))
+}
+// The grid is exactly as wide as its cards, so a height-limited board stays centred instead of
+// leaving a gap on the right.
+export function getBoardGridWidthPx(cols: number, rows: number): number {
+  return getBoardCellSizePx(cols, rows) * cols
 }
 // Width is 10% of the containing frame (real, dynamic - every screen's frame is width: '100%' of
 // canvas_main). Height can't be '%' of one's own width or 'auto' (there's no aspect-ratio prop,

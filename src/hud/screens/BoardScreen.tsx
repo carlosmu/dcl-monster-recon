@@ -1,6 +1,6 @@
 import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
-import { CLOSE_BUTTON_SIZE_PX, MATCH_ANIM_DISTANCE, MATCH_FADE_IN_END, MATCH_FADE_OUT_START, MUSIC_BUTTON_RIGHT_INSET_PX, SCREEN_SUBTITLE_FONT_SIZE_PX, WINDOW_CLOSE_INSET_PX, getBoardCellSizePx, getBoardGridWidthFraction } from '../layout'
+import { CLOSE_BUTTON_SIZE_PX, MATCH_ANIM_DISTANCE, MATCH_FADE_IN_END, MATCH_FADE_OUT_START, MUSIC_BUTTON_RIGHT_INSET_PX, SCREEN_SUBTITLE_FONT_SIZE_PX, BOARD_STATS_MARGIN_BOTTOM_PX, BOARD_STATS_MARGIN_TOP_PX, WINDOW_CLOSE_INSET_PX, getBoardCellSizePx, getBoardGridWidthPx } from '../layout'
 import { DEBUG_BORDER_BLUE, DEBUG_BORDER_GREEN, DEBUG_BORDER_WHITE, DEBUG_CELL_LABELS, DEBUG_LAYOUT_BORDERS } from '../../debugFlags'
 import { ATLAS_02_IMAGE, BACK_IMAGE, BACK_UVS, MUSIC_OFF_UVS, MUSIC_ON_UVS, getUvsForQuadrant } from '../atlas'
 import { musicMuted } from '../../game/audio'
@@ -10,9 +10,8 @@ import { Window } from '../Window'
 
 export function BoardScreen() {
   return (
-    // clipContent: backstop for BOARD_GRID_WIDTH_FRACTION - if some real device aspect ratio still
-    // makes the grid taller than the frame's real available height, clip it instead of letting
-    // cells render past the parchment art's edge.
+    // clipContent: backstop only. getBoardCellSizePx() already sizes the cards to the height left on
+    // screen; if that estimate is ever off, clip instead of letting cards spill past the parchment.
     <Window title={`Checkpoint ${currentCheckpoint}`} onClose={closeBoard} minHeight="60%" clipContent>
       <UiEntity
         uiTransform={{
@@ -30,8 +29,8 @@ export function BoardScreen() {
         uiTransform={{
           width: '80%',
           flexDirection: 'row',
-          // Keeps the old 16px gap under the title (Window already adds WINDOW_TITLE_MARGIN_BOTTOM_PX).
-          margin: { top: 4, bottom: 12 },
+          // Part of the board's height budget - see getBoardChromeHeightPx() in layout.ts.
+          margin: { top: BOARD_STATS_MARGIN_TOP_PX, bottom: BOARD_STATS_MARGIN_BOTTOM_PX },
           borderWidth: DEBUG_LAYOUT_BORDERS ? 2 : 0,
           borderColor: DEBUG_BORDER_WHITE
         }}
@@ -56,7 +55,7 @@ export function BoardScreen() {
       </UiEntity>
       <UiEntity
         uiTransform={{
-          width: `${getBoardGridWidthFraction(COLS, ROWS) * 100}%`,
+          width: getBoardGridWidthPx(COLS, ROWS),
           height: 'auto',
           flexDirection: 'column',
           borderWidth: DEBUG_LAYOUT_BORDERS ? 2 : 0,
