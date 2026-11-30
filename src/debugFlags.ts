@@ -36,7 +36,7 @@ export const DEBUG_CANVAS_INFO = true
 // TEMP (duration calibration): dumps every recorded board best-time to console on scene load, to
 // recalibrate checkpoints.json's per-board `duration` from a real playthrough. Set to false (or
 // remove, along with requestAllBestTimes/allBestTimesUpdate in messages.ts/server.ts) once done.
-export const DEBUG_DUMP_BEST_TIMES = true
+export const DEBUG_DUMP_BEST_TIMES = false
 
 // Manual backup trigger: fires requestBackup once on scene load, which asks the server to
 // consolidate all leaderboard/progress/best-time data into one dated snapshot key (server ignores

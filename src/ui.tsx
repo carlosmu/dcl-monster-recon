@@ -1583,6 +1583,7 @@ export function setupUi() {
     // win sequence's own timing runs entirely on the toast state below.
     if (endScreenShownAt !== null && elapsedTime - endScreenShownAt >= END_SCREEN_DURATION) {
       screen = 'checkpointSelect'
+      previousScreen = null
       playAmbientMusic()
       won = false
       gameOver = false
@@ -1728,6 +1729,7 @@ function handlePrizeMissed() {
 
 function resetToIdleAfterChase(nextScreen: Screen = 'hidden') {
   screen = nextScreen
+  previousScreen = null
   playAmbientMusic()
   won = false
   gameOver = false
@@ -1752,6 +1754,7 @@ function startBoard(checkpoint: number, boardIndex: number) {
   cells = buildCells()
   revealedUnmatched = []
   screen = 'board'
+  previousScreen = null
   timeRemaining = GAME_DURATION
   gameOver = false
   won = false
@@ -1777,6 +1780,7 @@ function closeBoard() {
   stopBoardMusic()
   playAmbientMusic()
   screen = 'checkpointSelect'
+  previousScreen = null
   gameOver = false
   won = false
   checkpointComplete = false
@@ -1799,7 +1803,15 @@ function closeCodexOrLeaderboard() {
   if (screen === 'inventory' || screen === 'leaderboard') closeInventory()
 }
 
+// The win sequence (toasts + monster chase) and the "Time's up" screen run on their own timers and
+// can't pause: a Codex/Leaderboard opened over them got drawn under the toast and then yanked away
+// (or left a stale previousScreen that brought back a dead board on close). Ignore opens meanwhile.
+function isBoardSequenceRunning(): boolean {
+  return toastPhase !== null || gameOver
+}
+
 function showInventory() {
+  if (isBoardSequenceRunning()) return
   closeWeeklyRewardsPanel()
   if (screen === 'board') previousScreen = 'board'
   screen = 'inventory'
@@ -1811,6 +1823,7 @@ function closeInventory() {
 }
 
 function showLeaderboard() {
+  if (isBoardSequenceRunning()) return
   closeWeeklyRewardsPanel()
   if (screen === 'board') previousScreen = 'board'
   screen = 'leaderboard'
