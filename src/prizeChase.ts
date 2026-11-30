@@ -23,6 +23,7 @@ import { Vector3, Vector2, Color3, Color4 } from '@dcl/sdk/math'
 import { getWorldPosition, timers } from '@dcl-sdk/utils'
 import { EntityNames } from '../assets/scene/entity-names'
 import { guard } from './errorTrap'
+import { equipCollector, unequipCollector } from './heldCollector'
 
 // One-shot sparkle burst at the exact spot a prize was caught. Adapted from a fireworks manager
 // copied from a different (match-based) project - dropped its GameState-phase trigger and its
@@ -204,6 +205,7 @@ function handleCatchInner(result: DeepReadonlyObject<PBTriggerAreaResult>) {
   if (result.trigger?.entity !== engine.PlayerEntity) return
   if (!active) return
   active = false
+  unequipCollector()
   const onCaught = onCaughtCallback
   if (bobAnchor !== null) spawnCatchBurst(getWorldPosition(bobAnchor))
   despawnCurrentHop()
@@ -294,6 +296,7 @@ export function startPrizeChase(
   onFailedCallback = onFailed
   onMissedCallback = onMissed
   firstHopWorldPosition = tutorialFirstHopPosition ?? null
+  equipCollector()
   spawnHop()
 }
 
@@ -312,6 +315,7 @@ export function updatePrizeChase(dt: number) {
 
   if (attempt >= PRIZE_CHASE_MAX_ATTEMPTS) {
     active = false
+    unequipCollector()
     const onFailed = onFailedCallback
     despawnCurrentHop()
     onCaughtCallback = null
@@ -338,6 +342,7 @@ export function getPrizeChaseChancesRemaining(): number {
 // Cancels an in-progress chase without firing either callback (e.g. the board was closed manually).
 export function stopPrizeChase() {
   active = false
+  unequipCollector()
   onCaughtCallback = null
   onFailedCallback = null
   onMissedCallback = null
