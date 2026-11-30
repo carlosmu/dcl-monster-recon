@@ -1,55 +1,16 @@
 import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
-import { CLOSE_BUTTON_SIZE_PX, LEADERBOARD_AVATAR_SIZE_PX, LEADERBOARD_RANK_WIDTH_PX, LEADERBOARD_RESET_NOTE_FONT_SIZE_PX, LEADERBOARD_ROW_NAME_FONT_SIZE_PX, LEADERBOARD_ROW_SCORE_FONT_SIZE_PX, SCREEN_SUBTITLE_FONT_SIZE_PX, SCREEN_TEXT_COLOR, SCREEN_TITLE_FONT_SIZE_PX, getFramePaddingPx } from '../layout'
-import { DEBUG_BORDER_GREEN, DEBUG_BORDER_RED, DEBUG_BORDER_WHITE, DEBUG_LAYOUT_BORDERS } from '../../debugFlags'
-import { ATLAS_02_IMAGE, BOARD_FRAME_IMAGE, CLOSE_BUTTON_UVS, FALLBACK_PROFILE_PIC_IMAGE, FRAME_SLICE } from '../atlas'
+import { LEADERBOARD_AVATAR_SIZE_PX, LEADERBOARD_RANK_WIDTH_PX, LEADERBOARD_RESET_NOTE_FONT_SIZE_PX, LEADERBOARD_ROW_NAME_FONT_SIZE_PX, LEADERBOARD_ROW_SCORE_FONT_SIZE_PX, SCREEN_SUBTITLE_FONT_SIZE_PX, SCREEN_TEXT_COLOR } from '../layout'
+import { DEBUG_BORDER_GREEN, DEBUG_BORDER_WHITE, DEBUG_LAYOUT_BORDERS } from '../../debugFlags'
+import { FALLBACK_PROFILE_PIC_IMAGE } from '../atlas'
 import { closeLeaderboard, leaderboard } from '../../game/gameFlow'
 import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE_BROWN } from '../../bitmapFont'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
+import { Window } from '../Window'
 
 export function LeaderboardScreen() {
   return (
-    <UiEntity
-      uiTransform={{
-        width: '100%',
-        height: 'auto',
-        minHeight: '80%',
-        maxHeight: '100%',
-        flexDirection: 'column',
-        alignItems: 'center',
-        padding: getFramePaddingPx(),
-        borderWidth: DEBUG_LAYOUT_BORDERS ? 2 : 0,
-        borderColor: DEBUG_BORDER_RED
-      }}
-      uiBackground={{
-        textureMode: 'nine-slices',
-        texture: { src: BOARD_FRAME_IMAGE },
-        textureSlices: { top: FRAME_SLICE, bottom: FRAME_SLICE, left: FRAME_SLICE, right: FRAME_SLICE }
-      }}
-    >
-      <UiEntity
-        uiTransform={{
-          width: CLOSE_BUTTON_SIZE_PX,
-          height: CLOSE_BUTTON_SIZE_PX,
-          positionType: 'absolute',
-          position: { top: 8, right: 8 },
-          alignItems: 'center',
-          justifyContent: 'center'
-        }}
-        uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: CLOSE_BUTTON_UVS }}
-        onMouseDown={() => closeLeaderboard()}
-      />
-      <BitmapText
-        text="Weekly Leaderboard"
-        font={GERM_ONE_FONT}
-        image={GERM_ONE_IMAGE_BROWN}
-        fontSize={SCREEN_TITLE_FONT_SIZE_PX}
-        uiTransform={{
-          margin: { bottom: 12 },
-          borderWidth: DEBUG_LAYOUT_BORDERS ? 2 : 0,
-          borderColor: DEBUG_BORDER_WHITE
-        }}
-      />
+    <Window title="Weekly Leaderboard" onClose={closeLeaderboard} minHeight="80%">
       <UiEntity
         uiTransform={{
           width: '90%',
@@ -133,6 +94,6 @@ export function LeaderboardScreen() {
         textAlign="middle-center"
         uiTransform={{ width: '90%', margin: { top: 12 } }}
       />
-    </UiEntity>
+    </Window>
   )
 }

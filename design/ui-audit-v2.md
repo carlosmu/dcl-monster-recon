@@ -216,6 +216,23 @@ todas las pantallas de V2, o la pantalla de combate (dos equipos enfrentados) pu
 
 ---
 
+### Referencia de espacio: `claim-bite` (2026-11-29)
+
+Las restricciones de mobile se relajaron. Este es el espacio que usa `claim-bite` y que podemos usar
+también aquí (canvas virtual 1920×1080, `screenInset: 'none'`):
+
+- **Columna central** de 45 % del ancho (aquí hoy es 40 %). Los paneles grandes tienen un mínimo de
+  760 px y desbordan la columna por igual a ambos lados, porque en mobile (1600×720) la columna se
+  queda en ~640 px.
+- **Esquina superior derecha:** una fila de botones cuadrados de 64×64 con 8 px entre ellos,
+  separados del borde derecho 32 px en desktop y 48 px en mobile, centrados en la altura del HUD
+  (pill de 80 px).
+- **Borde derecho, debajo de esa fila:** una pila de tarjetas de 352 px de ancho (5 botones + 4
+  espacios), con el mismo margen derecho.
+
+Dirección acordada: iremos moviendo cosas hacia esa esquina derecha. (Relacionado con D2 y D4: la
+forma final de la navegación sigue pendiente.)
+
 ## 5. Orden propuesto para el resto de "UI existente" (Semana 1)
 
 Una tarea a la vez, cada una verificable con `tsc` y en el Explorer:
@@ -225,7 +242,7 @@ Una tarea a la vez, cada una verificable con `tsc` y en el Explorer:
 3. ✅ **Partir `ui.tsx`** según D1, sin cambiar comportamiento: primero mover y después cambiar.
    Quedó así: `src/game/` (`collections`, `audio`, `gameFlow`) para datos y lógica, y `src/hud/`
    (`atlas`, `layout`, `anim`, `components`, `MemoryMatchUi`, `setupUi`, `screens/*`) para la presentación.
-4. **Componente `Window`** (A3) y unificación de la X.
+4. ✅ **Componente `Window`** (A3) y unificación de la X.
 5. **Unidades y altura** (A4/A5/A6): todo en px virtuales y medir también el alto disponible.
 6. **Reglas de visibilidad del HUD** (A12).
 7. **Pase de `Label`s y mobile** (A8/A9/A15) en Unity desktop y Moto G.

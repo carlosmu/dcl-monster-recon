@@ -1,49 +1,22 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
-import { CHECKPOINT_SELECT_COLS, CHECKPOINT_SELECT_ROWS, CLOSE_BUTTON_SIZE_PX, SCREEN_TEXT_COLOR, SCREEN_TITLE_FONT_SIZE_PX, getCheckpointSelectLockIconSizePx, getCheckpointSelectRowHeightPx, getFramePaddingPx } from '../layout'
-import { DEBUG_BORDER_BLUE, DEBUG_BORDER_GREEN, DEBUG_BORDER_RED, DEBUG_BORDER_WHITE, DEBUG_LAYOUT_BORDERS } from '../../debugFlags'
-import { ATLAS_02_IMAGE, BOARD_FRAME_IMAGE, CLOSE_BUTTON_UVS, FRAME_SLICE, LOCK_ICON_UVS } from '../atlas'
+import { CHECKPOINT_SELECT_COLS, CHECKPOINT_SELECT_ROWS, SCREEN_TEXT_COLOR, getCheckpointSelectLockIconSizePx, getCheckpointSelectRowHeightPx } from '../layout'
+import { DEBUG_BORDER_BLUE, DEBUG_BORDER_GREEN, DEBUG_BORDER_WHITE, DEBUG_LAYOUT_BORDERS } from '../../debugFlags'
+import { ATLAS_02_IMAGE, LOCK_ICON_UVS } from '../atlas'
 import { closeCheckpointSelect, highestUnlockedCheckpoint, startCheckpoint } from '../../game/gameFlow'
 import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE_BROWN } from '../../bitmapFont'
 import { TOTAL_CHECKPOINTS } from '../../game/collections'
+import { Window } from '../Window'
 
 export function CheckpointSelectScreen() {
   return (
-    <UiEntity
-      uiTransform={{
-        width: '100%',
-        height: 'auto',
-        minHeight: '80%',
-        maxHeight: '100%',
-        flexDirection: 'column',
-        alignItems: 'center',
-        padding: getFramePaddingPx(),
-        borderWidth: DEBUG_LAYOUT_BORDERS ? 2 : 0,
-        borderColor: DEBUG_BORDER_RED
-      }}
-      uiBackground={{
-        textureMode: 'nine-slices',
-        texture: { src: BOARD_FRAME_IMAGE },
-        textureSlices: { top: FRAME_SLICE, bottom: FRAME_SLICE, left: FRAME_SLICE, right: FRAME_SLICE }
-      }}
-    >
-      <UiEntity
-        uiTransform={{
-          width: CLOSE_BUTTON_SIZE_PX,
-          height: CLOSE_BUTTON_SIZE_PX,
-          positionType: 'absolute',
-          position: { top: 8, right: 8 },
-          alignItems: 'center',
-          justifyContent: 'center'
-        }}
-        uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: CLOSE_BUTTON_UVS }}
-        onMouseDown={() => closeCheckpointSelect()}
-      />
-      <BitmapText text="Select checkpoint" font={GERM_ONE_FONT} image={GERM_ONE_IMAGE_BROWN} fontSize={SCREEN_TITLE_FONT_SIZE_PX} uiTransform={{ margin: { top: 4, bottom: 32 } }} />
+    <Window title="Select checkpoint" onClose={closeCheckpointSelect} minHeight="80%">
       <UiEntity
         uiTransform={{
           width: '90%',
           height: 'auto',
           flexDirection: 'column',
+          // Keeps the old 32px gap under the title (Window already adds WINDOW_TITLE_MARGIN_BOTTOM_PX).
+          margin: { top: 20 },
           borderWidth: DEBUG_LAYOUT_BORDERS ? 2 : 0,
           borderColor: DEBUG_BORDER_WHITE
         }}
@@ -107,6 +80,6 @@ export function CheckpointSelectScreen() {
           </UiEntity>
         ))}
       </UiEntity>
-    </UiEntity>
+    </Window>
   )
 }

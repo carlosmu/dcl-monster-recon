@@ -140,9 +140,13 @@ export const MUSIC_BUTTON_SIZE = CLOSE_BUTTON_SIZE
 // canvas_main's 768px-reference width), plus their position insets in the same raw-px system -
 // mixing '%'/'vh' insets with a raw-px button size is exactly the bug fixed for score/timer.
 export const CLOSE_BUTTON_SIZE_PX = 76.8
-export const CLOSE_BUTTON_INSET_PX = 7.68 // 1% of the 768px-reference frame width
-export const CLOSE_BUTTON_TOP_INSET_PX = 10.8 // 1% of the 1080px virtual height
-export const MUSIC_BUTTON_RIGHT_INSET_PX = CLOSE_BUTTON_INSET_PX + CLOSE_BUTTON_SIZE_PX + CLOSE_BUTTON_INSET_PX
+// Gap between a window's top-right corner and its close (X) button, on both axes. Every window
+// uses this one value (see Window.tsx); the board used to sit its X at 10.8/7.68 and the rest at 8/8.
+export const WINDOW_CLOSE_INSET_PX = 8
+// The board's music toggle sits just left of the close button, with the same gap between them.
+export const MUSIC_BUTTON_RIGHT_INSET_PX = WINDOW_CLOSE_INSET_PX + CLOSE_BUTTON_SIZE_PX + WINDOW_CLOSE_INSET_PX
+// Space between a window's title and the content below it.
+export const WINDOW_TITLE_MARGIN_BOTTOM_PX = 12
 // Fraction of canvas_main's height left for the body once the 10vh header and its 1vh top/bottom
 // padding are subtracted. Used to size the Codex grid without overflowing past the header.
 export const CANVAS_MAIN_BODY_HEIGHT_FRACTION = 1 - 0.1 - 0.02
