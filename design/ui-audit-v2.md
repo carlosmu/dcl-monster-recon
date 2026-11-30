@@ -220,9 +220,11 @@ todas las pantallas de V2, o la pantalla de combate (dos equipos enfrentados) pu
 
 Una tarea a la vez, cada una verificable con `tsc` y en el Explorer:
 
-1. **Arreglar A10/A11** (estado de navegación): un solo `openScreen()` / `closeScreen()` que limpie `previousScreen` y bloquee los overlays incompatibles. Es un bug real de V1 y se puede publicar en `master` como hotfix.
-2. **Desactivar `DEBUG_DUMP_BEST_TIMES`** (A20). También es hotfix.
-3. **Partir `ui.tsx`** según D1, sin cambiar comportamiento: primero mover y después cambiar.
+1. ✅ (hotfix `v1.0.1`) **Arreglar A10/A11** (estado de navegación): un solo `openScreen()` / `closeScreen()` que limpie `previousScreen` y bloquee los overlays incompatibles. Es un bug real de V1 y se puede publicar en `master` como hotfix.
+2. ✅ (hotfix `v1.0.1`) **Desactivar `DEBUG_DUMP_BEST_TIMES`** (A20). También es hotfix.
+3. ✅ **Partir `ui.tsx`** según D1, sin cambiar comportamiento: primero mover y después cambiar.
+   Quedó así: `src/game/` (`collections`, `audio`, `gameFlow`) para datos y lógica, y `src/hud/`
+   (`atlas`, `layout`, `anim`, `components`, `MemoryMatchUi`, `setupUi`, `screens/*`) para la presentación.
 4. **Componente `Window`** (A3) y unificación de la X.
 5. **Unidades y altura** (A4/A5/A6): todo en px virtuales y medir también el alto disponible.
 6. **Reglas de visibilidad del HUD** (A12).

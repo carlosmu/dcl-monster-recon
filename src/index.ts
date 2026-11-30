@@ -1,6 +1,6 @@
 import { InputAction, TouchScreenControls } from '@dcl/sdk/ecs'
 import { isServer } from '@dcl/sdk/network'
-import { setupUi } from './ui'
+import { setupUi } from './hud/setupUi'
 
 export async function main() {
   if (isServer()) {

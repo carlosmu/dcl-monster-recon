@@ -1,0 +1,105 @@
+import { isMobile } from '@dcl/sdk/platform'
+import { Color4 } from '@dcl/sdk/math'
+import { TOAST_EXIT_DURATION, TOAST_SHAKE_DURATION, countdownStart, currentBoardIndex, elapsedTime, playButtonSpinnerUntil, screen, timeRemaining, toastExitStartedAt, toastPhase, toastPhaseStartedAt, toastShakeStartedAt } from '../game/gameFlow'
+import { MONSTER_PULSE_MAX_SCALE, MONSTER_PULSE_PERIOD, PAUSED_BLINK_PERIOD, PLAY_BUTTON_BOTTOM_PERCENT_DESKTOP, PLAY_BUTTON_BOTTOM_PERCENT_MOBILE, PLAY_BUTTON_PULSE_MAX_SCALE, PLAY_GLOW_MAX_OPACITY, PLAY_GLOW_MIN_OPACITY, PLAY_PULSE_PERIOD, TIMER_BLINK_PERIOD, TIMER_LOW_TIME_THRESHOLD, TOAST_ENTER_DURATION, TOAST_OFFSCREEN_BOTTOM_PERCENT, TOAST_SHAKE_MAGNITUDE_PX, TOAST_SHAKE_OSCILLATIONS } from './layout'
+import { SPINNER_BASE_UVS, SPINNER_DEGREES_PER_SECOND, rotateUvsAroundCenter } from './atlas'
+
+// Visible from Play through the checkpoint's 3 boards (including the "Board complete!" toast
+// between them) - hidden once the sequence moves into the prize chase, and on every other screen.
+export function showingBoardProgress(): boolean {
+  return screen === 'board' && toastPhase !== 'findMonster' && toastPhase !== 'monsterCollected' && toastPhase !== 'monsterNotCollected'
+}
+
+// A pip is filled as soon as its board is actually on screen, not when it's cleared - so board 1 is
+// marked the moment the grid appears, and by the time board 3 is playable all three are filled.
+// startBoard() sets currentBoardIndex up front, but the countdown still runs before the grid shows,
+// so while it's counting the pip stays on the board the player just finished (and no pip at all is
+// filled during board 1's countdown, since there's no previous board).
+export function isBoardReached(boardIndex: number): boolean {
+  return boardIndex <= (countdownStart !== null ? currentBoardIndex - 1 : currentBoardIndex)
+}
+
+// Same easeOutBack/easeInBack pair as the toasts, one per leg (growing/shrinking).
+export function getPlayScalePulse(): number {
+  const cyclePos = (elapsedTime % PLAY_PULSE_PERIOD) / PLAY_PULSE_PERIOD // 0..1 over the full period
+  if (cyclePos <= 0.5) {
+    return easeOutBack(cyclePos / 0.5) // 0..1 growing leg
+  }
+  return 1 - easeInBack((cyclePos - 0.5) / 0.5) // 0..1 shrinking leg, inverted to read as 1..0
+}
+
+// Ease-in-out sine (0..1..0) - smoothly accelerates/decelerates through both extremes, no overshoot.
+export function getPlayOpacityPulse(): number {
+  return (1 - Math.cos((elapsedTime / PLAY_PULSE_PERIOD) * Math.PI * 2)) / 2
+}
+
+export function getPlayButtonPulseScale(): number {
+  return 1 + getPlayScalePulse() * (PLAY_BUTTON_PULSE_MAX_SCALE - 1)
+}
+
+export function getPlayGlowOpacity(): number {
+  return PLAY_GLOW_MIN_OPACITY + getPlayOpacityPulse() * (PLAY_GLOW_MAX_OPACITY - PLAY_GLOW_MIN_OPACITY)
+}
+
+export function showingPlayButtonSpinner(): boolean {
+  return playButtonSpinnerUntil !== null && elapsedTime < playButtonSpinnerUntil
+}
+
+// easeOutBack: fast entrance that overshoots past 1 before settling - see easings.net. c1 controls
+// how big the overshoot is (1.70158 is the "standard" amount; bumped up for a punchier bounce).
+export function easeOutBack(t: number): number {
+  const c1 = 3.2
+  const c3 = c1 + 1
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2)
+}
+
+// easeInBack: mirrors easeOutBack's overshoot but at the start instead of the end - dips backward
+// (here: up, since exiting means animating toward a "smaller" bottom%) before rushing to 1, i.e. a
+// small anticipation rise before the fast drop.
+export function easeInBack(t: number): number {
+  const c1 = 3.2
+  const c3 = c1 + 1
+  return c3 * t * t * t - c1 * t * t
+}
+
+export function getToastBottomPercent(): number {
+  const restPercent = isMobile() ? PLAY_BUTTON_BOTTOM_PERCENT_MOBILE : PLAY_BUTTON_BOTTOM_PERCENT_DESKTOP
+  if (toastExitStartedAt !== null) {
+    const t = Math.min(1, (elapsedTime - toastExitStartedAt) / TOAST_EXIT_DURATION)
+    return restPercent + (TOAST_OFFSCREEN_BOTTOM_PERCENT - restPercent) * easeInBack(t)
+  }
+  const t = Math.min(1, (elapsedTime - (toastPhaseStartedAt ?? elapsedTime)) / TOAST_ENTER_DURATION)
+  return TOAST_OFFSCREEN_BOTTOM_PERCENT + (restPercent - TOAST_OFFSCREEN_BOTTOM_PERCENT) * easeOutBack(t)
+}
+
+export function getToastShakeOffsetPx(): number {
+  if (toastShakeStartedAt === null) return 0
+  const t = elapsedTime - toastShakeStartedAt
+  if (t >= TOAST_SHAKE_DURATION) return 0
+  const decay = 1 - t / TOAST_SHAKE_DURATION
+  return Math.sin(t * TOAST_SHAKE_OSCILLATIONS * Math.PI * 2) * TOAST_SHAKE_MAGNITUDE_PX * decay
+}
+
+export function getTimerColor(): Color4 {
+  if (timeRemaining > TIMER_LOW_TIME_THRESHOLD) return Color4.White()
+  const phase = ((elapsedTime % TIMER_BLINK_PERIOD) / TIMER_BLINK_PERIOD) * 2 // 0..2
+  const triangle = phase <= 1 ? phase : 2 - phase // 0..1..0 - white (0) to red (1) and back
+  return Color4.create(1, 1 - triangle, 1 - triangle, 1)
+}
+
+export function getPausedBlinkColor(): Color4 {
+  const phase = ((elapsedTime % PAUSED_BLINK_PERIOD) / PAUSED_BLINK_PERIOD) * 2 // 0..2
+  const triangle = phase <= 1 ? phase : 2 - phase // 0..1..0
+  return Color4.create(1, 1, 1, 0.3 + triangle * 0.7) // alpha 0.3..1..0.3
+}
+
+export function getSpinnerUvs(): number[] {
+  const angle = (elapsedTime * SPINNER_DEGREES_PER_SECOND) % 360
+  return rotateUvsAroundCenter(SPINNER_BASE_UVS, angle)
+}
+
+export function getMonsterPulseScale(): number {
+  const phase = ((elapsedTime % MONSTER_PULSE_PERIOD) / MONSTER_PULSE_PERIOD) * 2 // 0..2
+  const triangle = phase <= 1 ? phase : 2 - phase // 0..1..0
+  return 1 + triangle * (MONSTER_PULSE_MAX_SCALE - 1)
+}
