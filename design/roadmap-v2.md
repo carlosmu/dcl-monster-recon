@@ -15,17 +15,17 @@ Debemos reutilizar los sistemas existentes siempre que sea posible y mantener un
 ### UI existente
 
 - [x] Auditar todas las interfaces actuales. → [ui-audit-v2.md](ui-audit-v2.md)
-- [ ] Corregir problemas de escalado y posicionamiento.
-- [ ] Corregir superposición de ventanas.
-- [ ] Ocultar el HUD cuando corresponda.
-- [ ] Unificar el comportamiento de apertura y cierre de ventanas.
+- [x] Corregir problemas de escalado y posicionamiento.
+- [x] Corregir superposición de ventanas.
+- [x] Ocultar el HUD cuando corresponda.
+- [x] Unificar el comportamiento de apertura y cierre de ventanas.
 - [ ] Revisar legibilidad y controles en desktop y mobile.
-- [ ] Crear componentes visuales reutilizables.
+- [x] Crear componentes visuales reutilizables.
 
 ### Navegación principal
 
-- [ ] Reorganizar el HUD y la navegación principal.
-- [ ] Preparar los siguientes accesos:
+- [x] Reorganizar el HUD y la navegación principal.
+- [x] Preparar los siguientes accesos:
   - Collect
   - Codex
   - Battle
@@ -35,7 +35,7 @@ Debemos reutilizar los sistemas existentes siempre que sea posible y mantener un
 
 ### Selector de colecciones y niveles
 
-- [ ] Cambiar Play por Collect.
+- [x] Cambiar Play por Collect.
 - [ ] Preparar soporte para múltiples colecciones.
 - [ ] Incorporar navegación entre colecciones mediante flechas.
 - [ ] Mantener la estructura lineal de desbloqueo de niveles.
