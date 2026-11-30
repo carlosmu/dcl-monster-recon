@@ -36,11 +36,11 @@ Debemos reutilizar los sistemas existentes siempre que sea posible y mantener un
 ### Selector de colecciones y niveles
 
 - [x] Cambiar Play por Collect.
-- [ ] Preparar soporte para múltiples colecciones.
-- [ ] Incorporar navegación entre colecciones mediante flechas.
-- [ ] Mantener la estructura lineal de desbloqueo de niveles.
-- [ ] Mostrar progreso de cada colección.
-- [ ] Diferenciar niveles completados, disponibles y bloqueados.
+- [x] Preparar soporte para múltiples colecciones.
+- [x] Incorporar navegación entre colecciones mediante flechas.
+- [x] Mantener la estructura lineal de desbloqueo de niveles.
+- [x] Mostrar progreso de cada colección.
+- [x] Diferenciar niveles completados, disponibles y bloqueados.
 
 ### Memory Match
 
