@@ -1,6 +1,6 @@
 import { isMobile } from '@dcl/sdk/platform'
 import { Color4 } from '@dcl/sdk/math'
-import { TOAST_EXIT_DURATION, TOAST_SHAKE_DURATION, countdownStart, currentBoardIndex, elapsedTime, playButtonSpinnerUntil, screen, timeRemaining, toastExitStartedAt, toastPhase, toastPhaseStartedAt, toastShakeStartedAt } from '../game/gameFlow'
+import { TOAST_EXIT_DURATION, TOAST_SHAKE_DURATION, countdownStart, currentBoardIndex, elapsedTime, gameOver, playButtonSpinnerUntil, screen, timeRemaining, toastExitStartedAt, toastPhase, toastPhaseStartedAt, toastShakeStartedAt, won } from '../game/gameFlow'
 import { MONSTER_PULSE_MAX_SCALE, MONSTER_PULSE_PERIOD, PAUSED_BLINK_PERIOD, PLAY_BUTTON_BOTTOM_PERCENT_DESKTOP, PLAY_BUTTON_BOTTOM_PERCENT_MOBILE, PLAY_BUTTON_PULSE_MAX_SCALE, PLAY_GLOW_MAX_OPACITY, PLAY_GLOW_MIN_OPACITY, PLAY_PULSE_PERIOD, TIMER_BLINK_PERIOD, TIMER_LOW_TIME_THRESHOLD, TOAST_ENTER_DURATION, TOAST_OFFSCREEN_BOTTOM_PERCENT, TOAST_SHAKE_MAGNITUDE_PX, TOAST_SHAKE_OSCILLATIONS } from './layout'
 import { SPINNER_BASE_UVS, SPINNER_DEGREES_PER_SECOND, rotateUvsAroundCenter } from './atlas'
 
@@ -8,6 +8,13 @@ import { SPINNER_BASE_UVS, SPINNER_DEGREES_PER_SECOND, rotateUvsAroundCenter } f
 // between them) - hidden once the sequence moves into the prize chase, and on every other screen.
 export function showingBoardProgress(): boolean {
   return screen === 'board' && toastPhase !== 'findMonster' && toastPhase !== 'monsterCollected' && toastPhase !== 'monsterNotCollected'
+}
+
+// The board window itself is up (not its countdown, win sequence or "Time's up"): the same
+// condition MemoryMatchUi uses to render BoardScreen. The HUD shows the music / close buttons then,
+// and the corner row and notification feed step aside.
+export function isBoardWindowVisible(): boolean {
+  return screen === 'board' && !won && !gameOver && countdownStart === null
 }
 
 // A pip is filled as soon as its board is actually on screen, not when it's cleared - so board 1 is

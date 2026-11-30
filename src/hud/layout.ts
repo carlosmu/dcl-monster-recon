@@ -57,39 +57,40 @@ export function getCanvasMainWidthPx(): number {
 export const CANVAS_MAIN_PADDING_PX = 11
 export const BODY_PADDING_PX = 22
 
-// Corner navigation (CornerNav.tsx): a row of square buttons in the screen's top-right corner,
-// geometry taken from claim-bite, scaled 1.5x (claim-bite: 64px buttons, 8px gaps). Vertically
-// centred on the score pill.
-export const CORNER_BUTTON_SIZE_PX = 96
-export const CORNER_BUTTON_GAP_PX = 12
-// Icon inside a corner button, and the small lock drawn over a button whose screen isn't built yet.
-export const CORNER_BUTTON_ICON_SIZE_PX = 72
-export const CORNER_BUTTON_LOCK_SIZE_PX = 42
+// Corner navigation (CornerNav.tsx): a row of icons with a label under each, no frame, in the
+// screen's top-right corner (V2 mockup). Each slot is wider than its icon so "Challenges" fits.
+export const CORNER_BUTTON_SLOT_WIDTH_PX = 120
+export const CORNER_BUTTON_ICON_SIZE_PX = 80
+export const CORNER_BUTTON_LABEL_FONT_SIZE_PX = 20
+export const CORNER_BUTTON_LABEL_GAP_PX = 4
+export const CORNER_BUTTON_HEIGHT_PX = CORNER_BUTTON_ICON_SIZE_PX + CORNER_BUTTON_LABEL_GAP_PX + CORNER_BUTTON_LABEL_FONT_SIZE_PX
+export const CORNER_BUTTON_GAP_PX = 8
+// The lock drawn over an icon whose screen isn't built yet.
+export const CORNER_BUTTON_LOCK_SIZE_PX = 36
+
+// Top HUD bar (Header.tsx): wooden plates joined side by side, centred at the top of the column.
+// Exploring: score | collection badge | collection progress. On a board: score | timer | boards.
+export const HUD_PLATE_HEIGHT_PX = 90
+export const HUD_COLLECTION_BADGE_WIDTH_PX = 280
+export const HUD_COLLECTION_ICON_SIZE_PX = 64
+export const HUD_COLLECTION_NAME_FONT_SIZE_PX = 28
+export const HUD_LEVEL_PILL_WIDTH_PX = 140
+export const HUD_LEVEL_PILL_HEIGHT_PX = 34
+export const HUD_LEVEL_FONT_SIZE_PX = 22
+export const HUD_PROGRESS_ICON_SIZE_PX = 56
+export const HUD_BOARDS_PLATE_WIDTH_PX = 200
+// Music / close buttons beside the bar while a board is up.
+export const HUD_BOARD_BUTTONS_GAP_PX = 12
 // Distance from the screen's right edge to the corner row and the notification feed; more on mobile.
 export function getScreenRightMarginPx(): number {
   return isMobile() ? 48 : 32
 }
 
-// PROVISIONAL: board-progress pips (1/2/3), shown just below the header while playing through a
-// checkpoint's 3 boards. Real screen units ('vh'/'%'), not raw px - this is a standalone strip,
-// not mixed with any raw-px sibling, so there's no virtual-scale mismatch to worry about here.
-// Top offset from 'body', whose top edge is the header's bottom edge (canvas_main is a column and
-// body is its middle child). Mobile pins the strip flush against the header; desktop keeps the
-// original 1vh inset + 3vh margin.
-export const BOARD_PROGRESS_TOP_INSET_VH = '1vh'
-export const BOARD_PROGRESS_TOP_MARGIN_VH = '3vh'
-export const BOARD_PROGRESS_TOP_INSET_MOBILE_VH = '0vh'
-// The bar sizes itself to its content (label + pips) rather than to a fixed percentage: the label
-// is a bitmap text with an intrinsic width that can't shrink, so a rigid width made it overflow as
-// soon as the font or pip size grew. This is only an upper bound for very narrow screens.
-export const BOARD_PROGRESS_BAR_MAX_WIDTH = '90%'
-// Gap between pips, now that they're content-sized instead of spread by space-between.
+// Board 1/2/3 pips in the HUD bar's boards plate (Header.tsx), while playing a level's 3 boards.
 export const BOARD_PROGRESS_PIP_GAP_PX = 14
-// Fully transparent, so an uncleared pip shows the bar behind it. Exists because the background has
-// to be overwritten rather than omitted - see the pip's uiBackground for why.
+// Fully transparent, so an unreached pip shows the plate behind it. Exists because the background
+// has to be overwritten rather than omitted - see the pip's uiBackground for why.
 export const BOARD_PROGRESS_PIP_EMPTY_COLOR = Color4.create(0, 0, 0, 0)
-export const BOARD_PROGRESS_BAR_PADDING_VH = '0.3vh'
-export const BOARD_PROGRESS_BAR_COLOR = Color4.create(0, 0, 0, 1)
 // Raw px on the 1920x1080 virtual canvas, deliberately NOT vh: the pip number uses
 // BOARD_PROGRESS_FONT_SIZE, which is virtual-canvas px, so a vh-sized circle drifted out of
 // proportion with the digit inside it on any screen whose height ratio differs from desktop's -
@@ -111,29 +112,29 @@ export function getViewportHeightPx(): number {
   return canvas.height / scale
 }
 
-// Gaps above and below the board's "Mismatches / Best Time" row (BoardScreen.tsx). With the
-// window's title margin, the gap under the title is 16px, as before V2.
-export const BOARD_STATS_MARGIN_TOP_PX = 4
-export const BOARD_STATS_MARGIN_BOTTOM_PX = 12
+// The "Mismatches | Best Time" plate under the board window (BoardScreen.tsx).
+export const BOARD_STATS_PLATE_WIDTH_PX = 520
+export const BOARD_STATS_PLATE_HEIGHT_PX = 56
+export const BOARD_STATS_PLATE_GAP_PX = 10
+// Placeholder fill until the plate sprite exists: the dark wood of the HUD plates' insides.
+export const BOARD_STATS_PLATE_COLOR = Color4.fromHexString('#3a2210f2')
 
 // Share of the board window's inner width the grid may take.
 export const BOARD_GRID_WIDTH_FRACTION = 0.85
 
 // Everything stacked above and below the grid on the board screen, top to bottom: canvas_main's
-// padding, the score pill, body padding, then inside the window: frame padding, title, the stats
-// row. Bitmap text is exactly fontSize tall (bitmapFont.tsx: rowHeight = fontSize). The board
-// progress strip floats over the window's top edge, so it takes no height.
+// padding, the HUD bar, body padding, then the window's frame padding and title, and the stats
+// plate under the window. Bitmap text is exactly fontSize tall (bitmapFont.tsx: rowHeight = fontSize).
 function getBoardChromeHeightPx(): number {
   return (
     2 * CANVAS_MAIN_PADDING_PX +
-    HEADER_LEFT_BOX_HEIGHT_PX +
+    HUD_PLATE_HEIGHT_PX +
     2 * BODY_PADDING_PX +
     2 * getFramePaddingPx() +
     SCREEN_TITLE_FONT_SIZE_PX +
     WINDOW_TITLE_MARGIN_BOTTOM_PX +
-    BOARD_STATS_MARGIN_TOP_PX +
-    SCREEN_SUBTITLE_FONT_SIZE_PX +
-    BOARD_STATS_MARGIN_BOTTOM_PX
+    BOARD_STATS_PLATE_GAP_PX +
+    BOARD_STATS_PLATE_HEIGHT_PX
   )
 }
 
@@ -165,8 +166,6 @@ export const CLOSE_BUTTON_SIZE_PX = 76.8
 // Gap between a window's top-right corner and its close (X) button, on both axes. Every window
 // uses this one value (see Window.tsx); the board used to sit its X at 10.8/7.68 and the rest at 8/8.
 export const WINDOW_CLOSE_INSET_PX = 8
-// The board's music toggle sits just left of the close button, with the same gap between them.
-export const MUSIC_BUTTON_RIGHT_INSET_PX = WINDOW_CLOSE_INSET_PX + CLOSE_BUTTON_SIZE_PX + WINDOW_CLOSE_INSET_PX
 // Space between a window's title and the content below it.
 export const WINDOW_TITLE_MARGIN_BOTTOM_PX = 12
 // Fraction of canvas_main's height left for the body once the 10vh header and its 1vh top/bottom
@@ -211,30 +210,25 @@ export const TIMER_FONT_SIZE_VW = `${HEADER_LEFT_ICON_HEIGHT_VW_NUM * 0.37}vw`
 // icon ~58, score font ~29, timer font ~36), but as raw px relying on virtualWidth/virtualHeight -
 // same approach already confirmed working on the R header icons.
 export const HEADER_LEFT_BOX_WIDTH_PX = 180
-export const HEADER_LEFT_BOX_HEIGHT_PX = 90
 export const STAT_ICON_SIZE_PX = 60
 // Score and timer/"Paused" text share this one size now (bitmap font, header stat boxes) - the
 // midpoint of the old separate score (30px) and timer (45px) sizes.
 export const STAT_FONT_SIZE_PX = 37.5
 export const HEADER_LEFT_BOX_PADDING_PX = 22
 
-// Corner row top: centred on the score pill (canvas_main's top padding + the pill's height).
-export const CORNER_BUTTON_TOP_PX = CANVAS_MAIN_PADDING_PX + (HEADER_LEFT_BOX_HEIGHT_PX - CORNER_BUTTON_SIZE_PX) / 2
+// Corner row top: same top as the HUD bar (canvas_main's top padding).
+export const CORNER_BUTTON_TOP_PX = CANVAS_MAIN_PADDING_PX
 // The notification feed starts under the corner row, one gap below it.
-export const NOTIFICATION_FEED_TOP_PX = CORNER_BUTTON_TOP_PX + CORNER_BUTTON_SIZE_PX + CORNER_BUTTON_GAP_PX
+export const NOTIFICATION_FEED_TOP_PX = CORNER_BUTTON_TOP_PX + CORNER_BUTTON_HEIGHT_PX + CORNER_BUTTON_GAP_PX
 
-// Catch button (CatchButton.tsx): the game's main call to action, centred at the bottom of the body
-// while no window is open. Its art is the green claim plank (atlas_02 F7-H7), 3:1. Holds the next
-// monster's silhouette and "Catch the <name>" / "Level N", so it is wider than the old Play button.
-export const CATCH_BUTTON_WIDTH_PX = 480
-export const CATCH_BUTTON_HEIGHT_PX = 160
-export const CATCH_BUTTON_SILHOUETTE_WIDTH_PX = 88
-export const CATCH_BUTTON_TITLE_FONT_SIZE_PX = 28
-export const CATCH_BUTTON_SUBTITLE_FONT_SIZE_PX = 22
-// Room left for the text: button width minus its side padding, the silhouette and the gap after it.
-export const CATCH_BUTTON_TEXT_MAX_WIDTH_PX = CATCH_BUTTON_WIDTH_PX - 2 * 40 - CATCH_BUTTON_SILHOUETTE_WIDTH_PX - 16
+// Collect button (CollectButton.tsx): the game's main call to action, centred at the bottom of the
+// body while no window is open. Its art is the green claim plank (atlas_02 F7-H7), ~3:1; the context
+// (collection, level, progress) is in the HUD bar above, so the button only says COLLECT.
+export const COLLECT_BUTTON_WIDTH_PX = 400
+export const COLLECT_BUTTON_HEIGHT_PX = 130
+export const COLLECT_BUTTON_FONT_SIZE_PX = 56
 
-// Glow behind the Catch button: a dedicated glow sprite (PLAY_GLOW_UVS, atlas_01.png A7-D8),
+// Glow behind the Collect button: a dedicated glow sprite (PLAY_GLOW_UVS, atlas_01.png A7-D8),
 // stretched to the button's size and scaled up so it visibly sticks out around it.
 // color stays white (no tint), only alpha pulses - same triangle-wave technique as other pulses.
 export const PLAY_GLOW_SCALE = 1.4
@@ -262,10 +256,10 @@ export function getPlayButtonBottomPercent(): `${number}%` {
   return `${isMobile() ? PLAY_BUTTON_BOTTOM_PERCENT_MOBILE : PLAY_BUTTON_BOTTOM_PERCENT_DESKTOP}%`
 }
 
-// Centers the Catch button horizontally within the body (which has no left/right padding of its
+// Centers the Collect button horizontally within the body (which has no left/right padding of its
 // own, so its content width is exactly canvas_main's width) - raw px, like the button's own size.
-export function getCatchButtonLeftPx(): number {
-  return (getCanvasMainWidthPx() - CATCH_BUTTON_WIDTH_PX) / 2
+export function getCollectButtonLeftPx(): number {
+  return (getCanvasMainWidthPx() - COLLECT_BUTTON_WIDTH_PX) / 2
 }
 
 // Win-sequence toast (Board complete / Find the monster / Monster collected): slides up from

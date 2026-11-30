@@ -2,17 +2,16 @@ import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { WEEKLY_REWARDS_ENABLED, WeeklyRewardsPanel, WeeklyRewardsUi, WeeklyRewardsUiProps, isWeeklyRewardsPanelOpen } from '../weeklyRewards'
 import { ATLAS_02_IMAGE, BACK_IMAGE, BOARD_FRAME_IMAGE, CALENDAR_ICON_UVS, CLOSE_BUTTON_UVS, FRAME_SLICE, WEEKLY_REWARDS_BADGE_UVS, WEEKLY_REWARDS_BUTTON_UVS, WEEKLY_REWARDS_CHAMPION_ICON_UVS, WEEKLY_REWARDS_CHECKBOX_OFF_UVS, WEEKLY_REWARDS_CHECKBOX_ON_UVS, WEEKLY_REWARDS_CLAIM_UVS, WEEKLY_REWARDS_CREDITS_ICON_UVS, WEEKLY_REWARDS_EARLY_ICON_UVS, WEEKLY_REWARDS_GLOW_UVS, WEEKLY_REWARDS_ICON_UVS, WEEKLY_REWARDS_LUCKY_ICON_UVS } from './atlas'
-import { BODY_PADDING_PX, CANVAS_MAIN_PADDING_PX, CLOSE_BUTTON_SIZE_PX, CORNER_BUTTON_SIZE_PX, getCanvasMainWidthPx, getFramePaddingPx } from './layout'
+import { BODY_PADDING_PX, CANVAS_MAIN_PADDING_PX, CLOSE_BUTTON_SIZE_PX, CORNER_BUTTON_ICON_SIZE_PX, getCanvasMainWidthPx, getFramePaddingPx } from './layout'
 import { TexturePreloader, renderSpinner } from './components'
 import { closeCodexOrLeaderboard, countdownStart, gameOver, playerInPlayArea, preloadWarmupDone, screen, toastPhase, won } from '../game/gameFlow'
 import { getCapturedError } from '../errorTrap'
 import { ErrorOverlay } from './screens/ErrorOverlay'
 import { DEBUG_BORDER_GREEN, DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS } from '../debugFlags'
 import { Header } from './screens/Header'
-import { CatchButton } from './screens/CatchButton'
+import { CollectButton } from './screens/CollectButton'
 import { CornerNav } from './screens/CornerNav'
-import { showingBoardProgress } from './anim'
-import { BoardProgress } from './screens/BoardProgress'
+import { isBoardWindowVisible } from './anim'
 import { Countdown } from './screens/Countdown'
 import { BoardScreen } from './screens/BoardScreen'
 import { CheckpointSelectScreen } from './screens/CheckpointSelectScreen'
@@ -57,7 +56,7 @@ export function getWeeklyRewardsUiProps(): WeeklyRewardsUiProps {
     onOpen: closeCodexOrLeaderboard,
     // Same top inset (canvas_main's top padding) and height as the header's score box/icons.
     hudTop: CANVAS_MAIN_PADDING_PX,
-    hudHeight: CORNER_BUTTON_SIZE_PX
+    hudHeight: CORNER_BUTTON_ICON_SIZE_PX
   }
 }
 
@@ -113,18 +112,13 @@ export const MemoryMatchUi = () => (
       >
         {/* Also hidden for the whole Weekly Rewards claim celebration (its toast's lifetime). */}
         {screen === 'hidden' && playerInPlayArea && !isWeeklyRewardsPanelOpen() && toastPhase !== 'rewardClaimed' &&
-          <CatchButton />}
-
-        {/* PROVISIONAL: board 1/2/3 progress, see showingBoardProgress(). */}
-        {showingBoardProgress() && (
-          <BoardProgress />
-        )}
+          <CollectButton />}
 
         {screen === 'board' && !won && !gameOver && countdownStart !== null && (
           <Countdown />
         )}
 
-        {screen === 'board' && !won && !gameOver && countdownStart === null && (
+        {isBoardWindowVisible() && (
           <BoardScreen />
         )}
 
@@ -164,11 +158,10 @@ export const MemoryMatchUi = () => (
 
     </UiEntity>
 
-    {/* Secondary navigation, top-right corner of the screen (outside canvas_main). */}
-    <CornerNav />
-
-    {/* Notification feed: right edge of the screen, under the corner row. */}
-    <NotificationFeed />
+    {/* Secondary navigation, top-right corner of the screen (outside canvas_main), and the
+    notification feed under it. Both step aside while a board is being played (V2 mockup). */}
+    {!isBoardWindowVisible() && <CornerNav />}
+    {!isBoardWindowVisible() && <NotificationFeed />}
 
     {gameOver && !won && (
       <TimesUpOverlay />

@@ -6,7 +6,8 @@ import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE_BROWN } from '../bitmapFont'
 
 export interface WindowProps {
   title: string
-  onClose: () => void
+  // Omit for a window that's closed from elsewhere (the board: its X lives in the HUD bar).
+  onClose?: () => void
   // Smallest share of the body's height the frame takes, so short windows don't collapse to a strip.
   minHeight: `${number}%`
   // Clip content that grows past the frame instead of letting it spill over the parchment's edge.
@@ -50,16 +51,18 @@ export function Window(props: WindowProps) {
         }}
       />
       {props.children}
-      <UiEntity
-        uiTransform={{
-          width: CLOSE_BUTTON_SIZE_PX,
-          height: CLOSE_BUTTON_SIZE_PX,
-          positionType: 'absolute',
-          position: { top: WINDOW_CLOSE_INSET_PX, right: WINDOW_CLOSE_INSET_PX }
-        }}
-        uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: CLOSE_BUTTON_UVS }}
-        onMouseDown={() => props.onClose()}
-      />
+      {props.onClose !== undefined && (
+        <UiEntity
+          uiTransform={{
+            width: CLOSE_BUTTON_SIZE_PX,
+            height: CLOSE_BUTTON_SIZE_PX,
+            positionType: 'absolute',
+            position: { top: WINDOW_CLOSE_INSET_PX, right: WINDOW_CLOSE_INSET_PX }
+          }}
+          uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: CLOSE_BUTTON_UVS }}
+          onMouseDown={props.onClose}
+        />
+      )}
     </UiEntity>
   )
 }

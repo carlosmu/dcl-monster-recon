@@ -1,58 +1,21 @@
 import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
-import { CLOSE_BUTTON_SIZE_PX, MATCH_ANIM_DISTANCE, MATCH_FADE_IN_END, MATCH_FADE_OUT_START, MUSIC_BUTTON_RIGHT_INSET_PX, SCREEN_SUBTITLE_FONT_SIZE_PX, BOARD_STATS_MARGIN_BOTTOM_PX, BOARD_STATS_MARGIN_TOP_PX, WINDOW_CLOSE_INSET_PX, getBoardCellSizePx, getBoardGridWidthPx } from '../layout'
 import { DEBUG_BORDER_BLUE, DEBUG_BORDER_GREEN, DEBUG_BORDER_WHITE, DEBUG_CELL_LABELS, DEBUG_LAYOUT_BORDERS } from '../../debugFlags'
-import { ATLAS_02_IMAGE, BACK_IMAGE, BACK_UVS, MUSIC_OFF_UVS, MUSIC_ON_UVS, getUvsForQuadrant } from '../atlas'
-import { musicMuted } from '../../game/audio'
-import { COLS, MATCH_ANIM_DURATION, NO_BEST_TIME, ROWS, bestTimeKey, cells, closeBoard, currentBoardIndex, currentCardGrid, currentCardImage, currentCheckpoint, elapsedTime, errors, flipCell, matchAnimStart, personalBests, toggleMusic } from '../../game/gameFlow'
-import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE_BROWN } from '../../bitmapFont'
+import { BACK_IMAGE, BACK_UVS, getUvsForQuadrant } from '../atlas'
+import { COLS, MATCH_ANIM_DURATION, NO_BEST_TIME, ROWS, bestTimeKey, cells, currentBoardIndex, currentCardGrid, currentCardImage, currentCheckpoint, elapsedTime, errors, flipCell, matchAnimStart, personalBests } from '../../game/gameFlow'
+import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE } from '../../bitmapFont'
 import { Window } from '../Window'
+import { BOARD_STATS_PLATE_COLOR, BOARD_STATS_PLATE_GAP_PX, BOARD_STATS_PLATE_HEIGHT_PX, BOARD_STATS_PLATE_WIDTH_PX, MATCH_ANIM_DISTANCE, MATCH_FADE_IN_END, MATCH_FADE_OUT_START, SCREEN_SUBTITLE_FONT_SIZE_PX, SCREEN_TEXT_COLOR, getBoardCellSizePx, getBoardGridWidthPx } from '../layout'
+import { getCollectionForCheckpoint } from '../../game/collections'
 
 export function BoardScreen() {
   return (
-    // clipContent: backstop only. getBoardCellSizePx() already sizes the cards to the height left on
-    // screen; if that estimate is ever off, clip instead of letting cards spill past the parchment.
-    <Window title={`Checkpoint ${currentCheckpoint}`} onClose={closeBoard} minHeight="60%" clipContent>
-      <UiEntity
-        uiTransform={{
-          width: CLOSE_BUTTON_SIZE_PX,
-          height: CLOSE_BUTTON_SIZE_PX,
-          positionType: 'absolute',
-          position: { top: WINDOW_CLOSE_INSET_PX, right: MUSIC_BUTTON_RIGHT_INSET_PX },
-          alignItems: 'center',
-          justifyContent: 'center'
-        }}
-        uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: musicMuted ? MUSIC_OFF_UVS : MUSIC_ON_UVS }}
-        onMouseDown={() => toggleMusic()}
-      />
-      <UiEntity
-        uiTransform={{
-          width: '80%',
-          flexDirection: 'row',
-          // Part of the board's height budget - see getBoardChromeHeightPx() in layout.ts.
-          margin: { top: BOARD_STATS_MARGIN_TOP_PX, bottom: BOARD_STATS_MARGIN_BOTTOM_PX },
-          borderWidth: DEBUG_LAYOUT_BORDERS ? 2 : 0,
-          borderColor: DEBUG_BORDER_WHITE
-        }}
-      >
-        <BitmapText
-          text={`Mismatches: ${errors}`}
-          font={GERM_ONE_FONT}
-          image={GERM_ONE_IMAGE_BROWN}
-          fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX}
-          uiTransform={{ width: '50%'}}
-        />
-        <BitmapText
-          text={(() => {
-            const best = personalBests[bestTimeKey(currentCheckpoint, currentBoardIndex)]
-            return best === undefined || best === NO_BEST_TIME ? 'Best Time: --' : `Best Time: ${best.toFixed(1)}s`
-          })()}
-          font={GERM_ONE_FONT}
-          image={GERM_ONE_IMAGE_BROWN}
-          fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX}
-          uiTransform={{ width: '50%'}}
-        />
-      </UiEntity>
+    // The board window, then the stats plate under it (V2 mockup). Music and close live in the HUD
+    // bar above (Header.tsx), so the window has no close button of its own.
+    <UiEntity uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
+    {/* clipContent: backstop only. getBoardCellSizePx() already sizes the cards to the height left on
+    screen; if that estimate is ever off, clip instead of letting cards spill past the parchment. */}
+    <Window title={`${getCollectionForCheckpoint(currentCheckpoint).name} - Level ${currentCheckpoint}`} minHeight="60%" clipContent>
       <UiEntity
         uiTransform={{
           width: getBoardGridWidthPx(COLS, ROWS),
@@ -142,5 +105,38 @@ export function BoardScreen() {
       </UiEntity>
 
     </Window>
+    <StatsPlate />
+    </UiEntity>
+  )
+}
+
+// "Mismatches: N | Best Time: Xs" under the board.
+// PLACEHOLDER ART: a dark rounded plate until the final wooden plate sprite lands.
+function StatsPlate() {
+  const best = personalBests[bestTimeKey(currentCheckpoint, currentBoardIndex)]
+  const bestText = best === undefined || best === NO_BEST_TIME ? 'Best Time: --' : `Best Time: ${best.toFixed(1)}s`
+  return (
+    <UiEntity
+      uiTransform={{
+        width: BOARD_STATS_PLATE_WIDTH_PX,
+        height: BOARD_STATS_PLATE_HEIGHT_PX,
+        flexShrink: 0,
+        margin: { top: BOARD_STATS_PLATE_GAP_PX },
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderRadius: 12,
+        borderWidth: 3,
+        borderColor: SCREEN_TEXT_COLOR
+      }}
+      uiBackground={{ color: BOARD_STATS_PLATE_COLOR }}
+    >
+      <UiEntity uiTransform={{ width: '50%', height: '100%', alignItems: 'center', justifyContent: 'center' }}>
+        <BitmapText text={`Mismatches: ${errors}`} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
+      </UiEntity>
+      <UiEntity uiTransform={{ width: 2, height: '60%', flexShrink: 0 }} uiBackground={{ color: Color4.White() }} />
+      <UiEntity uiTransform={{ width: '50%', height: '100%', alignItems: 'center', justifyContent: 'center' }}>
+        <BitmapText text={bestText} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
+      </UiEntity>
+    </UiEntity>
   )
 }

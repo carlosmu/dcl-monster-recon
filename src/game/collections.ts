@@ -11,6 +11,7 @@ export interface RarityDef {
 
 export interface CollectionConfig {
   id: string
+  name: string // shown in the HUD's collection badge and the board title
   cardImage: string // memory-match card faces (square grid)
   cardGrid: number
   prizeImage: string // monster prize sprites
@@ -26,6 +27,7 @@ export interface CollectionConfig {
 export const COLLECTIONS: CollectionConfig[] = [
   {
     id: 'prizes_01',
+    name: 'Vegetables',
     cardImage: 'assets/images/cards_01.png',
     cardGrid: 5,
     prizeImage: 'assets/images/prizes_01.png',
