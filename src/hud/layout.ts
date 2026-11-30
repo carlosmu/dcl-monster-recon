@@ -79,8 +79,8 @@ export const HUD_LEVEL_PILL_HEIGHT_PX = 34
 export const HUD_LEVEL_FONT_SIZE_PX = 22
 export const HUD_PROGRESS_ICON_SIZE_PX = 56
 export const HUD_BOARDS_PLATE_WIDTH_PX = 200
-// Music / close buttons beside the bar while a board is up.
-export const HUD_BOARD_BUTTONS_GAP_PX = 12
+// Gap between the music toggle and the bar's left edge.
+export const HUD_MUSIC_BUTTON_GAP_PX = 12
 // Distance from the screen's right edge to the corner row and the notification feed; more on mobile.
 export function getScreenRightMarginPx(): number {
   return isMobile() ? 48 : 32

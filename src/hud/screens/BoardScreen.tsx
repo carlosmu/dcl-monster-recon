@@ -2,7 +2,7 @@ import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { DEBUG_BORDER_BLUE, DEBUG_BORDER_GREEN, DEBUG_BORDER_WHITE, DEBUG_CELL_LABELS, DEBUG_LAYOUT_BORDERS } from '../../debugFlags'
 import { BACK_IMAGE, BACK_UVS, getUvsForQuadrant } from '../atlas'
-import { COLS, MATCH_ANIM_DURATION, NO_BEST_TIME, ROWS, bestTimeKey, cells, currentBoardIndex, currentCardGrid, currentCardImage, currentCheckpoint, elapsedTime, errors, flipCell, matchAnimStart, personalBests } from '../../game/gameFlow'
+import { COLS, MATCH_ANIM_DURATION, NO_BEST_TIME, ROWS, bestTimeKey, cells, closeBoard, currentBoardIndex, currentCardGrid, currentCardImage, currentCheckpoint, elapsedTime, errors, flipCell, matchAnimStart, personalBests } from '../../game/gameFlow'
 import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE } from '../../bitmapFont'
 import { Window } from '../Window'
 import { BOARD_STATS_PLATE_COLOR, BOARD_STATS_PLATE_GAP_PX, BOARD_STATS_PLATE_HEIGHT_PX, BOARD_STATS_PLATE_WIDTH_PX, MATCH_ANIM_DISTANCE, MATCH_FADE_IN_END, MATCH_FADE_OUT_START, MATCH_LABEL_HEIGHT_PX, SCREEN_SUBTITLE_FONT_SIZE_PX, SCREEN_TEXT_COLOR, getBoardCellSizePx, getBoardGridWidthPx } from '../layout'
@@ -10,12 +10,12 @@ import { getCollectionForCheckpoint } from '../../game/collections'
 
 export function BoardScreen() {
   return (
-    // The board window, then the stats plate under it (V2 mockup). Music and close live in the HUD
-    // bar above (Header.tsx), so the window has no close button of its own.
+    // The board window (close button in its top-right corner), then the stats plate under it.
+    // The music toggle lives at the left of the HUD bar (Header.tsx).
     <UiEntity uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
     {/* clipContent: backstop only. getBoardCellSizePx() already sizes the cards to the height left on
     screen; if that estimate is ever off, clip instead of letting cards spill past the parchment. */}
-    <Window title={`${getCollectionForCheckpoint(currentCheckpoint).name} - Level ${currentCheckpoint}`} minHeight="60%" clipContent>
+    <Window title={`${getCollectionForCheckpoint(currentCheckpoint).name} - Level ${currentCheckpoint}`} onClose={closeBoard} minHeight="60%" clipContent>
       <UiEntity
         uiTransform={{
           width: getBoardGridWidthPx(COLS, ROWS),

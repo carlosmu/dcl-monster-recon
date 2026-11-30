@@ -10,7 +10,7 @@ import {
   HEADER_LEFT_BOX_PADDING_PX,
   HEADER_LEFT_BOX_WIDTH_PX,
   HUD_BOARDS_PLATE_WIDTH_PX,
-  HUD_BOARD_BUTTONS_GAP_PX,
+  HUD_MUSIC_BUTTON_GAP_PX,
   HUD_COLLECTION_BADGE_WIDTH_PX,
   HUD_COLLECTION_ICON_SIZE_PX,
   HUD_COLLECTION_NAME_FONT_SIZE_PX,
@@ -26,7 +26,6 @@ import {
   ATLAS_02_IMAGE,
   BACK_IMAGE,
   BOARD_PROGRESS_PIP_UVS,
-  CLOSE_BUTTON_UVS,
   COLLECT_BUTTON_UVS,
   MUSIC_OFF_UVS,
   MUSIC_ON_UVS,
@@ -36,16 +35,16 @@ import {
   getUvsForPrizeQuadrant
 } from '../atlas'
 import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE } from '../../bitmapFont'
-import { closeBoard, collectedMonsters, highestUnlockedCheckpoint, previousScreen, screen, timeRemaining, toggleMusic, totalScore } from '../../game/gameFlow'
+import { collectedMonsters, highestUnlockedCheckpoint, previousScreen, screen, timeRemaining, toggleMusic, totalScore } from '../../game/gameFlow'
 import { musicMuted } from '../../game/audio'
 import { ResolvedCollection, getCollectionForCheckpoint } from '../../game/collections'
-import { getPausedBlinkColor, getTimerColor, isBoardReached, isBoardWindowVisible, showingBoardProgress } from '../anim'
+import { getPausedBlinkColor, getTimerColor, isBoardReached, showingBoardProgress } from '../anim'
 import { getHudVisibility } from '../visibility'
 
 // Top HUD bar, centred at the top of the column: wooden plates joined side by side (V2 mockup).
 // Exploring: score | collection badge | collection progress.
-// On a board (or with a board paused behind a window): score | timer | boards 1-2-3, plus the
-// music and close buttons to the right of the bar while the board window is up.
+// On a board (or with a board paused behind a window): score | timer | boards 1-2-3.
+// The music toggle sits to the left of the bar in both modes.
 // PLACEHOLDER ART: every plate stretches the score box (atlas_01 C1-F2) until the final sprites land.
 export function Header() {
   const onBoard = screen === 'board' || previousScreen === 'board'
@@ -61,14 +60,14 @@ export function Header() {
         borderColor: DEBUG_BORDER_RED
       }}
     >
-      {/* The plates; the board buttons hang off its right edge so the plates stay centred. When the
+      {/* The plates; the music toggle hangs off its left edge so the plates stay centred. When the
       bar is hidden (visibility.ts) the row keeps its height, so the column below doesn't jump. */}
       {getHudVisibility().hudBar && (
         <UiEntity uiTransform={{ height: HUD_PLATE_HEIGHT_PX, flexDirection: 'row', alignItems: 'center' }}>
+          <MusicButton />
           <ScorePlate />
           {onBoard ? <TimerPlate /> : <CollectionBadge />}
           {onBoard ? showingBoardProgress() && <BoardsPlate /> : <ProgressPlate />}
-          {isBoardWindowVisible() && <BoardButtons />}
         </UiEntity>
       )}
     </UiEntity>
@@ -162,27 +161,21 @@ function BoardsPlate() {
   )
 }
 
-function BoardButtons() {
+// Music on/off, at the left of the bar, whenever the bar is up: it silences the ambient music as
+// well as the board music (toggleMusic), so it isn't tied to the board any more.
+function MusicButton() {
   return (
     <UiEntity
       uiTransform={{
         positionType: 'absolute',
-        position: { left: '100%', top: (HUD_PLATE_HEIGHT_PX - CLOSE_BUTTON_SIZE_PX) / 2 },
-        margin: { left: HUD_BOARD_BUTTONS_GAP_PX },
-        flexDirection: 'row'
+        position: { right: '100%', top: (HUD_PLATE_HEIGHT_PX - CLOSE_BUTTON_SIZE_PX) / 2 },
+        margin: { right: HUD_MUSIC_BUTTON_GAP_PX },
+        width: CLOSE_BUTTON_SIZE_PX,
+        height: CLOSE_BUTTON_SIZE_PX
       }}
-    >
-      <UiEntity
-        uiTransform={{ width: CLOSE_BUTTON_SIZE_PX, height: CLOSE_BUTTON_SIZE_PX, flexShrink: 0 }}
-        uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: musicMuted ? MUSIC_OFF_UVS : MUSIC_ON_UVS }}
-        onMouseDown={() => toggleMusic()}
-      />
-      <UiEntity
-        uiTransform={{ width: CLOSE_BUTTON_SIZE_PX, height: CLOSE_BUTTON_SIZE_PX, flexShrink: 0, margin: { left: HUD_BOARD_BUTTONS_GAP_PX } }}
-        uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: CLOSE_BUTTON_UVS }}
-        onMouseDown={() => closeBoard()}
-      />
-    </UiEntity>
+      uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: musicMuted ? MUSIC_OFF_UVS : MUSIC_ON_UVS }}
+      onMouseDown={() => toggleMusic()}
+    />
   )
 }
 
