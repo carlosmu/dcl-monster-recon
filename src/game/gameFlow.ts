@@ -244,6 +244,9 @@ export let notificationIdCounter = 0
 // Oldest first (rendered on top), newest last (rendered at the bottom) - see NOTIFICATION_MAX_VISIBLE above.
 export const notificationStack: DisplayedNotification[] = []
 export let matchAnimStart: number | null = null
+// Pairs matched in a row on the current board, with no wrong pair in between (any wrong pair breaks
+// it, scored or not). Drives the MATCH! / DOUBLE! / COMBO! text; doesn't affect points.
+export let matchStreak = 0
 export let countdownStart: number | null = null
 
 export let lastServerTick = 0
@@ -306,6 +309,7 @@ export function flipCell(cell: CellState) {
       b.matchedAt = elapsedTime
       revealedUnmatched = []
       matchAnimStart = elapsedTime
+      matchStreak++
       playMatchSound()
       if (cells.every((c) => c.matched)) {
         won = true
@@ -344,6 +348,7 @@ export function flipCell(cell: CellState) {
       // isn't scored. (The first card's own history doesn't matter: with no partner known yet, any
       // opener is fair.)
       if (b.timesFlipped > 1) errors++
+      matchStreak = 0
       a.mismatchedAt = elapsedTime
       b.mismatchedAt = elapsedTime
       playFailSound()
@@ -778,6 +783,7 @@ export function startBoard(checkpoint: number, boardIndex: number) {
   stopTickingSound()
   resetToastState()
   errors = 0
+  matchStreak = 0
   score = 0
   endScreenShownAt = null
   countdownStart = elapsedTime

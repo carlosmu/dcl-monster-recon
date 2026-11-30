@@ -229,6 +229,19 @@ export const MATCH_ANIM_DISTANCE = 60
 // "MATCH!" is a 40px Label; its box is one line tall.
 export const MATCH_LABEL_HEIGHT_PX = 48
 
+// The text over the board on a match grows with the streak of pairs matched in a row
+// (gameFlow.matchStreak): MATCH! for one, DOUBLE! for two, COMBO! from three on.
+export interface MatchStreakStyle {
+  text: string
+  fontSize: number
+  color: { r: number; g: number; b: number }
+}
+export const MATCH_STREAK_STYLES: MatchStreakStyle[] = [
+  { text: 'MATCH!', fontSize: 40, color: { r: 1, g: 0.9, b: 0.2 } },
+  { text: 'DOUBLE!', fontSize: 50, color: { r: 1, g: 0.6, b: 0.1 } },
+  { text: 'COMBO!', fontSize: 62, color: { r: 1, g: 0.3, b: 0.55 } }
+]
+
 // Per-card feedback on the board (anim.ts getCardFeedback). A matched pair pops (grows and settles
 // back) inside a thick bright-green frame that holds, then shrinks away; a wrong pair gets a red
 // frame (kept while the cards stay face up) and a short sideways shake. Drawn as size, border
@@ -250,6 +263,23 @@ export const CARD_MISMATCH_SHAKE_OSCILLATIONS = 3
 // staying solid white.
 export const TIMER_LOW_TIME_THRESHOLD = 10
 export const TIMER_BLINK_PERIOD = 0.5 // seconds for a full white -> red -> white cycle
+// In those last seconds the number also beats once per second: it jumps to this size the moment it
+// ticks down and shrinks back over the second (anim.ts getTimerScale).
+export const TIMER_BEAT_MAX_SCALE = 1.4
+// Time-left bar under the timer number (Header.tsx TimerBar).
+export const TIMER_BAR_HEIGHT_PX = 8
+export const TIMER_BAR_GAP_PX = 2
+export const TIMER_BAR_TRACK_COLOR = Color4.create(0, 0, 0, 0.6)
+export const TIMER_BAR_FILL_COLOR = Color4.fromHexString('#66ff33')
+export const TIMER_BAR_LOW_COLOR = Color4.fromHexString('#e53935')
+
+// "+N" over a matched pair: rises this far over the match effect (CARD_MATCH_FLASH_DURATION).
+export const MATCH_POINTS_FONT_SIZE_PX = 44
+export const MATCH_POINTS_RISE_PX = 70
+
+// The score plate counts up to a new total instead of jumping: each frame it closes this share of
+// the gap per second (so ~1s for any win), at least 1 point per frame.
+export const SCORE_COUNT_RATE = 4
 
 // "Paused" text (shown instead of the timer while a board is left open behind checkpoint
 // select/codex/leaderboard): fades in and out via alpha, same ping-pong technique as the timer.

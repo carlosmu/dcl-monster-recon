@@ -1,7 +1,7 @@
 import { isMobile } from '@dcl/sdk/platform'
 import { Color4 } from '@dcl/sdk/math'
-import { CellState, TOAST_EXIT_DURATION, TOAST_SHAKE_DURATION, countdownStart, currentBoardIndex, elapsedTime, gameOver, playButtonSpinnerUntil, screen, timeRemaining, toastExitStartedAt, toastPhase, toastPhaseStartedAt, toastShakeStartedAt, won, wonAt } from '../game/gameFlow'
-import { CARD_FEEDBACK_BORDER_PX, CARD_MATCH_BORDER_HOLD, CARD_MATCH_BORDER_PX, CARD_MATCH_COLOR, CARD_MATCH_FLASH_DURATION, CARD_MATCH_POP_DURATION, CARD_MATCH_POP_SCALE, CARD_MISMATCH_COLOR, CARD_MISMATCH_SHAKE_DURATION, CARD_MISMATCH_SHAKE_OSCILLATIONS, CARD_MISMATCH_SHAKE_PX, MONSTER_PULSE_MAX_SCALE, MONSTER_PULSE_PERIOD, PAUSED_BLINK_PERIOD, PLAY_BUTTON_BOTTOM_PERCENT_DESKTOP, PLAY_BUTTON_BOTTOM_PERCENT_MOBILE, PLAY_BUTTON_PULSE_MAX_SCALE, PLAY_GLOW_MAX_OPACITY, PLAY_GLOW_MIN_OPACITY, PLAY_PULSE_PERIOD, TIMER_BLINK_PERIOD, TIMER_LOW_TIME_THRESHOLD, TOAST_ENTER_DURATION, TOAST_OFFSCREEN_BOTTOM_PERCENT, TOAST_SHAKE_MAGNITUDE_PX, TOAST_SHAKE_OSCILLATIONS } from './layout'
+import { CellState, TOAST_EXIT_DURATION, TOAST_SHAKE_DURATION, countdownStart, currentBoardIndex, elapsedTime, gameOver, playButtonSpinnerUntil, screen, timeRemaining, toastExitStartedAt, toastPhase, toastPhaseStartedAt, toastShakeStartedAt, totalScore, won, wonAt } from '../game/gameFlow'
+import { CARD_FEEDBACK_BORDER_PX, CARD_MATCH_BORDER_HOLD, CARD_MATCH_BORDER_PX, CARD_MATCH_COLOR, CARD_MATCH_FLASH_DURATION, CARD_MATCH_POP_DURATION, CARD_MATCH_POP_SCALE, CARD_MISMATCH_COLOR, CARD_MISMATCH_SHAKE_DURATION, CARD_MISMATCH_SHAKE_OSCILLATIONS, CARD_MISMATCH_SHAKE_PX, MONSTER_PULSE_MAX_SCALE, MONSTER_PULSE_PERIOD, PAUSED_BLINK_PERIOD, PLAY_BUTTON_BOTTOM_PERCENT_DESKTOP, PLAY_BUTTON_BOTTOM_PERCENT_MOBILE, PLAY_BUTTON_PULSE_MAX_SCALE, PLAY_GLOW_MAX_OPACITY, PLAY_GLOW_MIN_OPACITY, PLAY_PULSE_PERIOD, SCORE_COUNT_RATE, TIMER_BEAT_MAX_SCALE, TIMER_BLINK_PERIOD, TIMER_LOW_TIME_THRESHOLD, TOAST_ENTER_DURATION, TOAST_OFFSCREEN_BOTTOM_PERCENT, TOAST_SHAKE_MAGNITUDE_PX, TOAST_SHAKE_OSCILLATIONS } from './layout'
 import { SPINNER_BASE_UVS, SPINNER_DEGREES_PER_SECOND, rotateUvsAroundCenter } from './atlas'
 
 // Visible from Play through the checkpoint's 3 boards (including the "Board complete!" toast
@@ -88,6 +88,29 @@ export function getToastShakeOffsetPx(): number {
   if (t >= TOAST_SHAKE_DURATION) return 0
   const decay = 1 - t / TOAST_SHAKE_DURATION
   return Math.sin(t * TOAST_SHAKE_OSCILLATIONS * Math.PI * 2) * TOAST_SHAKE_MAGNITUDE_PX * decay
+}
+
+// Timer size multiplier: 1 normally; in the last TIMER_LOW_TIME_THRESHOLD seconds it jumps to
+// TIMER_BEAT_MAX_SCALE each time the shown second changes, then eases back down within that second.
+export function getTimerScale(): number {
+  if (timeRemaining > TIMER_LOW_TIME_THRESHOLD || timeRemaining <= 0) return 1
+  const intoSecond = 1 - (timeRemaining - Math.floor(timeRemaining)) // 0 right after a tick, -> 1
+  return 1 + (TIMER_BEAT_MAX_SCALE - 1) * Math.pow(1 - intoSecond, 3)
+}
+
+// The score the plate shows: counts up to totalScore while a board is up (a win adds the board's
+// points), and snaps to it otherwise (scene load, server sync, week rollover).
+let shownScore = 0
+let shownScoreAt = 0
+export function getShownScore(): number {
+  const dt = Math.max(0, elapsedTime - shownScoreAt)
+  shownScoreAt = elapsedTime
+  if (screen !== 'board' || totalScore < shownScore) {
+    shownScore = totalScore
+  } else if (shownScore < totalScore) {
+    shownScore = Math.min(totalScore, shownScore + Math.max(1, Math.ceil((totalScore - shownScore) * Math.min(1, dt * SCORE_COUNT_RATE))))
+  }
+  return shownScore
 }
 
 export function getTimerColor(): Color4 {

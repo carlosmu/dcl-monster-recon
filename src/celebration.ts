@@ -60,10 +60,10 @@ export function setupCelebrationCamera() {
 // Plays a celebration emote while the cinematic camera, parented at the player's position, sweeps
 // 180° around them starting at startAngleDeg. Used both for the per-board score screen (hands air/
 // disco, 0deg -> 180deg) and the monster-capture screen (fist pump, 180deg -> 360deg).
-// freezeWalk: the orbit is centered on a one-time position snapshot below, not tracked live - if
-// the player is still moving they'd visibly walk off-center over the shot's duration. Pass true to
-// freeze walking for that shot (board-win); the monster-capture cinematic passes false so the
-// player stays free to move while it plays.
+// The orbit follows the player: updateCelebrationCamera re-centres it on the player every frame, so
+// a player who keeps running after catching the monster stays in the middle of the shot.
+// freezeWalk: pass true to also freeze walking for the shot (board-win); the monster-capture
+// cinematic passes false so the player stays free to move while it plays.
 export function triggerCelebrationCamera(predefinedEmote: string, startAngleDeg: number, freezeWalk: boolean) {
   // Deliberately NOT disableAll: jumping is the client's built-in way to cancel an emote, and it's
   // the player's only escape hatch if anything goes wrong during the shot. Taking it away turns a
@@ -95,7 +95,11 @@ export function updateCelebrationCamera(dt: number) {
   if (!active) return
   elapsed = Math.min(CAM_DURATION, elapsed + dt)
   const angleDeg = orbitStartAngleDeg + (elapsed / CAM_DURATION) * CAM_SWEEP_DEG
-  Transform.getMutable(camParent).rotation = Quaternion.fromAngleAxis(angleDeg, Vector3.Up())
+  const rig = Transform.getMutable(camParent)
+  // Track the player live (not the position at trigger time): the catch shot leaves walking free,
+  // and an orbit around a stale point swung the camera away from a player still running.
+  rig.position = Vector3.clone(Transform.get(engine.PlayerEntity).position)
+  rig.rotation = Quaternion.fromAngleAxis(angleDeg, Vector3.Up())
   if (elapsed >= CAM_DURATION) {
     active = false
     MainCamera.getMutable(engine.CameraEntity).virtualCameraEntity = undefined

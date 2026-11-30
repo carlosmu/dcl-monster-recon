@@ -20,7 +20,13 @@ import {
   HUD_PLATE_HEIGHT_PX,
   HUD_PROGRESS_ICON_SIZE_PX,
   STAT_FONT_SIZE_PX,
-  STAT_ICON_SIZE_PX
+  STAT_ICON_SIZE_PX,
+  TIMER_BAR_FILL_COLOR,
+  TIMER_BAR_GAP_PX,
+  TIMER_BAR_HEIGHT_PX,
+  TIMER_BAR_LOW_COLOR,
+  TIMER_BAR_TRACK_COLOR,
+  TIMER_LOW_TIME_THRESHOLD
 } from '../layout'
 import {
   ATLAS_02_IMAGE,
@@ -35,10 +41,10 @@ import {
   getUvsForPrizeQuadrant
 } from '../atlas'
 import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE } from '../../bitmapFont'
-import { collectedMonsters, highestUnlockedCheckpoint, previousScreen, screen, timeRemaining, toggleMusic, totalScore } from '../../game/gameFlow'
+import { GAME_DURATION, collectedMonsters, highestUnlockedCheckpoint, previousScreen, screen, timeRemaining, toggleMusic, won } from '../../game/gameFlow'
 import { musicMuted } from '../../game/audio'
 import { ResolvedCollection, getCollectionForCheckpoint } from '../../game/collections'
-import { getPausedBlinkColor, getTimerColor, isBoardReached, showingBoardProgress } from '../anim'
+import { getPausedBlinkColor, getShownScore, getTimerColor, getTimerScale, isBoardReached, showingBoardProgress } from '../anim'
 import { getHudVisibility } from '../visibility'
 
 // Top HUD bar, centred at the top of the column: wooden plates joined side by side (V2 mockup).
@@ -98,7 +104,7 @@ function ScorePlate() {
     <Plate width={HEADER_LEFT_BOX_WIDTH_PX}>
       <UiEntity uiTransform={{ width: STAT_ICON_SIZE_PX, height: STAT_ICON_SIZE_PX, flexShrink: 0 }} uiBackground={{ textureMode: 'stretch', texture: { src: BACK_IMAGE }, uvs: SCORE_ICON_UVS }} />
       <UiEntity uiTransform={{ flexGrow: 1, height: '100%', justifyContent: 'flex-end', alignItems: 'center' }}>
-        <BitmapText text={DEBUG_SCORE_OVERRIDE ? '99.999' : `${totalScore}`} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={STAT_FONT_SIZE_PX} color={Color4.White()} />
+        <BitmapText text={DEBUG_SCORE_OVERRIDE ? '99.999' : `${getShownScore()}`} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={STAT_FONT_SIZE_PX} color={Color4.White()} />
       </UiEntity>
     </Plate>
   )
@@ -108,11 +114,16 @@ function TimerPlate() {
   return (
     <Plate width={HEADER_LEFT_BOX_WIDTH_PX}>
       {screen === 'board' ? (
-        <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', flexGrow: 1, height: '100%' }}>
-          <UiEntity uiTransform={{ width: STAT_ICON_SIZE_PX, height: STAT_ICON_SIZE_PX, flexShrink: 0 }} uiBackground={{ textureMode: 'stretch', texture: { src: BACK_IMAGE }, uvs: TIMER_ICON_UVS }} />
-          <UiEntity uiTransform={{ flexGrow: 1, height: '100%', justifyContent: 'center', alignItems: 'center' }}>
-            <BitmapText text={`${Math.ceil(timeRemaining)}s`} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={STAT_FONT_SIZE_PX} color={getTimerColor()} />
+        <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flexGrow: 1, height: '100%' }}>
+          <UiEntity uiTransform={{ width: '100%', height: STAT_ICON_SIZE_PX, flexDirection: 'row', alignItems: 'center' }}>
+            <UiEntity uiTransform={{ width: STAT_ICON_SIZE_PX, height: STAT_ICON_SIZE_PX, flexShrink: 0 }} uiBackground={{ textureMode: 'stretch', texture: { src: BACK_IMAGE }, uvs: TIMER_ICON_UVS }} />
+            <UiEntity uiTransform={{ flexGrow: 1, height: '100%', justifyContent: 'center', alignItems: 'center' }}>
+              <BitmapText text={`${Math.ceil(timeRemaining)}s`} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={STAT_FONT_SIZE_PX * getTimerScale()} color={getTimerColor()} />
+            </UiEntity>
           </UiEntity>
+          {/* Only for the board's own clock: during the monster chase (won) timeRemaining counts the
+          chase instead, which has a different length. */}
+          {!won && <TimerBar />}
         </UiEntity>
       ) : (
         <BitmapText
@@ -126,6 +137,24 @@ function TimerPlate() {
         />
       )}
     </Plate>
+  )
+}
+
+// Time left on the board as a bar under the number: full at the start, empty at "Time's up".
+// Green, red in the last TIMER_LOW_TIME_THRESHOLD seconds. Widths are px off the plate's inner width.
+function TimerBar() {
+  const trackWidth = HEADER_LEFT_BOX_WIDTH_PX - 2 * HEADER_LEFT_BOX_PADDING_PX
+  const fraction = GAME_DURATION > 0 ? Math.max(0, Math.min(1, timeRemaining / GAME_DURATION)) : 0
+  return (
+    <UiEntity
+      uiTransform={{ width: trackWidth, height: TIMER_BAR_HEIGHT_PX, flexShrink: 0, margin: { top: TIMER_BAR_GAP_PX }, borderRadius: TIMER_BAR_HEIGHT_PX / 2 }}
+      uiBackground={{ color: TIMER_BAR_TRACK_COLOR }}
+    >
+      <UiEntity
+        uiTransform={{ width: trackWidth * fraction, height: '100%', borderRadius: TIMER_BAR_HEIGHT_PX / 2 }}
+        uiBackground={{ color: timeRemaining > TIMER_LOW_TIME_THRESHOLD ? TIMER_BAR_FILL_COLOR : TIMER_BAR_LOW_COLOR }}
+      />
+    </UiEntity>
   )
 }
 
