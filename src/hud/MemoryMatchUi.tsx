@@ -12,6 +12,7 @@ import { Header } from './screens/Header'
 import { CollectButton } from './screens/CollectButton'
 import { CornerNav } from './screens/CornerNav'
 import { isBoardWindowVisible } from './anim'
+import { getHudVisibility } from './visibility'
 import { Countdown } from './screens/Countdown'
 import { BoardScreen } from './screens/BoardScreen'
 import { CheckpointSelectScreen } from './screens/CheckpointSelectScreen'
@@ -159,9 +160,9 @@ export const MemoryMatchUi = () => (
     </UiEntity>
 
     {/* Secondary navigation, top-right corner of the screen (outside canvas_main), and the
-    notification feed under it. Both step aside while a board is being played (V2 mockup). */}
-    {!isBoardWindowVisible() && <CornerNav />}
-    {!isBoardWindowVisible() && <NotificationFeed />}
+    notification feed under it. When each one hides: see visibility.ts. */}
+    {getHudVisibility().cornerRow && <CornerNav />}
+    {getHudVisibility().notificationFeed && <NotificationFeed />}
 
     {gameOver && !won && (
       <TimesUpOverlay />

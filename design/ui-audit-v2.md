@@ -253,7 +253,7 @@ Una tarea a la vez, cada una verificable con `tsc` y en el Explorer:
    (`atlas`, `layout`, `anim`, `components`, `MemoryMatchUi`, `setupUi`, `screens/*`) para la presentación.
 4. ✅ **Componente `Window`** (A3) y unificación de la X.
 5. ✅ **Unidades y altura** (A4/A5/A6): todo en px virtuales y medir también el alto disponible.
-6. **Reglas de visibilidad del HUD** (A12).
+6. ✅ **Reglas de visibilidad del HUD** (A12).
 7. **Pase de `Label`s y mobile** (A8/A9/A15) en Unity desktop y Moto G.
 8. Limpieza de constantes muertas (A22).
 

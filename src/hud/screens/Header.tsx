@@ -40,6 +40,7 @@ import { closeBoard, collectedMonsters, highestUnlockedCheckpoint, previousScree
 import { musicMuted } from '../../game/audio'
 import { ResolvedCollection, getCollectionForCheckpoint } from '../../game/collections'
 import { getPausedBlinkColor, getTimerColor, isBoardReached, isBoardWindowVisible, showingBoardProgress } from '../anim'
+import { getHudVisibility } from '../visibility'
 
 // Top HUD bar, centred at the top of the column: wooden plates joined side by side (V2 mockup).
 // Exploring: score | collection badge | collection progress.
@@ -60,13 +61,16 @@ export function Header() {
         borderColor: DEBUG_BORDER_RED
       }}
     >
-      {/* The plates; the board buttons hang off its right edge so the plates stay centred. */}
-      <UiEntity uiTransform={{ height: HUD_PLATE_HEIGHT_PX, flexDirection: 'row', alignItems: 'center' }}>
-        <ScorePlate />
-        {onBoard ? <TimerPlate /> : <CollectionBadge />}
-        {onBoard ? showingBoardProgress() && <BoardsPlate /> : <ProgressPlate />}
-        {isBoardWindowVisible() && <BoardButtons />}
-      </UiEntity>
+      {/* The plates; the board buttons hang off its right edge so the plates stay centred. When the
+      bar is hidden (visibility.ts) the row keeps its height, so the column below doesn't jump. */}
+      {getHudVisibility().hudBar && (
+        <UiEntity uiTransform={{ height: HUD_PLATE_HEIGHT_PX, flexDirection: 'row', alignItems: 'center' }}>
+          <ScorePlate />
+          {onBoard ? <TimerPlate /> : <CollectionBadge />}
+          {onBoard ? showingBoardProgress() && <BoardsPlate /> : <ProgressPlate />}
+          {isBoardWindowVisible() && <BoardButtons />}
+        </UiEntity>
+      )}
     </UiEntity>
   )
 }

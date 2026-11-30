@@ -1,0 +1,36 @@
+import { isBoardSequenceRunning } from '../game/gameFlow'
+import { isCelebrationCameraActive } from '../celebration'
+import { isTutorialCinematicActive } from '../tutorialChase'
+import { isSplashActive } from '../splash'
+import { isBoardWindowVisible } from './anim'
+
+// Which parts of the HUD are on screen right now. Every rule lives here, so a new moment that
+// should hide something is one line in this file rather than a condition spread over the screens.
+//
+// | Moment                                  | HUD bar | Corner row | Feed |
+// | Splash / tutorial cinematic             |   no    |     no     |  no  |
+// | Celebration camera (3s orbit)           |   yes   |     no     |  no  |
+// | Board window up                         |   yes   |     no     |  no  |
+// | Win sequence, chase, "Time's up"        |   yes   |     no     |  yes |
+// | Anything else                           |   yes   |     yes    |  yes |
+//
+// The corner row hides during the win sequence / "Time's up" because its buttons ignore taps then
+// (gameFlow.isBoardSequenceRunning) - a button that does nothing reads as broken.
+export interface HudVisibility {
+  hudBar: boolean
+  cornerRow: boolean
+  notificationFeed: boolean
+}
+
+export function getHudVisibility(): HudVisibility {
+  if (isSplashActive() || isTutorialCinematicActive()) {
+    return { hudBar: false, cornerRow: false, notificationFeed: false }
+  }
+  const celebrating = isCelebrationCameraActive()
+  const onBoard = isBoardWindowVisible()
+  return {
+    hudBar: true,
+    cornerRow: !celebrating && !onBoard && !isBoardSequenceRunning(),
+    notificationFeed: !celebrating && !onBoard
+  }
+}

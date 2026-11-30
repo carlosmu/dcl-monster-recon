@@ -85,6 +85,11 @@ export function triggerCelebrationCamera(predefinedEmote: string, startAngleDeg:
   startEmote(predefinedEmote)
 }
 
+// True while the orbit shot is playing (CAM_DURATION seconds). The HUD steps aside meanwhile.
+export function isCelebrationCameraActive(): boolean {
+  return active
+}
+
 // Advances the camera orbit; call every frame from the main system loop.
 export function updateCelebrationCamera(dt: number) {
   if (!active) return

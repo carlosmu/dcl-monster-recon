@@ -19,6 +19,11 @@ function splashSystem(dt: number) {
 }
 engine.addSystem(splashSystem)
 
+// True until the splash has fully faded out. The HUD stays hidden meanwhile.
+export function isSplashActive(): boolean {
+  return !splashDone
+}
+
 export const Splash = () => {
   if (splashDone) return null
   const alpha = 1 - Math.min(Math.max((splashTime - SPLASH_HOLD_S) / SPLASH_FADE_S, 0), 1)
