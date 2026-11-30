@@ -7,6 +7,7 @@ import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE } from '../../bitmapFont'
 import { Window } from '../Window'
 import { BOARD_STATS_PLATE_COLOR, BOARD_STATS_PLATE_GAP_PX, BOARD_STATS_PLATE_HEIGHT_PX, BOARD_STATS_PLATE_WIDTH_PX, MATCH_ANIM_DISTANCE, MATCH_FADE_IN_END, MATCH_FADE_OUT_START, MATCH_LABEL_HEIGHT_PX, SCREEN_SUBTITLE_FONT_SIZE_PX, SCREEN_TEXT_COLOR, getBoardCellSizePx, getBoardGridWidthPx } from '../layout'
 import { getCollectionForCheckpoint } from '../../game/collections'
+import { getCardFeedback } from '../anim'
 
 export function BoardScreen() {
   return (
@@ -37,15 +38,23 @@ export function BoardScreen() {
                 borderColor: DEBUG_BORDER_GREEN
               }}
             >
-              {cells.slice(rowIndex * COLS, rowIndex * COLS + COLS).map((cell, colIndex) => (
+              {cells.slice(rowIndex * COLS, rowIndex * COLS + COLS).map((cell, colIndex) => {
+                // Red frame + shake on a wrong pair (anim.ts). The match pop is drawn in a layer over
+                // the grid instead (MatchPops below). Border and offset are always written, even when
+                // idle: these keyed entities are reused.
+                const feedback = getCardFeedback(cell)
+                const mismatch = feedback?.kind === 'mismatch' ? feedback : null
+                const cellSize = getBoardCellSizePx(COLS, ROWS)
+                return (
                 <UiEntity
                   key={rowIndex * COLS + colIndex}
                   uiTransform={{
-                    width: getBoardCellSizePx(COLS, ROWS),
-                    height: getBoardCellSizePx(COLS, ROWS),
+                    width: cellSize,
+                    height: cellSize,
                     flexShrink: 0,
-                    borderWidth: DEBUG_LAYOUT_BORDERS ? 2 : 0,
-                    borderColor: DEBUG_BORDER_BLUE
+                    position: { left: mismatch?.offsetX ?? 0 },
+                    borderWidth: mismatch?.borderWidth ?? (DEBUG_LAYOUT_BORDERS ? 2 : 0),
+                    borderColor: mismatch?.borderColor ?? DEBUG_BORDER_BLUE
                   }}
                   uiBackground={
                     cell.revealed
@@ -64,9 +73,12 @@ export function BoardScreen() {
                     />
                   )}
                 </UiEntity>
-              ))}
+                )
+              })}
             </UiEntity>
           ))}
+
+        {renderMatchPops()}
 
         {matchAnimStart !== null &&
           (() => {
@@ -109,6 +121,35 @@ export function BoardScreen() {
     <StatsPlate />
     </UiEntity>
   )
+}
+
+// The match pop: for each card of a just-matched pair, a copy of its face drawn over the grid (after
+// the rows, so over every card), grown around the card's own cell and framed in green. A separate
+// layer rather than resizing the card itself: changing a grid card's size, margins or zIndex moved
+// it within its row on the Unity explorer. Absolute boxes don't take part in the grid's layout.
+function renderMatchPops() {
+  const cellSize = getBoardCellSizePx(COLS, ROWS)
+  return cells.map((cell, index) => {
+    const feedback = getCardFeedback(cell)
+    if (feedback?.kind !== 'match') return null
+    const size = cellSize * feedback.scale
+    const row = Math.floor(index / COLS)
+    const col = index % COLS
+    return (
+      <UiEntity
+        key={`pop-${index}`}
+        uiTransform={{
+          positionType: 'absolute',
+          position: { top: row * cellSize - (size - cellSize) / 2, left: col * cellSize - (size - cellSize) / 2 },
+          width: size,
+          height: size,
+          borderWidth: feedback.borderWidth,
+          borderColor: feedback.borderColor
+        }}
+        uiBackground={{ textureMode: 'stretch', texture: { src: currentCardImage }, uvs: getUvsForQuadrant(cell.frontQuadrant, currentCardGrid) }}
+      />
+    )
+  })
 }
 
 // "Mismatches: N | Best Time: Xs" under the board.

@@ -113,6 +113,10 @@ export interface CellState {
   // reveal is information the player couldn't have had, so picking one as the second card of a pair
   // doesn't count as a mismatch (see flipCell) - picking a card already seen does.
   timesFlipped: number
+  // When this card last joined a pair (both cards get it), for the green match flash on the board.
+  matchedAt: number | null
+  // When this card was the half of a wrong pair, for the red frame and shake; cleared once it hides.
+  mismatchedAt: number | null
 }
 
 // 'hidden' until the Play button (rendered in the body) opens the checkpoint select screen.
@@ -194,6 +198,8 @@ export let revealedUnmatched: CellState[] = []
 export let timeRemaining = GAME_DURATION
 export let gameOver = false
 export let won = false
+// When the current board was won, so the board can stay up for the last pair's match effect.
+export let wonAt: number | null = null
 export let checkpointComplete = false
 export let wonMonsterQuadrant = 0
 export let errors = 0
@@ -256,12 +262,13 @@ export function buildCells(): CellState[] {
   shuffle(pool)
   const values = [...pool.slice(0, pairCount), ...pool.slice(0, pairCount)]
   shuffle(values)
-  return values.map((frontQuadrant) => ({ frontQuadrant, revealed: false, matched: false, flippedAt: null, timesFlipped: 0 }))
+  return values.map((frontQuadrant) => ({ frontQuadrant, revealed: false, matched: false, flippedAt: null, timesFlipped: 0, matchedAt: null, mismatchedAt: null }))
 }
 
 export function hideCell(cell: CellState) {
   cell.revealed = false
   cell.flippedAt = null
+  cell.mismatchedAt = null
 }
 
 export function flipCell(cell: CellState) {
@@ -283,11 +290,14 @@ export function flipCell(cell: CellState) {
     if (a.frontQuadrant === b.frontQuadrant) {
       a.matched = true
       b.matched = true
+      a.matchedAt = elapsedTime
+      b.matchedAt = elapsedTime
       revealedUnmatched = []
       matchAnimStart = elapsedTime
       playMatchSound()
       if (cells.every((c) => c.matched)) {
         won = true
+        wonAt = elapsedTime
         playBoardEndSound()
         const pairCount = (COLS * ROWS) / 2
         const timeBonus = Math.round((timeRemaining / GAME_DURATION) * TIME_BONUS_PER_PAIR * pairCount * SCORE_MULTIPLIER)
@@ -322,6 +332,8 @@ export function flipCell(cell: CellState) {
       // isn't scored. (The first card's own history doesn't matter: with no partner known yet, any
       // opener is fair.)
       if (b.timesFlipped > 1) errors++
+      a.mismatchedAt = elapsedTime
+      b.mismatchedAt = elapsedTime
       playFailSound()
     }
   }

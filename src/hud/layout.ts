@@ -227,6 +227,23 @@ export const MATCH_ANIM_DISTANCE = 60
 // "MATCH!" is a 40px Label; its box is one line tall.
 export const MATCH_LABEL_HEIGHT_PX = 48
 
+// Per-card feedback on the board (anim.ts getCardFeedback). A matched pair pops (grows and settles
+// back) inside a thick bright-green frame that holds, then shrinks away; a wrong pair gets a red
+// frame (kept while the cards stay face up) and a short sideways shake. Drawn as size, border
+// width/colour and a relative offset, which all work on mobile (unlike tinting a texture with
+// uiBackground.color).
+export const CARD_FEEDBACK_BORDER_PX = 6
+export const CARD_MATCH_BORDER_PX = 12
+export const CARD_MATCH_FLASH_DURATION = 0.9 // seconds, whole match effect
+export const CARD_MATCH_BORDER_HOLD = 0.35 // seconds the green frame stays at full width
+export const CARD_MATCH_POP_DURATION = 0.45 // seconds to grow and settle back
+export const CARD_MATCH_POP_SCALE = 1.22 // peak size, as a multiple of the card
+export const CARD_MATCH_COLOR = Color4.fromHexString('#66ff33')
+export const CARD_MISMATCH_COLOR = Color4.fromHexString('#e53935')
+export const CARD_MISMATCH_SHAKE_DURATION = 0.35 // seconds
+export const CARD_MISMATCH_SHAKE_PX = 8
+export const CARD_MISMATCH_SHAKE_OSCILLATIONS = 3
+
 // Timer text: below this many seconds remaining, it blinks white <-> red (ping-pong) instead of
 // staying solid white.
 export const TIMER_LOW_TIME_THRESHOLD = 10
