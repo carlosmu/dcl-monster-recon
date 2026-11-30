@@ -238,6 +238,18 @@ export const MATCH_POPUP_RADIUS_PX = 8
 export const MATCH_POPUP_BORDER_PX = 1
 export const MATCH_POPUP_BACKGROUND = Color4.fromHexString('#1C1714D1') // claim-bite: #1C1714 at 82%
 export const MATCH_POPUP_BORDER_COLOR = Color4.fromHexString('#C99535')
+// Level complete panel (screens/LevelCompletePanel.tsx), same claim-bite look as the match popup.
+// It waits for the board's last match flash, then reveals one score line every STEP seconds, each
+// counting up over COUNT seconds.
+export const LEVEL_COMPLETE_WIDTH_PX = 560
+export const LEVEL_COMPLETE_PADDING_PX = 32
+export const LEVEL_COMPLETE_TITLE_FONT_SIZE_PX = 52
+export const LEVEL_COMPLETE_ROW_FONT_SIZE_PX = 34
+export const LEVEL_COMPLETE_TOTAL_FONT_SIZE_PX = 48
+export const LEVEL_COMPLETE_BADGE_FONT_SIZE_PX = 28
+export const LEVEL_COMPLETE_ROW_GAP_PX = 10
+export const LEVEL_COMPLETE_STEP = 0.35
+export const LEVEL_COMPLETE_COUNT = 0.4
 
 // Per-card feedback on the board (anim.ts getCardFeedback). A matched pair pops (grows and settles
 // back) inside a thick bright-green frame that holds, then shrinks away; a wrong pair gets a red

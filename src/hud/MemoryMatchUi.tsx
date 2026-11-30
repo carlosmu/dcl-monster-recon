@@ -24,6 +24,7 @@ import { NotificationFeed } from './screens/NotificationFeed'
 import { TimesUpOverlay } from './screens/TimesUpOverlay'
 import { RewardSpotlight } from './screens/RewardSpotlight'
 import { WinToast } from './screens/WinToast'
+import { LevelCompletePanel } from './screens/LevelCompletePanel'
 import { isTutorialCinematicActive } from '../tutorialChase'
 import { TutorialLetterbox } from './screens/TutorialLetterbox'
 import { SpiderRain } from '../spider'
@@ -177,7 +178,9 @@ export const MemoryMatchUi = () => (
       <RewardSpotlight />
     )}
 
-    {toastPhase !== null && (
+    {toastPhase === 'boardComplete' && <LevelCompletePanel />}
+
+    {toastPhase !== null && toastPhase !== 'boardComplete' && (
       <WinToast />
     )}
 

@@ -72,7 +72,7 @@ export const ERROR_PENALTY = 1
 // Seconds the "Time's up" screen stays up before the board closes on its own.
 export const END_SCREEN_DURATION = 3
 // Seconds each win-sequence toast stays up before auto-advancing (see showToast()/hideToast()).
-export const BOARD_COMPLETE_STAY_DURATION = 4
+export const BOARD_COMPLETE_STAY_DURATION = 5
 export const MONSTER_COLLECTED_STAY_DURATION = 6
 
 // "MATCH!" popup: seconds it takes to float up and fade out, and how far (in px) it travels.
@@ -261,6 +261,10 @@ export function bestTimeKey(checkpoint: number, boardIndex: number): string {
 }
 
 export let lastBoardTime = 0
+// The won board's score breakdown, shown line by line on the level complete panel.
+export let lastPairPoints = 0
+export let lastTimeBonus = 0
+export let lastErrorPenalty = 0
 export let isNewBestTime = false
 export const SERVER_OFFLINE_THRESHOLD = 3 // seconds without a tick before we consider the server offline
 
@@ -316,8 +320,10 @@ export function flipCell(cell: CellState) {
         wonAt = elapsedTime
         playBoardEndSound()
         const pairCount = (COLS * ROWS) / 2
-        const timeBonus = Math.round((timeRemaining / GAME_DURATION) * TIME_BONUS_PER_PAIR * pairCount * SCORE_MULTIPLIER)
-        score = Math.max(0, Math.round(pairCount * BASE_POINTS_PER_PAIR * SCORE_MULTIPLIER + timeBonus - errors * ERROR_PENALTY * SCORE_MULTIPLIER))
+        lastPairPoints = Math.round(pairCount * BASE_POINTS_PER_PAIR * SCORE_MULTIPLIER)
+        lastTimeBonus = Math.round((timeRemaining / GAME_DURATION) * TIME_BONUS_PER_PAIR * pairCount * SCORE_MULTIPLIER)
+        lastErrorPenalty = Math.round(errors * ERROR_PENALTY * SCORE_MULTIPLIER)
+        score = Math.max(0, lastPairPoints + lastTimeBonus - lastErrorPenalty)
         totalScore += score
         reportScore(score)
         lastBoardTime = GAME_DURATION - timeRemaining

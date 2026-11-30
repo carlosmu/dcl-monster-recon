@@ -2,7 +2,7 @@ import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { getToastBottomPercent, getToastShakeOffsetPx } from '../anim'
 import { TOAST_LIFT_PX } from '../layout'
-import { currentCheckpoint, isNewBestTime, lastBoardTime, score, toastPhase, wonMonsterQuadrant } from '../../game/gameFlow'
+import { currentCheckpoint, toastPhase, wonMonsterQuadrant } from '../../game/gameFlow'
 import { GameText } from '../GameText'
 import { renderMonsterIcon } from '../components'
 import { PRIZE_CHASE_MAX_ATTEMPTS, getPrizeChaseChancesRemaining } from '../../prizeChase'
@@ -27,7 +27,7 @@ export function WinToast() {
     >
       <UiEntity
         uiTransform={{
-          flexDirection: toastPhase === 'boardComplete' ? 'column' : 'row',
+          flexDirection: 'row',
           alignItems: 'center',
           padding: { top: 16, bottom: 16, left: 20, right: 20 },
           borderRadius: 15,
@@ -38,19 +38,6 @@ export function WinToast() {
         // Placeholder background until the toast gets its own frame art - solid black at 85% opacity.
         uiBackground={{ color: Color4.create(0, 0, 0, 0.85) }}
       >
-        {toastPhase === 'boardComplete' && (
-          <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center' }}>
-            <GameText text="Board complete!" fontSize={36} />
-            <GameText text={`+${score} pts`} fontSize={24} uiTransform={{ margin: { top: 8 } }} />
-            {isNewBestTime && (
-              <GameText
-                text={`New Best Time! ${lastBoardTime.toFixed(1)}s`}
-                fontSize={20}
-                uiTransform={{ margin: { top: 8 } }}
-              />
-            )}
-          </UiEntity>
-        )}
         {toastPhase === 'findMonster' && renderMonsterIcon(wonMonsterQuadrant, 64)}
         {toastPhase === 'findMonster' && (
           <UiEntity uiTransform={{ flexDirection: 'column', margin: { left: 16 } }}>

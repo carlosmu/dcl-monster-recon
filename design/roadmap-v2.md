@@ -49,7 +49,7 @@ Debemos reutilizar los sistemas existentes siempre que sea posible y mantener un
 - [x] Mejorar la visualización del temporizador.
 - [x] Mejorar los indicadores de puntuación y progreso.
 - [x] Mejorar el feedback de aciertos y errores.
-- [ ] Revisar la pantalla de nivel completado.
+- [x] Revisar la pantalla de nivel completado.
 - [ ] Revisar la experiencia de captura posterior al tablero.
 
 ### Monster Codex
