@@ -208,11 +208,20 @@ obligaría a desenrollar todo), pero **partir `ui.tsx` en módulos** fuera de `s
 **D2 — Navegación para 5 accesos** (Collect, Codex, Battle, Rankings, Challenges). Opciones:
 barra inferior centrada, rail lateral derecho, o un header en dos filas. Es diseño, así que lo
 decides tú (puedo hacer mockups).
+→ **Decidido (2026-11-29):** la acción principal no va en la esquina. Es un botón grande en el
+centro y abajo ("Catch the <monstruo>" / "Level N", con la silueta del monstruo), porque "Play" no
+decía qué hacía. La navegación secundaria va en una fila de 4 botones arriba a la derecha:
+Codex, Battle, Rankings y Challenges. Battle y Challenges van con candado hasta que existan.
+El score y el timer van centrados arriba de la columna, y el feed de notificaciones va en el
+borde derecho, debajo de la fila.
 
 **D3 — Audio y monstruo de Halloween** (A21): ¿se quedan o se vuelve al audio normal?
 
 **D4 — Columna central al 40 % del ancho.** ¿Se mantiene este layout de "columna segura" para
 todas las pantallas de V2, o la pantalla de combate (dos equipos enfrentados) puede ser más ancha?
+→ **Decidido (2026-11-29):** la columna pasa al 45 % del ancho virtual, con un mínimo de 760 px
+(864 px en desktop y 760 px en mobile), como en `claim-bite`. El footer de debug ahora flota y
+ya no le quita alto a la columna.
 
 ---
 

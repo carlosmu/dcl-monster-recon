@@ -36,29 +36,38 @@ export const FRAME_PADDING_MOBILE_PX = 42
 export function getFramePaddingPx(): number {
   return isMobile() ? FRAME_PADDING_MOBILE_PX : FRAME_PADDING_PX
 }
-// Width of canvas_main (the safe-area column) as a fraction of screen width - same on mobile as
-// desktop (see getCanvasMainWidthPx() below).
-export const CANVAS_MAIN_WIDTH_FRACTION = 0.4
-export const CANVAS_MAIN_WIDTH_FRACTION_MOBILE = 0.4
-// TEST: canvas_main's own width, as raw px (virtualWidth * fraction) instead of '%' of the real
-// screen. This is the anchor fix for the header/L/R/body overflow bug on mobile: '%' NEVER goes
-// through the virtualWidth/virtualHeight scale factor (only raw numbers do - confirmed by reading
-// @dcl/react-ecs's uiTransform/utils.js), so a '%' chain all the way to the true screen (the old
-// canvas_main) disagreed with the raw-px score/timer boxes inside it whenever height (not width)
-// was the constraining axis for the scale factor (e.g. a landscape phone wider than 16:9). Anchoring
-// canvas_main itself in raw px makes every '%' below it resolve against an already-correctly-scaled
-// parent, so header/L/R/body stay consistent with the raw-px leaves without needing their own
-// conversion. canvas_main's height stays '100%' on purpose - see comment at its uiTransform below.
-export function getCanvasMainWidthPx(): number {
-  return (isMobile() ? CANVAS_MAIN_WIDTH_FRACTION_MOBILE : CANVAS_MAIN_WIDTH_FRACTION) * 1920
+// The virtual canvas every raw px value is laid out against. We pass 1920x1080 to setUiRenderer,
+// but on mobile the SDK (7.26+) replaces any 16:9 size with 1600x720 - see @dcl/react-ecs
+// system.js resolveVirtualSize().
+export function getVirtualWidthPx(): number {
+  return isMobile() ? 1600 : 1920
 }
-// TEST: canvas_main's top/bottom padding, body's top/bottom padding, and the footer's min height -
-// same visual sizes as their old 'vh' values (1vh/2vh/7.5-15vh at a 1080 reference), as raw px
-// relying on virtualWidth/virtualHeight, same approach as everything else converted so far.
+// canvas_main (the central column every window opens in) is 45% of the virtual width, like
+// claim-bite's, but never narrower than CANVAS_MAIN_MIN_WIDTH_PX: on mobile 45% of 1600 would be
+// 720, which squeezes the windows' rows. Desktop: 864. Mobile: 760 (it was 768 before V2).
+// Raw px rather than '%' on purpose: '%' resolves against the real screen and skips the virtual
+// scale factor, so it drifts from every raw-px size inside the column.
+const CANVAS_MAIN_WIDTH_FRACTION = 0.45
+const CANVAS_MAIN_MIN_WIDTH_PX = 760
+export function getCanvasMainWidthPx(): number {
+  return Math.max(CANVAS_MAIN_WIDTH_FRACTION * getVirtualWidthPx(), CANVAS_MAIN_MIN_WIDTH_PX)
+}
+// canvas_main's top/bottom padding and body's top/bottom padding, raw px on the virtual canvas.
 export const CANVAS_MAIN_PADDING_PX = 11
 export const BODY_PADDING_PX = 22
-export const FOOTER_MIN_HEIGHT_MOBILE_PX = 30
-export const FOOTER_MIN_HEIGHT_DESKTOP_PX = 100
+
+// Corner navigation (CornerNav.tsx): a row of square buttons in the screen's top-right corner,
+// geometry taken from claim-bite, scaled 1.5x (claim-bite: 64px buttons, 8px gaps). Vertically
+// centred on the score pill.
+export const CORNER_BUTTON_SIZE_PX = 96
+export const CORNER_BUTTON_GAP_PX = 12
+// Icon inside a corner button, and the small lock drawn over a button whose screen isn't built yet.
+export const CORNER_BUTTON_ICON_SIZE_PX = 72
+export const CORNER_BUTTON_LOCK_SIZE_PX = 42
+// Distance from the screen's right edge to the corner row and the notification feed; more on mobile.
+export function getScreenRightMarginPx(): number {
+  return isMobile() ? 48 : 32
+}
 
 // PROVISIONAL: board-progress pips (1/2/3), shown just below the header while playing through a
 // checkpoint's 3 boards. Real screen units ('vh'/'%'), not raw px - this is a standalone strip,
@@ -168,10 +177,6 @@ export const HEADER_RIGHT_COLUMN_WIDTH_VW = (1 - HEADER_LEFT_COLUMN_FRACTION) * 
 export const HEADER_RIGHT_ICON_WIDTH_PERCENT = 25
 export const HEADER_RIGHT_ICON_SIZE = `${HEADER_RIGHT_ICON_WIDTH_PERCENT}%`
 export const HEADER_RIGHT_ICON_HEIGHT_VW = `${(HEADER_RIGHT_ICON_WIDTH_PERCENT / 100) * HEADER_RIGHT_COLUMN_WIDTH_VW}vw`
-// TEST: same visual size as above (25% of a 20vw column ~ 96px at a 1920 reference), but as a
-// raw px value relying on setUiRenderer's virtualWidth/virtualHeight to scale it, instead of the
-// manual vw math above. If this reads correctly (including on mobile), migrate the rest to it.
-export const HEADER_RIGHT_ICON_SIZE_PX = 90
 // Left-hand header boxes (score, timer): 40%-of-column width; height is derived from that same
 // 'vw' width (not '%' or 'auto' - no aspect-ratio prop exists) to keep the 2:1 art undeformed.
 export const HEADER_LEFT_ICON_WIDTH_PERCENT = 50
@@ -199,20 +204,25 @@ export const STAT_ICON_SIZE_PX = 60
 // midpoint of the old separate score (30px) and timer (45px) sizes.
 export const STAT_FONT_SIZE_PX = 37.5
 export const HEADER_LEFT_BOX_PADDING_PX = 22
-// Play button lives in the body ("main") container while screen === 'hidden'. Raw px at the
-// 1920x1080 virtual reference, scaled by virtualWidth/virtualHeight like everything else here.
-export const PLAY_BUTTON_WIDTH_PX = 192
-export const PLAY_BUTTON_HEIGHT_PX = 96
-// Bigger hit target on mobile, where fingers are less precise than a mouse cursor.
-export const PLAY_BUTTON_MOBILE_SCALE = 1.5
 
-export function getPlayButtonWidthPx(): number {
-  return isMobile() ? PLAY_BUTTON_WIDTH_PX * PLAY_BUTTON_MOBILE_SCALE : PLAY_BUTTON_WIDTH_PX
-}
+// Corner row top: centred on the score pill (canvas_main's top padding + the pill's height).
+export const CORNER_BUTTON_TOP_PX = CANVAS_MAIN_PADDING_PX + (HEADER_LEFT_BOX_HEIGHT_PX - CORNER_BUTTON_SIZE_PX) / 2
+// The notification feed starts under the corner row, one gap below it.
+export const NOTIFICATION_FEED_TOP_PX = CORNER_BUTTON_TOP_PX + CORNER_BUTTON_SIZE_PX + CORNER_BUTTON_GAP_PX
 
-// Glow behind the Play button: a dedicated glow sprite (PLAY_GLOW_UVS, atlas_01.png A7-D8), the
-// same 4x2 atlas span as the button's own art (PLAY_BUTTON_UVS, C3-F4) - so the button's own real
-// size is a valid reference for scaling this up. 1.5x so it visibly sticks out around the button.
+// Catch button (CatchButton.tsx): the game's main call to action, centred at the bottom of the body
+// while no window is open. Its art is the green claim plank (atlas_02 F7-H7), 3:1. Holds the next
+// monster's silhouette and "Catch the <name>" / "Level N", so it is wider than the old Play button.
+export const CATCH_BUTTON_WIDTH_PX = 480
+export const CATCH_BUTTON_HEIGHT_PX = 160
+export const CATCH_BUTTON_SILHOUETTE_WIDTH_PX = 88
+export const CATCH_BUTTON_TITLE_FONT_SIZE_PX = 28
+export const CATCH_BUTTON_SUBTITLE_FONT_SIZE_PX = 22
+// Room left for the text: button width minus its side padding, the silhouette and the gap after it.
+export const CATCH_BUTTON_TEXT_MAX_WIDTH_PX = CATCH_BUTTON_WIDTH_PX - 2 * 40 - CATCH_BUTTON_SILHOUETTE_WIDTH_PX - 16
+
+// Glow behind the Catch button: a dedicated glow sprite (PLAY_GLOW_UVS, atlas_01.png A7-D8),
+// stretched to the button's size and scaled up so it visibly sticks out around it.
 // color stays white (no tint), only alpha pulses - same triangle-wave technique as other pulses.
 export const PLAY_GLOW_SCALE = 1.4
 export const PLAY_GLOW_MIN_OPACITY = 0.1
@@ -232,10 +242,6 @@ export const PLAY_SPINNER_SCALE = 2
 export const PLAY_PULSE_PERIOD = 4 // 2s growing + 2s shrinking
 export const PLAY_BUTTON_PULSE_MAX_SCALE = 1.2
 
-export function getPlayButtonHeightPx(): number {
-  return isMobile() ? PLAY_BUTTON_HEIGHT_PX * PLAY_BUTTON_MOBILE_SCALE : PLAY_BUTTON_HEIGHT_PX
-}
-
 export const PLAY_BUTTON_BOTTOM_PERCENT_MOBILE = 8
 export const PLAY_BUTTON_BOTTOM_PERCENT_DESKTOP = 8
 
@@ -243,11 +249,10 @@ export function getPlayButtonBottomPercent(): `${number}%` {
   return `${isMobile() ? PLAY_BUTTON_BOTTOM_PERCENT_MOBILE : PLAY_BUTTON_BOTTOM_PERCENT_DESKTOP}%`
 }
 
-// Centers the button horizontally within the body (which has no left/right padding of its own,
-// so its content width is exactly canvas_main's width) - computed in raw px, matching the button's
-// own raw-px size, rather than a '%' left inset that would drift once the size became mobile-aware.
-export function getPlayButtonLeftPx(): number {
-  return (getCanvasMainWidthPx() - getPlayButtonWidthPx()) / 2
+// Centers the Catch button horizontally within the body (which has no left/right padding of its
+// own, so its content width is exactly canvas_main's width) - raw px, like the button's own size.
+export function getCatchButtonLeftPx(): number {
+  return (getCanvasMainWidthPx() - CATCH_BUTTON_WIDTH_PX) / 2
 }
 
 // Win-sequence toast (Board complete / Find the monster / Monster collected): slides up from
@@ -279,20 +284,19 @@ export const COUNTDOWN_STEP_DURATION = 1
 export const COUNTDOWN_BASE_FONT_SIZE = 60
 export const COUNTDOWN_SCALE_MAX = 1.5
 export const COUNTDOWN_CIRCLE_SIZE = 160
-// Notification slide-in: starts 10vh below its resting position and slides up over this long.
+// Notification slide-in: starts this far below its resting position and slides up over this long.
+// Raw px (was 10vh / 1.5vh, i.e. 108 / 16 px on desktop).
 export const NOTIFICATION_SLIDE_DURATION = 0.5
-export const NOTIFICATION_SLIDE_DISTANCE_VH = 10
+export const NOTIFICATION_SLIDE_DISTANCE_PX = 108
 // Vertical gap between stacked notifications (all but the topmost/oldest one).
-export const NOTIFICATION_STACK_GAP_VH = 1.5
+export const NOTIFICATION_STACK_GAP_PX = 16
 // Profile pic is double the size used in the leaderboard (see LEADERBOARD_AVATAR_SIZE_PX).
 export const NOTIFICATION_AVATAR_SIZE_PX = LEADERBOARD_AVATAR_SIZE_PX * 2
 export const NOTIFICATION_NAME_FONT_SIZE_PX = 22
 export const NOTIFICATION_ACTION_FONT_SIZE_PX = 18
 export const NOTIFICATION_AVATAR_MARGIN_RIGHT_PX = 10
-// canvas-sidebar's own width: raw px at the 1920x1080 virtual reference (scaled by
-// virtualWidth/virtualHeight, same approach as getCanvasMainWidthPx()) instead of '%', which
-// resolves against the true screen and drifts out of sync with every other raw-px measurement here.
-export const NOTIFICATION_SIDEBAR_WIDTH_PX = 1920 * 0.2
+// The feed's width: claim-bite's right-edge card column (five 64px corner buttons + four gaps).
+export const NOTIFICATION_SIDEBAR_WIDTH_PX = 352
 // The box's own left/right padding (12+20px) and the avatar column (its size + right margin) eat
 // into the sidebar's width before text wrapping should kick in.
 export const NOTIFICATION_TEXT_MAX_WIDTH_PX = NOTIFICATION_SIDEBAR_WIDTH_PX - 32 - (NOTIFICATION_AVATAR_SIZE_PX + NOTIFICATION_AVATAR_MARGIN_RIGHT_PX)

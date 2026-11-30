@@ -1,6 +1,6 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
-import { NOTIFICATION_ACTION_FONT_SIZE_PX, NOTIFICATION_AVATAR_MARGIN_RIGHT_PX, NOTIFICATION_AVATAR_SIZE_PX, NOTIFICATION_NAME_FONT_SIZE_PX, NOTIFICATION_SIDEBAR_WIDTH_PX, NOTIFICATION_SLIDE_DISTANCE_VH, NOTIFICATION_SLIDE_DURATION, NOTIFICATION_STACK_GAP_VH, NOTIFICATION_TEXT_MAX_WIDTH_PX } from '../layout'
+import { NOTIFICATION_ACTION_FONT_SIZE_PX, NOTIFICATION_AVATAR_MARGIN_RIGHT_PX, NOTIFICATION_AVATAR_SIZE_PX, NOTIFICATION_FEED_TOP_PX, NOTIFICATION_NAME_FONT_SIZE_PX, NOTIFICATION_SIDEBAR_WIDTH_PX, NOTIFICATION_SLIDE_DISTANCE_PX, NOTIFICATION_SLIDE_DURATION, NOTIFICATION_STACK_GAP_PX, NOTIFICATION_TEXT_MAX_WIDTH_PX, getScreenRightMarginPx } from '../layout'
 import { elapsedTime, notificationStack } from '../../game/gameFlow'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { FALLBACK_PROFILE_PIC_IMAGE } from '../atlas'
@@ -12,7 +12,8 @@ export function NotificationFeed() {
     <UiEntity
       uiTransform={{
         positionType: 'absolute',
-        position: { top: '20vh', right: '2vh' },
+        // Right edge, under the corner row (CornerNav), aligned with its right margin.
+        position: { top: NOTIFICATION_FEED_TOP_PX, right: getScreenRightMarginPx() },
         width: NOTIFICATION_SIDEBAR_WIDTH_PX,
         minHeight: 100,
         flexDirection: 'column',
@@ -22,9 +23,9 @@ export function NotificationFeed() {
       {notificationStack.map((item, index) => {
         // Own entrance slide-in, independent of the others - an item that's been sitting in the
         // stack for a while (slideProgress already at 1) doesn't re-animate when a new one is
-        // pushed below it, it just gets an extra top gap from NOTIFICATION_STACK_GAP_VH.
+        // pushed below it, it just gets an extra top gap from NOTIFICATION_STACK_GAP_PX.
         const slideProgress = Math.min(1, (elapsedTime - item.enteredAt) / NOTIFICATION_SLIDE_DURATION)
-        const marginTopVh = (1 - slideProgress) * NOTIFICATION_SLIDE_DISTANCE_VH + (index > 0 ? NOTIFICATION_STACK_GAP_VH : 0)
+        const marginTopPx = (1 - slideProgress) * NOTIFICATION_SLIDE_DISTANCE_PX + (index > 0 ? NOTIFICATION_STACK_GAP_PX : 0)
         const event = item.event
         return (
           <UiEntity
@@ -33,7 +34,7 @@ export function NotificationFeed() {
               width: '100%',
               flexDirection: 'row',
               alignItems: 'center',
-              margin: { top: `${marginTopVh}vh` },
+              margin: { top: marginTopPx },
               padding: { top: 10, bottom: 10, left: 12, right: 20 },
               borderRadius: 16
             }}

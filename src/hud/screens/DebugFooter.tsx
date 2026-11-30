@@ -2,16 +2,18 @@ import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
 import { isMobile } from '@dcl/sdk/platform'
 import { Color4 } from '@dcl/sdk/math'
 import { UiCanvasInformation, engine } from '@dcl/sdk/ecs'
-import { FOOTER_MIN_HEIGHT_DESKTOP_PX, FOOTER_MIN_HEIGHT_MOBILE_PX } from '../layout'
 import { DEBUG_BORDER_RED, DEBUG_CANVAS_INFO, DEBUG_LAYOUT_BORDERS, isPreviewRealm } from '../../debugFlags'
 import { SERVER_OFFLINE_THRESHOLD, elapsedTime, lastServerTick, lastServerTickAt } from '../../game/gameFlow'
 
 export function DebugFooter() {
   return (
+    // Floats over the bottom of the column instead of reserving a row of its own: it only carries
+    // preview-only debug readouts, and the row used to cost the board 100px of height on desktop.
     <UiEntity
       uiTransform={{
+        positionType: 'absolute',
+        position: { bottom: 0, left: 0 },
         width: '100%',
-        minHeight: isMobile() ? FOOTER_MIN_HEIGHT_MOBILE_PX : FOOTER_MIN_HEIGHT_DESKTOP_PX,
         flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',

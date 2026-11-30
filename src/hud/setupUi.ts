@@ -7,9 +7,8 @@ import { MemoryMatchUi } from './MemoryMatchUi'
 export function setupUi() {
   setupGame()
 
-  // TEST: virtualWidth/virtualHeight lets the renderer scale raw-px sizes to fit any real screen,
-  // per the build-ui skill. Trying it out on the R header icons first (see HEADER_RIGHT_ICON_SIZE_PX)
-  // before migrating the rest of the manual vw/vh sizing done elsewhere in this file.
+  // virtualWidth/virtualHeight lets the renderer scale raw-px sizes to fit any real screen, per the
+  // build-ui skill. On mobile the SDK replaces this 16:9 size with 1600x720 (see layout.ts).
   // screenInset: 'none' keeps the UI on the whole screen. The SDK now defaults it to 'device',
   // which wraps the UI in a container inset by UiCanvasInformation.screenInsetArea (notch, status
   // bar, home indicator) - so once the explorer started reporting real insets on mobile, the UI
