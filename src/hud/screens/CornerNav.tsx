@@ -12,7 +12,7 @@ import {
   getScreenRightMarginPx
 } from '../layout'
 import { showInventory, showLeaderboard } from '../../game/gameFlow'
-import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE } from '../../bitmapFont'
+import { GameText } from '../GameText'
 
 interface CornerButtonProps {
   // Counts from the right edge: 0 is the rightmost button.
@@ -57,10 +57,8 @@ function CornerButton(props: CornerButtonProps) {
           />
         )}
       </UiEntity>
-      <BitmapText
+      <GameText
         text={props.label}
-        font={GERM_ONE_FONT}
-        image={GERM_ONE_IMAGE}
         fontSize={CORNER_BUTTON_LABEL_FONT_SIZE_PX}
         uiTransform={{ margin: { top: CORNER_BUTTON_LABEL_GAP_PX } }}
       />

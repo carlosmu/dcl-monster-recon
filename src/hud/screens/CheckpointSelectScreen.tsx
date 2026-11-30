@@ -25,7 +25,7 @@ import {
   startCheckpoint,
   stepSelectorCollection
 } from '../../game/gameFlow'
-import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE, GERM_ONE_IMAGE_BROWN } from '../../bitmapFont'
+import { GameText, TEXT_BROWN } from '../GameText'
 import { RESOLVED_COLLECTIONS, ResolvedCollection } from '../../game/collections'
 import { Window } from '../Window'
 
@@ -51,7 +51,7 @@ export function CheckpointSelectScreen() {
     <Window title={collection.name} onClose={closeCheckpointSelect} minHeight="80%">
       <UiEntity uiTransform={{ width: '90%', height: SELECTOR_PROGRESS_HEIGHT_PX, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <CollectionArrow direction={-1} />
-        <BitmapText text={`${caught}/${total} caught`} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
+        <GameText text={`${caught}/${total} caught`} color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
         <CollectionArrow direction={1} />
       </UiEntity>
       <UiEntity
@@ -153,11 +153,11 @@ function renderLevelCell(collection: ResolvedCollection, checkpoint: number) {
           uiTransform={{ positionType: 'absolute', position: { bottom: 2, right: 2 }, padding: { left: 6, right: 6 }, borderRadius: 6 }}
           uiBackground={{ color: SELECTOR_BADGE_COLOR }}
         >
-          <BitmapText text={String(checkpoint).padStart(2, '0')} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={SELECTOR_BADGE_FONT_SIZE_PX} />
+          <GameText text={String(checkpoint).padStart(2, '0')} fontSize={SELECTOR_BADGE_FONT_SIZE_PX} />
         </UiEntity>
       )}
       {state === 'available' && (
-        <BitmapText text={String(checkpoint).padStart(2, '0')} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE_BROWN} fontSize={35} />
+        <GameText text={String(checkpoint).padStart(2, '0')} color={TEXT_BROWN} fontSize={35} />
       )}
       {state === 'locked' && (
         <UiEntity

@@ -2,7 +2,7 @@ import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { ATLAS_02_IMAGE, BOARD_FRAME_IMAGE, CLOSE_BUTTON_UVS, FRAME_SLICE } from './atlas'
 import { CLOSE_BUTTON_SIZE_PX, SCREEN_TITLE_FONT_SIZE_PX, WINDOW_CLOSE_INSET_PX, WINDOW_TITLE_MARGIN_BOTTOM_PX, getFramePaddingPx } from './layout'
 import { DEBUG_BORDER_RED, DEBUG_BORDER_WHITE, DEBUG_LAYOUT_BORDERS } from '../debugFlags'
-import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE_BROWN } from '../bitmapFont'
+import { GameText, TEXT_BROWN } from './GameText'
 
 export interface WindowProps {
   title: string
@@ -39,10 +39,9 @@ export function Window(props: WindowProps) {
         textureSlices: { top: FRAME_SLICE, bottom: FRAME_SLICE, left: FRAME_SLICE, right: FRAME_SLICE }
       }}
     >
-      <BitmapText
+      <GameText
         text={props.title}
-        font={GERM_ONE_FONT}
-        image={GERM_ONE_IMAGE_BROWN}
+        color={TEXT_BROWN}
         fontSize={SCREEN_TITLE_FONT_SIZE_PX}
         uiTransform={{
           margin: { bottom: WINDOW_TITLE_MARGIN_BOTTOM_PX },

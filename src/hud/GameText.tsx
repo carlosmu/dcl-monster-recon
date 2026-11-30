@@ -1,0 +1,56 @@
+import ReactEcs, { Label, type UiTransformProps } from '@dcl/sdk/react-ecs'
+import { Color4 } from '@dcl/sdk/math'
+import { GAME_TEXT_CHAR_WIDTH_EM, GAME_TEXT_LINE_HEIGHT_EM } from './layout'
+
+// The game's text: a Label in Germania One (a .ttf shipped with the scene, SDK 7.31+ fontSrc).
+// Replaces the old sprite-sheet BitmapText (one UiEntity per glyph). Where the custom font can't be
+// used, the explorer falls back to `font`:
+// - the mobile app always (it doesn't support custom fonts),
+// - the desktop (Unity) explorer in a plain local preview, and on a fresh deploy until the font's
+//   asset bundle is built. To see the font in preview: `npm run start -- --asset-bundles`, or
+//   Creator Hub > Play Options > Desktop Client > Compress Assets.
+export const GAME_FONT_SRC = 'assets/fonts/GermaniaOne-Regular.ttf'
+const GAME_FONT_FALLBACK = 'serif'
+
+// Text colours. Unlike the bitmap text (whose tint mobile ignored), a Label's colour - alpha
+// included - applies everywhere.
+export const TEXT_WHITE = Color4.White()
+export const TEXT_BROWN = Color4.fromHexString('#2c180b') // the parchment screens' text
+export const TEXT_RED = Color4.fromHexString('#be1e1e') // error messages
+
+interface GameTextProps {
+  text: string // '\n' starts a new line
+  fontSize: number
+  color?: Color4 // default white
+  // Merged over the estimated box (width/height below), so a caller's own width/height win.
+  uiTransform?: UiTransformProps
+  align?: 'left' | 'center' | 'right' // default centre
+  // Wrap at this width (px) instead of growing the box.
+  maxWidth?: number
+}
+
+// A Label needs an explicit box: on the Unity explorer an unsized Label takes no layout space, and
+// the old BitmapText sized itself to its glyphs. So the box is estimated from the text - line count
+// x line height, longest line x an average character width - and the text is centred in it, so a
+// slightly-off estimate doesn't show.
+export function GameText(props: GameTextProps) {
+  const { text, fontSize, maxWidth } = props
+  const charWidth = fontSize * GAME_TEXT_CHAR_WIDTH_EM
+  const lines = text.split('\n')
+  const naturalWidth = Math.max(...lines.map((line) => line.length)) * charWidth
+  const width = maxWidth !== undefined ? Math.min(naturalWidth, maxWidth) : naturalWidth
+  const lineCount = lines.reduce((count, line) => count + Math.max(1, Math.ceil((line.length * charWidth) / Math.max(1, width))), 0)
+  const textAlign = props.align === 'left' ? 'middle-left' : props.align === 'right' ? 'middle-right' : 'middle-center'
+  return (
+    <Label
+      value={text}
+      fontSize={fontSize}
+      color={props.color ?? TEXT_WHITE}
+      font={GAME_FONT_FALLBACK}
+      fontSrc={GAME_FONT_SRC}
+      textAlign={textAlign}
+      textWrap={maxWidth !== undefined ? 'wrap' : 'nowrap'}
+      uiTransform={{ width, height: lineCount * fontSize * GAME_TEXT_LINE_HEIGHT_EM, flexShrink: 0, ...props.uiTransform }}
+    />
+  )
+}

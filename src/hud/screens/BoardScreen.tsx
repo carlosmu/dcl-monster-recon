@@ -3,7 +3,7 @@ import { Color4 } from '@dcl/sdk/math'
 import { DEBUG_BORDER_BLUE, DEBUG_BORDER_GREEN, DEBUG_BORDER_WHITE, DEBUG_CELL_LABELS, DEBUG_LAYOUT_BORDERS } from '../../debugFlags'
 import { BACK_IMAGE, BACK_UVS, getUvsForQuadrant } from '../atlas'
 import { BASE_POINTS_PER_PAIR, COLS, MATCH_ANIM_DURATION, NO_BEST_TIME, ROWS, bestTimeKey, cells, closeBoard, currentBoardIndex, currentCardGrid, currentCardImage, currentCheckpoint, elapsedTime, errors, flipCell, matchAnimStart, matchStreak, personalBests, SCORE_MULTIPLIER } from '../../game/gameFlow'
-import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE } from '../../bitmapFont'
+import { GameText } from '../GameText'
 import { Window } from '../Window'
 import { BOARD_STATS_PLATE_COLOR, BOARD_STATS_PLATE_GAP_PX, BOARD_STATS_PLATE_HEIGHT_PX, BOARD_STATS_PLATE_WIDTH_PX, MATCH_POPUP_BACKGROUND, MATCH_POPUP_BORDER_COLOR, MATCH_POPUP_BORDER_PX, MATCH_POPUP_GAP_PX, MATCH_POPUP_POINTS_FONT_SIZE_PX, MATCH_POPUP_RADIUS_PX, MATCH_POPUP_RISE_PX, MATCH_POPUP_STREAK_FONT_SIZE_PX, SCREEN_SUBTITLE_FONT_SIZE_PX, SCREEN_TEXT_COLOR, getBoardCellSizePx, getBoardGridWidthPx } from '../layout'
 import { getCollectionForCheckpoint } from '../../game/collections'
@@ -172,7 +172,7 @@ function renderPopupBadge(key: string, text: string, fontSize: number) {
       }}
       uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
     >
-      <BitmapText text={text} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={fontSize} />
+      <GameText text={text} fontSize={fontSize} />
     </UiEntity>
   )
 }
@@ -198,11 +198,11 @@ function StatsPlate() {
       uiBackground={{ color: BOARD_STATS_PLATE_COLOR }}
     >
       <UiEntity uiTransform={{ width: '50%', height: '100%', alignItems: 'center', justifyContent: 'center' }}>
-        <BitmapText text={`Mismatches: ${errors}`} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
+        <GameText text={`Mismatches: ${errors}`} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
       </UiEntity>
       <UiEntity uiTransform={{ width: 2, height: '60%', flexShrink: 0 }} uiBackground={{ color: Color4.White() }} />
       <UiEntity uiTransform={{ width: '50%', height: '100%', alignItems: 'center', justifyContent: 'center' }}>
-        <BitmapText text={bestText} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
+        <GameText text={bestText} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
       </UiEntity>
     </UiEntity>
   )

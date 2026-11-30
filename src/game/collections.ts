@@ -17,7 +17,7 @@ export interface CollectionConfig {
   prizeImage: string // monster prize sprites
   // Same grid/coordinates as prizeImage, pre-rendered black at low opacity - used instead of
   // prizeImage + a runtime black tint for locked slots, since uiBackground.color tinting isn't
-  // honored on mobile (same issue as the bitmap-font titles - see bitmapFont.tsx).
+  // honored on mobile.
   prizeImageLocked: string
   prizeGridCols: number
   prizeGridRows: number

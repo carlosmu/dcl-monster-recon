@@ -13,7 +13,7 @@ import {
 import { renderSpinner } from '../components'
 import { ATLAS_02_IMAGE, BACK_IMAGE, COLLECT_BUTTON_UVS, PLAY_GLOW_UVS } from '../atlas'
 import { handlePlayPressed } from '../../game/gameFlow'
-import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE } from '../../bitmapFont'
+import { GameText } from '../GameText'
 
 // The game's main call to action (was "Play"): one verb, COLLECT. What it collects - the collection,
 // the level and how many monsters are still missing - is in the HUD bar above (Header.tsx). Tapping
@@ -80,7 +80,7 @@ export function CollectButton() {
           uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: COLLECT_BUTTON_UVS }}
           onMouseDown={() => handlePlayPressed()}
         >
-          <BitmapText text="COLLECT" font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={COLLECT_BUTTON_FONT_SIZE_PX} />
+          <GameText text="COLLECT" fontSize={COLLECT_BUTTON_FONT_SIZE_PX} />
         </UiEntity>
       </UiEntity>
     </UiEntity>

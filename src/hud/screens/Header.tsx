@@ -40,7 +40,7 @@ import {
   TIMER_ICON_UVS,
   getUvsForPrizeQuadrant
 } from '../atlas'
-import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE } from '../../bitmapFont'
+import { GameText } from '../GameText'
 import { GAME_DURATION, collectedMonsters, highestUnlockedCheckpoint, previousScreen, screen, timeRemaining, toggleMusic, won } from '../../game/gameFlow'
 import { musicMuted } from '../../game/audio'
 import { ResolvedCollection, getCollectionForCheckpoint } from '../../game/collections'
@@ -104,7 +104,7 @@ function ScorePlate() {
     <Plate width={HEADER_LEFT_BOX_WIDTH_PX}>
       <UiEntity uiTransform={{ width: STAT_ICON_SIZE_PX, height: STAT_ICON_SIZE_PX, flexShrink: 0 }} uiBackground={{ textureMode: 'stretch', texture: { src: BACK_IMAGE }, uvs: SCORE_ICON_UVS }} />
       <UiEntity uiTransform={{ flexGrow: 1, height: '100%', justifyContent: 'flex-end', alignItems: 'center' }}>
-        <BitmapText text={DEBUG_SCORE_OVERRIDE ? '99.999' : `${getShownScore()}`} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={STAT_FONT_SIZE_PX} color={Color4.White()} />
+        <GameText text={DEBUG_SCORE_OVERRIDE ? '99.999' : `${getShownScore()}`} fontSize={STAT_FONT_SIZE_PX} color={Color4.White()} />
       </UiEntity>
     </Plate>
   )
@@ -118,7 +118,7 @@ function TimerPlate() {
           <UiEntity uiTransform={{ width: '100%', height: STAT_ICON_SIZE_PX, flexDirection: 'row', alignItems: 'center' }}>
             <UiEntity uiTransform={{ width: STAT_ICON_SIZE_PX, height: STAT_ICON_SIZE_PX, flexShrink: 0 }} uiBackground={{ textureMode: 'stretch', texture: { src: BACK_IMAGE }, uvs: TIMER_ICON_UVS }} />
             <UiEntity uiTransform={{ flexGrow: 1, height: '100%', justifyContent: 'center', alignItems: 'center' }}>
-              <BitmapText text={`${Math.ceil(timeRemaining)}s`} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={STAT_FONT_SIZE_PX * getTimerScale()} color={getTimerColor()} />
+              <GameText text={`${Math.ceil(timeRemaining)}s`} fontSize={STAT_FONT_SIZE_PX * getTimerScale()} color={getTimerColor()} />
             </UiEntity>
           </UiEntity>
           {/* Only for the board's own clock: during the monster chase (won) timeRemaining counts the
@@ -126,10 +126,8 @@ function TimerPlate() {
           {!won && <TimerBar />}
         </UiEntity>
       ) : (
-        <BitmapText
+        <GameText
           text="Paused"
-          font={GERM_ONE_FONT}
-          image={GERM_ONE_IMAGE}
           fontSize={STAT_FONT_SIZE_PX}
           color={getPausedBlinkColor()}
           uiTransform={{ width: '100%', flexGrow: 1, height: '100%', justifyContent: 'center' }}
@@ -182,7 +180,7 @@ function BoardsPlate() {
                 : { color: BOARD_PROGRESS_PIP_EMPTY_COLOR }
             }
           >
-            <BitmapText text={`${boardIndex + 1}`} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={BOARD_PROGRESS_FONT_SIZE} />
+            <GameText text={`${boardIndex + 1}`} fontSize={BOARD_PROGRESS_FONT_SIZE} />
           </UiEntity>
         ))}
       </UiEntity>
@@ -224,12 +222,12 @@ function CollectionBadge() {
         uiBackground={{ textureMode: 'stretch', texture: { src: collection.prizeImage }, uvs: getUvsForPrizeQuadrant(0, collection.prizeGridCols, collection.prizeGridRows) }}
       />
       <UiEntity uiTransform={{ flexGrow: 1, height: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <BitmapText text={collection.name} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={HUD_COLLECTION_NAME_FONT_SIZE_PX} />
+        <GameText text={collection.name} fontSize={HUD_COLLECTION_NAME_FONT_SIZE_PX} />
         <UiEntity
           uiTransform={{ width: HUD_LEVEL_PILL_WIDTH_PX, height: HUD_LEVEL_PILL_HEIGHT_PX, margin: { top: 4 }, alignItems: 'center', justifyContent: 'center' }}
           uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: COLLECT_BUTTON_UVS }}
         >
-          <BitmapText text={`Level ${highestUnlockedCheckpoint}`} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={HUD_LEVEL_FONT_SIZE_PX} />
+          <GameText text={`Level ${highestUnlockedCheckpoint}`} fontSize={HUD_LEVEL_FONT_SIZE_PX} />
         </UiEntity>
       </UiEntity>
     </Plate>
@@ -259,7 +257,7 @@ function ProgressPlate() {
         }}
       />
       <UiEntity uiTransform={{ flexGrow: 1, height: '100%', justifyContent: 'flex-end', alignItems: 'center' }}>
-        <BitmapText text={`${caught}/${total}`} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={STAT_FONT_SIZE_PX} />
+        <GameText text={`${caught}/${total}`} fontSize={STAT_FONT_SIZE_PX} />
       </UiEntity>
     </Plate>
   )

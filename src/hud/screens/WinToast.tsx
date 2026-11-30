@@ -3,7 +3,7 @@ import { Color4 } from '@dcl/sdk/math'
 import { getToastBottomPercent, getToastShakeOffsetPx } from '../anim'
 import { TOAST_LIFT_PX } from '../layout'
 import { currentCheckpoint, isNewBestTime, lastBoardTime, score, toastPhase, wonMonsterQuadrant } from '../../game/gameFlow'
-import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE } from '../../bitmapFont'
+import { GameText } from '../GameText'
 import { renderMonsterIcon } from '../components'
 import { PRIZE_CHASE_MAX_ATTEMPTS, getPrizeChaseChancesRemaining } from '../../prizeChase'
 import { MONSTER_NAMES } from '../../game/collections'
@@ -40,13 +40,11 @@ export function WinToast() {
       >
         {toastPhase === 'boardComplete' && (
           <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center' }}>
-            <BitmapText text="Board complete!" font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={36} />
-            <BitmapText text={`+${score} pts`} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={24} uiTransform={{ margin: { top: 8 } }} />
+            <GameText text="Board complete!" fontSize={36} />
+            <GameText text={`+${score} pts`} fontSize={24} uiTransform={{ margin: { top: 8 } }} />
             {isNewBestTime && (
-              <BitmapText
+              <GameText
                 text={`New Best Time! ${lastBoardTime.toFixed(1)}s`}
-                font={GERM_ONE_FONT}
-                image={GERM_ONE_IMAGE}
                 fontSize={20}
                 uiTransform={{ margin: { top: 8 } }}
               />
@@ -56,28 +54,25 @@ export function WinToast() {
         {toastPhase === 'findMonster' && renderMonsterIcon(wonMonsterQuadrant, 64)}
         {toastPhase === 'findMonster' && (
           <UiEntity uiTransform={{ flexDirection: 'column', margin: { left: 16 } }}>
-            <BitmapText text="Mission:" font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={28} />
-            <BitmapText
+            <GameText text="Mission:" fontSize={28} align="left" />
+            <GameText
               text={`Collect the monster.\nChances: ${getPrizeChaseChancesRemaining()}/${PRIZE_CHASE_MAX_ATTEMPTS}`}
-              font={GERM_ONE_FONT}
-              image={GERM_ONE_IMAGE}
               fontSize={20}
+              align="left"
             />
           </UiEntity>
         )}
         {toastPhase === 'monsterCollected' && (
-          <BitmapText
+          <GameText
             text={`${MONSTER_NAMES[currentCheckpoint - 1] ?? 'Monster'} Collected!`}
-            font={GERM_ONE_FONT}
-            image={GERM_ONE_IMAGE}
             fontSize={28}
           />
         )}
         {toastPhase === 'monsterNotCollected' && (
-          <BitmapText text="Monster Not Collected" font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={28} />
+          <GameText text="Monster Not Collected" fontSize={28} />
         )}
         {toastPhase === 'rewardClaimed' && (
-          <BitmapText text="Reward Claimed" font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={28} />
+          <GameText text="Reward Claimed" fontSize={28} />
         )}
       </UiEntity>
     </UiEntity>

@@ -5,7 +5,7 @@ import { getPlayer } from '@dcl/sdk/players'
 import { timers } from '@dcl-sdk/utils'
 import { room } from './shared/messages'
 import { guard } from './errorTrap'
-import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE, GERM_ONE_IMAGE_BROWN, GERM_ONE_IMAGE_RED } from './bitmapFont'
+import { GameText, TEXT_BROWN, TEXT_RED } from './hud/GameText'
 import { DEBUG_FORCE_WEEKLY_REWARDS_HINTS } from './debugFlags'
 
 // Weekly Rewards MVP: codex frame + bitmap font, solid-color buttons. All validation
@@ -256,7 +256,7 @@ const Button = (props: {
         uiBackground={props.icon}
       />
     )}
-    <BitmapText text={props.label} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={24} />
+    <GameText text={props.label} fontSize={24} />
   </UiEntity>
 )
 
@@ -366,7 +366,7 @@ export const WeeklyRewardsPanel = (props: WeeklyRewardsUiProps) => (
       uiBackground={props.closeButtonBackground}
       onMouseDown={closePanel}
     />
-    <BitmapText text="Weekly Rewards" font={GERM_ONE_FONT} image={GERM_ONE_IMAGE_BROWN} fontSize={40} />
+    <GameText text="Weekly Rewards" color={TEXT_BROWN} fontSize={40} />
     <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', margin: { top: 16 } }}>
       <UiEntity
         uiTransform={{ width: CALENDAR_ICON_SIZE_PX, height: CALENDAR_ICON_SIZE_PX, flexShrink: 0, margin: { right: 16 } }}
@@ -421,10 +421,9 @@ export const WeeklyRewardsPanel = (props: WeeklyRewardsUiProps) => (
       <RewardRow icon={props.luckyPlayerIconBackground} label="Lucky Player" credits={LUCKY_PLAYER_CREDITS} creditsIcon={props.creditsIconBackground} />
     </UiEntity>
     {message !== null && (
-      <BitmapText
+      <GameText
         text={message}
-        font={GERM_ONE_FONT}
-        image={messageIsError ? GERM_ONE_IMAGE_RED : GERM_ONE_IMAGE_BROWN}
+        color={messageIsError ? TEXT_RED : TEXT_BROWN}
         fontSize={22}
         maxWidth={600}
         align="center"
@@ -436,10 +435,9 @@ export const WeeklyRewardsPanel = (props: WeeklyRewardsUiProps) => (
         // Already claimed this week: nothing left to press, so the button gives way to what the
         // player earned (credits are paid out manually from the weekly-rewards report).
         <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center' }}>
-          <BitmapText
+          <GameText
             text="Claimed!"
-            font={GERM_ONE_FONT}
-            image={GERM_ONE_IMAGE_BROWN}
+            color={TEXT_BROWN}
             fontSize={40}
             uiTransform={{ margin: { top: 8, bottom: 16 } }}
           />

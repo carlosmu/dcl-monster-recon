@@ -6,7 +6,7 @@ import { Color4 } from '@dcl/sdk/math'
 // free lane, move straight across the screen, may turn around once, and are removed once they're
 // past the opposite edge by despawnMarginPx.
 // The image is a grid x grid animation sheet, frames read row-major from the top-left, animated by
-// swapping the quad's uvs each frame (same technique as bitmapFont.tsx).
+// swapping the quad's uvs each frame.
 
 export type CritterRainConfig = {
   image: string

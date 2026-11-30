@@ -4,6 +4,10 @@ import { UiCanvasInformation, engine } from '@dcl/sdk/ecs'
 
 // Body text color for the memory board, checkpoint select, codex, and leaderboard screens.
 export const SCREEN_TEXT_COLOR = Color4.fromHexString('#2c180b')
+// Game text (GameText.tsx, Germania One): a line's box height and an average character width, both
+// as a share of the font size. Used to size each text's box, which a Label needs explicitly.
+export const GAME_TEXT_LINE_HEIGHT_EM = 1.2
+export const GAME_TEXT_CHAR_WIDTH_EM = 0.5
 // Screen title ("Select checkpoint", "Monster Codex", "Leaderboard"): matched to a 28px/1080px
 // desktop look (x1.2), as raw px at the 1920x1080 virtual reference - scaled by
 // virtualWidth/virtualHeight instead of the old 'vh' + manual isMobile() boost (no longer needed;
@@ -122,14 +126,14 @@ export const BOARD_GRID_WIDTH_FRACTION = 0.85
 
 // Everything stacked above and below the grid on the board screen, top to bottom: canvas_main's
 // padding, the HUD bar, body padding, then the window's frame padding and title, and the stats
-// plate under the window. Bitmap text is exactly fontSize tall (bitmapFont.tsx: rowHeight = fontSize).
+// plate under the window. A line of game text is GAME_TEXT_LINE_HEIGHT_EM x its font size tall.
 function getBoardChromeHeightPx(): number {
   return (
     2 * CANVAS_MAIN_PADDING_PX +
     HUD_PLATE_HEIGHT_PX +
     2 * BODY_PADDING_PX +
     2 * getFramePaddingPx() +
-    SCREEN_TITLE_FONT_SIZE_PX +
+    SCREEN_TITLE_FONT_SIZE_PX * GAME_TEXT_LINE_HEIGHT_EM +
     WINDOW_TITLE_MARGIN_BOTTOM_PX +
     BOARD_STATS_PLATE_GAP_PX +
     BOARD_STATS_PLATE_HEIGHT_PX

@@ -4,7 +4,7 @@ import { NOTIFICATION_ACTION_FONT_SIZE_PX, NOTIFICATION_AVATAR_MARGIN_RIGHT_PX, 
 import { elapsedTime, notificationStack } from '../../game/gameFlow'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { FALLBACK_PROFILE_PIC_IMAGE } from '../atlas'
-import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE } from '../../bitmapFont'
+import { GameText } from '../GameText'
 import { getNotificationActionText } from '../components'
 
 export function NotificationFeed() {
@@ -58,20 +58,18 @@ export function NotificationFeed() {
               }}
             />
             <UiEntity uiTransform={{ flexDirection: 'column', flexGrow: 1 }}>
-              <BitmapText
+              <GameText
                 text={event.playerName}
-                font={GERM_ONE_FONT}
-                image={GERM_ONE_IMAGE}
                 fontSize={NOTIFICATION_NAME_FONT_SIZE_PX}
                 maxWidth={NOTIFICATION_TEXT_MAX_WIDTH_PX}
+                align="left"
               />
-              <BitmapText
+              <GameText
                 text={getNotificationActionText(event)}
-                font={GERM_ONE_FONT}
-                image={GERM_ONE_IMAGE}
                 fontSize={NOTIFICATION_ACTION_FONT_SIZE_PX}
                 uiTransform={{ margin: { top: 2 } }}
                 maxWidth={NOTIFICATION_TEXT_MAX_WIDTH_PX}
+                align="left"
               />
             </UiEntity>
           </UiEntity>

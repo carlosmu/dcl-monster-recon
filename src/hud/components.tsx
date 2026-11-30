@@ -5,7 +5,7 @@ import { MONSTER_NAMES, RarityConfig, TOTAL_CHECKPOINTS, getCollectionForSlot } 
 import { PRELOAD_TEXTURES, SPINNER_IMAGE, getUvsForPrizeQuadrant } from './atlas'
 import { getSpinnerUvs } from './anim'
 import { CODEX_ICON_HEIGHT_TO_WIDTH_RATIO } from './layout'
-import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE_BROWN } from '../bitmapFont'
+import { GameText, TEXT_BROWN } from './GameText'
 import { DEBUG_CODEX_SHOW_ALL_MONSTERS } from '../debugFlags'
 
 // Second line of the notification - the action registered for the player named on the first line.
@@ -74,7 +74,7 @@ export function renderRarityBlock(rarity: RarityConfig, iconSizePx: number, marg
       key={rarity.label}
       uiTransform={{ width: rowSize * iconSizePx, flexDirection: 'column', alignItems: 'flex-start', margin: { right: marginRightPx } }}
     >
-      <BitmapText text={`${rarity.label} ${collected}/${total}`} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE_BROWN} fontSize={24} uiTransform={{ margin: { top: 14, bottom: 0 } }} />
+      <GameText text={`${rarity.label} ${collected}/${total}`} color={TEXT_BROWN} fontSize={24} uiTransform={{ margin: { top: 14, bottom: 0 } }} />
       {Array.from({ length: rows }, (_, rowIndex) => (
         <UiEntity key={rowIndex} uiTransform={{ width: '100%', height: iconHeight, flexDirection: 'row', justifyContent: 'flex-start' }}>
           {Array.from({ length: rowSize }, (_, colIndex) => {

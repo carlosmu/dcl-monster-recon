@@ -1,4 +1,3 @@
-import { GERM_ONE_IMAGE, GERM_ONE_IMAGE_BROWN } from '../bitmapFont'
 import { COLLECTIONS } from '../game/collections'
 
 export const BACK_IMAGE = 'assets/images/atlas_01.png'
@@ -25,8 +24,6 @@ export const PRELOAD_TEXTURES: string[] = [
   SPINNER_IMAGE,
   BOARD_FRAME_IMAGE,
   FALLBACK_PROFILE_PIC_IMAGE,
-  GERM_ONE_IMAGE,
-  GERM_ONE_IMAGE_BROWN,
   ...COLLECTIONS.flatMap((c) => [c.cardImage, c.prizeImage, c.prizeImageLocked])
 ]
 

@@ -2,7 +2,7 @@ import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { countdownStart, elapsedTime } from '../../game/gameFlow'
 import { COUNTDOWN_BASE_FONT_SIZE, COUNTDOWN_CIRCLE_SIZE, COUNTDOWN_SCALE_MAX, COUNTDOWN_STEP_DURATION } from '../layout'
 import { BACK_IMAGE, COUNTDOWN_BACKGROUND_UVS } from '../atlas'
-import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE } from '../../bitmapFont'
+import { GameText } from '../GameText'
 
 export function Countdown() {
   // Only rendered while countdownStart is set (see MemoryMatchUi); this just restores the narrowing.
@@ -21,7 +21,7 @@ export function Countdown() {
       }}
       uiBackground={{ textureMode: 'stretch', texture: { src: BACK_IMAGE }, uvs: COUNTDOWN_BACKGROUND_UVS }}
     >
-      <BitmapText text={`${value}`} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={fontSize} />
+      <GameText text={`${value}`} fontSize={fontSize} />
     </UiEntity>
   )
 }

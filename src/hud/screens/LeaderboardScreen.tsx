@@ -4,7 +4,7 @@ import { LEADERBOARD_AVATAR_SIZE_PX, LEADERBOARD_RANK_WIDTH_PX, LEADERBOARD_RESE
 import { DEBUG_BORDER_GREEN, DEBUG_BORDER_WHITE, DEBUG_LAYOUT_BORDERS } from '../../debugFlags'
 import { FALLBACK_PROFILE_PIC_IMAGE } from '../atlas'
 import { closeLeaderboard, leaderboard } from '../../game/gameFlow'
-import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE_BROWN } from '../../bitmapFont'
+import { GameText, TEXT_BROWN } from '../GameText'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { Window } from '../Window'
 
@@ -20,7 +20,7 @@ export function LeaderboardScreen() {
         }}
       >
         {leaderboard.length === 0 ? (
-          <BitmapText text="No scores yet" font={GERM_ONE_FONT} image={GERM_ONE_IMAGE_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} uiTransform={{ width: '100%' }} align="center" />
+          <GameText text="No scores yet" color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} uiTransform={{ width: '100%' }} align="center" />
         ) : (
           leaderboard.map((entry, index) => (
             <UiEntity
@@ -80,10 +80,9 @@ export function LeaderboardScreen() {
                   }}
                 />
               </UiEntity>
-              <BitmapText
+              <GameText
                 text={`${entry.score}`}
-                font={GERM_ONE_FONT}
-                image={GERM_ONE_IMAGE_BROWN}
+                color={TEXT_BROWN}
                 fontSize={LEADERBOARD_ROW_SCORE_FONT_SIZE_PX}
               />
             </UiEntity>
