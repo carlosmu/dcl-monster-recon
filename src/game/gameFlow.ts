@@ -76,7 +76,7 @@ export const BOARD_COMPLETE_STAY_DURATION = 4
 export const MONSTER_COLLECTED_STAY_DURATION = 6
 
 // "MATCH!" popup: seconds it takes to float up and fade out, and how far (in px) it travels.
-export const MATCH_ANIM_DURATION = 0.7
+export const MATCH_ANIM_DURATION = 0.9
 export const COUNTDOWN_TOTAL_DURATION = 3
 
 // Mirrors the server's playerNotification message (see shared/messages.ts) - amount only means

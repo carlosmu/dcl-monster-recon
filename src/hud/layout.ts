@@ -223,24 +223,17 @@ export const TOAST_ENTER_DURATION = 0.4 // seconds - quick slide up
 export const TOAST_LIFT_PX = 100
 export const TOAST_SHAKE_MAGNITUDE_PX = 40
 export const TOAST_SHAKE_OSCILLATIONS = 4 // full left-right cycles over TOAST_SHAKE_DURATION
-export const MATCH_FADE_IN_END = 0.1
-export const MATCH_FADE_OUT_START = 0.6
-export const MATCH_ANIM_DISTANCE = 60
-// "MATCH!" is a 40px Label; its box is one line tall.
-export const MATCH_LABEL_HEIGHT_PX = 48
-
-// The text over the board on a match grows with the streak of pairs matched in a row
-// (gameFlow.matchStreak): MATCH! for one, DOUBLE! for two, COMBO! from three on.
-export interface MatchStreakStyle {
-  text: string
-  fontSize: number
-  color: { r: number; g: number; b: number }
-}
-export const MATCH_STREAK_STYLES: MatchStreakStyle[] = [
-  { text: 'MATCH!', fontSize: 40, color: { r: 1, g: 0.9, b: 0.2 } },
-  { text: 'DOUBLE!', fontSize: 50, color: { r: 1, g: 0.6, b: 0.1 } },
-  { text: 'COMBO!', fontSize: 62, color: { r: 1, g: 0.3, b: 0.55 } }
-]
+// Match popup over the board (BoardScreen renderMatchPopup), in claim-bite's popup style: dark
+// translucent rounded badges with a thin gold edge and white text - one look for every badge, the
+// streak only changes the words. "+N" on top, DOUBLE! / COMBO! under it.
+export const MATCH_POPUP_POINTS_FONT_SIZE_PX = 44
+export const MATCH_POPUP_STREAK_FONT_SIZE_PX = 32
+export const MATCH_POPUP_GAP_PX = 6
+export const MATCH_POPUP_RISE_PX = 48
+export const MATCH_POPUP_RADIUS_PX = 8
+export const MATCH_POPUP_BORDER_PX = 1
+export const MATCH_POPUP_BACKGROUND = Color4.fromHexString('#1C1714D1') // claim-bite: #1C1714 at 82%
+export const MATCH_POPUP_BORDER_COLOR = Color4.fromHexString('#C99535')
 
 // Per-card feedback on the board (anim.ts getCardFeedback). A matched pair pops (grows and settles
 // back) inside a thick bright-green frame that holds, then shrinks away; a wrong pair gets a red
@@ -272,10 +265,6 @@ export const TIMER_BAR_GAP_PX = 2
 export const TIMER_BAR_TRACK_COLOR = Color4.create(0, 0, 0, 0.6)
 export const TIMER_BAR_FILL_COLOR = Color4.fromHexString('#66ff33')
 export const TIMER_BAR_LOW_COLOR = Color4.fromHexString('#e53935')
-
-// "+N" over a matched pair: rises this far over the match effect (CARD_MATCH_FLASH_DURATION).
-export const MATCH_POINTS_FONT_SIZE_PX = 44
-export const MATCH_POINTS_RISE_PX = 70
 
 // The score plate counts up to a new total instead of jumping: each frame it closes this share of
 // the gap per second (so ~1s for any win), at least 1 point per frame.

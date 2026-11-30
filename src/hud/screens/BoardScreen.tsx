@@ -5,7 +5,7 @@ import { BACK_IMAGE, BACK_UVS, getUvsForQuadrant } from '../atlas'
 import { BASE_POINTS_PER_PAIR, COLS, MATCH_ANIM_DURATION, NO_BEST_TIME, ROWS, bestTimeKey, cells, closeBoard, currentBoardIndex, currentCardGrid, currentCardImage, currentCheckpoint, elapsedTime, errors, flipCell, matchAnimStart, matchStreak, personalBests, SCORE_MULTIPLIER } from '../../game/gameFlow'
 import { BitmapText, GERM_ONE_FONT, GERM_ONE_IMAGE } from '../../bitmapFont'
 import { Window } from '../Window'
-import { BOARD_STATS_PLATE_COLOR, CARD_MATCH_FLASH_DURATION, BOARD_STATS_PLATE_GAP_PX, BOARD_STATS_PLATE_HEIGHT_PX, BOARD_STATS_PLATE_WIDTH_PX, MATCH_ANIM_DISTANCE, MATCH_FADE_IN_END, MATCH_FADE_OUT_START, MATCH_LABEL_HEIGHT_PX, MATCH_POINTS_FONT_SIZE_PX, MATCH_STREAK_STYLES, MATCH_POINTS_RISE_PX, SCREEN_SUBTITLE_FONT_SIZE_PX, SCREEN_TEXT_COLOR, getBoardCellSizePx, getBoardGridWidthPx } from '../layout'
+import { BOARD_STATS_PLATE_COLOR, BOARD_STATS_PLATE_GAP_PX, BOARD_STATS_PLATE_HEIGHT_PX, BOARD_STATS_PLATE_WIDTH_PX, MATCH_POPUP_BACKGROUND, MATCH_POPUP_BORDER_COLOR, MATCH_POPUP_BORDER_PX, MATCH_POPUP_GAP_PX, MATCH_POPUP_POINTS_FONT_SIZE_PX, MATCH_POPUP_RADIUS_PX, MATCH_POPUP_RISE_PX, MATCH_POPUP_STREAK_FONT_SIZE_PX, SCREEN_SUBTITLE_FONT_SIZE_PX, SCREEN_TEXT_COLOR, getBoardCellSizePx, getBoardGridWidthPx } from '../layout'
 import { getCollectionForCheckpoint } from '../../game/collections'
 import { getCardFeedback } from '../anim'
 
@@ -79,44 +79,8 @@ export function BoardScreen() {
           ))}
 
         {renderMatchPops()}
-        {renderMatchPoints()}
 
-        {matchAnimStart !== null &&
-          (() => {
-            const elapsed = elapsedTime - matchAnimStart
-            const progress = Math.min(1, elapsed / MATCH_ANIM_DURATION)
-            // MATCH! / DOUBLE! / COMBO! by pairs in a row (COMBO! from 3 on).
-            const streakStyle = MATCH_STREAK_STYLES[Math.min(MATCH_STREAK_STYLES.length, Math.max(1, matchStreak)) - 1]
-            let opacity: number
-            if (elapsed < MATCH_FADE_IN_END) {
-              opacity = elapsed / MATCH_FADE_IN_END
-            } else if (elapsed < MATCH_FADE_OUT_START) {
-              opacity = 1
-            } else {
-              opacity = 1 - (elapsed - MATCH_FADE_OUT_START) / (MATCH_ANIM_DURATION - MATCH_FADE_OUT_START)
-            }
-            return (
-              <UiEntity
-                uiTransform={{
-                  width: '100%',
-                  height: '100%',
-                  positionType: 'absolute',
-                  position: { top: 0, left: 0 },
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
-              >
-                <Label
-                  value={streakStyle.text}
-                  fontSize={streakStyle.fontSize}
-                  color={Color4.create(streakStyle.color.r, streakStyle.color.g, streakStyle.color.b, opacity)}
-                  textAlign="middle-center"
-                  // Explicit box: on the Unity explorer an unsized Label takes no layout space.
-                  uiTransform={{ width: '100%', height: Math.max(MATCH_LABEL_HEIGHT_PX, streakStyle.fontSize * 1.2), margin: { bottom: progress * MATCH_ANIM_DISTANCE } }}
-                />
-              </UiEntity>
-            )
-          })()}
+        {matchAnimStart !== null && renderMatchPopup(matchAnimStart)}
 
       </UiEntity>
 
@@ -155,36 +119,62 @@ function renderMatchPops() {
   })
 }
 
-// "+N" rising from a just-matched pair: one per pair, over its second card (the one with the higher
-// index), for as long as the match effect lasts. N is the pair's base points (BASE_POINTS_PER_PAIR x
-// the board's multiplier); the time bonus and error penalty land in the "Board complete!" total.
-function renderMatchPoints() {
-  const cellSize = getBoardCellSizePx(COLS, ROWS)
-  const points = BASE_POINTS_PER_PAIR * SCORE_MULTIPLIER
-  return cells.map((cell, index) => {
-    if (cell.matchedAt === null) return null
-    const t = elapsedTime - cell.matchedAt
-    if (t >= CARD_MATCH_FLASH_DURATION) return null
-    const partner = cells.findIndex((other, i) => i !== index && other.frontQuadrant === cell.frontQuadrant)
-    if (partner > index) return null
-    const row = Math.floor(index / COLS)
-    const col = index % COLS
-    const rise = (t / CARD_MATCH_FLASH_DURATION) * MATCH_POINTS_RISE_PX
-    return (
-      <UiEntity
-        key={`points-${index}`}
-        uiTransform={{
-          positionType: 'absolute',
-          position: { top: row * cellSize + (cellSize - MATCH_POINTS_FONT_SIZE_PX) / 2 - rise, left: col * cellSize },
-          width: cellSize,
-          height: MATCH_POINTS_FONT_SIZE_PX,
-          justifyContent: 'center'
-        }}
-      >
-        <BitmapText text={`+${points}`} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={MATCH_POINTS_FONT_SIZE_PX} />
+// The match popup (claim-bite style, see MATCH_POPUP_* in layout.ts), centred over the grid and
+// rising while it shows: "+N" (the pair's base points: BASE_POINTS_PER_PAIR x the board's
+// multiplier - the time bonus and error penalty land in the "Board complete!" total), and under it
+// DOUBLE! for a second pair in a row or COMBO! from the third (gameFlow.matchStreak).
+// No fade: tinting the bitmap text isn't applied on mobile, so it would stay while its badge faded.
+function renderMatchPopup(start: number) {
+  const progress = Math.min(1, (elapsedTime - start) / MATCH_ANIM_DURATION)
+  const streakText = matchStreak >= 3 ? 'COMBO!' : matchStreak === 2 ? 'DOUBLE!' : null
+  return (
+    <UiEntity
+      uiTransform={{
+        positionType: 'absolute',
+        position: { top: 0, left: 0 },
+        width: '100%',
+        height: '100%',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}
+    >
+      <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', position: { top: -Math.round(MATCH_POPUP_RISE_PX * progress) } }}>
+        {renderPopupBadge('points', `+${BASE_POINTS_PER_PAIR * SCORE_MULTIPLIER}`, MATCH_POPUP_POINTS_FONT_SIZE_PX)}
+        {streakText !== null && (
+          <UiEntity uiTransform={{ margin: { top: MATCH_POPUP_GAP_PX }, flexShrink: 0 }}>
+            {renderPopupBadge('streak', streakText, MATCH_POPUP_STREAK_FONT_SIZE_PX)}
+          </UiEntity>
+        )}
       </UiEntity>
-    )
-  })
+    </UiEntity>
+  )
+}
+
+// One popup badge: its padding scales with the text, as in claim-bite's popupBadge.
+function renderPopupBadge(key: string, text: string, fontSize: number) {
+  return (
+    <UiEntity
+      key={key}
+      uiTransform={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        flexShrink: 0,
+        padding: {
+          left: Math.round(fontSize * 0.45),
+          right: Math.round(fontSize * 0.45),
+          top: Math.round(fontSize * 0.2),
+          bottom: Math.round(fontSize * 0.2)
+        },
+        borderRadius: MATCH_POPUP_RADIUS_PX,
+        borderWidth: MATCH_POPUP_BORDER_PX,
+        borderColor: MATCH_POPUP_BORDER_COLOR
+      }}
+      uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
+    >
+      <BitmapText text={text} font={GERM_ONE_FONT} image={GERM_ONE_IMAGE} fontSize={fontSize} />
+    </UiEntity>
+  )
 }
 
 // "Mismatches: N | Best Time: Xs" under the board.
