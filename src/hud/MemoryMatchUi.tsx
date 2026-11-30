@@ -7,7 +7,8 @@ import { TexturePreloader, renderSpinner } from './components'
 import { closeCodexOrLeaderboard, countdownStart, gameOver, playerInPlayArea, preloadWarmupDone, screen, toastPhase, won } from '../game/gameFlow'
 import { getCapturedError } from '../errorTrap'
 import { ErrorOverlay } from './screens/ErrorOverlay'
-import { DEBUG_BORDER_GREEN, DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS } from '../debugFlags'
+import { DEBUG_BORDER_GREEN, DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS, isPreviewRealm } from '../debugFlags'
+import { DebugPanel } from './screens/DebugPanel'
 import { Header } from './screens/Header'
 import { CollectButton } from './screens/CollectButton'
 import { CornerNav } from './screens/CornerNav'
@@ -187,6 +188,8 @@ export const MemoryMatchUi = () => (
     {isTutorialCinematicActive() && (
       <TutorialLetterbox />
     )}
+    {/* Testing tools, left edge of the screen; preview only. */}
+    {isPreviewRealm() && <DebugPanel />}
     <SpiderRain />
     <BatRain />
     <Splash />

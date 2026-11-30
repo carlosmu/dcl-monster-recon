@@ -187,7 +187,7 @@ export const PLAY_GLOW_MAX_OPACITY = 1
 // used by the Monster Collected toast, scaled off the button's own size like the glow above.
 export const PLAY_SPINNER_SCALE = 2
 
-// Button+glow group scale (1x -> 1.2x -> 1x) and glow opacity (0.1 -> 1 -> 0.1) share the SAME
+// Button+glow group scale (1x -> 1.1x -> 1x) and glow opacity (0.1 -> 1 -> 0.1) share the SAME
 // period below, so max scale always lands exactly on max opacity in time - they just use different
 // curve shapes (confirmed by ear: easeOutBack/easeInBack reads better for the scale pop, plain
 // cosine reads better for the opacity fade). UiTransform has no scale prop, so scale is faked by
@@ -195,7 +195,9 @@ export const PLAY_SPINNER_SCALE = 2
 // position/size, and the pulse is applied to a nested wrapper centered on that same point (top/left
 // 50% + negative margin), so it grows/shrinks symmetrically in place rather than drifting.
 export const PLAY_PULSE_PERIOD = 4 // 2s growing + 2s shrinking
-export const PLAY_BUTTON_PULSE_MAX_SCALE = 1.2
+// Half the pre-V2 pulse (1.2): the larger Collect button read as too jumpy. The easeOutBack /
+// easeInBack overshoot carries the peak ~27% past this, to about 1.13x.
+export const PLAY_BUTTON_PULSE_MAX_SCALE = 1.1
 
 export const PLAY_BUTTON_BOTTOM_PERCENT_MOBILE = 8
 export const PLAY_BUTTON_BOTTOM_PERCENT_DESKTOP = 8

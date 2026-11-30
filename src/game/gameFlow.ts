@@ -177,6 +177,18 @@ export let currentBoardIndex = 0 // 0-based index into the current checkpoint's 
 // Synced from the server on connect via 'requestProgress'/'progressUpdate', and updated locally
 // (then re-synced) whenever a checkpoint is completed - see reportBoardTime below.
 export let highestUnlockedCheckpoint = DEBUG_UNLOCK_ALL_CHECKPOINTS ? TOTAL_CHECKPOINTS : 1
+
+// Debug panel (preview only, see hud/screens/DebugPanel.tsx): unlocks every level for this session.
+// Saved progress is untouched - the server only advances it when the level caught is the real
+// highest one - so switching it off just asks the server for the real value again. Starts from
+// the DEBUG_UNLOCK_ALL_CHECKPOINTS flag, which still works on its own.
+export let debugUnlockAllLevels = DEBUG_UNLOCK_ALL_CHECKPOINTS
+
+export function setDebugUnlockAllLevels(on: boolean) {
+  debugUnlockAllLevels = on
+  if (on) highestUnlockedCheckpoint = TOTAL_CHECKPOINTS
+  else room.send('requestProgress', {})
+}
 // One slot per checkpoint; true once that checkpoint's monster prize has been collected.
 export const collectedMonsters: boolean[] = new Array(TOTAL_CHECKPOINTS).fill(false)
 // One slot per checkpoint; how many times that checkpoint's monster prize has been collected.
@@ -471,7 +483,7 @@ export function setupGame() {
   }))
 
   room.onMessage('progressUpdate', (data) => guard('progressUpdate', () => {
-    if (!DEBUG_UNLOCK_ALL_CHECKPOINTS) highestUnlockedCheckpoint = data.highestUnlockedCheckpoint
+    if (!debugUnlockAllLevels) highestUnlockedCheckpoint = data.highestUnlockedCheckpoint
     for (let i = 0; i < TOTAL_CHECKPOINTS; i++) {
       collectedMonsters[i] = data.collectedMonsters[i] ?? false
       collectionCounts[i] = data.collectionCounts[i] ?? 0
