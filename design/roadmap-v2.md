@@ -246,6 +246,7 @@ La colección estará inspirada principalmente en isópodos, arañas saltarinas 
 - [ ] Destacar victorias inesperadas.
 - [ ] Destacar enfrentamientos decisivos.
 - [ ] Mejorar efectos visuales y sonoros.
+- [ ] Incorporar varios temas musicales (ambiente y tablero) para que no suene siempre el mismo.
 - [ ] Mejorar la presentación de capturas raras.
 - [ ] Mejorar el feedback de progresión.
 - [ ] Destacar hitos de colección.
