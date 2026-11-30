@@ -12,7 +12,6 @@ export const BOARD_FRAME_IMAGE = 'assets/images/frame_02.png'
 // corners (and the baked-in close button) don't get stretched.
 export const FRAME_SLICE = 0.22
 export const BACK_ATLAS_GRID = 8 // atlas_01.png grid
-export const ATLAS_02_GRID = 8 // atlas_02.png grid
 // Shown in the leaderboard when a wallet has no Decentraland profile (the lambdas endpoint 404s for
 // guests and never-configured avatars) or while its face is still loading.
 export const FALLBACK_PROFILE_PIC_IMAGE = 'assets/images/fallback_profile_pic.png'

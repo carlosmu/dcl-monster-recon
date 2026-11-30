@@ -3,7 +3,7 @@ import { getPlayer } from '@dcl/sdk/players'
 import { timers } from '@dcl-sdk/utils'
 import { movePlayerTo } from '~system/RestrictedActions'
 import { CHECKPOINTS, COLLECTIONS, TOTAL_CHECKPOINTS, getCollectionForCheckpoint, getCollectionForSlot } from './collections'
-import { DEBUG_DUMP_BEST_TIMES, DEBUG_FAKE_LEADERBOARD, DEBUG_FAKE_LEADERBOARD_ENTRIES, DEBUG_TRIGGER_BACKUP, DEBUG_TRIGGER_RESTORE, DEBUG_TRIGGER_TUTORIAL_CHASE, DEBUG_UNLOCK_ALL_CHECKPOINTS } from '../debugFlags'
+import { DEBUG_DUMP_BEST_TIMES, DEBUG_FAKE_LEADERBOARD, DEBUG_FAKE_LEADERBOARD_ENTRIES, DEBUG_TRIGGER_BACKUP, DEBUG_TRIGGER_TUTORIAL_CHASE, DEBUG_UNLOCK_ALL_CHECKPOINTS } from '../debugFlags'
 import { playAmbientMusic, playBoardEndSound, playBoardMusic, playCountdownSound, playFailSound, playLoseAChanceSound, playMatchSound, playPrizeSound, playTickingSound, playTimeoutSound, setupAudio, stopAmbientMusic, stopBoardMusic, stopTickingSound, musicMuted, toggleMusicMuted } from './audio'
 import { setupCelebrationCamera, triggerCelebrationCamera, triggerDefeatEmote, updateCelebrationCamera } from '../celebration'
 import { hidePlayerFloorSpinner, showPlayerFloorSpinner, updatePlayerFloorSpinner } from '../floorSpinner'
@@ -499,16 +499,6 @@ export function setupGame() {
     })
     room.send('requestBackup', {})
   }
-
-  if (DEBUG_TRIGGER_RESTORE) {
-    room.onMessage('restoreComplete', (data) => {
-      console.log(
-        `[DEBUG_TRIGGER_RESTORE] Restored ${data.leaderboardCount} leaderboard week(s), ${data.playerCount} player(s)`
-      )
-    })
-    room.send('requestRestore', {})
-  }
-
 }
 
 // The per-frame game system. Registered right after the UI renderer, same order as before.

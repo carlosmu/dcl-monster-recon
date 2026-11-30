@@ -255,6 +255,6 @@ Una tarea a la vez, cada una verificable con `tsc` y en el Explorer:
 5. ✅ **Unidades y altura** (A4/A5/A6): todo en px virtuales y medir también el alto disponible.
 6. ✅ **Reglas de visibilidad del HUD** (A12).
 7. ✅ **Pase de `Label`s** (A8): cajas explícitas en "MATCH!", leaderboard y debug. Pendiente de lo que observes en el Moto G: nine-slice en mobile (A9) y costo del texto bitmap (A15).
-8. Limpieza de constantes muertas (A22).
+8. ✅ Limpieza de constantes muertas (A22) y del código de la migración de mundo. Se mantiene la calibración de tiempos (DEBUG_DUMP_BEST_TIMES) para la nueva colección.
 
 Después de esto vendría "Navegación principal", que depende de D2.

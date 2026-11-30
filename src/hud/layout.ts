@@ -13,7 +13,6 @@ export const SCREEN_TITLE_FONT_SIZE_PX = 28 * 1.2
 // Screen subtitle ("Best Time", "No scores yet"): 60% of the screen title size.
 export const SCREEN_SUBTITLE_FONT_SIZE_PX = SCREEN_TITLE_FONT_SIZE_PX * 0.6
 // Leaderboard list: raw px at the 1920x1080 virtual reference, same approach as the constants above.
-export const LEADERBOARD_LIST_WIDTH_PX = 300
 export const LEADERBOARD_ROW_NAME_FONT_SIZE_PX = 24
 export const LEADERBOARD_ROW_SCORE_FONT_SIZE_PX = 24
 // Fixed width for the "1." / "10." rank column - wide enough for 2 digits + the dot, so every
@@ -151,64 +150,14 @@ export function getBoardCellSizePx(cols: number, rows: number): number {
 export function getBoardGridWidthPx(cols: number, rows: number): number {
   return getBoardCellSizePx(cols, rows) * cols
 }
-// Width is 10% of the containing frame (real, dynamic - every screen's frame is width: '100%' of
-// canvas_main). Height can't be '%' of one's own width or 'auto' (there's no aspect-ratio prop,
-// and an auto height on a childless background icon collapses to 0) - so it's derived as a 'vw'
-// constant instead: 10% of a frame that's always CANVAS_MAIN_WIDTH_FRACTION * 100 vw wide.
-export const CLOSE_MUSIC_BUTTON_WIDTH_PERCENT = 10
-export const CLOSE_BUTTON_SIZE = `${CLOSE_MUSIC_BUTTON_WIDTH_PERCENT}%`
-export const CLOSE_BUTTON_HEIGHT_VW = `${(CLOSE_MUSIC_BUTTON_WIDTH_PERCENT / 100) * CANVAS_MAIN_WIDTH_FRACTION * 100}vw`
-export const MUSIC_BUTTON_SIZE = CLOSE_BUTTON_SIZE
-// TEST: close (X) / music toggle buttons, square, as raw px at the 1920x1080 reference (10% of
-// canvas_main's 768px-reference width), plus their position insets in the same raw-px system -
-// mixing '%'/'vh' insets with a raw-px button size is exactly the bug fixed for score/timer.
+// Close (X) and music toggle buttons, square, raw px on the virtual canvas.
 export const CLOSE_BUTTON_SIZE_PX = 76.8
 // Gap between a window's top-right corner and its close (X) button, on both axes. Every window
 // uses this one value (see Window.tsx); the board used to sit its X at 10.8/7.68 and the rest at 8/8.
 export const WINDOW_CLOSE_INSET_PX = 8
 // Space between a window's title and the content below it.
 export const WINDOW_TITLE_MARGIN_BOTTOM_PX = 12
-// Fraction of canvas_main's height left for the body once the 10vh header and its 1vh top/bottom
-// padding are subtracted. Used to size the Codex grid without overflowing past the header.
-export const CANVAS_MAIN_BODY_HEIGHT_FRACTION = 1 - 0.1 - 0.02
-// Header row's 3 columns as fractions of the header row's width: left (score/leaderboard),
-// middle (timer/play), right (codex/checkpoints) - must match the uiTransform widths below.
-// Header has 2 children: left (score + timer/play, left-aligned) and right (leaderboard/codex/
-// checkpoints icons, right-aligned) - must match the uiTransform widths below.
-export const HEADER_LEFT_COLUMN_FRACTION = 0.5
-
-// The header row is width: '100%' of canvas_main (see the JSX below), so its real width is always
-// CANVAS_MAIN_WIDTH_FRACTION * 100 vw. Left/right columns split that by HEADER_LEFT_COLUMN_FRACTION,
-// so each column's width in 'vw' is known without ever reading canvas dimensions at runtime.
-export const HEADER_ROW_WIDTH_VW = CANVAS_MAIN_WIDTH_FRACTION * 100
-export const HEADER_LEFT_COLUMN_WIDTH_VW = HEADER_LEFT_COLUMN_FRACTION * HEADER_ROW_WIDTH_VW
-export const HEADER_RIGHT_COLUMN_WIDTH_VW = (1 - HEADER_LEFT_COLUMN_FRACTION) * HEADER_ROW_WIDTH_VW
-// Right-hand header icon buttons (leaderboard/codex/checkpoints): width is 25% of their column
-// (real, dynamic); height is derived from that column's known 'vw' width so they come out square
-// without an aspect-ratio prop.
-export const HEADER_RIGHT_ICON_WIDTH_PERCENT = 25
-export const HEADER_RIGHT_ICON_SIZE = `${HEADER_RIGHT_ICON_WIDTH_PERCENT}%`
-export const HEADER_RIGHT_ICON_HEIGHT_VW = `${(HEADER_RIGHT_ICON_WIDTH_PERCENT / 100) * HEADER_RIGHT_COLUMN_WIDTH_VW}vw`
-// Left-hand header boxes (score, timer): 40%-of-column width; height is derived from that same
-// 'vw' width (not '%' or 'auto' - no aspect-ratio prop exists) to keep the 2:1 art undeformed.
-export const HEADER_LEFT_ICON_WIDTH_PERCENT = 50
-export const HEADER_LEFT_ICON_WIDTH = `${HEADER_LEFT_ICON_WIDTH_PERCENT}%`
-export const HEADER_LEFT_ICON_HEIGHT_VW_NUM = ((HEADER_LEFT_ICON_WIDTH_PERCENT / 100) * HEADER_LEFT_COLUMN_WIDTH_VW) / 2
-export const HEADER_LEFT_ICON_HEIGHT_VW = `${HEADER_LEFT_ICON_HEIGHT_VW_NUM}vw`
-// Coin/timer icons inside those boxes: height is 60% of the box's own height; width uses that same
-// 'vw' value (not '%') since the icon art is a square (1:1) UV block, so it stays undeformed.
-export const STAT_ICON_SIZE_VW = `${HEADER_LEFT_ICON_HEIGHT_VW_NUM * 0.6}vw`
-// Label fontSize accepts a ScaleUnit ('Xvw'/'Xvh', not just raw px - see @dcl/react-ecs types), so
-// text can scale with real screen size the same way the box itself does, instead of a fixed px
-// value that looks tiny on large screens or overflows the box on small ones. Ratios below are
-// fractions of the box's own height (which is fixed at half its width, i.e. these boxes are
-// always 2:1) - kept conservative on the score side so a 5-digit score ("19999") still fits in
-// the width left over after the icon, since box width scales in lockstep with box height (2:1).
-export const SCORE_FONT_SIZE_VW = `${HEADER_LEFT_ICON_HEIGHT_VW_NUM * 0.3}vw`
-export const TIMER_FONT_SIZE_VW = `${HEADER_LEFT_ICON_HEIGHT_VW_NUM * 0.37}vw`
-// TEST: same visual sizes as the vw-derived values above (at a 1920 reference: box ~192x96,
-// icon ~58, score font ~29, timer font ~36), but as raw px relying on virtualWidth/virtualHeight -
-// same approach already confirmed working on the R header icons.
+// HUD bar stat plates (score, timer, progress): width, icon and number size, raw px.
 export const HEADER_LEFT_BOX_WIDTH_PX = 180
 export const STAT_ICON_SIZE_PX = 60
 // Score and timer/"Paused" text share this one size now (bitmap font, header stat boxes) - the
@@ -315,24 +264,11 @@ export const SPINNER_SIZE_PX = 80
 // Checkpoint-select grid is just a UI layout choice, independent of any collection's texture grids.
 export const CHECKPOINT_SELECT_COLS = 5
 export const CHECKPOINT_SELECT_ROWS = Math.ceil(TOTAL_CHECKPOINTS / CHECKPOINT_SELECT_COLS)
-// Each button's aspect ratio (width:height). Expressed in 'vw' - not px - since the grid's width
-// is always CANVAS_MAIN_WIDTH_FRACTION of the screen (90% of that, divided into COLS buttons),
-// so a button's on-screen width is a fixed fraction of viewport width regardless of canvas.height.
-// Deriving the row height as that same fraction * 4/5 keeps the buttons 5:4 without ever reading
-// canvas dimensions at runtime.
+// Each level button's aspect ratio (height:width), 5:4 buttons.
 export const CHECKPOINT_SELECT_BUTTON_ASPECT = 4 / 5
-export const CHECKPOINT_SELECT_CELL_WIDTH_VW = (CANVAS_MAIN_WIDTH_FRACTION * 100 * 0.9) / CHECKPOINT_SELECT_COLS
-export const CHECKPOINT_SELECT_ROW_HEIGHT_VW = `${CHECKPOINT_SELECT_CELL_WIDTH_VW * CHECKPOINT_SELECT_BUTTON_ASPECT}vw`
-// Buttons are 5:4 (wider than tall), but the lock artwork is square - sizing it off the button's
-// width AND height (e.g. '60%'/'60%' of the cell) would stretch it to match the button's own 5:4
-// shape. Deriving both dimensions from the same width-based vw value keeps it square instead.
-export const CHECKPOINT_SELECT_LOCK_ICON_SIZE_VW = `${CHECKPOINT_SELECT_CELL_WIDTH_VW * 0.6}vw`
-// TEST: same idea as the vw-derived values above (cell width also converted, not just row
-// height/lock icon - a '%' cell width next to a raw-px row height would reintroduce the same
-// square-vs-container mismatch fixed for score/timer), but computed as a function instead of a
-// static constant: the frame's own padding (getFramePaddingPx(), mobile vs desktop) eats into
-// canvas_main's width before the grid ever sees it, so the available width has to subtract that
-// first - the old 'vw' formula never did, which is what caused the grid to overflow the frame.
+// Cell width in raw px: 90% of the window's inner width (canvas_main minus the frame padding on
+// both sides) split into CHECKPOINT_SELECT_COLS. The lock icon is sized off this same width so the
+// square art isn't stretched to the button's 5:4 shape.
 export function getCheckpointSelectCellWidthPx(): number {
   const availableWidth = getCanvasMainWidthPx() - 2 * getFramePaddingPx()
   return (availableWidth * 0.9) / CHECKPOINT_SELECT_COLS

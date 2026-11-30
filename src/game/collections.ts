@@ -134,10 +134,6 @@ export type RarityConfig = ResolvedRarity
 // loop below). Assumes every collection declares exactly [Common, Rare, Exotic, Epic] in order.
 export const CODEX_GROUPS: RarityConfig[][] = RESOLVED_COLLECTIONS.flatMap((c) => [[c.rarities[0]], [c.rarities[1]], [c.rarities[2], c.rarities[3]]])
 
-export function getGroupDisplayTotal(group: RarityConfig[]): number {
-  return group.reduce((sum, r) => sum + (r.end - r.start + 1), 0)
-}
-
 export function getGroupRowSize(group: RarityConfig[]): number {
   return group.reduce((sum, r) => sum + r.rowSize, 0)
 }
