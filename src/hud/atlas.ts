@@ -96,6 +96,8 @@ export const WEEKLY_REWARDS_BUTTON_UVS = getUvsForBlock(4, 0, 4, 1, BACK_ATLAS_G
 export const WEEKLY_REWARDS_ICON_UVS = getUvsForBlock(0, 0, 2, 2, BACK_ATLAS_GRID) // atlas_02.png A1-B2
 export const WEEKLY_REWARDS_GLOW_UVS = getUvsForBlock(4, 5, 4, 1, BACK_ATLAS_GRID) // atlas_02.png E6-H6
 export const WEEKLY_REWARDS_BADGE_UVS = getUvsForBlock(4, 3, 1, 1, BACK_ATLAS_GRID) // atlas_02.png E4
+// Plain purple disc: provisional backing for the level selector's collection arrows.
+export const SELECTOR_ARROW_UVS = getUvsForBlock(5, 3, 1, 1, BACK_ATLAS_GRID) // atlas_02.png F4
 export const WEEKLY_REWARDS_CLAIM_UVS = getUvsForBlock(5, 6, 3, 1, BACK_ATLAS_GRID) // atlas_02.png F7-H7
 export const MUSIC_ON_UVS = getUvsForBlock(4, 2, 1, 1, BACK_ATLAS_GRID) // atlas_02.png E3
 export const MUSIC_OFF_UVS = getUvsForBlock(5, 2, 1, 1, BACK_ATLAS_GRID) // atlas_02.png F3

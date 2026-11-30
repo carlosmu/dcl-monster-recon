@@ -1,7 +1,6 @@
 import { Color4 } from '@dcl/sdk/math'
 import { isMobile } from '@dcl/sdk/platform'
 import { UiCanvasInformation, engine } from '@dcl/sdk/ecs'
-import { TOTAL_CHECKPOINTS } from '../game/collections'
 
 // Body text color for the memory board, checkpoint select, codex, and leaderboard screens.
 export const SCREEN_TEXT_COLOR = Color4.fromHexString('#2c180b')
@@ -263,7 +262,18 @@ export const NOTIFICATION_TEXT_MAX_WIDTH_PX = NOTIFICATION_SIDEBAR_WIDTH_PX - 32
 export const SPINNER_SIZE_PX = 80
 // Checkpoint-select grid is just a UI layout choice, independent of any collection's texture grids.
 export const CHECKPOINT_SELECT_COLS = 5
-export const CHECKPOINT_SELECT_ROWS = Math.ceil(TOTAL_CHECKPOINTS / CHECKPOINT_SELECT_COLS)
+// Level selector header: arrows to step between collections, either side of the progress line.
+export const SELECTOR_ARROW_SIZE_PX = 64
+export const SELECTOR_ARROW_FONT_SIZE_PX = 40
+export const SELECTOR_PROGRESS_HEIGHT_PX = 64
+// Gap between the selector header and the level grid.
+export const SELECTOR_GRID_MARGIN_TOP_PX = 12
+// "Available" levels (unlocked, monster not caught yet) are framed in green; the next one thicker.
+export const SELECTOR_AVAILABLE_BORDER_COLOR = Color4.fromHexString('#2e7d32')
+export const SELECTOR_NEXT_BORDER_PX = 5
+// Level number on a completed level, in a small dark badge over the monster's portrait.
+export const SELECTOR_BADGE_FONT_SIZE_PX = 20
+export const SELECTOR_BADGE_COLOR = Color4.fromHexString('#2c180bd9')
 // Each level button's aspect ratio (height:width), 5:4 buttons.
 export const CHECKPOINT_SELECT_BUTTON_ASPECT = 4 / 5
 // Cell width in raw px: 90% of the window's inner width (canvas_main minus the frame padding on

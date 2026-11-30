@@ -2,7 +2,7 @@ import { AssetLoad, AudioSource, Entity, Transform, engine } from '@dcl/sdk/ecs'
 import { getPlayer } from '@dcl/sdk/players'
 import { timers } from '@dcl-sdk/utils'
 import { movePlayerTo } from '~system/RestrictedActions'
-import { CHECKPOINTS, COLLECTIONS, TOTAL_CHECKPOINTS, getCollectionForCheckpoint, getCollectionForSlot } from './collections'
+import { CHECKPOINTS, COLLECTIONS, RESOLVED_COLLECTIONS, TOTAL_CHECKPOINTS, getCollectionForCheckpoint, getCollectionForSlot } from './collections'
 import { DEBUG_DUMP_BEST_TIMES, DEBUG_FAKE_LEADERBOARD, DEBUG_FAKE_LEADERBOARD_ENTRIES, DEBUG_TRIGGER_BACKUP, DEBUG_TRIGGER_TUTORIAL_CHASE, DEBUG_UNLOCK_ALL_CHECKPOINTS } from '../debugFlags'
 import { playAmbientMusic, playBoardEndSound, playBoardMusic, playCountdownSound, playFailSound, playLoseAChanceSound, playMatchSound, playPrizeSound, playTickingSound, playTimeoutSound, setupAudio, stopAmbientMusic, stopBoardMusic, stopTickingSound, musicMuted, toggleMusicMuted } from './audio'
 import { setupCelebrationCamera, triggerCelebrationCamera, triggerDefeatEmote, updateCelebrationCamera } from '../celebration'
@@ -662,6 +662,15 @@ export function startGameLoop() {
 export function showCheckpointSelect() {
   if (screen === 'board') previousScreen = 'board'
   screen = 'checkpointSelect'
+  // Open on the collection the player is working through (that of their highest unlocked level).
+  selectorCollectionIndex = RESOLVED_COLLECTIONS.indexOf(getCollectionForCheckpoint(highestUnlockedCheckpoint))
+}
+
+// Which collection the level selector shows (index into RESOLVED_COLLECTIONS); the arrows step it.
+export let selectorCollectionIndex = 0
+
+export function stepSelectorCollection(delta: number) {
+  selectorCollectionIndex = Math.max(0, Math.min(RESOLVED_COLLECTIONS.length - 1, selectorCollectionIndex + delta))
 }
 
 // Play is now the only way into the game (the header's checkpoint-select icon is gone), so it has
