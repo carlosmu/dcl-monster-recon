@@ -44,11 +44,11 @@ Debemos reutilizar los sistemas existentes siempre que sea posible y mantener un
 
 ### Memory Match
 
-- [ ] Rediseñar la interfaz del tablero.
-- [ ] Priorizar el tamaño y la visibilidad de las cartas.
+- [x] Rediseñar la interfaz del tablero.
+- [x] Priorizar el tamaño y la visibilidad de las cartas.
 - [ ] Mejorar la visualización del temporizador.
 - [ ] Mejorar los indicadores de puntuación y progreso.
-- [ ] Mejorar el feedback de aciertos y errores.
+- [x] Mejorar el feedback de aciertos y errores.
 - [ ] Revisar la pantalla de nivel completado.
 - [ ] Revisar la experiencia de captura posterior al tablero.
 
