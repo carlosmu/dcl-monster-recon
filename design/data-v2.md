@@ -189,6 +189,15 @@ Implementado en `src/shared/challenges.ts` (definiciones) y `src/server/challeng
   cada ataque a otro jugador (Training Scout y las defensas no cuentan).
 - Solo progreso por ahora: **[decidir]** recompensa.
 
+### Tutorial de combate
+
+Implementado en `src/server/tutorial.ts` y `src/game/tutorial.ts`.
+
+- Clave `tutorial-shown` (jugador): `true` desde la primera vez que el cliente pregunta. El panel de
+  bienvenida se abre solo si la cuenta no tenía progreso guardado (los jugadores de V1 no lo ven).
+- El combate del tutorial se resuelve en el cliente con `resolveFight` y no se envía al servidor:
+  no da estrellas, no queda en el historial y no cuenta para los desafíos.
+
 ## 7. Mensajes nuevos (resumen)
 
 | Mensaje | Dirección | Uso |
@@ -201,6 +210,7 @@ Implementado en `src/shared/challenges.ts` (definiciones) y `src/server/challeng
 | `requestBattleHistory` / `battleHistoryUpdate` | C ↔ S | Historial |
 | `requestBattleStats` / `battleStatsUpdate` | C ↔ S | Estrellas, rango, ranking semanal |
 | `requestChallenges` / `challengesUpdate` / `claimChallenge` | C ↔ S | Desafíos |
+| `requestTutorial` / `tutorialUpdate { show }` | C ↔ S | Abrir la bienvenida una vez |
 
 `Schemas.Map` no tiene campos opcionales: los `null` viajan como valores vacíos (`[]`, `-1`).
 

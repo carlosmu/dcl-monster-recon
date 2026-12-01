@@ -44,6 +44,7 @@ import {
   teamMessage
 } from '../../game/teams'
 import { getCollectionForSlot } from '../../game/collections'
+import { replayTutorial } from '../../game/tutorial'
 import { renderMonsterCard } from '../MonsterCard'
 import { GameText, TEXT_BROWN, TEXT_RED } from '../GameText'
 import { Window } from '../Window'
@@ -95,6 +96,8 @@ function renderTeamsView() {
             {renderButton('Find a rival', openRivals, canChallenge)}
             <UiEntity uiTransform={{ width: 16, flexShrink: 0 }} />
             {renderButton(getUnseenDefenseCount() > 0 ? `History (${getUnseenDefenseCount()} new)` : 'History', openHistory, true)}
+            <UiEntity uiTransform={{ width: 16, flexShrink: 0 }} />
+            {renderButton('How to battle', replayTutorial, true)}
           </UiEntity>
           {!canChallenge && (
             <GameText text="Set your attack team to challenge rivals." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 6 } }} />

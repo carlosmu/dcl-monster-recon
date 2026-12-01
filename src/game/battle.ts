@@ -170,6 +170,7 @@ export function resetBattleView() {
   battleView = 'teams'
   battleMessage = ''
   currentFight = null
+  fightLeaveOverride = null
 }
 
 export function openRivals() {
@@ -232,7 +233,17 @@ function showFight(fight: ShownFight, returnTo: 'rivals' | 'history') {
   soundedMatchUps = 0
   soundedResult = false
   fightReturnView = returnTo
+  fightLeaveOverride = null
   battleView = 'fight'
+}
+
+// A fight resolved on the client, never sent to the server (the combat tutorial): shown in the same
+// fight view, and its Continue calls onLeave instead of going back to the rivals or the history.
+let fightLeaveOverride: (() => void) | null = null
+
+export function showLocalFight(fight: ShownFight, onLeave: () => void) {
+  showFight(fight, 'rivals')
+  fightLeaveOverride = onLeave
 }
 
 // Opening the history marks every fight in it as seen (the "NEW" marks stay while it's open).
@@ -278,6 +289,11 @@ export function replayFight(fight: ShownFight) {
 // attacked today) or the history.
 export function leaveFight() {
   currentFight = null
-  if (fightReturnView === 'history') battleView = 'history'
+  const override = fightLeaveOverride
+  fightLeaveOverride = null
+  if (override !== null) {
+    battleView = 'teams'
+    override()
+  } else if (fightReturnView === 'history') battleView = 'history'
   else openRivals()
 }

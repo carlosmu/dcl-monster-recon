@@ -170,6 +170,10 @@ export const Messages = {
   // its target.
   requestChallenges: Schemas.Map({}),
   challengesUpdate: Schemas.Map({ weekId: Schemas.String, progress: Schemas.Array(Schemas.Number) }),
+  // Client -> Server: should the welcome panel (and its combat tutorial) open? Server -> Client: yes
+  // only the first time for an account with no saved progress; asking marks it shown.
+  requestTutorial: Schemas.Map({}),
+  tutorialUpdate: Schemas.Map({ show: Schemas.Boolean }),
   // Client -> Server: ask for this week's battle ranking of one rank (shared/stars.ts RANKS name).
   // Server -> Client: its top entries by stars gained since Monday 10:00 UTC, and the caller's own
   // position in it (0 = not in it).

@@ -86,10 +86,10 @@ Debemos reutilizar los sistemas existentes siempre que sea posible y mantener un
 
 ### Progresión de monstruos
 
-- [ ] Implementar niveles individuales para cada monstruo.
-- [ ] Incrementar el nivel mediante capturas duplicadas.
-- [ ] Mantener los niveles permanentemente.
-- [ ] Asignar un tipo a cada monstruo:
+- [x] Implementar niveles individuales para cada monstruo.
+- [x] Incrementar el nivel mediante capturas duplicadas. (provisional: nivel = capturas, `levelFromCatches`)
+- [x] Mantener los niveles permanentemente.
+- [x] Asignar un tipo a cada monstruo:
   - Strength
   - Instinct
   - Focus
@@ -139,7 +139,7 @@ El jugador selecciona y ordena sus monstruos antes del combate. No realiza accio
 - [x] Resolver el combate sin que el defensor esté conectado.
 - [x] Registrar el resultado para ambos jugadores.
 - [x] Limitar los enfrentamientos contra un mismo rival a uno por día.
-- [ ] Evitar duplicación de resultados y recompensas.
+- [x] Evitar duplicación de resultados y recompensas. (el límite diario se reserva antes de resolver; las recompensas aún no existen)
 - [x] Preparar defensas iniciales para evitar un selector vacío. (Training Scout, rival de práctica fijo)
 
 ### Historial
@@ -165,12 +165,12 @@ Guía y checklist: `design/playtest-1.md`. Build deployado en carlosmu.dcl.eth (
 ### First-session experience
 
 - [ ] Revisar la experiencia inicial desde el spawn.
-- [ ] Hacer evidente el primer objetivo.
-- [ ] Explicar la relación entre colección y combate.
-- [ ] Implementar un tutorial interactivo de combate.
-- [ ] Utilizar monstruos temporales durante el tutorial.
+- [x] Hacer evidente el primer objetivo.
+- [x] Explicar la relación entre colección y combate.
+- [x] Implementar un tutorial interactivo de combate. (panel de bienvenida una vez por cuenta nueva; "How to battle" en Battle)
+- [x] Utilizar monstruos temporales durante el tutorial.
 - [ ] Completar el tutorial dentro de los primeros dos minutos.
-- [ ] Guiar al jugador hacia la captura de sus propios monstruos.
+- [x] Guiar al jugador hacia la captura de sus propios monstruos.
 - [ ] Eliminar pasos innecesarios y tiempos de espera.
 
 ### Estrellas y rangos

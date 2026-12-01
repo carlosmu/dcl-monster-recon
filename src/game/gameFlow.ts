@@ -20,6 +20,7 @@ import { setMaxCritters } from '../critterRain'
 import { cancelEditTeam, hasOneOfEachType, setupTeams } from './teams'
 import { openBattleRanking, resetBattleView, setupBattle, updateFightSounds } from './battle'
 import { setupChallenges } from './challenges'
+import { setupTutorial } from './tutorial'
 
 export let COLS = CHECKPOINTS[0].boards[0].cols
 export let ROWS = CHECKPOINTS[0].boards[0].rows
@@ -123,7 +124,7 @@ export interface CellState {
 }
 
 // 'hidden' until the Play button (rendered in the body) opens the checkpoint select screen.
-export type Screen = 'hidden' | 'checkpointSelect' | 'board' | 'inventory' | 'leaderboard' | 'battle' | 'challenges'
+export type Screen = 'hidden' | 'checkpointSelect' | 'board' | 'inventory' | 'leaderboard' | 'battle' | 'challenges' | 'tutorial'
 
 export interface LeaderboardEntry {
   playerName: string
@@ -507,6 +508,7 @@ export function setupGame() {
   setupTeams()
   setupBattle()
   setupChallenges()
+  setupTutorial()
 
   setupWeeklyRewards(() => {
     // Same celebration moment as catching a monster (see handlePrizeCaught), with the money emote
@@ -932,4 +934,21 @@ export function closeBattle() {
   resetBattleView()
   screen = previousScreen === 'board' ? 'board' : 'hidden'
   previousScreen = null
+}
+
+// The welcome panel and combat tutorial (game/tutorial.ts), in their own window. Opened over nothing
+// (first visit) or from the Battle screen's "How to battle"; closing returns there.
+export function showTutorialScreen() {
+  closeWeeklyRewardsPanel()
+  cancelEditTeam()
+  resetBattleView()
+  screen = 'tutorial'
+  previousScreen = null
+}
+
+export function closeTutorialScreen(returnToBattle: boolean) {
+  resetBattleView()
+  screen = 'hidden'
+  previousScreen = null
+  if (returnToBattle) showBattle()
 }
