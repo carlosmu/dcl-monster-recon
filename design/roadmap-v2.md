@@ -50,7 +50,7 @@ Debemos reutilizar los sistemas existentes siempre que sea posible y mantener un
 - [x] Mejorar los indicadores de puntuación y progreso.
 - [x] Mejorar el feedback de aciertos y errores.
 - [x] Revisar la pantalla de nivel completado.
-- [ ] Revisar la experiencia de captura posterior al tablero.
+- [x] Revisar la experiencia de captura posterior al tablero.
 
 ### Monster Codex
 

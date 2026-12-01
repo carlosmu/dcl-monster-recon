@@ -249,6 +249,12 @@ export const LEVEL_COMPLETE_TOTAL_FONT_SIZE_PX = 48
 export const LEVEL_COMPLETE_BADGE_FONT_SIZE_PX = 28
 export const LEVEL_COMPLETE_ROW_GAP_PX = 10
 export const LEVEL_COMPLETE_STEP = 0.35
+// Mission toast during the monster chase (WinToast): one pip per chance (lit = still left) and a
+// bar emptying with the current hop's time.
+export const CHASE_PIP_SIZE_PX = 18
+export const CHASE_PIP_GAP_PX = 8
+export const CHASE_HOP_BAR_WIDTH_PX = 260
+export const CHASE_HOP_BAR_HEIGHT_PX = 8
 export const LEVEL_COMPLETE_COUNT = 0.4
 
 // Per-card feedback on the board (anim.ts getCardFeedback). A matched pair pops (grows and settles

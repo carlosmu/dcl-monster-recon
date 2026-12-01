@@ -1,12 +1,27 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
-import { Color4 } from '@dcl/sdk/math'
 import { getToastBottomPercent, getToastShakeOffsetPx } from '../anim'
-import { TOAST_LIFT_PX } from '../layout'
+import {
+  CHASE_HOP_BAR_HEIGHT_PX,
+  CHASE_HOP_BAR_WIDTH_PX,
+  CHASE_PIP_GAP_PX,
+  CHASE_PIP_SIZE_PX,
+  MATCH_POPUP_BACKGROUND,
+  MATCH_POPUP_BORDER_COLOR,
+  MATCH_POPUP_BORDER_PX,
+  MATCH_POPUP_RADIUS_PX,
+  TIMER_BAR_FILL_COLOR,
+  TIMER_BAR_LOW_COLOR,
+  TIMER_BAR_TRACK_COLOR,
+  TOAST_LIFT_PX
+} from '../layout'
 import { currentCheckpoint, toastPhase, wonMonsterQuadrant } from '../../game/gameFlow'
 import { GameText } from '../GameText'
 import { renderMonsterIcon } from '../components'
-import { PRIZE_CHASE_MAX_ATTEMPTS, getPrizeChaseChancesRemaining } from '../../prizeChase'
+import { PRIZE_CHASE_MAX_ATTEMPTS, getPrizeChaseChancesRemaining, getPrizeChaseDistance, getPrizeChaseHopFraction } from '../../prizeChase'
 import { MONSTER_NAMES } from '../../game/collections'
+
+// The hop bar turns red in its last quarter.
+const HOP_BAR_LOW_FRACTION = 0.25
 
 export function WinToast() {
   return (
@@ -30,23 +45,25 @@ export function WinToast() {
           flexDirection: 'row',
           alignItems: 'center',
           padding: { top: 16, bottom: 16, left: 20, right: 20 },
-          borderRadius: 15,
+          borderRadius: MATCH_POPUP_RADIUS_PX,
+          borderWidth: MATCH_POPUP_BORDER_PX,
+          borderColor: MATCH_POPUP_BORDER_COLOR,
           // Missed-hop shake (see triggerToastShake()) - a decaying left/right wobble independent
           // of the enter/exit slide on the wrapper above.
           margin: { left: getToastShakeOffsetPx() }
         }}
-        // Placeholder background until the toast gets its own frame art - solid black at 85% opacity.
-        uiBackground={{ color: Color4.create(0, 0, 0, 0.85) }}
+        // Same claim-bite look as the match popup and the level complete panel.
+        uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
       >
         {toastPhase === 'findMonster' && renderMonsterIcon(wonMonsterQuadrant, 64)}
         {toastPhase === 'findMonster' && (
-          <UiEntity uiTransform={{ flexDirection: 'column', margin: { left: 16 } }}>
-            <GameText text="Mission:" fontSize={28} align="left" />
-            <GameText
-              text={`Collect the monster.\nChances: ${getPrizeChaseChancesRemaining()}/${PRIZE_CHASE_MAX_ATTEMPTS}`}
-              fontSize={20}
-              align="left"
-            />
+          <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'flex-start', margin: { left: 16 } }}>
+            <GameText text="Collect the monster!" fontSize={28} align="left" />
+            <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0, margin: { top: 8 } }}>
+              {renderChancePips()}
+              {renderDistance()}
+            </UiEntity>
+            {renderHopBar()}
           </UiEntity>
         )}
         {toastPhase === 'monsterCollected' && (
@@ -56,12 +73,68 @@ export function WinToast() {
           />
         )}
         {toastPhase === 'monsterNotCollected' && (
-          <GameText text="Monster Not Collected" fontSize={28} />
+          <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center' }}>
+            <GameText text="Monster Not Collected" fontSize={28} />
+            <GameText text={`Replay level ${currentCheckpoint} to try again`} fontSize={20} uiTransform={{ margin: { top: 6 } }} />
+          </UiEntity>
         )}
         {toastPhase === 'rewardClaimed' && (
           <GameText text="Reward Claimed" fontSize={28} />
         )}
       </UiEntity>
+    </UiEntity>
+  )
+}
+
+// One pip per chance: gold while it's still left, dark once spent (the current hop counts as left).
+function renderChancePips() {
+  const left = getPrizeChaseChancesRemaining()
+  return (
+    <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0 }}>
+      {Array.from({ length: PRIZE_CHASE_MAX_ATTEMPTS }, (_, index) => (
+        <UiEntity
+          key={index}
+          uiTransform={{
+            width: CHASE_PIP_SIZE_PX,
+            height: CHASE_PIP_SIZE_PX,
+            flexShrink: 0,
+            margin: { right: CHASE_PIP_GAP_PX },
+            borderRadius: CHASE_PIP_SIZE_PX / 2,
+            borderWidth: MATCH_POPUP_BORDER_PX,
+            borderColor: MATCH_POPUP_BORDER_COLOR
+          }}
+          uiBackground={{ color: index < left ? MATCH_POPUP_BORDER_COLOR : TIMER_BAR_TRACK_COLOR }}
+        />
+      ))}
+    </UiEntity>
+  )
+}
+
+// How far the monster is, live: "12 m". Nothing while it's between hops.
+function renderDistance() {
+  const distance = getPrizeChaseDistance()
+  if (distance === null) return null
+  return <GameText text={`${Math.round(distance)} m`} fontSize={24} uiTransform={{ margin: { left: 8 } }} />
+}
+
+// Time left before the monster hops to another spot.
+function renderHopBar() {
+  const fraction = getPrizeChaseHopFraction()
+  return (
+    <UiEntity
+      uiTransform={{
+        width: CHASE_HOP_BAR_WIDTH_PX,
+        height: CHASE_HOP_BAR_HEIGHT_PX,
+        flexShrink: 0,
+        margin: { top: 10 },
+        borderRadius: CHASE_HOP_BAR_HEIGHT_PX / 2
+      }}
+      uiBackground={{ color: TIMER_BAR_TRACK_COLOR }}
+    >
+      <UiEntity
+        uiTransform={{ width: CHASE_HOP_BAR_WIDTH_PX * fraction, height: '100%', borderRadius: CHASE_HOP_BAR_HEIGHT_PX / 2 }}
+        uiBackground={{ color: fraction > HOP_BAR_LOW_FRACTION ? TIMER_BAR_FILL_COLOR : TIMER_BAR_LOW_COLOR }}
+      />
     </UiEntity>
   )
 }

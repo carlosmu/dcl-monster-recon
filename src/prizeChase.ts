@@ -334,6 +334,17 @@ export function getPrizeChaseSecondsRemaining(): number {
   return Math.max(0, hopDuration - hopElapsed)
 }
 
+// Metres from the player to the monster, or null when no monster is out. A hint for the mission toast.
+export function getPrizeChaseDistance(): number | null {
+  if (bobAnchor === null) return null
+  return Vector3.distance(Transform.get(engine.PlayerEntity).position, getWorldPosition(bobAnchor))
+}
+
+// Share of the current hop's time still left (1..0), for the mission toast's bar.
+export function getPrizeChaseHopFraction(): number {
+  return hopDuration > 0 ? Math.max(0, Math.min(1, 1 - hopElapsed / hopDuration)) : 0
+}
+
 // Chances left, counting the current hop (PRIZE_CHASE_MAX_ATTEMPTS..1), for "Chances: X/Y" copy.
 export function getPrizeChaseChancesRemaining(): number {
   return Math.max(0, PRIZE_CHASE_MAX_ATTEMPTS - attempt + 1)
