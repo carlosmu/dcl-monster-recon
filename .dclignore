@@ -26,3 +26,6 @@ backups
 # Marketing kit and design notes - never deploy
 promote
 design
+# Editor and agent files, never part of the deployed scene
+cursor.config
+cursorignore
