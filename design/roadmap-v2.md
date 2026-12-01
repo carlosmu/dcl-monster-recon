@@ -96,16 +96,16 @@ Debemos reutilizar los sistemas existentes siempre que sea posible y mantener un
 
 ### Motor de combate
 
-- [ ] Implementar un sistema de combate independiente de la UI.
-- [ ] Implementar las relaciones entre tipos:
+- [x] Implementar un sistema de combate independiente de la UI.
+- [x] Implementar las relaciones entre tipos:
   - Strength vence a Instinct.
   - Instinct vence a Focus.
   - Focus vence a Strength.
-- [ ] Implementar resolución de enfrentamientos del mismo tipo mediante niveles.
-- [ ] Implementar reglas de empate.
-- [ ] Resolver tres enfrentamientos por combate.
-- [ ] Determinar el ganador automáticamente.
-- [ ] Garantizar que un mismo resultado pueda reproducirse posteriormente.
+- [x] Implementar resolución de enfrentamientos del mismo tipo mediante niveles.
+- [x] Implementar reglas de empate.
+- [x] Resolver tres enfrentamientos por combate.
+- [x] Determinar el ganador automáticamente.
+- [x] Garantizar que un mismo resultado pueda reproducirse posteriormente.
 
 El jugador selecciona y ordena sus monstruos antes del combate. No realiza acciones durante el enfrentamiento.
 

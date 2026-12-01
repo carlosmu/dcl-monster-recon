@@ -1,10 +1,9 @@
 import { RESOLVED_COLLECTIONS, getCollectionForSlot, type ResolvedRarity } from './collections'
 import { collectionCounts } from './gameFlow'
+import type { MonsterType } from '../shared/combat'
 
 // Per-monster data for the Codex (and later the team setup and the fight view). A monster is a
 // global slot: checkpoint N's monster is slot N - 1.
-
-export type MonsterType = 'Strength' | 'Instinct' | 'Focus'
 
 // Types cycle through each collection's monsters in this order (GDD: "fixed type, cycling through
 // each collection's monsters"): its 1st monster is Strength, 2nd Instinct, 3rd Focus, 4th Strength...
