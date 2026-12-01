@@ -3,17 +3,22 @@ import { room } from '../shared/messages'
 import { getMonsterType } from '../game/collections'
 import { type FightMonster, type FightTeam, TRAINING_RIVAL, levelFromCatches, resolveFight } from '../shared/combat'
 import { getDefenders, getPlayerTeams, isTeamComplete } from './teams'
-import { starsFor } from '../shared/stars'
+import { getRankName, starsFor } from '../shared/stars'
+import { resetDayIdFor, weekIdFor } from '../shared/weeks'
 
 // Async PvP (design/data-v2.md, section 4): the rival selector, the attack against a saved defence,
 // the one-attack-per-rival-a-day limit and both players' fight history.
 const HISTORY_KEY = 'battle-history'
 // Stars and fight counts (design/data-v2.md, section 5); the rank is derived from stars.
 const STATS_KEY = 'battle'
+// Weekly battle ranking (scene storage, one key per week): stars gained since Monday 10:00 UTC per
+// player, with their current rank - the client shows one table per rank.
+const WEEK_KEY_PREFIX = 'battle-week-'
+const RANKING_TOP_N = 10
+
+type BattleWeek = Record<string, { playerName: string; starsGained: number; rank: string }>
 const DAILY_KEY = 'battle-daily'
 const HISTORY_SIZE = 20
-// The daily limit resets at 10:00 UTC, the same hour as the weekly rankings.
-const DAY_RESET_HOUR_UTC = 10
 
 interface StoredFightMonster {
   slot: number
@@ -53,14 +58,45 @@ export interface BattleDeps {
   getCollectionCounts: (address: string) => Promise<number[]>
 }
 
-function battleDayIdFor(timestamp: number): string {
-  return new Date(timestamp - DAY_RESET_HOUR_UTC * 60 * 60 * 1000).toISOString().slice(0, 10)
-}
-
 // Cached by promise per player, so two writes in a row mutate the same object (see teams.ts).
 const historyCache = new Map<string, Promise<FightRecord[]>>()
 const dailyCache = new Map<string, Promise<DailyAttacks>>()
 const statsCache = new Map<string, Promise<BattleStats>>()
+const weekCache = new Map<string, Promise<BattleWeek>>()
+
+function getBattleWeek(weekId: string): Promise<BattleWeek> {
+  let week = weekCache.get(weekId)
+  if (!week) {
+    week = (async () => (await Storage.get<BattleWeek>(WEEK_KEY_PREFIX + weekId)) ?? {})()
+    weekCache.set(weekId, week)
+  }
+  return week
+}
+
+// One rank's table this week, best first.
+function getRankTable(week: BattleWeek, rank: string): { address: string; playerName: string; starsGained: number }[] {
+  return Object.keys(week)
+    .filter((address) => week[address].rank === rank)
+    .map((address) => ({ address, playerName: week[address].playerName, starsGained: week[address].starsGained }))
+    .sort((a, b) => b.starsGained - a.starsGained)
+}
+
+// 1-based position of a player in their rank's table this week, 0 if not in it.
+function getWeeklyPosition(week: BattleWeek, address: string): number {
+  const entry = week[address]
+  if (entry === undefined) return 0
+  return getRankTable(week, entry.rank).findIndex((e) => e.address === address) + 1
+}
+
+async function addToBattleWeek(address: string, playerName: string, starsChange: number) {
+  const week = await getBattleWeek(weekIdFor(Date.now()))
+  const stats = await getBattleStats(address)
+  const entry = week[address] ?? { playerName, starsGained: 0, rank: '' }
+  entry.playerName = playerName
+  entry.starsGained += starsChange
+  entry.rank = getRankName(stats.stars)
+  week[address] = entry
+}
 
 function getBattleStats(address: string): Promise<BattleStats> {
   let stats = statsCache.get(address)
@@ -105,7 +141,8 @@ async function getDailyAttacks(address: string): Promise<DailyAttacks> {
     dailyCache.set(address, daily)
   }
   const record = await daily
-  const today = battleDayIdFor(Date.now())
+  // The daily limit resets at 10:00 UTC, the same hour as the weekly rankings.
+  const today = resetDayIdFor(Date.now())
   if (record.dayId !== today) {
     record.dayId = today
     record.targets = []
@@ -193,6 +230,26 @@ function toMessageFight(record: FightRecord) {
 }
 
 export function setupBattle(deps: BattleDeps) {
+  room.onMessage('requestBattleRanking', async (data, context) => {
+    if (!context) return
+    deps.trackPlayer(context.from)
+    const weekId = weekIdFor(Date.now())
+    const week = await getBattleWeek(weekId)
+    const table = getRankTable(week, data.rank)
+    const myIndex = table.findIndex((e) => e.address === context.from)
+    room.send(
+      'battleRankingUpdate',
+      {
+        weekId,
+        rank: data.rank,
+        entries: table.slice(0, RANKING_TOP_N),
+        myPosition: myIndex + 1,
+        myStarsGained: myIndex >= 0 ? table[myIndex].starsGained : 0
+      },
+      { to: [context.from] }
+    )
+  })
+
   room.onMessage('requestBattleStats', async (_data, context) => {
     if (!context) return
     deps.trackPlayer(context.from)
@@ -212,17 +269,19 @@ export function setupBattle(deps: BattleDeps) {
     const defenders = await getDefenders()
     const daily = await getDailyAttacks(context.from)
     const addresses = Object.keys(defenders).filter((address) => address !== context.from)
+    const week = await getBattleWeek(weekIdFor(Date.now()))
     const rivals = await Promise.all(
       addresses.map(async (address) => ({
         address,
         playerName: defenders[address].playerName,
         stars: (await getBattleStats(address)).stars,
+        weeklyPosition: getWeeklyPosition(week, address),
         attackedToday: daily.targets.includes(address),
         practice: false
       }))
     )
     rivals.sort((a, b) => b.stars - a.stars)
-    const training = { address: TRAINING_RIVAL.address, playerName: TRAINING_RIVAL.playerName, stars: 0, attackedToday: false, practice: true }
+    const training = { address: TRAINING_RIVAL.address, playerName: TRAINING_RIVAL.playerName, stars: 0, weeklyPosition: 0, attackedToday: false, practice: true }
     room.send('rivalsUpdate', { rivals: [training, ...rivals] }, { to: [context.from] })
   })
 
@@ -264,6 +323,10 @@ export function setupBattle(deps: BattleDeps) {
       }
     }
     await Storage.player.set(attacker, DAILY_KEY, daily)
+    await addToBattleWeek(attacker, record.attacker.playerName, record.stars.attacker)
+    await addToBattleWeek(defender, record.defender.playerName, record.stars.defender)
+    const weekId = weekIdFor(at)
+    await Storage.set(WEEK_KEY_PREFIX + weekId, await getBattleWeek(weekId))
     await addToHistory(attacker, record)
     await addToHistory(defender, record)
     room.send('fightResult', { error: '', ...toMessageFight(record) }, { to: [attacker] })

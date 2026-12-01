@@ -5,6 +5,7 @@ import { elapsedTime } from './gameFlow'
 import { playBoardEndSound, playFailSound, playMatchSound, playTimeoutSound } from './audio'
 import { BATTLE_FLIP_DURATION } from '../hud/layout'
 import type { FightMonster, MonsterType } from '../shared/combat'
+import { RANKS, getRankIndex } from '../shared/stars'
 
 // Async PvP on the client: the Battle screen's views (teams, rival selector, fight), the rivals the
 // server sent, and the fight being shown. The server resolves every fight; this only asks and shows.
@@ -15,6 +16,7 @@ export interface Rival {
   address: string
   playerName: string
   stars: number
+  weeklyPosition: number // in their rank's weekly battle ranking, 0 = not in it
   attackedToday: boolean
   practice: boolean // the training rival (shared/combat.ts TRAINING_RIVAL)
 }
@@ -80,6 +82,16 @@ export let fightShownAt = 0
 export let battleMessage = ''
 // The player's battle stats (the rank comes from stars, shared/stars.ts).
 export const battleStats = { stars: 0, wins: 0, losses: 0, draws: 0 }
+
+// The weekly battle ranking on the Rankings window's Battle tab: which rank's table is shown (index
+// into RANKS) and what the server sent for it.
+export let rankingRankIndex = 0
+export let battleRanking: {
+  rank: string
+  entries: { address: string; playerName: string; starsGained: number }[]
+  myPosition: number
+  myStarsGained: number
+} | null = null
 let attacking = false
 // The player's past fights, newest first, and the view a fight returns to when closed.
 export let battleHistory: ShownFight[] = []
@@ -111,10 +123,35 @@ export function setupBattle() {
     battleStats.draws = data.draws
   }))
   room.send('requestBattleStats', {})
+  room.onMessage('battleRankingUpdate', (data) => guard('battleRankingUpdate', () => {
+    // Only the table still on screen (a late answer for a rank stepped past is dropped).
+    if (data.rank !== RANKS[rankingRankIndex].name) return
+    battleRanking = {
+      rank: data.rank,
+      entries: data.entries.map((e) => ({ ...e })),
+      myPosition: data.myPosition,
+      myStarsGained: data.myStarsGained
+    }
+  }))
   room.onMessage('battleHistoryUpdate', (data) => guard('battleHistoryUpdate', () => {
     battleHistory = data.fights.map(toShownFight)
     historyLoaded = true
   }))
+}
+
+// Opens the battle ranking on the player's own rank.
+export function openBattleRanking() {
+  showRankingRank(getRankIndex(battleStats.stars))
+}
+
+export function stepRankingRank(delta: number) {
+  showRankingRank(Math.max(0, Math.min(RANKS.length - 1, rankingRankIndex + delta)))
+}
+
+function showRankingRank(index: number) {
+  rankingRankIndex = index
+  battleRanking = null
+  room.send('requestBattleRanking', { rank: RANKS[index].name })
 }
 
 export function resetBattleView() {

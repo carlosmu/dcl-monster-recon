@@ -141,7 +141,15 @@ export const Messages = {
   requestRivals: Schemas.Map({}),
   rivalsUpdate: Schemas.Map({
     rivals: Schemas.Array(
-      Schemas.Map({ address: Schemas.String, playerName: Schemas.String, stars: Schemas.Number, attackedToday: Schemas.Boolean, practice: Schemas.Boolean })
+      Schemas.Map({
+        address: Schemas.String,
+        playerName: Schemas.String,
+        stars: Schemas.Number,
+        // Position in this week's battle ranking of their rank (0 = not in it yet).
+        weeklyPosition: Schemas.Number,
+        attackedToday: Schemas.Boolean,
+        practice: Schemas.Boolean
+      })
     )
   }),
   // Client -> Server: attack a rival with the caller's saved attack team. The server resolves the
@@ -157,6 +165,17 @@ export const Messages = {
   // Client -> Server: ask for the caller's battle stats. Server -> Client: them (scene load and after
   // each fight); the rank is derived from stars (shared/stars.ts).
   requestBattleStats: Schemas.Map({}),
+  // Client -> Server: ask for this week's battle ranking of one rank (shared/stars.ts RANKS name).
+  // Server -> Client: its top entries by stars gained since Monday 10:00 UTC, and the caller's own
+  // position in it (0 = not in it).
+  requestBattleRanking: Schemas.Map({ rank: Schemas.String }),
+  battleRankingUpdate: Schemas.Map({
+    weekId: Schemas.String,
+    rank: Schemas.String,
+    entries: Schemas.Array(Schemas.Map({ address: Schemas.String, playerName: Schemas.String, starsGained: Schemas.Number })),
+    myPosition: Schemas.Number,
+    myStarsGained: Schemas.Number
+  }),
   battleStatsUpdate: Schemas.Map({ stars: Schemas.Number, wins: Schemas.Number, losses: Schemas.Number, draws: Schemas.Number }),
   battleHistoryUpdate: Schemas.Map({ fights: Schemas.Array(Schemas.Map(FightFields)) }),
   // Client -> Server: ask the server to consolidate every leaderboard week and every known

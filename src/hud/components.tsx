@@ -55,13 +55,14 @@ export function renderMonsterIcon(slot: number, widthPx: number) {
   )
 }
 
-// Steps to the previous/next collection (the level selector's and the Codex's arrows). Absent (an
+// Steps to the previous/next collection (the level selector's and the Codex's arrows) - or, with
+// count, any list of that length (the battle ranking's ranks). Absent (an
 // empty box of the same size, so the line between the arrows stays centred) when there is no
 // collection that way.
 // PLACEHOLDER ART: "<" / ">" on atlas_02's plain purple disc.
-export function renderCollectionArrow(direction: -1 | 1, currentIndex: number, onStep: (delta: number) => void) {
+export function renderCollectionArrow(direction: -1 | 1, currentIndex: number, onStep: (delta: number) => void, count: number = RESOLVED_COLLECTIONS.length) {
   const target = currentIndex + direction
-  if (target < 0 || target >= RESOLVED_COLLECTIONS.length) {
+  if (target < 0 || target >= count) {
     return <UiEntity key={direction} uiTransform={{ width: SELECTOR_ARROW_SIZE_PX, height: SELECTOR_ARROW_SIZE_PX, flexShrink: 0 }} />
   }
   return (

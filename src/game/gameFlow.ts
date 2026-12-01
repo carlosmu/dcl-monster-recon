@@ -18,7 +18,7 @@ import { prefetchLeaderboardFaces } from '../leaderboardProfileCache'
 import { closePanel as closeWeeklyRewardsPanel, openPanel as openWeeklyRewardsPanel, setupWeeklyRewards } from '../weeklyRewards'
 import { setMaxCritters } from '../critterRain'
 import { cancelEditTeam, hasOneOfEachType, setupTeams } from './teams'
-import { resetBattleView, setupBattle, updateFightSounds } from './battle'
+import { openBattleRanking, resetBattleView, setupBattle, updateFightSounds } from './battle'
 
 export let COLS = CHECKPOINTS[0].boards[0].cols
 export let ROWS = CHECKPOINTS[0].boards[0].rows
@@ -884,6 +884,16 @@ export function showLeaderboard() {
   closeWeeklyRewardsPanel()
   if (screen === 'board') previousScreen = 'board'
   screen = 'leaderboard'
+  leaderboardTab = 'memory'
+}
+
+// The Rankings window's tab: the weekly Memory Match leaderboard, or the weekly battle ranking (one
+// table per rank).
+export let leaderboardTab: 'memory' | 'battle' = 'memory'
+
+export function setLeaderboardTab(tab: 'memory' | 'battle') {
+  leaderboardTab = tab
+  if (tab === 'battle') openBattleRanking()
 }
 
 export function closeLeaderboard() {

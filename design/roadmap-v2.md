@@ -133,7 +133,7 @@ El jugador selecciona y ordena sus monstruos antes del combate. No realiza accio
 
 - [x] Implementar almacenamiento de equipos defensivos.
 - [x] Crear selector de rivales.
-- [ ] Mostrar nombre, rango y posición semanal del rival. (hoy: nombre y nivel de Memory Match; rango y posición con las estrellas)
+- [x] Mostrar nombre, rango y posición semanal del rival.
 - [x] Mantener oculto el equipo defensivo.
 - [x] Permitir seleccionar un equipo atacante.
 - [x] Resolver el combate sin que el defensor esté conectado.
@@ -184,11 +184,11 @@ Las estrellas de combate deben permanecer independientes de los puntos de Memory
 
 ### Battle Leaderboard
 
-- [ ] Crear ranking semanal de combate.
-- [ ] Separar rankings según rango competitivo.
-- [ ] Implementar reinicio semanal.
-- [ ] Mantener rangos y niveles permanentes.
-- [ ] Mantener los rankings de Memory Match existentes.
+- [x] Crear ranking semanal de combate.
+- [x] Separar rankings según rango competitivo.
+- [x] Implementar reinicio semanal.
+- [x] Mantener rangos y niveles permanentes.
+- [x] Mantener los rankings de Memory Match existentes.
 
 ### Weekly Challenges
 

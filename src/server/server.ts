@@ -3,6 +3,7 @@ import { Storage } from '@dcl/sdk/server'
 import { room } from '../shared/messages'
 import checkpointsData from '../checkpoints.json'
 import { setupTeams } from './teams'
+import { weekIdFor } from '../shared/weeks'
 import { setupBattle } from './battle'
 import { WEEKLY_EARLY_SLOTS, WEEKLY_REQUIRED_DAYS, WeeklyRewardsRecord, claimWeeklyReward, dayIdFor, getWeeklyRecord, registerLevelComplete } from './weeklyRewards'
 
@@ -36,22 +37,6 @@ function bestTimeKey(checkpoint: number, boardIndex: number): string {
   return `${BEST_TIME_KEY_PREFIX}${checkpoint}-${boardIndex}`
 }
 
-// Reset happens at 10:00 UTC rather than midnight so it doesn't cut off night-owl EU players or
-// hit NA players mid-Sunday-evening.
-const WEEK_RESET_HOUR_UTC = 10
-
-// Identifies a week by the UTC date of its Monday (YYYY-MM-DD), so keys sort chronologically under
-// LEADERBOARD_KEY_PREFIX and the week boundary is exactly Monday 10:00 UTC - the reset the
-// leaderboard screen advertises.
-function weekIdFor(timestamp: number): string {
-  const date = new Date(timestamp - WEEK_RESET_HOUR_UTC * 60 * 60 * 1000)
-  const daysSinceMonday = (date.getUTCDay() + 6) % 7 // getUTCDay(): 0 = Sunday
-  return new Date(
-    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() - daysSinceMonday)
-  )
-    .toISOString()
-    .slice(0, 10)
-}
 
 interface LeaderboardEntry {
   playerName: string
