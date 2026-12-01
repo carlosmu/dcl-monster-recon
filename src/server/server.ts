@@ -5,6 +5,7 @@ import checkpointsData from '../checkpoints.json'
 import { setupTeams } from './teams'
 import { weekIdFor } from '../shared/weeks'
 import { setupBattle } from './battle'
+import { countChallenge, setupChallenges } from './challenges'
 import { WEEKLY_EARLY_SLOTS, WEEKLY_REQUIRED_DAYS, WeeklyRewardsRecord, claimWeeklyReward, dayIdFor, getWeeklyRecord, registerLevelComplete } from './weeklyRewards'
 
 // One leaderboard per week, each under its own key. Past weeks are simply never read again - they
@@ -232,6 +233,10 @@ export async function startServer() {
   room.onMessage('reportBoardTime', async (data, context) => {
     if (!context) return
     trackPlayer(context.from)
+    // The level's last board won completes the level (weekly challenges).
+    if (data.boardIndex === (checkpointsData[data.checkpoint - 1]?.boards.length ?? 0) - 1) {
+      await countChallenge(context.from, 'levelsCompleted')
+    }
     const key = bestTimeKey(data.checkpoint, data.boardIndex)
     const current = await Storage.player.get<number>(context.from, key)
     // Only a strictly better time than an existing record counts as "new best" - the very first
@@ -252,6 +257,7 @@ export async function startServer() {
   room.onMessage('reportMonsterCaught', async (data, context) => {
     if (!context) return
     trackPlayer(context.from)
+    await countChallenge(context.from, 'monstersCaught')
     const progress = await getPlayerProgress(context.from)
     progress.collectedMonsters[data.checkpoint - 1] = true
     progress.collectionCounts[data.checkpoint - 1] = (progress.collectionCounts[data.checkpoint - 1] ?? 0) + 1
@@ -289,6 +295,7 @@ export async function startServer() {
   })
 
   setupTeams(async (address) => (await getPlayerProgress(address)).collectedMonsters, trackPlayer)
+  setupChallenges(trackPlayer)
   setupBattle({
     trackPlayer,
     getCollectionCounts: async (address) => (await getPlayerProgress(address)).collectionCounts

@@ -192,11 +192,11 @@ Las estrellas de combate deben permanecer independientes de los puntos de Memory
 
 ### Weekly Challenges
 
-- [ ] Crear un sistema reutilizable de desafíos.
-- [ ] Implementar seguimiento de objetivos.
-- [ ] Implementar recompensas.
-- [ ] Implementar reinicio semanal.
-- [ ] Crear una interfaz de progreso.
+- [x] Crear un sistema reutilizable de desafíos.
+- [x] Implementar seguimiento de objetivos.
+- [ ] Implementar recompensas. (por ahora solo progreso; recompensa a definir)
+- [x] Implementar reinicio semanal.
+- [x] Crear una interfaz de progreso.
 
 Posibles desafíos:
 

@@ -165,6 +165,11 @@ export const Messages = {
   // Client -> Server: ask for the caller's battle stats. Server -> Client: them (scene load and after
   // each fight); the rank is derived from stars (shared/stars.ts).
   requestBattleStats: Schemas.Map({}),
+  // Client -> Server: ask for this week's challenge progress. Server -> Client: it (scene load and
+  // whenever it changes): progress[i] is for WEEKLY_CHALLENGES[i] (shared/challenges.ts), capped at
+  // its target.
+  requestChallenges: Schemas.Map({}),
+  challengesUpdate: Schemas.Map({ weekId: Schemas.String, progress: Schemas.Array(Schemas.Number) }),
   // Client -> Server: ask for this week's battle ranking of one rank (shared/stars.ts RANKS name).
   // Server -> Client: its top entries by stars gained since Monday 10:00 UTC, and the caller's own
   // position in it (0 = not in it).

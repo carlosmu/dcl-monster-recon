@@ -15,7 +15,7 @@ import {
   MATCH_POPUP_RADIUS_PX,
   getScreenRightMarginPx
 } from '../layout'
-import { elapsedTime, showBattle, showInventory, showLeaderboard } from '../../game/gameFlow'
+import { elapsedTime, showBattle, showChallenges, showInventory, showLeaderboard } from '../../game/gameFlow'
 import { hasOneOfEachType } from '../../game/teams'
 import { GameText } from '../GameText'
 
@@ -104,8 +104,8 @@ function CornerButton(props: CornerButtonProps) {
 
 // Secondary navigation, in the screen's top-right corner: Codex, Battle, Rankings, Challenges, left to
 // right. The main action is the Collect button in the middle of the screen, not a corner button.
-// Battle unlocks with one caught monster of each type; Challenges is locked until its screen exists
-// (provisional lightning / calendar icons).
+// Battle unlocks with one caught monster of each type (provisional lightning / calendar icons for
+// Battle and Challenges).
 export function CornerNav() {
   return (
     <UiEntity uiTransform={{ positionType: 'absolute', position: { top: 0, right: 0 }, width: '100%', height: '100%' }}>
@@ -120,7 +120,7 @@ export function CornerNav() {
         lockedHint="Catch one monster of each type"
       />
       <CornerButton slot={1} label="Rankings" iconImage={BACK_IMAGE} iconUvs={LEADERBOARD_BUTTON_UVS} onPress={showLeaderboard} />
-      <CornerButton slot={0} label="Challenges" iconImage={BACK_IMAGE} iconUvs={CHALLENGES_ICON_UVS} />
+      <CornerButton slot={0} label="Challenges" iconImage={BACK_IMAGE} iconUvs={CHALLENGES_ICON_UVS} onPress={showChallenges} />
     </UiEntity>
   )
 }

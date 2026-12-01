@@ -19,6 +19,7 @@ import { closePanel as closeWeeklyRewardsPanel, openPanel as openWeeklyRewardsPa
 import { setMaxCritters } from '../critterRain'
 import { cancelEditTeam, hasOneOfEachType, setupTeams } from './teams'
 import { openBattleRanking, resetBattleView, setupBattle, updateFightSounds } from './battle'
+import { setupChallenges } from './challenges'
 
 export let COLS = CHECKPOINTS[0].boards[0].cols
 export let ROWS = CHECKPOINTS[0].boards[0].rows
@@ -122,7 +123,7 @@ export interface CellState {
 }
 
 // 'hidden' until the Play button (rendered in the body) opens the checkpoint select screen.
-export type Screen = 'hidden' | 'checkpointSelect' | 'board' | 'inventory' | 'leaderboard' | 'battle'
+export type Screen = 'hidden' | 'checkpointSelect' | 'board' | 'inventory' | 'leaderboard' | 'battle' | 'challenges'
 
 export interface LeaderboardEntry {
   playerName: string
@@ -505,6 +506,7 @@ export function setupGame() {
   room.send('requestProgress', {})
   setupTeams()
   setupBattle()
+  setupChallenges()
 
   setupWeeklyRewards(() => {
     // Same celebration moment as catching a monster (see handlePrizeCaught), with the money emote
@@ -839,7 +841,7 @@ export function closeCheckpointSelect() {
 // the second one still returns to the board if the first was opened over it.
 export function closeCodexOrLeaderboard() {
   if (screen === 'battle') closeBattle()
-  else if (screen === 'inventory' || screen === 'leaderboard') closeInventory()
+  else if (screen === 'inventory' || screen === 'leaderboard' || screen === 'challenges') closeInventory()
 }
 
 // The win sequence (toasts + monster chase) and the "Time's up" screen run on their own timers and
@@ -910,6 +912,19 @@ export function showBattle() {
   screen = 'battle'
   cancelEditTeam()
   resetBattleView()
+}
+
+// Weekly challenges (shared/challenges.ts): progress only for now.
+export function showChallenges() {
+  if (isBoardSequenceRunning()) return
+  closeWeeklyRewardsPanel()
+  if (screen === 'board') previousScreen = 'board'
+  screen = 'challenges'
+}
+
+export function closeChallenges() {
+  screen = previousScreen === 'board' ? 'board' : 'hidden'
+  previousScreen = null
 }
 
 export function closeBattle() {

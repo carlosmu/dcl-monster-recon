@@ -5,6 +5,7 @@ import { type FightMonster, type FightTeam, TRAINING_RIVAL, levelFromCatches, re
 import { getDefenders, getPlayerTeams, isTeamComplete } from './teams'
 import { getRankName, starsFor } from '../shared/stars'
 import { resetDayIdFor, weekIdFor } from '../shared/weeks'
+import { countChallenge } from './challenges'
 
 // Async PvP (design/data-v2.md, section 4): the rival selector, the attack against a saved defence,
 // the one-attack-per-rival-a-day limit and both players' fight history.
@@ -332,6 +333,8 @@ export function setupBattle(deps: BattleDeps) {
     room.send('fightResult', { error: '', ...toMessageFight(record) }, { to: [attacker] })
     await sendBattleStats(attacker)
     await sendBattleStats(defender)
+    await countChallenge(attacker, 'fightsPlayed')
+    if (record.winner === 'attacker') await countChallenge(attacker, 'fightsWon')
     console.log(`[Server] fight ${data.playerName} vs ${record.defender.playerName}: ${record.winner} (${record.decidedBy})`)
   })
 }

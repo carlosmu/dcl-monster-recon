@@ -177,37 +177,17 @@ type BattleWeek = Record<string /* address */, { playerName: string; starsGained
 
 ## 6. Desafíos semanales
 
-```ts
-type ChallengeMetric =
-  | 'levelsCompleted' // monstruo atrapado (colección)
-  | 'monstersCaught' // igual que el anterior hoy; separado por si se cuenta distinto
-  | 'perfectBoards' // tablero sin errores (colección)
-  | 'fightsPlayed' // combate
-  | 'fightsWon' // combate
+Implementado en `src/shared/challenges.ts` (definiciones) y `src/server/challenges.ts` (contadores).
 
-interface ChallengeDef {
-  id: string
-  kind: 'collection' | 'combat'
-  metric: ChallengeMetric
-  target: number
-  reward: ChallengeReward
-}
-
-interface WeeklyChallengeProgress {
-  counters: Partial<Record<ChallengeMetric, number>>
-  claimed: string[] // ids de desafíos cobrados
-}
-```
-
-- Definiciones en código. Clave `challenges-{weekId}` (jugador): una nueva por semana, así el
-  reinicio es automático (como `weeklyRewards-{weekId}`).
-- Los contadores los suma el servidor a partir de los mensajes que ya recibe (`reportMonsterCaught`)
-  y de los combates. `perfectBoards` necesita que `reportBoardTime` envíe también los errores.
-- Desafíos de colección y de combate separados, para que un jugador solitario también cobre.
-- **[decidir]** qué desafíos hay cada semana (fijos o rotando por `weekId`) y la recompensa
-  (`ChallengeReward`: puntos de Memory Match, estrellas, o algo nuevo).
-- Weekly Rewards (desactivado) ya resuelve "progreso semanal + cobro único validado en el
-  servidor"; los desafíos pueden reusar ese patrón.
+- Los mismos cada semana: completar 3 niveles y capturar 5 monstruos (colección); pelear contra 3
+  rivales y ganar 2 combates (combate). Colección y combate separados, para que un jugador solitario
+  también complete los suyos. "Tablero sin errores" se descartó (casi imposible).
+- Clave `challenges-{weekId}` (jugador): contadores por métrica, una clave por semana, así el
+  reinicio es automático.
+- Los cuenta el servidor: `levelsCompleted` al ganar el último tablero de un nivel
+  (`reportBoardTime`), `monstersCaught` en `reportMonsterCaught`, `fightsPlayed` y `fightsWon` en
+  cada ataque a otro jugador (Training Scout y las defensas no cuentan).
+- Solo progreso por ahora: **[decidir]** recompensa.
 
 ## 7. Mensajes nuevos (resumen)
 
