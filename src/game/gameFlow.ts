@@ -18,7 +18,7 @@ import { prefetchLeaderboardFaces } from '../leaderboardProfileCache'
 import { closePanel as closeWeeklyRewardsPanel, openPanel as openWeeklyRewardsPanel, setupWeeklyRewards } from '../weeklyRewards'
 import { setMaxCritters } from '../critterRain'
 import { cancelEditTeam, hasOneOfEachType, setupTeams } from './teams'
-import { resetBattleView, setupBattle } from './battle'
+import { resetBattleView, setupBattle, updateFightSounds } from './battle'
 
 export let COLS = CHECKPOINTS[0].boards[0].cols
 export let ROWS = CHECKPOINTS[0].boards[0].rows
@@ -544,6 +544,7 @@ export function setupGame() {
 export function startGameLoop() {
   const tick = (dt: number) => {
     elapsedTime += dt
+    updateFightSounds()
     setMaxCritters(getMaxCritters())
     const wasInPlayArea = playerInPlayArea
     playerInPlayArea = isPlayerInPlayArea()

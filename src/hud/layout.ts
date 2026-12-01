@@ -396,6 +396,17 @@ export const BATTLE_RIVALS_MAX_ROWS = 8
 export const BATTLE_FIGHT_CARD_WIDTH_PX = 120
 export const BATTLE_FIGHT_COLUMN_GAP_PX = 40
 export const BATTLE_RESULT_FONT_SIZE_PX = 32
+// Fight animations (BattleFight.tsx): each card turns over by squashing to nothing and back
+// (FLIP seconds), then the match-up's winner pops (grows to POP_SCALE and settles) while the loser
+// shakes sideways, and the final title pops in from RESULT_POP_SCALE.
+export const BATTLE_FLIP_DURATION = 0.3
+export const BATTLE_POP_DURATION = 0.45
+export const BATTLE_POP_SCALE = 1.15
+export const BATTLE_SHAKE_DURATION = 0.4
+export const BATTLE_SHAKE_PX = 10
+export const BATTLE_SHAKE_OSCILLATIONS = 3
+export const BATTLE_RESULT_POP_DURATION = 0.35
+export const BATTLE_RESULT_POP_SCALE = 1.5
 
 // 1x -> 1.15x -> 1x breathing pulse for the Monster Collected toast's icon only (1s each leg, 2s
 // full cycle) - same triangle-wave technique as getTimerColor/getPausedBlinkColor above.

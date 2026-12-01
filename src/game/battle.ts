@@ -2,6 +2,8 @@ import { getPlayer } from '@dcl/sdk/players'
 import { room } from '../shared/messages'
 import { guard } from '../errorTrap'
 import { elapsedTime } from './gameFlow'
+import { playBoardEndSound, playFailSound, playMatchSound, playTimeoutSound } from './audio'
+import { BATTLE_FLIP_DURATION } from '../hud/layout'
 import type { FightMonster, MonsterType } from '../shared/combat'
 
 // Async PvP on the client: the Battle screen's views (teams, rival selector, fight), the rivals the
@@ -125,19 +127,47 @@ export function isAttacking(): boolean {
   return attacking
 }
 
-// How many match-ups are face up (0..3), and whether the final result is showing.
-export function getRevealedMatchUps(): number {
-  const t = elapsedTime - fightShownAt - FIGHT_REVEAL_DELAY
-  return t < 0 ? 0 : Math.min(3, Math.floor(t / FIGHT_REVEAL_STEP) + 1)
+// Seconds since match-up `index` started turning over (negative = still face down), and since the
+// final result showed (negative = not yet). The fight view animates off these.
+export function getMatchUpRevealTime(index: number): number {
+  return elapsedTime - fightShownAt - FIGHT_REVEAL_DELAY - index * FIGHT_REVEAL_STEP
+}
+
+export function getFightResultTime(): number {
+  return elapsedTime - fightShownAt - FIGHT_REVEAL_DELAY - 3 * FIGHT_REVEAL_STEP
 }
 
 export function isFightResultShown(): boolean {
-  return elapsedTime - fightShownAt >= FIGHT_REVEAL_DELAY + 3 * FIGHT_REVEAL_STEP
+  return getFightResultTime() >= 0
+}
+
+// Sounds for the fight on screen, once each: a match-up's when its cards finish turning over (won:
+// the match sound, lost: the fail sound, draw: none), then the result's (victory: the board-won
+// sound, defeat: the time's-up sound, draw: none). Called every frame from the game loop.
+let soundedMatchUps = 0
+let soundedResult = false
+
+export function updateFightSounds() {
+  const fight = currentFight
+  if (fight === null || battleView !== 'fight') return
+  while (soundedMatchUps < 3 && getMatchUpRevealTime(soundedMatchUps) >= BATTLE_FLIP_DURATION) {
+    const winner = fight.matchUps[soundedMatchUps].winner
+    if (winner === 'attacker') playMatchSound()
+    else if (winner === 'defender') playFailSound()
+    soundedMatchUps++
+  }
+  if (!soundedResult && isFightResultShown()) {
+    if (fight.winner === 'attacker') playBoardEndSound()
+    else if (fight.winner === 'defender') playTimeoutSound()
+    soundedResult = true
+  }
 }
 
 function showFight(fight: ShownFight, returnTo: 'rivals' | 'history') {
   currentFight = fight
   fightShownAt = elapsedTime
+  soundedMatchUps = 0
+  soundedResult = false
   fightReturnView = returnTo
   battleView = 'fight'
 }

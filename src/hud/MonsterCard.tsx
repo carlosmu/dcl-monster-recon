@@ -17,8 +17,9 @@ export function isMonsterCaught(slot: number): boolean {
 // and the team setup and the fight view will.
 // fightLevel: show the monster as it was in a fight - always face up, with that level - for a
 // monster that may be another player's (the fight view).
+// widthScale squashes the card sideways only (its height stays), for the fight view's flip.
 // PLACEHOLDER ART: the type is its initial (S / I / F) until there are type icons.
-export function renderMonsterCard(slot: number, widthPx: number, onPress?: () => void, fightLevel?: number) {
+export function renderMonsterCard(slot: number, widthPx: number, onPress?: () => void, fightLevel?: number, widthScale: number = 1) {
   const collection = getCollectionForSlot(slot)
   const heightPx = widthPx * (collection.prizeGridCols / collection.prizeGridRows)
   const caught = fightLevel !== undefined || isMonsterCaught(slot)
@@ -27,7 +28,7 @@ export function renderMonsterCard(slot: number, widthPx: number, onPress?: () =>
   return (
     <UiEntity
       key={slot}
-      uiTransform={{ width: widthPx, height: heightPx, flexShrink: 0 }}
+      uiTransform={{ width: widthPx * widthScale, height: heightPx, flexShrink: 0 }}
       uiBackground={{
         textureMode: 'stretch',
         texture: { src: caught ? collection.prizeImage : collection.prizeImageLocked },
@@ -41,15 +42,15 @@ export function renderMonsterCard(slot: number, widthPx: number, onPress?: () =>
   )
 }
 
-// A face-down card, the same size as a monster card of the first collection.
+// A face-down card, the same size as a monster card of the first collection (widthScale: as above).
 // PLACEHOLDER ART: a dark rounded box with "?" until there's a card back.
-export function renderCardBack(key: string, widthPx: number) {
+export function renderCardBack(key: string, widthPx: number, widthScale: number = 1) {
   const collection = getCollectionForSlot(0)
   return (
     <UiEntity
       key={key}
       uiTransform={{
-        width: widthPx,
+        width: widthPx * widthScale,
         height: widthPx * (collection.prizeGridCols / collection.prizeGridRows),
         flexShrink: 0,
         alignItems: 'center',

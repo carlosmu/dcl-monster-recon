@@ -4,6 +4,14 @@ import {
   BATTLE_CARD_FRAME_PX,
   BATTLE_FIGHT_CARD_WIDTH_PX,
   BATTLE_FIGHT_COLUMN_GAP_PX,
+  BATTLE_FLIP_DURATION,
+  BATTLE_POP_DURATION,
+  BATTLE_POP_SCALE,
+  BATTLE_RESULT_POP_DURATION,
+  BATTLE_RESULT_POP_SCALE,
+  BATTLE_SHAKE_DURATION,
+  BATTLE_SHAKE_OSCILLATIONS,
+  BATTLE_SHAKE_PX,
   BATTLE_RESULT_FONT_SIZE_PX,
   BATTLE_RIVALS_MAX_ROWS,
   BATTLE_RIVAL_ROW_HEIGHT_PX,
@@ -21,7 +29,8 @@ import {
   replayFight,
   battleMessage,
   currentFight,
-  getRevealedMatchUps,
+  getFightResultTime,
+  getMatchUpRevealTime,
   isAttacking,
   isFightResultShown,
   leaveFight,
@@ -31,6 +40,7 @@ import {
 } from '../../game/battle'
 import type { FightMonster } from '../../shared/combat'
 import { renderCardBack, renderMonsterCard } from '../MonsterCard'
+import { getCollectionForSlot } from '../../game/collections'
 import { GameText, TEXT_BROWN, TEXT_RED } from '../GameText'
 import { renderButton } from './BattleScreen'
 
@@ -143,12 +153,11 @@ function formatAgo(at: number): string {
 export function renderFightView() {
   const fight = currentFight
   if (fight === null) return null
-  const revealed = getRevealedMatchUps()
   return (
     <UiEntity key="fight" uiTransform={{ width: '90%', flexDirection: 'column', alignItems: 'center' }}>
       <GameText text={fight.defenderName} color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
       <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0, margin: { top: 6 } }}>
-        {[0, 1, 2].map((index) => renderMatchUpColumn(index, index < revealed))}
+        {[0, 1, 2].map((index) => renderMatchUpColumn(index))}
       </UiEntity>
       <GameText text="You" color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} uiTransform={{ margin: { top: 6 } }} />
       {isFightResultShown() && renderFightResult()}
@@ -156,9 +165,12 @@ export function renderFightView() {
   )
 }
 
-function renderMatchUpColumn(index: number, revealed: boolean) {
+function renderMatchUpColumn(index: number) {
   const fight = currentFight
   if (fight === null) return null
+  const revealTime = getMatchUpRevealTime(index)
+  // The label shows once the cards have turned over.
+  const revealed = revealTime >= BATTLE_FLIP_DURATION
   const matchUp = fight.matchUps[index]
   const attackerWon = matchUp.winner === 'attacker'
   const defenderWon = matchUp.winner === 'defender'
@@ -169,34 +181,62 @@ function renderMatchUpColumn(index: number, revealed: boolean) {
       key={index}
       uiTransform={{ flexDirection: 'column', alignItems: 'center', flexShrink: 0, margin: { left: index === 0 ? 0 : BATTLE_FIGHT_COLUMN_GAP_PX } }}
     >
-      {renderFightCard(`d${index}`, fight.defenderTeam[index], revealed, defenderWon, attackerWon)}
+      {renderFightCard(`d${index}`, fight.defenderTeam[index], revealTime, defenderWon, attackerWon)}
       <UiEntity uiTransform={{ height: 64, flexShrink: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
         {revealed && <GameText text={label} color={label === 'LOSE' ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_RESULT_FONT_SIZE_PX} />}
         {revealed && <GameText text={reason} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX - 4} />}
       </UiEntity>
-      {renderFightCard(`a${index}`, fight.attackerTeam[index], revealed, attackerWon, defenderWon)}
+      {renderFightCard(`a${index}`, fight.attackerTeam[index], revealTime, attackerWon, defenderWon)}
     </UiEntity>
   )
 }
 
-function renderFightCard(key: string, monster: FightMonster, revealed: boolean, won: boolean, lost: boolean) {
+// One card of a match-up, animated off revealTime (seconds since it started turning over): face
+// down, then the back squashes to nothing and the front grows back (the flip), then the winner pops
+// in a gold frame and the loser shakes under a shade. Drawn in a box of fixed size, so the
+// animation never moves the other cards.
+function renderFightCard(key: string, monster: FightMonster, revealTime: number, won: boolean, lost: boolean) {
+  const widthPx = BATTLE_FIGHT_CARD_WIDTH_PX
+  const collection = getCollectionForSlot(monster.slot)
+  const heightPx = widthPx * (collection.prizeGridCols / collection.prizeGridRows)
+  const half = BATTLE_FLIP_DURATION / 2
+  const faceUp = revealTime >= half
+  const squash = revealTime <= 0 ? 1 : revealTime < half ? 1 - revealTime / half : Math.min(1, (revealTime - half) / half)
+  const settled = revealTime - BATTLE_FLIP_DURATION
+  const popProgress = won && settled >= 0 && settled < BATTLE_POP_DURATION ? settled / BATTLE_POP_DURATION : -1
+  const scale = popProgress >= 0 ? 1 + (BATTLE_POP_SCALE - 1) * Math.sin(Math.PI * popProgress) : 1
+  const shakeProgress = lost && settled >= 0 && settled < BATTLE_SHAKE_DURATION ? settled / BATTLE_SHAKE_DURATION : -1
+  const shakePx = shakeProgress >= 0 ? BATTLE_SHAKE_PX * Math.sin(shakeProgress * BATTLE_SHAKE_OSCILLATIONS * 2 * Math.PI) * (1 - shakeProgress) : 0
   return (
     <UiEntity
       key={key}
       uiTransform={{
+        width: widthPx * BATTLE_POP_SCALE + 2 * BATTLE_CARD_FRAME_PX,
+        height: heightPx * BATTLE_POP_SCALE + 2 * BATTLE_CARD_FRAME_PX,
         flexShrink: 0,
-        borderWidth: BATTLE_CARD_FRAME_PX,
-        borderColor: revealed && won ? MATCH_POPUP_BORDER_COLOR : NO_FRAME,
-        borderRadius: 8
+        alignItems: 'center',
+        justifyContent: 'center'
       }}
     >
-      {revealed ? renderMonsterCard(monster.slot, BATTLE_FIGHT_CARD_WIDTH_PX, undefined, monster.level) : renderCardBack(key, BATTLE_FIGHT_CARD_WIDTH_PX)}
-      {revealed && lost && (
-        <UiEntity
-          uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 }, width: '100%', height: '100%' }}
-          uiBackground={{ color: LOSER_SHADE }}
-        />
-      )}
+      <UiEntity
+        uiTransform={{
+          flexShrink: 0,
+          position: { left: shakePx },
+          borderWidth: BATTLE_CARD_FRAME_PX,
+          borderColor: settled >= 0 && won ? MATCH_POPUP_BORDER_COLOR : NO_FRAME,
+          borderRadius: 8
+        }}
+      >
+        {faceUp
+          ? renderMonsterCard(monster.slot, widthPx * scale, undefined, monster.level, squash)
+          : renderCardBack(key, widthPx, squash)}
+        {settled >= 0 && lost && (
+          <UiEntity
+            uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 }, width: '100%', height: '100%' }}
+            uiBackground={{ color: LOSER_SHADE }}
+          />
+        )}
+      </UiEntity>
     </UiEntity>
   )
 }
@@ -214,9 +254,15 @@ function renderFightResult() {
       : fight.decidedBy === 'levelSum'
         ? `Tied match-ups. Level sum ${levelSum(fight.attackerTeam)} vs ${levelSum(fight.defenderTeam)}`
         : 'Everything tied'
+  // The title pops in: starts RESULT_POP_SCALE times bigger and settles.
+  const popProgress = Math.min(1, getFightResultTime() / BATTLE_RESULT_POP_DURATION)
+  const titleScale = BATTLE_RESULT_POP_SCALE - (BATTLE_RESULT_POP_SCALE - 1) * popProgress
+  const titleFontPx = BATTLE_RESULT_FONT_SIZE_PX + 16
   return (
     <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', flexShrink: 0, margin: { top: 10 } }}>
-      <GameText text={title} color={fight.winner === 'defender' ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_RESULT_FONT_SIZE_PX + 16} />
+      <UiEntity uiTransform={{ height: titleFontPx * BATTLE_RESULT_POP_SCALE * 1.2, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
+        <GameText text={title} color={fight.winner === 'defender' ? TEXT_RED : TEXT_BROWN} fontSize={titleFontPx * titleScale} />
+      </UiEntity>
       <GameText text={detail} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />
       {renderButton('Continue', leaveFight, true, 10)}
     </UiEntity>

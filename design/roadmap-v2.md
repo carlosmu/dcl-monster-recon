@@ -127,7 +127,7 @@ El jugador selecciona y ordena sus monstruos antes del combate. No realiza accio
 - [x] Mostrar tipos y niveles.
 - [x] Mostrar el ganador de cada enfrentamiento.
 - [x] Mostrar el resultado final.
-- [ ] Añadir animaciones y efectos básicos.
+- [x] Añadir animaciones y efectos básicos.
 
 ### PvP asíncrono
 
