@@ -156,8 +156,9 @@ interface BattleStats {
 
 - Clave `battle` (jugador). El **rango se deriva de las estrellas** con una tabla de umbrales en
   código, así cambiar los umbrales no requiere migración.
-- Rangos provisionales: Beginner → Intermediate → Advanced. **[decidir]** nombres, umbrales y
-  estrellas por victoria/derrota (semana 3).
+- Valores provisionales (`src/shared/stars.ts`, a ajustar tras el playtest 1): victoria +3, derrota
+  −1, empate 0, igual al atacar o defender; Beginner 0, Intermediate 20, Advanced 60 estrellas.
+  Training Scout no da estrellas.
 - Las estrellas son independientes de los puntos de Memory Match; ninguna clave de V1 cambia.
 
 ### Ranking semanal de combate

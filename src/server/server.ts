@@ -306,8 +306,7 @@ export async function startServer() {
   setupTeams(async (address) => (await getPlayerProgress(address)).collectedMonsters, trackPlayer)
   setupBattle({
     trackPlayer,
-    getCollectionCounts: async (address) => (await getPlayerProgress(address)).collectionCounts,
-    getHighestWonLevel: async (address) => highestWonLevel(await getPlayerProgress(address))
+    getCollectionCounts: async (address) => (await getPlayerProgress(address)).collectionCounts
   })
 
   room.onMessage('requestProgress', async (_data, context) => {

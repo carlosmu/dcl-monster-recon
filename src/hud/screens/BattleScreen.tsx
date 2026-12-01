@@ -15,11 +15,15 @@ import {
   MATCH_POPUP_BORDER_PX,
   MATCH_POPUP_RADIUS_PX,
   SCREEN_SUBTITLE_FONT_SIZE_PX,
-  SCREEN_TEXT_COLOR
+  SCREEN_TEXT_COLOR,
+  BATTLE_RANK_BAR_WIDTH_PX,
+  TIMER_BAR_HEIGHT_PX,
+  TIMER_BAR_TRACK_COLOR
 } from '../layout'
 import { closeBattle } from '../../game/gameFlow'
-import { renderFightView, renderHistoryView, renderRivalsView } from './BattleFight'
-import { battleView, openHistory, openRivals } from '../../game/battle'
+import { formatStars, renderFightView, renderHistoryView, renderRivalsView } from './BattleFight'
+import { battleStats, battleView, openHistory, openRivals } from '../../game/battle'
+import { getNextRank, getRankName } from '../../shared/stars'
 import {
   TeamKind,
   cancelEditTeam,
@@ -72,6 +76,7 @@ function renderTeamsView() {
   const canChallenge = savedTeams.attack.length === 3 && editingKind === null
   return (
     <UiEntity key="teams" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
+      {renderRankPanel()}
       {renderTeamRow('defense')}
       {renderTeamRow('attack')}
       {editingKind !== null && renderPicker()}
@@ -90,6 +95,38 @@ function renderTeamsView() {
           )}
         </UiEntity>
       )}
+    </UiEntity>
+  )
+}
+
+// The player's rank and stars, a bar toward the next rank, and their fight record.
+function renderRankPanel() {
+  const { stars, wins, losses, draws } = battleStats
+  const next = getNextRank(stars)
+  return (
+    <UiEntity
+      uiTransform={{ width: '90%', flexDirection: 'row', alignItems: 'center', flexShrink: 0, margin: { bottom: BATTLE_ROW_GAP_PX } }}
+    >
+      <UiEntity uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', alignItems: 'flex-start' }}>
+        <GameText text={`${getRankName(stars)}  ${formatStars(stars)}`} color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} align="left" />
+        <UiEntity
+          uiTransform={{ width: BATTLE_RANK_BAR_WIDTH_PX, height: TIMER_BAR_HEIGHT_PX, flexShrink: 0, margin: { top: 4 }, borderRadius: TIMER_BAR_HEIGHT_PX / 2 }}
+          uiBackground={{ color: TIMER_BAR_TRACK_COLOR }}
+        >
+          <UiEntity
+            uiTransform={{ width: BATTLE_RANK_BAR_WIDTH_PX * (next === null ? 1 : next.fraction), height: '100%', borderRadius: TIMER_BAR_HEIGHT_PX / 2 }}
+            uiBackground={{ color: MATCH_POPUP_BORDER_COLOR }}
+          />
+        </UiEntity>
+        <GameText
+          text={next === null ? 'Top rank' : `${formatStars(next.starsToGo)} to ${next.name}`}
+          color={TEXT_BROWN}
+          fontSize={BATTLE_TEXT_FONT_SIZE_PX}
+          align="left"
+          uiTransform={{ margin: { top: 4 } }}
+        />
+      </UiEntity>
+      <GameText text={`Won ${wins}   Lost ${losses}   Draws ${draws}`} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} align="right" />
     </UiEntity>
   )
 }

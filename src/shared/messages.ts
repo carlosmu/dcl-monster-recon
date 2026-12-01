@@ -15,7 +15,10 @@ const FightFields = {
   defenderTeam: Schemas.Array(FightMonsterSchema),
   matchUps: Schemas.Array(Schemas.Map({ winner: Schemas.String, reason: Schemas.String })),
   winner: Schemas.String,
-  decidedBy: Schemas.String
+  decidedBy: Schemas.String,
+  // Star change each side got (0 for practice fights).
+  attackerStars: Schemas.Number,
+  defenderStars: Schemas.Number
 }
 
 export const Messages = {
@@ -132,13 +135,13 @@ export const Messages = {
   // rejected, then it's shown as-is and the teams are unchanged.
   teamsUpdate: Schemas.Map({ defense: Schemas.Array(Schemas.Number), attack: Schemas.Array(Schemas.Number), error: Schemas.String }),
   // Client -> Server: ask for the players the caller can attack (everyone with a defence team but
-  // the caller). Server -> Client: them, by Memory Match level (highest level won) until there are
-  // ranks; attackedToday = already attacked since the last 10:00 UTC (one attack per rival a day).
+  // the caller). Server -> Client: them, by stars (the client derives the rank, shared/stars.ts);
+  // attackedToday = already attacked since the last 10:00 UTC (one attack per rival a day).
   // The first one is always the practice rival (practice = true, shared/combat.ts TRAINING_RIVAL).
   requestRivals: Schemas.Map({}),
   rivalsUpdate: Schemas.Map({
     rivals: Schemas.Array(
-      Schemas.Map({ address: Schemas.String, playerName: Schemas.String, level: Schemas.Number, attackedToday: Schemas.Boolean, practice: Schemas.Boolean })
+      Schemas.Map({ address: Schemas.String, playerName: Schemas.String, stars: Schemas.Number, attackedToday: Schemas.Boolean, practice: Schemas.Boolean })
     )
   }),
   // Client -> Server: attack a rival with the caller's saved attack team. The server resolves the
@@ -151,6 +154,10 @@ export const Messages = {
   // Client -> Server: ask for the caller's fight history. Server -> Client: their last fights,
   // attacks made and defences, newest first (practice fights aren't kept).
   requestBattleHistory: Schemas.Map({}),
+  // Client -> Server: ask for the caller's battle stats. Server -> Client: them (scene load and after
+  // each fight); the rank is derived from stars (shared/stars.ts).
+  requestBattleStats: Schemas.Map({}),
+  battleStatsUpdate: Schemas.Map({ stars: Schemas.Number, wins: Schemas.Number, losses: Schemas.Number, draws: Schemas.Number }),
   battleHistoryUpdate: Schemas.Map({ fights: Schemas.Array(Schemas.Map(FightFields)) }),
   // Client -> Server: ask the server to consolidate every leaderboard week and every known
   // player's progress/best-times into one dated snapshot key, so it can be pulled with a single

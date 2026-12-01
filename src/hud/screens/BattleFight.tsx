@@ -41,13 +41,14 @@ import {
 import type { FightMonster } from '../../shared/combat'
 import { renderCardBack, renderMonsterCard } from '../MonsterCard'
 import { getCollectionForSlot } from '../../game/collections'
+import { getRankName } from '../../shared/stars'
 import { GameText, TEXT_BROWN, TEXT_RED } from '../GameText'
 import { renderButton } from './BattleScreen'
 
 const NO_FRAME = Color4.create(0, 0, 0, 0)
 const LOSER_SHADE = Color4.create(0, 0, 0, 0.55)
 
-// Rival selector: everyone with a defence team, by Memory Match level until there are ranks. One
+// Rival selector: everyone with a defence team, by stars, each with their rank. One
 // attack per rival a day (the server enforces it; here it just shows). The practice rival always
 // comes first, marked "Practice" instead of a level. The list is capped at
 // BATTLE_RIVALS_MAX_ROWS, since the window doesn't scroll.
@@ -81,7 +82,7 @@ function renderRivalRow(rival: Rival) {
       }}
     >
       <GameText text={rival.playerName} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX + 4} align="left" uiTransform={{ width: 0, flexGrow: 1 }} />
-      <GameText text={rival.practice ? 'Practice' : `Level ${rival.level}`} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ width: 140 }} />
+      <GameText text={rival.practice ? 'Practice' : `${getRankName(rival.stars)}  ${formatStars(rival.stars)}`} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ width: 260 }} />
       <UiEntity uiTransform={{ width: 200, flexShrink: 0, alignItems: 'center', justifyContent: 'flex-end', flexDirection: 'row' }}>
         {rival.attackedToday ? (
           <GameText text="Attacked today" color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />
@@ -114,7 +115,8 @@ export function renderHistoryView() {
 function renderHistoryRow(fight: ShownFight, index: number) {
   const who = fight.playerAttacked ? `You attacked ${fight.defenderName}` : `${fight.defenderName} attacked you`
   const marks = fight.matchUps.map((m) => (m.winner === 'attacker' ? 'W' : m.winner === 'defender' ? 'L' : 'D')).join(' ')
-  const result = fight.winner === 'attacker' ? 'Victory' : fight.winner === 'defender' ? 'Defeat' : 'Draw'
+  const outcome = fight.winner === 'attacker' ? 'Victory' : fight.winner === 'defender' ? 'Defeat' : 'Draw'
+  const result = fight.playerStars === 0 ? outcome : `${outcome} ${formatStarChange(fight.playerStars)}`
   return (
     <UiEntity
       key={`${fight.at}-${index}`}
@@ -131,10 +133,20 @@ function renderHistoryRow(fight: ShownFight, index: number) {
       <GameText text={formatAgo(fight.at)} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} align="left" uiTransform={{ width: 110 }} />
       <GameText text={who} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} align="left" uiTransform={{ width: 0, flexGrow: 1 }} />
       <GameText text={marks} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ width: 90 }} />
-      <GameText text={result} color={fight.winner === 'defender' ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ width: 110 }} />
+      <GameText text={result} color={fight.winner === 'defender' ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ width: 150 }} />
       {renderButton('Replay', () => replayFight(fight), true)}
     </UiEntity>
   )
+}
+
+// "12 stars", "1 star".
+export function formatStars(stars: number): string {
+  return `${stars} ${stars === 1 ? 'star' : 'stars'}`
+}
+
+// "+3", "-1".
+function formatStarChange(change: number): string {
+  return change > 0 ? `+${change}` : `${change}`
 }
 
 // "just now", "5m ago", "3h ago", "2d ago".
@@ -264,6 +276,9 @@ function renderFightResult() {
         <GameText text={title} color={fight.winner === 'defender' ? TEXT_RED : TEXT_BROWN} fontSize={titleFontPx * titleScale} />
       </UiEntity>
       <GameText text={detail} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />
+      {fight.playerStars !== 0 && (
+        <GameText text={`${formatStarChange(fight.playerStars)} ${Math.abs(fight.playerStars) === 1 ? 'star' : 'stars'}`} color={fight.playerStars < 0 ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_RESULT_FONT_SIZE_PX} />
+      )}
       {renderButton('Continue', leaveFight, true, 10)}
     </UiEntity>
   )

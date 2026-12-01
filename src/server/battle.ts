@@ -3,10 +3,13 @@ import { room } from '../shared/messages'
 import { getMonsterType } from '../game/collections'
 import { type FightMonster, type FightTeam, TRAINING_RIVAL, levelFromCatches, resolveFight } from '../shared/combat'
 import { getDefenders, getPlayerTeams } from './teams'
+import { starsFor } from '../shared/stars'
 
 // Async PvP (design/data-v2.md, section 4): the rival selector, the attack against a saved defence,
 // the one-attack-per-rival-a-day limit and both players' fight history.
 const HISTORY_KEY = 'battle-history'
+// Stars and fight counts (design/data-v2.md, section 5); the rank is derived from stars.
+const STATS_KEY = 'battle'
 const DAILY_KEY = 'battle-daily'
 const HISTORY_SIZE = 20
 // The daily limit resets at 10:00 UTC, the same hour as the weekly rankings.
@@ -19,7 +22,7 @@ interface StoredFightMonster {
 }
 
 // What both players' history keeps for a fight. Replays only read it; the winner is never
-// recomputed. stars stays 0/0 until stars exist (week 3).
+// recomputed. stars is the change each side actually got (applyFight).
 export interface FightRecord {
   id: string
   at: number
@@ -32,6 +35,13 @@ export interface FightRecord {
   stars: { attacker: number; defender: number }
 }
 
+interface BattleStats {
+  stars: number
+  wins: number
+  losses: number
+  draws: number
+}
+
 interface DailyAttacks {
   dayId: string
   targets: string[]
@@ -41,7 +51,6 @@ export interface BattleDeps {
   trackPlayer: (address: string) => void
   // The player's catches per monster slot, and the highest level they've won (0 = none).
   getCollectionCounts: (address: string) => Promise<number[]>
-  getHighestWonLevel: (address: string) => Promise<number>
 }
 
 function battleDayIdFor(timestamp: number): string {
@@ -51,6 +60,33 @@ function battleDayIdFor(timestamp: number): string {
 // Cached by promise per player, so two writes in a row mutate the same object (see teams.ts).
 const historyCache = new Map<string, Promise<FightRecord[]>>()
 const dailyCache = new Map<string, Promise<DailyAttacks>>()
+const statsCache = new Map<string, Promise<BattleStats>>()
+
+function getBattleStats(address: string): Promise<BattleStats> {
+  let stats = statsCache.get(address)
+  if (!stats) {
+    stats = (async () => (await Storage.player.get<BattleStats>(address, STATS_KEY)) ?? { stars: 0, wins: 0, losses: 0, draws: 0 })()
+    statsCache.set(address, stats)
+  }
+  return stats
+}
+
+// Applies one fight's result to a player's stats and returns the star change actually made (a
+// loss at 0 stars changes nothing: stars never go below 0).
+async function applyFight(address: string, winner: 'attacker' | 'defender' | 'none', side: 'attacker' | 'defender'): Promise<number> {
+  const stats = await getBattleStats(address)
+  const before = stats.stars
+  stats.stars = Math.max(0, stats.stars + starsFor(winner, side))
+  if (winner === 'none') stats.draws++
+  else if (winner === side) stats.wins++
+  else stats.losses++
+  await Storage.player.set(address, STATS_KEY, stats)
+  return stats.stars - before
+}
+
+async function sendBattleStats(address: string) {
+  room.send('battleStatsUpdate', { ...(await getBattleStats(address)) }, { to: [address] })
+}
 
 function getHistory(address: string): Promise<FightRecord[]> {
   let history = historyCache.get(address)
@@ -100,7 +136,9 @@ const EMPTY_RESULT = {
   defenderTeam: [],
   matchUps: [],
   winner: '',
-  decidedBy: ''
+  decidedBy: '',
+  attackerStars: 0,
+  defenderStars: 0
 }
 
 function sendFightError(address: string, error: string) {
@@ -128,7 +166,9 @@ function sendPracticeFight(attacker: string, playerName: string, attackerTeam: F
       defenderTeam,
       matchUps: outcome.matchUps.map((m) => ({ winner: m.winner, reason: m.reason })),
       winner: outcome.winner,
-      decidedBy: outcome.decidedBy
+      decidedBy: outcome.decidedBy,
+      attackerStars: 0,
+      defenderStars: 0
     },
     { to: [attacker] }
   )
@@ -146,11 +186,19 @@ function toMessageFight(record: FightRecord) {
     defenderTeam: record.defender.team,
     matchUps: record.matchUps,
     winner: record.winner,
-    decidedBy: record.decidedBy
+    decidedBy: record.decidedBy,
+    attackerStars: record.stars.attacker,
+    defenderStars: record.stars.defender
   }
 }
 
 export function setupBattle(deps: BattleDeps) {
+  room.onMessage('requestBattleStats', async (_data, context) => {
+    if (!context) return
+    deps.trackPlayer(context.from)
+    await sendBattleStats(context.from)
+  })
+
   room.onMessage('requestBattleHistory', async (_data, context) => {
     if (!context) return
     deps.trackPlayer(context.from)
@@ -168,13 +216,13 @@ export function setupBattle(deps: BattleDeps) {
       addresses.map(async (address) => ({
         address,
         playerName: defenders[address].playerName,
-        level: await deps.getHighestWonLevel(address),
+        stars: (await getBattleStats(address)).stars,
         attackedToday: daily.targets.includes(address),
         practice: false
       }))
     )
-    rivals.sort((a, b) => b.level - a.level)
-    const training = { address: TRAINING_RIVAL.address, playerName: TRAINING_RIVAL.playerName, level: TRAINING_RIVAL.level, attackedToday: false, practice: true }
+    rivals.sort((a, b) => b.stars - a.stars)
+    const training = { address: TRAINING_RIVAL.address, playerName: TRAINING_RIVAL.playerName, stars: 0, attackedToday: false, practice: true }
     room.send('rivalsUpdate', { rivals: [training, ...rivals] }, { to: [context.from] })
   })
 
@@ -210,12 +258,17 @@ export function setupBattle(deps: BattleDeps) {
       matchUps: outcome.matchUps.map((m) => ({ winner: m.winner, reason: m.reason })),
       winner: outcome.winner,
       decidedBy: outcome.decidedBy,
-      stars: { attacker: 0, defender: 0 }
+      stars: {
+        attacker: await applyFight(attacker, outcome.winner, 'attacker'),
+        defender: await applyFight(defender, outcome.winner, 'defender')
+      }
     }
     await Storage.player.set(attacker, DAILY_KEY, daily)
     await addToHistory(attacker, record)
     await addToHistory(defender, record)
     room.send('fightResult', { error: '', ...toMessageFight(record) }, { to: [attacker] })
+    await sendBattleStats(attacker)
+    await sendBattleStats(defender)
     console.log(`[Server] fight ${data.playerName} vs ${record.defender.playerName}: ${record.winner} (${record.decidedBy})`)
   })
 }

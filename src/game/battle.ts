@@ -14,7 +14,7 @@ export type BattleView = 'teams' | 'rivals' | 'fight' | 'history'
 export interface Rival {
   address: string
   playerName: string
-  level: number
+  stars: number
   attackedToday: boolean
   practice: boolean // the training rival (shared/combat.ts TRAINING_RIVAL)
 }
@@ -32,6 +32,8 @@ export interface ShownFight {
   matchUps: { winner: string; reason: string }[]
   winner: string
   decidedBy: string
+  // The player's star change from this fight.
+  playerStars: number
 }
 
 interface MessageFight {
@@ -44,6 +46,8 @@ interface MessageFight {
   matchUps: { winner: string; reason: string }[]
   winner: string
   decidedBy: string
+  attackerStars: number
+  defenderStars: number
 }
 
 const FLIPPED_SIDE: Record<string, string> = { attacker: 'defender', defender: 'attacker' }
@@ -62,7 +66,8 @@ function toShownFight(data: MessageFight): ShownFight {
     defenderTeam: (playerAttacked ? data.defenderTeam : data.attackerTeam).map(toMonster),
     matchUps: data.matchUps.map((m) => ({ winner: side(m.winner), reason: m.reason })),
     winner: side(data.winner),
-    decidedBy: data.decidedBy
+    decidedBy: data.decidedBy,
+    playerStars: playerAttacked ? data.attackerStars : data.defenderStars
   }
 }
 
@@ -73,6 +78,8 @@ export let currentFight: ShownFight | null = null
 export let fightShownAt = 0
 // The last refused attack's reason, shown on the rival selector.
 export let battleMessage = ''
+// The player's battle stats (the rank comes from stars, shared/stars.ts).
+export const battleStats = { stars: 0, wins: 0, losses: 0, draws: 0 }
 let attacking = false
 // The player's past fights, newest first, and the view a fight returns to when closed.
 export let battleHistory: ShownFight[] = []
@@ -97,6 +104,13 @@ export function setupBattle() {
     }
     showFight(toShownFight(data), 'rivals')
   }))
+  room.onMessage('battleStatsUpdate', (data) => guard('battleStatsUpdate', () => {
+    battleStats.stars = data.stars
+    battleStats.wins = data.wins
+    battleStats.losses = data.losses
+    battleStats.draws = data.draws
+  }))
+  room.send('requestBattleStats', {})
   room.onMessage('battleHistoryUpdate', (data) => guard('battleHistoryUpdate', () => {
     battleHistory = data.fights.map(toShownFight)
     historyLoaded = true

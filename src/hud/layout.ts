@@ -390,6 +390,8 @@ export const BATTLE_LABEL_WIDTH_PX = 220
 export const BATTLE_ROW_GAP_PX = 16
 export const BATTLE_BUTTON_FONT_SIZE_PX = 26
 export const BATTLE_TEXT_FONT_SIZE_PX = 22
+// Bar toward the next rank on the Battle screen.
+export const BATTLE_RANK_BAR_WIDTH_PX = 320
 // Rival selector rows (capped: the window doesn't scroll) and the fight view's cards and labels.
 export const BATTLE_RIVAL_ROW_HEIGHT_PX = 56
 export const BATTLE_RIVALS_MAX_ROWS = 8

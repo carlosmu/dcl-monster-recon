@@ -173,12 +173,12 @@ El jugador selecciona y ordena sus monstruos antes del combate. No realiza accio
 
 ### Estrellas y rangos
 
-- [ ] Implementar estrellas de combate.
-- [ ] Implementar ganancias por victorias.
-- [ ] Implementar pérdidas por derrotas.
-- [ ] Implementar rangos persistentes.
-- [ ] Implementar ascensos y descensos.
-- [ ] Mostrar el progreso hacia el siguiente rango.
+- [x] Implementar estrellas de combate.
+- [x] Implementar ganancias por victorias.
+- [x] Implementar pérdidas por derrotas.
+- [x] Implementar rangos persistentes.
+- [x] Implementar ascensos y descensos.
+- [x] Mostrar el progreso hacia el siguiente rango.
 
 Las estrellas de combate deben permanecer independientes de los puntos de Memory Match.
 
