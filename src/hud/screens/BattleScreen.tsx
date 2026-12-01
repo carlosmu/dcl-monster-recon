@@ -18,8 +18,8 @@ import {
   SCREEN_TEXT_COLOR
 } from '../layout'
 import { closeBattle } from '../../game/gameFlow'
-import { renderFightView, renderRivalsView } from './BattleFight'
-import { battleView, openRivals } from '../../game/battle'
+import { renderFightView, renderHistoryView, renderRivalsView } from './BattleFight'
+import { battleView, openHistory, openRivals } from '../../game/battle'
 import {
   TeamKind,
   cancelEditTeam,
@@ -63,6 +63,7 @@ export function BattleScreen() {
       {battleView === 'teams' && renderTeamsView()}
       {battleView === 'rivals' && renderRivalsView()}
       {battleView === 'fight' && renderFightView()}
+      {battleView === 'history' && renderHistoryView()}
     </Window>
   )
 }
@@ -79,7 +80,11 @@ function renderTeamsView() {
       )}
       {editingKind === null && (
         <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', margin: { top: BATTLE_ROW_GAP_PX } }}>
-          {renderButton('Find a rival', openRivals, canChallenge)}
+          <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0 }}>
+            {renderButton('Find a rival', openRivals, canChallenge)}
+            <UiEntity uiTransform={{ width: 16, flexShrink: 0 }} />
+            {renderButton('History', openHistory, true)}
+          </UiEntity>
           {!canChallenge && (
             <GameText text="Set your attack team to challenge rivals." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 6 } }} />
           )}

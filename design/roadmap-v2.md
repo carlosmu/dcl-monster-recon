@@ -144,10 +144,10 @@ El jugador selecciona y ordena sus monstruos antes del combate. No realiza accio
 
 ### Historial
 
-- [ ] Registrar combates realizados y recibidos.
-- [ ] Mostrar rival, resultado y fecha.
-- [ ] Mostrar resultados individuales de los tres enfrentamientos.
-- [ ] Preparar la posibilidad de reproducir el combate.
+- [x] Registrar combates realizados y recibidos.
+- [x] Mostrar rival, resultado y fecha.
+- [x] Mostrar resultados individuales de los tres enfrentamientos.
+- [x] Preparar la posibilidad de reproducir el combate.
 
 ### Playtest 1
 

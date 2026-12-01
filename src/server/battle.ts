@@ -134,7 +134,30 @@ function sendPracticeFight(attacker: string, playerName: string, attackerTeam: F
   )
 }
 
+function toMessageFight(record: FightRecord) {
+  return {
+    id: record.id,
+    at: record.at,
+    attackerAddress: record.attacker.address,
+    attackerName: record.attacker.playerName,
+    attackerTeam: record.attacker.team,
+    defenderAddress: record.defender.address,
+    defenderName: record.defender.playerName,
+    defenderTeam: record.defender.team,
+    matchUps: record.matchUps,
+    winner: record.winner,
+    decidedBy: record.decidedBy
+  }
+}
+
 export function setupBattle(deps: BattleDeps) {
+  room.onMessage('requestBattleHistory', async (_data, context) => {
+    if (!context) return
+    deps.trackPlayer(context.from)
+    const history = await getHistory(context.from)
+    room.send('battleHistoryUpdate', { fights: history.map(toMessageFight) }, { to: [context.from] })
+  })
+
   room.onMessage('requestRivals', async (_data, context) => {
     if (!context) return
     deps.trackPlayer(context.from)
@@ -192,24 +215,7 @@ export function setupBattle(deps: BattleDeps) {
     await Storage.player.set(attacker, DAILY_KEY, daily)
     await addToHistory(attacker, record)
     await addToHistory(defender, record)
-    room.send(
-      'fightResult',
-      {
-        error: '',
-        id: record.id,
-        at,
-        attackerAddress: attacker,
-        attackerName: record.attacker.playerName,
-        attackerTeam,
-        defenderAddress: defender,
-        defenderName: record.defender.playerName,
-        defenderTeam,
-        matchUps: record.matchUps,
-        winner: record.winner,
-        decidedBy: record.decidedBy
-      },
-      { to: [attacker] }
-    )
+    room.send('fightResult', { error: '', ...toMessageFight(record) }, { to: [attacker] })
     console.log(`[Server] fight ${data.playerName} vs ${record.defender.playerName}: ${record.winner} (${record.decidedBy})`)
   })
 }

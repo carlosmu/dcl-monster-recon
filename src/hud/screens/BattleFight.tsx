@@ -14,7 +14,11 @@ import {
 } from '../layout'
 import {
   type Rival,
+  type ShownFight,
   attackRival,
+  battleHistory,
+  historyLoaded,
+  replayFight,
   battleMessage,
   currentFight,
   getRevealedMatchUps,
@@ -79,7 +83,61 @@ function renderRivalRow(rival: Rival) {
   )
 }
 
-// The fight, from the attacker's side (the player): the rival's trio on top, the player's below,
+// Past fights, newest first: when, who attacked whom, each match-up (W / L / D) and the result, all
+// from the player's side; Replay plays it again. Capped at BATTLE_RIVALS_MAX_ROWS like the rivals.
+export function renderHistoryView() {
+  return (
+    <UiEntity key="history" uiTransform={{ width: '90%', flexDirection: 'column', alignItems: 'center' }}>
+      <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+        <GameText text="History" color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
+        {renderButton('Back', resetBattleView, true)}
+      </UiEntity>
+      {!historyLoaded && <GameText text="Loading..." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 20 } }} />}
+      {historyLoaded && battleHistory.length === 0 && (
+        <GameText text="No fights yet." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 20 } }} />
+      )}
+      {historyLoaded && battleHistory.slice(0, BATTLE_RIVALS_MAX_ROWS).map(renderHistoryRow)}
+    </UiEntity>
+  )
+}
+
+function renderHistoryRow(fight: ShownFight, index: number) {
+  const who = fight.playerAttacked ? `You attacked ${fight.defenderName}` : `${fight.defenderName} attacked you`
+  const marks = fight.matchUps.map((m) => (m.winner === 'attacker' ? 'W' : m.winner === 'defender' ? 'L' : 'D')).join(' ')
+  const result = fight.winner === 'attacker' ? 'Victory' : fight.winner === 'defender' ? 'Defeat' : 'Draw'
+  return (
+    <UiEntity
+      key={`${fight.at}-${index}`}
+      uiTransform={{
+        width: '100%',
+        height: BATTLE_RIVAL_ROW_HEIGHT_PX,
+        flexShrink: 0,
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderWidth: { bottom: 1, top: 0, left: 0, right: 0 },
+        borderColor: SCREEN_TEXT_COLOR
+      }}
+    >
+      <GameText text={formatAgo(fight.at)} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} align="left" uiTransform={{ width: 110 }} />
+      <GameText text={who} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} align="left" uiTransform={{ width: 0, flexGrow: 1 }} />
+      <GameText text={marks} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ width: 90 }} />
+      <GameText text={result} color={fight.winner === 'defender' ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ width: 110 }} />
+      {renderButton('Replay', () => replayFight(fight), true)}
+    </UiEntity>
+  )
+}
+
+// "just now", "5m ago", "3h ago", "2d ago".
+function formatAgo(at: number): string {
+  const minutes = Math.floor((Date.now() - at) / 60000)
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return `${minutes}m ago`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours}h ago`
+  return `${Math.floor(hours / 24)}d ago`
+}
+
+// The fight, from the player's side (attacker or defender, see ShownFight): the rival's trio on top, the player's below,
 // match-up by match-up in columns. Both start face down and turn over one match-up at a time; the
 // winner of each is framed in gold, the loser shaded, with why it won between them. Then the result.
 export function renderFightView() {

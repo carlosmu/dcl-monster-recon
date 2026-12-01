@@ -1,6 +1,23 @@
 import { Schemas } from '@dcl/sdk/ecs'
 import { registerMessages } from '@dcl/sdk/network'
 
+// A fight as it travels to the client (design/data-v2.md, FightRecord): each team is 3 monsters in
+// fight order, and matchUps[i] is attacker team[i] vs defender team[i].
+const FightMonsterSchema = Schemas.Map({ slot: Schemas.Number, type: Schemas.String, level: Schemas.Number })
+const FightFields = {
+  id: Schemas.String,
+  at: Schemas.Number,
+  attackerAddress: Schemas.String,
+  attackerName: Schemas.String,
+  attackerTeam: Schemas.Array(FightMonsterSchema),
+  defenderAddress: Schemas.String,
+  defenderName: Schemas.String,
+  defenderTeam: Schemas.Array(FightMonsterSchema),
+  matchUps: Schemas.Array(Schemas.Map({ winner: Schemas.String, reason: Schemas.String })),
+  winner: Schemas.String,
+  decidedBy: Schemas.String
+}
+
 export const Messages = {
   // Client -> Server: reported every time a board is won.
   reportScore: Schemas.Map({ playerName: Schemas.String, points: Schemas.Number }),
@@ -128,23 +145,13 @@ export const Messages = {
   // fight against the rival's saved defence (src/shared/combat.ts), stores it in both players'
   // history and answers with fightResult.
   attackRival: Schemas.Map({ playerName: Schemas.String, defender: Schemas.String }),
-  // Server -> Client: a fight (design/data-v2.md, FightRecord). error is '' unless the attack was
-  // refused, then the rest is empty and error is shown as-is. Each team is 3 monsters in fight
-  // order; matchUps[i] is attacker team[i] vs defender team[i].
-  fightResult: Schemas.Map({
-    error: Schemas.String,
-    id: Schemas.String,
-    at: Schemas.Number,
-    attackerAddress: Schemas.String,
-    attackerName: Schemas.String,
-    attackerTeam: Schemas.Array(Schemas.Map({ slot: Schemas.Number, type: Schemas.String, level: Schemas.Number })),
-    defenderAddress: Schemas.String,
-    defenderName: Schemas.String,
-    defenderTeam: Schemas.Array(Schemas.Map({ slot: Schemas.Number, type: Schemas.String, level: Schemas.Number })),
-    matchUps: Schemas.Array(Schemas.Map({ winner: Schemas.String, reason: Schemas.String })),
-    winner: Schemas.String,
-    decidedBy: Schemas.String
-  }),
+  // Server -> Client: a fight just resolved. error is '' unless the attack was refused, then the
+  // rest is empty and error is shown as-is.
+  fightResult: Schemas.Map({ error: Schemas.String, ...FightFields }),
+  // Client -> Server: ask for the caller's fight history. Server -> Client: their last fights,
+  // attacks made and defences, newest first (practice fights aren't kept).
+  requestBattleHistory: Schemas.Map({}),
+  battleHistoryUpdate: Schemas.Map({ fights: Schemas.Array(Schemas.Map(FightFields)) }),
   // Client -> Server: ask the server to consolidate every leaderboard week and every known
   // player's progress/best-times into one dated snapshot key, so it can be pulled with a single
   // `sdk-commands storage scene get`. Ignored unless the caller is OWNER_ADDRESS (see server.ts).
