@@ -151,6 +151,8 @@ El jugador selecciona y ordena sus monstruos antes del combate. No realiza accio
 
 ### Playtest 1
 
+Guía y checklist: `design/playtest-1.md`. Build deployado en carlosmu.dcl.eth (rama `playtest-1`).
+
 - [ ] Evaluar claridad de las reglas.
 - [ ] Evaluar duración del combate.
 - [ ] Evaluar profundidad estratégica.
