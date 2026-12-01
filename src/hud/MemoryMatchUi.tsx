@@ -19,6 +19,7 @@ import { BoardScreen } from './screens/BoardScreen'
 import { CheckpointSelectScreen } from './screens/CheckpointSelectScreen'
 import { CodexScreen } from './screens/CodexScreen'
 import { LeaderboardScreen } from './screens/LeaderboardScreen'
+import { BattleScreen } from './screens/BattleScreen'
 import { DebugFooter } from './screens/DebugFooter'
 import { NotificationFeed } from './screens/NotificationFeed'
 import { TimesUpOverlay } from './screens/TimesUpOverlay'
@@ -135,6 +136,10 @@ export const MemoryMatchUi = () => (
 
         {screen === 'leaderboard' && (
           <LeaderboardScreen />
+        )}
+
+        {screen === 'battle' && (
+          <BattleScreen />
         )}
         {/* Weekly Rewards panel: same slot and sizing as the Leaderboard/Monster Codex screens, but
         layered over the body (with the body's own padding) instead of replacing `screen`, since it

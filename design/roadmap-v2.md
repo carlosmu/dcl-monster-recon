@@ -111,13 +111,13 @@ El jugador selecciona y ordena sus monstruos antes del combate. No realiza accio
 
 ### Selección de equipos
 
-- [ ] Crear la interfaz de selección de monstruos.
-- [ ] Implementar equipos de tres monstruos.
-- [ ] Permitir modificar el orden de los monstruos.
-- [ ] Implementar equipo de ataque.
-- [ ] Implementar equipo de defensa.
-- [ ] Validar las restricciones de composición.
-- [ ] Guardar ambos equipos persistentemente.
+- [x] Crear la interfaz de selección de monstruos.
+- [x] Implementar equipos de tres monstruos.
+- [x] Permitir modificar el orden de los monstruos.
+- [x] Implementar equipo de ataque.
+- [x] Implementar equipo de defensa.
+- [x] Validar las restricciones de composición.
+- [x] Guardar ambos equipos persistentemente.
 
 ### Interfaz de combate
 

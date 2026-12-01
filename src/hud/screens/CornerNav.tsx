@@ -9,9 +9,14 @@ import {
   CORNER_BUTTON_LOCK_SIZE_PX,
   CORNER_BUTTON_SLOT_WIDTH_PX,
   CORNER_BUTTON_TOP_PX,
+  MATCH_POPUP_BACKGROUND,
+  MATCH_POPUP_BORDER_COLOR,
+  MATCH_POPUP_BORDER_PX,
+  MATCH_POPUP_RADIUS_PX,
   getScreenRightMarginPx
 } from '../layout'
-import { showInventory, showLeaderboard } from '../../game/gameFlow'
+import { elapsedTime, showBattle, showInventory, showLeaderboard } from '../../game/gameFlow'
+import { hasOneOfEachType } from '../../game/teams'
 import { GameText } from '../GameText'
 
 interface CornerButtonProps {
@@ -22,7 +27,16 @@ interface CornerButtonProps {
   iconUvs: number[]
   // No handler = the screen isn't built yet: the icon shows a lock and ignores taps.
   onPress?: () => void
+  // Locked until the player can use it: the icon shows a lock and a tap shows lockedHint under the
+  // button for a moment instead of calling onPress.
+  locked?: boolean
+  lockedHint?: string
 }
+
+// The locked button's hint: which button (its slot) and when it was tapped.
+const LOCKED_HINT_DURATION = 2.5 // seconds
+let lockedHintSlot: number | null = null
+let lockedHintAt = 0
 
 // An icon with its label under it, no frame (V2 mockup). The whole slot is the tap target.
 function CornerButton(props: CornerButtonProps) {
@@ -39,13 +53,20 @@ function CornerButton(props: CornerButtonProps) {
         flexDirection: 'column',
         alignItems: 'center'
       }}
-      onMouseDown={props.onPress}
+      onMouseDown={
+        props.locked === true
+          ? () => {
+              lockedHintSlot = props.slot
+              lockedHintAt = elapsedTime
+            }
+          : props.onPress
+      }
     >
       <UiEntity
         uiTransform={{ width: CORNER_BUTTON_ICON_SIZE_PX, height: CORNER_BUTTON_ICON_SIZE_PX, flexShrink: 0 }}
         uiBackground={{ textureMode: 'stretch', texture: { src: props.iconImage }, uvs: props.iconUvs }}
       >
-        {props.onPress === undefined && (
+        {(props.onPress === undefined || props.locked === true) && (
           <UiEntity
             uiTransform={{
               positionType: 'absolute',
@@ -62,18 +83,42 @@ function CornerButton(props: CornerButtonProps) {
         fontSize={CORNER_BUTTON_LABEL_FONT_SIZE_PX}
         uiTransform={{ margin: { top: CORNER_BUTTON_LABEL_GAP_PX } }}
       />
+      {props.locked === true && props.lockedHint !== undefined && lockedHintSlot === props.slot && elapsedTime - lockedHintAt < LOCKED_HINT_DURATION && (
+        <UiEntity
+          uiTransform={{
+            positionType: 'absolute',
+            position: { top: CORNER_BUTTON_HEIGHT_PX + 4, right: 0 },
+            padding: { left: 12, right: 12, top: 4, bottom: 4 },
+            borderRadius: MATCH_POPUP_RADIUS_PX,
+            borderWidth: MATCH_POPUP_BORDER_PX,
+            borderColor: MATCH_POPUP_BORDER_COLOR
+          }}
+          uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
+        >
+          <GameText text={props.lockedHint} fontSize={CORNER_BUTTON_LABEL_FONT_SIZE_PX} />
+        </UiEntity>
+      )}
     </UiEntity>
   )
 }
 
 // Secondary navigation, in the screen's top-right corner: Codex, Battle, Rankings, Challenges, left to
 // right. The main action is the Collect button in the middle of the screen, not a corner button.
-// Battle and Challenges are locked until those screens exist (provisional lightning / calendar icons).
+// Battle unlocks with one caught monster of each type; Challenges is locked until its screen exists
+// (provisional lightning / calendar icons).
 export function CornerNav() {
   return (
     <UiEntity uiTransform={{ positionType: 'absolute', position: { top: 0, right: 0 }, width: '100%', height: '100%' }}>
       <CornerButton slot={3} label="Codex" iconImage={BACK_IMAGE} iconUvs={CODEX_BUTTON_UVS} onPress={showInventory} />
-      <CornerButton slot={2} label="Battle" iconImage={ATLAS_02_IMAGE} iconUvs={BATTLE_ICON_UVS} />
+      <CornerButton
+        slot={2}
+        label="Battle"
+        iconImage={ATLAS_02_IMAGE}
+        iconUvs={BATTLE_ICON_UVS}
+        onPress={showBattle}
+        locked={!hasOneOfEachType()}
+        lockedHint="Catch one monster of each type"
+      />
       <CornerButton slot={1} label="Rankings" iconImage={BACK_IMAGE} iconUvs={LEADERBOARD_BUTTON_UVS} onPress={showLeaderboard} />
       <CornerButton slot={0} label="Challenges" iconImage={BACK_IMAGE} iconUvs={CHALLENGES_ICON_UVS} />
     </UiEntity>

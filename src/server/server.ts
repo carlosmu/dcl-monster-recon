@@ -2,6 +2,7 @@ import { engine } from '@dcl/sdk/ecs'
 import { Storage } from '@dcl/sdk/server'
 import { room } from '../shared/messages'
 import checkpointsData from '../checkpoints.json'
+import { setupTeams } from './teams'
 import { WEEKLY_EARLY_SLOTS, WEEKLY_REQUIRED_DAYS, WeeklyRewardsRecord, claimWeeklyReward, dayIdFor, getWeeklyRecord, registerLevelComplete } from './weeklyRewards'
 
 // One leaderboard per week, each under its own key. Past weeks are simply never read again - they
@@ -300,6 +301,8 @@ export async function startServer() {
     room.send('weeklyRewardClaimResult', await claimWeeklyReward(context.from, data.playerName, weekId), { to: [context.from] })
     sendWeeklyRewards(context.from, await getWeeklyRecord(context.from, weekId))
   })
+
+  setupTeams(async (address) => (await getPlayerProgress(address)).collectedMonsters, trackPlayer)
 
   room.onMessage('requestProgress', async (_data, context) => {
     if (!context) return

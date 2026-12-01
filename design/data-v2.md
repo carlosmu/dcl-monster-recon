@@ -73,7 +73,8 @@ interface PlayerTeams {
 El storage por jugador no se puede listar, así que el selector necesita un índice de escena:
 
 ```ts
-type DefenderIndex = Record<string /* address */, { playerName: string; stars: number; updatedAt: number }>
+type DefenderIndex = Record<string /* address */, { playerName: string; updatedAt: number }>
+// + stars cuando existan las estrellas (semana 3)
 ```
 
 - Clave `battle-defenders` (escena). Se actualiza al guardar una defensa y después de cada combate.

@@ -105,6 +105,15 @@ export const Messages = {
   allBestTimesUpdate: Schemas.Map({
     entries: Schemas.Array(Schemas.Map({ key: Schemas.String, seconds: Schemas.Number }))
   }),
+  // Client -> Server: ask for the caller's saved teams (scene load).
+  requestTeams: Schemas.Map({}),
+  // Client -> Server: save the defence or the attack team. kind is 'defense' | 'attack'; slots are
+  // the 3 monsters in fight order. The server checks each is caught, one of each type, and none is
+  // in the other team (design/data-v2.md, section 3).
+  saveTeam: Schemas.Map({ playerName: Schemas.String, kind: Schemas.String, slots: Schemas.Array(Schemas.Number) }),
+  // Server -> Client: the caller's teams ([] = not set). error is '' unless the last saveTeam was
+  // rejected, then it's shown as-is and the teams are unchanged.
+  teamsUpdate: Schemas.Map({ defense: Schemas.Array(Schemas.Number), attack: Schemas.Array(Schemas.Number), error: Schemas.String }),
   // Client -> Server: ask the server to consolidate every leaderboard week and every known
   // player's progress/best-times into one dated snapshot key, so it can be pulled with a single
   // `sdk-commands storage scene get`. Ignored unless the caller is OWNER_ADDRESS (see server.ts).

@@ -1,17 +1,11 @@
 import { RESOLVED_COLLECTIONS, getCollectionForSlot, type ResolvedRarity } from './collections'
 import { collectionCounts } from './gameFlow'
-import type { MonsterType } from '../shared/combat'
+
+// The type lives in collections.ts, which the server can import too (it validates teams by type).
+export { getMonsterType } from './collections'
 
 // Per-monster data for the Codex (and later the team setup and the fight view). A monster is a
 // global slot: checkpoint N's monster is slot N - 1.
-
-// Types cycle through each collection's monsters in this order (GDD: "fixed type, cycling through
-// each collection's monsters"): its 1st monster is Strength, 2nd Instinct, 3rd Focus, 4th Strength...
-const TYPE_CYCLE: MonsterType[] = ['Strength', 'Instinct', 'Focus']
-
-export function getMonsterType(slot: number): MonsterType {
-  return TYPE_CYCLE[(slot - getCollectionForSlot(slot).start) % TYPE_CYCLE.length]
-}
 
 // PROVISIONAL until the level formula is set (week 3, after playtest 1): the level is the number of
 // times the monster was caught - 1 on the first catch, +1 per repeat, 0 while not caught.

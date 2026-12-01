@@ -378,6 +378,18 @@ export const CODEX_DETAIL_INFO_FONT_SIZE_PX = 26
 export const CODEX_DETAIL_TEXT_FONT_SIZE_PX = 24
 export const CODEX_DETAIL_HINT_FONT_SIZE_PX = 18
 export const CODEX_BACKDROP_COLOR = Color4.create(0, 0, 0, 0.45)
+// Battle screen (screens/BattleScreen.tsx): the two team rows, and the caught monsters to pick from
+// while a team is being edited. A card's frame keeps the same width whether or not it's lit (only
+// its colour changes), so lighting one doesn't move the others.
+export const BATTLE_TEAM_CARD_WIDTH_PX = 96
+export const BATTLE_PICK_CARD_WIDTH_PX = 72
+export const BATTLE_PICK_COLS = 10
+export const BATTLE_CARD_FRAME_PX = 4
+export const BATTLE_CARD_GAP_PX = 6
+export const BATTLE_LABEL_WIDTH_PX = 220
+export const BATTLE_ROW_GAP_PX = 16
+export const BATTLE_BUTTON_FONT_SIZE_PX = 26
+export const BATTLE_TEXT_FONT_SIZE_PX = 22
 
 // 1x -> 1.15x -> 1x breathing pulse for the Monster Collected toast's icon only (1s each leg, 2s
 // full cycle) - same triangle-wave technique as getTimerColor/getPausedBlinkColor above.

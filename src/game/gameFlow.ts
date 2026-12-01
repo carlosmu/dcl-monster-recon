@@ -17,6 +17,7 @@ import { guard } from '../errorTrap'
 import { prefetchLeaderboardFaces } from '../leaderboardProfileCache'
 import { closePanel as closeWeeklyRewardsPanel, openPanel as openWeeklyRewardsPanel, setupWeeklyRewards } from '../weeklyRewards'
 import { setMaxCritters } from '../critterRain'
+import { cancelEditTeam, hasOneOfEachType, setupTeams } from './teams'
 
 export let COLS = CHECKPOINTS[0].boards[0].cols
 export let ROWS = CHECKPOINTS[0].boards[0].rows
@@ -120,7 +121,7 @@ export interface CellState {
 }
 
 // 'hidden' until the Play button (rendered in the body) opens the checkpoint select screen.
-export type Screen = 'hidden' | 'checkpointSelect' | 'board' | 'inventory' | 'leaderboard'
+export type Screen = 'hidden' | 'checkpointSelect' | 'board' | 'inventory' | 'leaderboard' | 'battle'
 
 export interface LeaderboardEntry {
   playerName: string
@@ -501,6 +502,7 @@ export function setupGame() {
     }
   }))
   room.send('requestProgress', {})
+  setupTeams()
 
   setupWeeklyRewards(() => {
     // Same celebration moment as catching a monster (see handlePrizeCaught), with the money emote
@@ -829,11 +831,12 @@ export function closeCheckpointSelect() {
   previousScreen = null
 }
 
-// Leaderboard, Monster Codex and Weekly Rewards are mutually exclusive: opening one closes
+// Leaderboard, Monster Codex, Battle and Weekly Rewards are mutually exclusive: opening one closes
 // whichever other is open. Switching between Codex and Leaderboard keeps previousScreen, so closing
 // the second one still returns to the board if the first was opened over it.
 export function closeCodexOrLeaderboard() {
-  if (screen === 'inventory' || screen === 'leaderboard') closeInventory()
+  if (screen === 'battle') closeBattle()
+  else if (screen === 'inventory' || screen === 'leaderboard') closeInventory()
 }
 
 // The win sequence (toasts + monster chase) and the "Time's up" screen run on their own timers and
@@ -881,6 +884,22 @@ export function showLeaderboard() {
 }
 
 export function closeLeaderboard() {
+  screen = previousScreen === 'board' ? 'board' : 'hidden'
+  previousScreen = null
+}
+
+// Battle screen: the defence and attack teams for now; the rival selector and history come later.
+// Locked (the corner button shows a padlock) until one monster of each type is caught.
+export function showBattle() {
+  if (isBoardSequenceRunning() || !hasOneOfEachType()) return
+  closeWeeklyRewardsPanel()
+  if (screen === 'board') previousScreen = 'board'
+  screen = 'battle'
+  cancelEditTeam()
+}
+
+export function closeBattle() {
+  cancelEditTeam()
   screen = previousScreen === 'board' ? 'board' : 'hidden'
   previousScreen = null
 }

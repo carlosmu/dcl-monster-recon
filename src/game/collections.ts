@@ -1,4 +1,5 @@
 import checkpointsData from '../checkpoints.json'
+import type { MonsterType } from '../shared/combat'
 
 // A "collection" is one full monster set: its own memory-match card art, its own prize sprite
 // sheet, and its own rarity breakdown. To add a future collection, append a new entry here (with
@@ -81,6 +82,15 @@ export function getCollectionForSlot(slot: number): ResolvedCollection {
 
 export function getCollectionForCheckpoint(checkpoint: number): ResolvedCollection {
   return getCollectionForSlot(checkpoint - 1)
+}
+
+// A monster's fight type. Types cycle through each collection's monsters in this order (GDD: "fixed
+// type, cycling through each collection's monsters"): its 1st monster is Strength, 2nd Instinct,
+// 3rd Focus, 4th Strength...
+const TYPE_CYCLE: MonsterType[] = ['Strength', 'Instinct', 'Focus']
+
+export function getMonsterType(slot: number): MonsterType {
+  return TYPE_CYCLE[(slot - getCollectionForSlot(slot).start) % TYPE_CYCLE.length]
 }
 
 export interface BoardConfig {
