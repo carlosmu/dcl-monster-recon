@@ -33,7 +33,7 @@ export function getPlayerTeams(address: string): Promise<PlayerTeams> {
   return teams
 }
 
-function getDefenders(): Promise<DefenderIndex> {
+export function getDefenders(): Promise<DefenderIndex> {
   if (!defendersCache) defendersCache = (async () => (await Storage.get<DefenderIndex>(DEFENDERS_KEY)) ?? {})()
   return defendersCache
 }

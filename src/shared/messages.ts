@@ -114,6 +114,37 @@ export const Messages = {
   // Server -> Client: the caller's teams ([] = not set). error is '' unless the last saveTeam was
   // rejected, then it's shown as-is and the teams are unchanged.
   teamsUpdate: Schemas.Map({ defense: Schemas.Array(Schemas.Number), attack: Schemas.Array(Schemas.Number), error: Schemas.String }),
+  // Client -> Server: ask for the players the caller can attack (everyone with a defence team but
+  // the caller). Server -> Client: them, by Memory Match level (highest level won) until there are
+  // ranks; attackedToday = already attacked since the last 10:00 UTC (one attack per rival a day).
+  // The first one is always the practice rival (practice = true, shared/combat.ts TRAINING_RIVAL).
+  requestRivals: Schemas.Map({}),
+  rivalsUpdate: Schemas.Map({
+    rivals: Schemas.Array(
+      Schemas.Map({ address: Schemas.String, playerName: Schemas.String, level: Schemas.Number, attackedToday: Schemas.Boolean, practice: Schemas.Boolean })
+    )
+  }),
+  // Client -> Server: attack a rival with the caller's saved attack team. The server resolves the
+  // fight against the rival's saved defence (src/shared/combat.ts), stores it in both players'
+  // history and answers with fightResult.
+  attackRival: Schemas.Map({ playerName: Schemas.String, defender: Schemas.String }),
+  // Server -> Client: a fight (design/data-v2.md, FightRecord). error is '' unless the attack was
+  // refused, then the rest is empty and error is shown as-is. Each team is 3 monsters in fight
+  // order; matchUps[i] is attacker team[i] vs defender team[i].
+  fightResult: Schemas.Map({
+    error: Schemas.String,
+    id: Schemas.String,
+    at: Schemas.Number,
+    attackerAddress: Schemas.String,
+    attackerName: Schemas.String,
+    attackerTeam: Schemas.Array(Schemas.Map({ slot: Schemas.Number, type: Schemas.String, level: Schemas.Number })),
+    defenderAddress: Schemas.String,
+    defenderName: Schemas.String,
+    defenderTeam: Schemas.Array(Schemas.Map({ slot: Schemas.Number, type: Schemas.String, level: Schemas.Number })),
+    matchUps: Schemas.Array(Schemas.Map({ winner: Schemas.String, reason: Schemas.String })),
+    winner: Schemas.String,
+    decidedBy: Schemas.String
+  }),
   // Client -> Server: ask the server to consolidate every leaderboard week and every known
   // player's progress/best-times into one dated snapshot key, so it can be pulled with a single
   // `sdk-commands storage scene get`. Ignored unless the caller is OWNER_ADDRESS (see server.ts).

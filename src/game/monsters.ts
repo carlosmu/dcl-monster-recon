@@ -1,5 +1,6 @@
 import { RESOLVED_COLLECTIONS, getCollectionForSlot, type ResolvedRarity } from './collections'
 import { collectionCounts } from './gameFlow'
+import { levelFromCatches } from '../shared/combat'
 
 // The type lives in collections.ts, which the server can import too (it validates teams by type).
 export { getMonsterType } from './collections'
@@ -7,10 +8,9 @@ export { getMonsterType } from './collections'
 // Per-monster data for the Codex (and later the team setup and the fight view). A monster is a
 // global slot: checkpoint N's monster is slot N - 1.
 
-// PROVISIONAL until the level formula is set (week 3, after playtest 1): the level is the number of
-// times the monster was caught - 1 on the first catch, +1 per repeat, 0 while not caught.
+// The formula (provisional) is in levelFromCatches, shared with the server's fights.
 export function getMonsterLevel(slot: number): number {
-  return collectionCounts[slot] ?? 0
+  return levelFromCatches(collectionCounts[slot] ?? 0)
 }
 
 export function getMonsterRarity(slot: number): ResolvedRarity {

@@ -1,5 +1,5 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
-import { MONSTER_CARD_BADGE_FONT_RATIO, MONSTER_CARD_MIN_BADGE_FONT_PX, SELECTOR_BADGE_COLOR } from './layout'
+import { MATCH_POPUP_BACKGROUND, MATCH_POPUP_BORDER_COLOR, MONSTER_CARD_BADGE_FONT_RATIO, MONSTER_CARD_MIN_BADGE_FONT_PX, SELECTOR_BADGE_COLOR } from './layout'
 import { getUvsForPrizeQuadrant } from './atlas'
 import { GameText } from './GameText'
 import { getCollectionForSlot } from '../game/collections'
@@ -15,11 +15,14 @@ export function isMonsterCaught(slot: number): boolean {
 // bottom-right one (GDD: "type icon and level in big corners"). Not caught yet: the dark silhouette,
 // no corners. Sized by width; the height follows the collection's sprite cells. The Codex uses it,
 // and the team setup and the fight view will.
+// fightLevel: show the monster as it was in a fight - always face up, with that level - for a
+// monster that may be another player's (the fight view).
 // PLACEHOLDER ART: the type is its initial (S / I / F) until there are type icons.
-export function renderMonsterCard(slot: number, widthPx: number, onPress?: () => void) {
+export function renderMonsterCard(slot: number, widthPx: number, onPress?: () => void, fightLevel?: number) {
   const collection = getCollectionForSlot(slot)
   const heightPx = widthPx * (collection.prizeGridCols / collection.prizeGridRows)
-  const caught = isMonsterCaught(slot)
+  const caught = fightLevel !== undefined || isMonsterCaught(slot)
+  const level = fightLevel ?? getMonsterLevel(slot)
   const badgeFontPx = Math.max(MONSTER_CARD_MIN_BADGE_FONT_PX, Math.round(widthPx * MONSTER_CARD_BADGE_FONT_RATIO))
   return (
     <UiEntity
@@ -33,7 +36,31 @@ export function renderMonsterCard(slot: number, widthPx: number, onPress?: () =>
       onMouseDown={onPress}
     >
       {caught && renderCorner('type', getMonsterType(slot).charAt(0), badgeFontPx, { top: 0, left: 0 })}
-      {caught && renderCorner('level', `Lv${getMonsterLevel(slot)}`, badgeFontPx, { bottom: 0, right: 0 })}
+      {caught && renderCorner('level', `Lv${level}`, badgeFontPx, { bottom: 0, right: 0 })}
+    </UiEntity>
+  )
+}
+
+// A face-down card, the same size as a monster card of the first collection.
+// PLACEHOLDER ART: a dark rounded box with "?" until there's a card back.
+export function renderCardBack(key: string, widthPx: number) {
+  const collection = getCollectionForSlot(0)
+  return (
+    <UiEntity
+      key={key}
+      uiTransform={{
+        width: widthPx,
+        height: widthPx * (collection.prizeGridCols / collection.prizeGridRows),
+        flexShrink: 0,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: 8,
+        borderWidth: 2,
+        borderColor: MATCH_POPUP_BORDER_COLOR
+      }}
+      uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
+    >
+      <GameText text="?" fontSize={Math.round(widthPx * 0.4)} />
     </UiEntity>
   )
 }

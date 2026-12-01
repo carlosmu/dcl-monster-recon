@@ -121,26 +121,26 @@ El jugador selecciona y ordena sus monstruos antes del combate. No realiza accio
 
 ### Interfaz de combate
 
-- [ ] Mostrar ambos equipos enfrentados.
-- [ ] Mostrar las cartas inicialmente ocultas.
-- [ ] Revelar progresivamente los enfrentamientos.
-- [ ] Mostrar tipos y niveles.
-- [ ] Mostrar el ganador de cada enfrentamiento.
-- [ ] Mostrar el resultado final.
+- [x] Mostrar ambos equipos enfrentados.
+- [x] Mostrar las cartas inicialmente ocultas.
+- [x] Revelar progresivamente los enfrentamientos.
+- [x] Mostrar tipos y niveles.
+- [x] Mostrar el ganador de cada enfrentamiento.
+- [x] Mostrar el resultado final.
 - [ ] Añadir animaciones y efectos básicos.
 
 ### PvP asíncrono
 
-- [ ] Implementar almacenamiento de equipos defensivos.
-- [ ] Crear selector de rivales.
-- [ ] Mostrar nombre, rango y posición semanal del rival.
-- [ ] Mantener oculto el equipo defensivo.
-- [ ] Permitir seleccionar un equipo atacante.
-- [ ] Resolver el combate sin que el defensor esté conectado.
-- [ ] Registrar el resultado para ambos jugadores.
-- [ ] Limitar los enfrentamientos contra un mismo rival a uno por día.
+- [x] Implementar almacenamiento de equipos defensivos.
+- [x] Crear selector de rivales.
+- [ ] Mostrar nombre, rango y posición semanal del rival. (hoy: nombre y nivel de Memory Match; rango y posición con las estrellas)
+- [x] Mantener oculto el equipo defensivo.
+- [x] Permitir seleccionar un equipo atacante.
+- [x] Resolver el combate sin que el defensor esté conectado.
+- [x] Registrar el resultado para ambos jugadores.
+- [x] Limitar los enfrentamientos contra un mismo rival a uno por día.
 - [ ] Evitar duplicación de resultados y recompensas.
-- [ ] Preparar defensas iniciales para evitar un selector vacío.
+- [x] Preparar defensas iniciales para evitar un selector vacío. (Training Scout, rival de práctica fijo)
 
 ### Historial
 

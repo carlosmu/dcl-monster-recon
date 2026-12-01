@@ -18,6 +18,8 @@ import {
   SCREEN_TEXT_COLOR
 } from '../layout'
 import { closeBattle } from '../../game/gameFlow'
+import { renderFightView, renderRivalsView } from './BattleFight'
+import { battleView, openRivals } from '../../game/battle'
 import {
   TeamKind,
   cancelEditTeam,
@@ -54,16 +56,36 @@ const TEAM_INFO: Record<TeamKind, { title: string; blurb: string }> = {
 // away, and an attack team, both three monsters (one of each type) in fight order. Edit opens a
 // team: tap a monster to add it (it takes the place of the one of its type), tap it again to take it
 // out, tap two of the team's positions to swap them, then Save. The server checks and saves.
+// The same window also holds the rival selector and the fight (RivalsView, FightView).
 export function BattleScreen() {
   return (
     <Window title="Battle" onClose={closeBattle} minHeight="80%">
+      {battleView === 'teams' && renderTeamsView()}
+      {battleView === 'rivals' && renderRivalsView()}
+      {battleView === 'fight' && renderFightView()}
+    </Window>
+  )
+}
+
+function renderTeamsView() {
+  const canChallenge = savedTeams.attack.length === 3 && editingKind === null
+  return (
+    <UiEntity key="teams" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
       {renderTeamRow('defense')}
       {renderTeamRow('attack')}
       {editingKind !== null && renderPicker()}
       {teamMessage !== '' && (
         <GameText text={teamMessage} color={TEXT_RED} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 10 } }} />
       )}
-    </Window>
+      {editingKind === null && (
+        <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', margin: { top: BATTLE_ROW_GAP_PX } }}>
+          {renderButton('Find a rival', openRivals, canChallenge)}
+          {!canChallenge && (
+            <GameText text="Set your attack team to challenge rivals." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 6 } }} />
+          )}
+        </UiEntity>
+      )}
+    </UiEntity>
   )
 }
 
@@ -190,7 +212,7 @@ function renderPickCard(slot: number) {
 }
 
 // A text button in the popups' claim-bite style. Disabled: dimmed and ignores taps.
-function renderButton(label: string, onPress: () => void, enabled: boolean, marginTop: number = 0) {
+export function renderButton(label: string, onPress: () => void, enabled: boolean, marginTop: number = 0) {
   return (
     <UiEntity
       key={label}

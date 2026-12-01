@@ -33,6 +33,23 @@ export interface FightOutcome {
   decidedBy: 'matchUps' | 'levelSum' | 'none'
 }
 
+// A monster's level from how many times it was caught. PROVISIONAL until the level formula is set
+// (week 3, after playtest 1): 1 on the first catch, +1 per repeat, 0 while not caught. Shared so the
+// Codex and the server's fights use the same number.
+export function levelFromCatches(catches: number): number {
+  return catches
+}
+
+// The practice rival every player can attack, so the rival selector is never empty and a first
+// fight can be won: a fixed defence of the first collection's first three monsters (one of each
+// type) at level 1. No daily limit, no history, no stars (server/battle.ts).
+export const TRAINING_RIVAL = {
+  address: 'training-scout',
+  playerName: 'Training Scout',
+  defense: [0, 1, 2],
+  level: 1
+}
+
 // Strength beats Instinct, Instinct beats Focus, Focus beats Strength.
 const BEATS: Record<MonsterType, MonsterType> = {
   Strength: 'Instinct',

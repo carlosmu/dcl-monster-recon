@@ -390,6 +390,12 @@ export const BATTLE_LABEL_WIDTH_PX = 220
 export const BATTLE_ROW_GAP_PX = 16
 export const BATTLE_BUTTON_FONT_SIZE_PX = 26
 export const BATTLE_TEXT_FONT_SIZE_PX = 22
+// Rival selector rows (capped: the window doesn't scroll) and the fight view's cards and labels.
+export const BATTLE_RIVAL_ROW_HEIGHT_PX = 56
+export const BATTLE_RIVALS_MAX_ROWS = 8
+export const BATTLE_FIGHT_CARD_WIDTH_PX = 120
+export const BATTLE_FIGHT_COLUMN_GAP_PX = 40
+export const BATTLE_RESULT_FONT_SIZE_PX = 32
 
 // 1x -> 1.15x -> 1x breathing pulse for the Monster Collected toast's icon only (1s each leg, 2s
 // full cycle) - same triangle-wave technique as getTimerColor/getPausedBlinkColor above.

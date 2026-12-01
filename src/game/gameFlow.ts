@@ -18,6 +18,7 @@ import { prefetchLeaderboardFaces } from '../leaderboardProfileCache'
 import { closePanel as closeWeeklyRewardsPanel, openPanel as openWeeklyRewardsPanel, setupWeeklyRewards } from '../weeklyRewards'
 import { setMaxCritters } from '../critterRain'
 import { cancelEditTeam, hasOneOfEachType, setupTeams } from './teams'
+import { resetBattleView, setupBattle } from './battle'
 
 export let COLS = CHECKPOINTS[0].boards[0].cols
 export let ROWS = CHECKPOINTS[0].boards[0].rows
@@ -503,6 +504,7 @@ export function setupGame() {
   }))
   room.send('requestProgress', {})
   setupTeams()
+  setupBattle()
 
   setupWeeklyRewards(() => {
     // Same celebration moment as catching a monster (see handlePrizeCaught), with the money emote
@@ -896,10 +898,12 @@ export function showBattle() {
   if (screen === 'board') previousScreen = 'board'
   screen = 'battle'
   cancelEditTeam()
+  resetBattleView()
 }
 
 export function closeBattle() {
   cancelEditTeam()
+  resetBattleView()
   screen = previousScreen === 'board' ? 'board' : 'hidden'
   previousScreen = null
 }
