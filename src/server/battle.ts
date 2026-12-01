@@ -2,7 +2,7 @@ import { Storage } from '@dcl/sdk/server'
 import { room } from '../shared/messages'
 import { getMonsterType } from '../game/collections'
 import { type FightMonster, type FightTeam, TRAINING_RIVAL, levelFromCatches, resolveFight } from '../shared/combat'
-import { getDefenders, getPlayerTeams } from './teams'
+import { getDefenders, getPlayerTeams, isTeamComplete } from './teams'
 import { starsFor } from '../shared/stars'
 
 // Async PvP (design/data-v2.md, section 4): the rival selector, the attack against a saved defence,
@@ -233,13 +233,13 @@ export function setupBattle(deps: BattleDeps) {
     deps.trackPlayer(attacker)
     if (defender === attacker) return sendFightError(attacker, "You can't attack yourself.")
     const attackerTeams = await getPlayerTeams(attacker)
-    if (attackerTeams.attack === null) return sendFightError(attacker, 'Set your attack team first.')
+    if (!isTeamComplete(attackerTeams.attack)) return sendFightError(attacker, 'Complete your attack team first.')
     if (defender === TRAINING_RIVAL.address) {
       return sendPracticeFight(attacker, data.playerName, toFightTeam(attackerTeams.attack, await deps.getCollectionCounts(attacker)))
     }
     const defenderTeams = await getPlayerTeams(defender)
     const defenders = await getDefenders()
-    if (defenderTeams.defense === null || defenders[defender] === undefined) return sendFightError(attacker, 'This rival has no defence team.')
+    if (!isTeamComplete(defenderTeams.defense) || defenders[defender] === undefined) return sendFightError(attacker, 'This rival has no defence team.')
     const daily = await getDailyAttacks(attacker)
     if (daily.targets.includes(defender)) return sendFightError(attacker, 'You already attacked this rival today.')
     // Claimed before any await below, so a second attack sent at once is refused too.

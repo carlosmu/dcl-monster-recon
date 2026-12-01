@@ -33,6 +33,8 @@ import {
   getCaughtSlots,
   getOtherTeamOf,
   isSavingTeam,
+  isTeamComplete,
+  teamNotice,
   pickMonster,
   saveDraft,
   savedTeams,
@@ -47,7 +49,8 @@ import { GameText, TEXT_BROWN, TEXT_RED } from '../GameText'
 import { Window } from '../Window'
 
 const NO_FRAME = Color4.create(0, 0, 0, 0)
-const IN_OTHER_TEAM_SHADE = Color4.create(0, 0, 0, 0.6)
+// Light: a monster in the other team can still be picked (it moves), the mark only says where it is.
+const IN_OTHER_TEAM_SHADE = Color4.create(0, 0, 0, 0.35)
 // Text colour, not uiTransform opacity, so it dims the same on mobile.
 const DISABLED_TEXT = Color4.create(1, 1, 1, 0.4)
 
@@ -73,13 +76,16 @@ export function BattleScreen() {
 }
 
 function renderTeamsView() {
-  const canChallenge = savedTeams.attack.length === 3 && editingKind === null
+  const canChallenge = isTeamComplete('attack') && editingKind === null
   return (
     <UiEntity key="teams" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
       {renderRankPanel()}
       {renderTeamRow('defense')}
       {renderTeamRow('attack')}
       {editingKind !== null && renderPicker()}
+      {teamNotice !== '' && editingKind === null && (
+        <GameText text={teamNotice} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 10 } }} />
+      )}
       {teamMessage !== '' && (
         <GameText text={teamMessage} color={TEXT_RED} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 10 } }} />
       )}
@@ -142,7 +148,12 @@ function renderTeamRow(kind: TeamKind) {
     >
       <UiEntity uiTransform={{ width: BATTLE_LABEL_WIDTH_PX, flexShrink: 0, flexDirection: 'column', alignItems: 'flex-start' }}>
         <GameText text={TEAM_INFO[kind].title} color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} align="left" />
-        <GameText text={TEAM_INFO[kind].blurb} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} align="left" />
+        <GameText
+          text={!editing && slots.length > 0 && !isTeamComplete(kind) ? 'Incomplete: a monster\nmoved to the other team.' : TEAM_INFO[kind].blurb}
+          color={!editing && slots.length > 0 && !isTeamComplete(kind) ? TEXT_RED : TEXT_BROWN}
+          fontSize={BATTLE_TEXT_FONT_SIZE_PX}
+          align="left"
+        />
       </UiEntity>
       <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0 }}>
         {[0, 1, 2].map((position) => renderTeamPosition(kind, position, slots[position] ?? -1, editing))}
@@ -202,7 +213,7 @@ function renderTeamPosition(kind: TeamKind, position: number, slot: number, edit
 }
 
 // The player's caught monsters, to pick from while editing. In the draft: framed in gold. In the
-// other team: shaded and marked, and can't be picked.
+// other team: lightly shaded and marked; picking one moves it here on Save.
 function renderPicker() {
   const caught = getCaughtSlots()
   const rows = Math.ceil(caught.length / BATTLE_PICK_COLS)
@@ -240,7 +251,7 @@ function renderPickCard(slot: number) {
         borderRadius: 8
       }}
     >
-      {renderMonsterCard(slot, BATTLE_PICK_CARD_WIDTH_PX, otherTeam === null ? () => pickMonster(slot) : undefined)}
+      {renderMonsterCard(slot, BATTLE_PICK_CARD_WIDTH_PX, () => pickMonster(slot))}
       {otherTeam !== null && (
         <UiEntity
           uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 }, width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}

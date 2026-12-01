@@ -66,6 +66,9 @@ interface PlayerTeams {
 - Validación en el servidor al guardar: cada slot atrapado, un monstruo de cada tipo, y **ningún
   monstruo en los dos equipos** (decisión del GDD del 2026-11-13; el roadmap todavía la lista como
   pendiente).
+- Elegir un monstruo que está en el otro equipo lo **mueve**: al guardar sale del otro, que queda con
+  un hueco (`-1`) hasta completarlo. Un ataque incompleto no pelea; una defensa incompleta sale del
+  índice de defensores.
 - Primer equipo: defensa (GDD). El de ataque se habilita con 6 monstruos (2 de cada tipo).
 
 ### Índice de defensores (selector de rivales)
