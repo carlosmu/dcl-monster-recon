@@ -662,7 +662,13 @@ export function startGameLoop() {
       toastPhaseStartedAt !== null &&
       elapsedTime - toastPhaseStartedAt >= MONSTER_COLLECTED_STAY_DURATION
     ) {
-      hideToast(() => resetToIdleAfterChase('inventory'))
+      hideToast(() => {
+        resetToIdleAfterChase('inventory')
+        // The Codex opens on the monster just caught, its card already open (type, level, story).
+        const caughtSlot = currentCheckpoint - 1
+        codexCollectionIndex = RESOLVED_COLLECTIONS.indexOf(getCollectionForSlot(caughtSlot))
+        codexSelectedSlot = caughtSlot
+      })
     }
 
     if (
@@ -842,11 +848,29 @@ export function showInventory() {
   closeWeeklyRewardsPanel()
   if (screen === 'board') previousScreen = 'board'
   screen = 'inventory'
+  // Open on the collection the player is working through, with no monster card open.
+  codexCollectionIndex = RESOLVED_COLLECTIONS.indexOf(getCollectionForCheckpoint(highestUnlockedCheckpoint))
+  codexSelectedSlot = null
 }
 
 export function closeInventory() {
   screen = previousScreen === 'board' ? 'board' : 'hidden'
   previousScreen = null
+  codexSelectedSlot = null
+}
+
+// Which collection the Codex shows (index into RESOLVED_COLLECTIONS; the arrows step it) and which
+// monster's card is open over it (a global slot, or null).
+export let codexCollectionIndex = 0
+export let codexSelectedSlot: number | null = null
+
+export function stepCodexCollection(delta: number) {
+  codexCollectionIndex = Math.max(0, Math.min(RESOLVED_COLLECTIONS.length - 1, codexCollectionIndex + delta))
+  codexSelectedSlot = null
+}
+
+export function selectCodexSlot(slot: number | null) {
+  codexSelectedSlot = slot
 }
 
 export function showLeaderboard() {

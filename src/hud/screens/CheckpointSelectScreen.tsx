@@ -1,11 +1,8 @@
-import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
-import { Color4 } from '@dcl/sdk/math'
+import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import {
   CHECKPOINT_SELECT_COLS,
   SCREEN_SUBTITLE_FONT_SIZE_PX,
   SCREEN_TEXT_COLOR,
-  SELECTOR_ARROW_FONT_SIZE_PX,
-  SELECTOR_ARROW_SIZE_PX,
   SELECTOR_AVAILABLE_BORDER_COLOR,
   SELECTOR_BADGE_COLOR,
   SELECTOR_BADGE_FONT_SIZE_PX,
@@ -16,7 +13,8 @@ import {
   getCheckpointSelectRowHeightPx
 } from '../layout'
 import { DEBUG_BORDER_GREEN, DEBUG_BORDER_WHITE, DEBUG_LAYOUT_BORDERS } from '../../debugFlags'
-import { ATLAS_02_IMAGE, LOCK_ICON_UVS, SELECTOR_ARROW_UVS, getUvsForPrizeQuadrant } from '../atlas'
+import { ATLAS_02_IMAGE, LOCK_ICON_UVS, getUvsForPrizeQuadrant } from '../atlas'
+import { renderCollectionArrow } from '../components'
 import {
   closeCheckpointSelect,
   collectedMonsters,
@@ -50,9 +48,9 @@ export function CheckpointSelectScreen() {
   return (
     <Window title={collection.name} onClose={closeCheckpointSelect} minHeight="80%">
       <UiEntity uiTransform={{ width: '90%', height: SELECTOR_PROGRESS_HEIGHT_PX, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <CollectionArrow direction={-1} />
+        {renderCollectionArrow(-1, selectorCollectionIndex, stepSelectorCollection)}
         <GameText text={`${caught}/${total} caught`} color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
-        <CollectionArrow direction={1} />
+        {renderCollectionArrow(1, selectorCollectionIndex, stepSelectorCollection)}
       </UiEntity>
       <UiEntity
         uiTransform={{
@@ -89,30 +87,6 @@ export function CheckpointSelectScreen() {
         ))}
       </UiEntity>
     </Window>
-  )
-}
-
-// Steps to the previous/next collection. Absent (an empty box of the same size, so the progress
-// line stays centred) when there is no collection that way.
-// PLACEHOLDER ART: "<" / ">" on atlas_02's plain purple disc; the bitmap font has no arrow glyphs.
-function CollectionArrow(props: { direction: -1 | 1 }) {
-  const target = selectorCollectionIndex + props.direction
-  const exists = target >= 0 && target < RESOLVED_COLLECTIONS.length
-  if (!exists) return <UiEntity uiTransform={{ width: SELECTOR_ARROW_SIZE_PX, height: SELECTOR_ARROW_SIZE_PX, flexShrink: 0 }} />
-  return (
-    <UiEntity
-      uiTransform={{ width: SELECTOR_ARROW_SIZE_PX, height: SELECTOR_ARROW_SIZE_PX, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}
-      uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: SELECTOR_ARROW_UVS }}
-      onMouseDown={() => stepSelectorCollection(props.direction)}
-    >
-      <Label
-        value={props.direction < 0 ? '<' : '>'}
-        fontSize={SELECTOR_ARROW_FONT_SIZE_PX}
-        color={Color4.White()}
-        textAlign="middle-center"
-        uiTransform={{ width: '100%', height: '100%' }}
-      />
-    </UiEntity>
   )
 }
 

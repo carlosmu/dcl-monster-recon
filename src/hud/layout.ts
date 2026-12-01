@@ -352,15 +352,9 @@ export function getCheckpointSelectLockIconSizePx(): number {
   return getCheckpointSelectCellWidthPx() * 0.6
 }
 
-// TEST: same idea as the vw-derived approach above (every icon in a group ends up the same
-// on-screen width, (frame content width * 0.95) / groupRowSize), but as raw px so the icon's
-// width AND height both come from the same virtual-canvas-scaled system - a '%' width (the old
-// per-icon `${100/rowSize}%`) next to a 'vw' height is exactly the mismatch fixed for score/timer,
-// since 'vw' assumed canvas_main's real width still equals CANVAS_MAIN_WIDTH_FRACTION of the true
-// screen, which stopped holding once canvas_main got anchored in raw px (see CANVAS_MAIN_WIDTH_PX).
-// A rarity block's own width is now just rarity.rowSize * this icon size - no % chain needed.
-export const CODEX_ICON_HEIGHT_TO_WIDTH_RATIO = 1.25
-// Hard cap on icon width (so icon height, at the 1.25 ratio, never exceeds ~100px) - the 3 rows
+// Width of a Codex monster card in a row of groupRowSize cards (raw px off the frame's content
+// width; the card's height follows its sprite cell, MonsterCard.tsx).
+// Hard cap on card width (so its height, at the 1.25 sprite cell ratio, never exceeds ~100px) - the 3 rows
 // (Common/Rare/Exotic+Epic) plus their labels and the screen's own title/padding add up to more
 // than the available body height on some aspect ratios (mobile in particular: canvas_main's
 // height stays real/unscaled while every icon size here is virtual-scaled off width, so the two
@@ -370,6 +364,20 @@ export function getCodexIconSizePx(groupRowSize: number): number {
   const availableWidth = getCanvasMainWidthPx() - 2 * getFramePaddingPx()
   return Math.min((availableWidth * 0.95) / groupRowSize, CODEX_MAX_ICON_SIZE_PX)
 }
+// Codex (screens/CodexScreen.tsx): gap under each rarity row, and the monster card's corner badges
+// (MonsterCard.tsx) as a share of the card's width, with a floor so small cards stay readable.
+export const CODEX_ROW_GAP_PX = 20
+export const MONSTER_CARD_BADGE_FONT_RATIO = 0.24
+export const MONSTER_CARD_MIN_BADGE_FONT_PX = 16
+// The monster's own card, opened over the Codex by tapping a monster.
+export const CODEX_DETAIL_WIDTH_PX = 560
+export const CODEX_DETAIL_PADDING_PX = 28
+export const CODEX_DETAIL_PORTRAIT_WIDTH_PX = 180
+export const CODEX_DETAIL_NAME_FONT_SIZE_PX = 40
+export const CODEX_DETAIL_INFO_FONT_SIZE_PX = 26
+export const CODEX_DETAIL_TEXT_FONT_SIZE_PX = 24
+export const CODEX_DETAIL_HINT_FONT_SIZE_PX = 18
+export const CODEX_BACKDROP_COLOR = Color4.create(0, 0, 0, 0.45)
 
 // 1x -> 1.15x -> 1x breathing pulse for the Monster Collected toast's icon only (1s each leg, 2s
 // full cycle) - same triangle-wave technique as getTimerColor/getPausedBlinkColor above.

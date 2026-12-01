@@ -1,12 +1,10 @@
 import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
-import { NotificationEvent, collectedMonsters, collectionCounts } from '../game/gameFlow'
-import { MONSTER_NAMES, RarityConfig, TOTAL_CHECKPOINTS, getCollectionForSlot } from '../game/collections'
-import { PRELOAD_TEXTURES, SPINNER_IMAGE, getUvsForPrizeQuadrant } from './atlas'
+import { NotificationEvent, collectedMonsters } from '../game/gameFlow'
+import { MONSTER_NAMES, RESOLVED_COLLECTIONS, TOTAL_CHECKPOINTS, getCollectionForSlot } from '../game/collections'
+import { ATLAS_02_IMAGE, PRELOAD_TEXTURES, SELECTOR_ARROW_UVS, SPINNER_IMAGE, getUvsForPrizeQuadrant } from './atlas'
 import { getSpinnerUvs } from './anim'
-import { CODEX_ICON_HEIGHT_TO_WIDTH_RATIO } from './layout'
-import { GameText, TEXT_BROWN } from './GameText'
-import { DEBUG_CODEX_SHOW_ALL_MONSTERS } from '../debugFlags'
+import { SELECTOR_ARROW_FONT_SIZE_PX, SELECTOR_ARROW_SIZE_PX } from './layout'
 
 // Second line of the notification - the action registered for the player named on the first line.
 export function getNotificationActionText(event: NotificationEvent): string {
@@ -57,83 +55,29 @@ export function renderMonsterIcon(slot: number, widthPx: number) {
   )
 }
 
-// Renders one rarity's label ("Common 3/8") and its badge row(s).
-// iconSizePx is the icon's width (and, scaled by CODEX_ICON_HEIGHT_TO_WIDTH_RATIO, its height) in
-// raw px - see getCodexIconSizePx(). The block's own width is just rowSize * iconSizePx (its
-// row of icons, back to back), no '%' chain needed since every size here comes from the same
-// virtual-canvas-scaled reference.
-export function renderRarityBlock(rarity: RarityConfig, iconSizePx: number, marginRightPx: number = 0) {
-  const { collected, total } = getRarityProgress(rarity)
-  const rowSize = rarity.rowSize
-  const rows = Math.ceil(total / rowSize)
-  const slots = Array.from({ length: total }, (_, i) => rarity.start + i)
-  const collection = rarity.collection
-  const iconHeight = iconSizePx * CODEX_ICON_HEIGHT_TO_WIDTH_RATIO
+// Steps to the previous/next collection (the level selector's and the Codex's arrows). Absent (an
+// empty box of the same size, so the line between the arrows stays centred) when there is no
+// collection that way.
+// PLACEHOLDER ART: "<" / ">" on atlas_02's plain purple disc.
+export function renderCollectionArrow(direction: -1 | 1, currentIndex: number, onStep: (delta: number) => void) {
+  const target = currentIndex + direction
+  if (target < 0 || target >= RESOLVED_COLLECTIONS.length) {
+    return <UiEntity key={direction} uiTransform={{ width: SELECTOR_ARROW_SIZE_PX, height: SELECTOR_ARROW_SIZE_PX, flexShrink: 0 }} />
+  }
   return (
     <UiEntity
-      key={rarity.label}
-      uiTransform={{ width: rowSize * iconSizePx, flexDirection: 'column', alignItems: 'flex-start', margin: { right: marginRightPx } }}
+      key={direction}
+      uiTransform={{ width: SELECTOR_ARROW_SIZE_PX, height: SELECTOR_ARROW_SIZE_PX, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}
+      uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: SELECTOR_ARROW_UVS }}
+      onMouseDown={() => onStep(direction)}
     >
-      <GameText text={`${rarity.label} ${collected}/${total}`} color={TEXT_BROWN} fontSize={24} uiTransform={{ margin: { top: 14, bottom: 0 } }} />
-      {Array.from({ length: rows }, (_, rowIndex) => (
-        <UiEntity key={rowIndex} uiTransform={{ width: '100%', height: iconHeight, flexDirection: 'row', justifyContent: 'flex-start' }}>
-          {Array.from({ length: rowSize }, (_, colIndex) => {
-            const indexInRarity = rowIndex * rowSize + colIndex
-            if (indexInRarity >= slots.length) return null
-            const slot = slots[indexInRarity]
-            const collectedSlot = slot < TOTAL_CHECKPOINTS && (DEBUG_CODEX_SHOW_ALL_MONSTERS || collectedMonsters[slot])
-            return (
-              <UiEntity
-                key={slot}
-                uiTransform={{
-                  width: iconSizePx,
-                  minWidth: iconSizePx,
-                  height: iconHeight,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  margin: 0
-                }}
-                uiBackground={
-                  slot < TOTAL_CHECKPOINTS
-                    ? {
-                        textureMode: 'stretch',
-                        texture: { src: collectedSlot ? collection.prizeImage : collection.prizeImageLocked },
-                        uvs: getUvsForPrizeQuadrant(slot - collection.start, collection.prizeGridCols, collection.prizeGridRows)
-                      }
-                    : { color: Color4.create(0, 0, 0, 0.5) }
-                }
-              >
-                {collectedSlot && collectionCounts[slot] > 0 && (
-                  <UiEntity
-                    uiTransform={{
-                      positionType: 'absolute',
-                      position: { bottom: -20, right: 0 },
-                      width: '100%',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                  >
-                    <UiEntity uiTransform={{ padding: { top: 0, bottom: 2, left: 2, right: 0 }}} uiBackground={{ color: Color4.fromHexString('#00692c59') }}>
-                      {/* Label has no intrinsic size in DCL (text isn't measured for layout), so
-                      without an explicit width/height it renders inside an oversized default box.
-                      Width is sized off the string length (no true text measurement available) to
-                      track "x2" vs "x10" instead of leaving slack around longer counts. */}
-                      <Label
-                        value={`x${collectionCounts[slot]}`}
-                        fontSize={14}
-                        color={Color4.White()}
-                        textAlign="middle-center"
-                        textWrap="nowrap"
-                        uiTransform={{ width: `x${collectionCounts[slot]}`.length * 9, height: 16 }}
-                      />
-                    </UiEntity>
-                  </UiEntity>
-                )}
-              </UiEntity>
-            )
-          })}
-        </UiEntity>
-      ))}
+      <Label
+        value={direction < 0 ? '<' : '>'}
+        fontSize={SELECTOR_ARROW_FONT_SIZE_PX}
+        color={Color4.White()}
+        textAlign="middle-center"
+        uiTransform={{ width: '100%', height: '100%' }}
+      />
     </UiEntity>
   )
 }

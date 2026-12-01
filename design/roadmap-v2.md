@@ -54,12 +54,12 @@ Debemos reutilizar los sistemas existentes siempre que sea posible y mantener un
 
 ### Monster Codex
 
-- [ ] Rediseñar la interfaz del Codex.
-- [ ] Preparar soporte para múltiples colecciones.
-- [ ] Mostrar monstruos descubiertos y pendientes.
-- [ ] Mostrar rareza, tipo y nivel.
-- [ ] Mostrar información y descripción de cada monstruo.
-- [ ] Preparar los componentes para reutilizarlos en la selección de equipos.
+- [x] Rediseñar la interfaz del Codex.
+- [x] Preparar soporte para múltiples colecciones.
+- [x] Mostrar monstruos descubiertos y pendientes.
+- [x] Mostrar rareza, tipo y nivel.
+- [x] Mostrar información y descripción de cada monstruo.
+- [x] Preparar los componentes para reutilizarlos en la selección de equipos.
 
 ### Definiciones técnicas
 

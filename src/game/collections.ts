@@ -126,14 +126,3 @@ export const MONSTER_NAMES = [
   'Multi-Eyed Cauliflower',
   'Halloween Pumpkin'
 ]
-
-export type RarityConfig = ResolvedRarity
-
-// Groups of rarities laid out together in the Codex, one row per group. Within each collection,
-// Exotic and Epic share a row (see the two-column layout with justify space-between in the render
-// loop below). Assumes every collection declares exactly [Common, Rare, Exotic, Epic] in order.
-export const CODEX_GROUPS: RarityConfig[][] = RESOLVED_COLLECTIONS.flatMap((c) => [[c.rarities[0]], [c.rarities[1]], [c.rarities[2], c.rarities[3]]])
-
-export function getGroupRowSize(group: RarityConfig[]): number {
-  return group.reduce((sum, r) => sum + r.rowSize, 0)
-}
