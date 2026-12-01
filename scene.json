@@ -2,7 +2,7 @@
   "ecs7": true,
   "runtimeVersion": "7",
   "display": {
-    "title": "Monster Recon",
+    "title": "Monster Recon (Playtest)",
     "description": "Flip cards against the clock in Memory Match, then chase the monster you won around camp. Collect all 20 and top the weekly leaderboard.\n--- Credits ---\nBoard Music by: Bensound (B. Tissot) | Lic: HS2MLQCYO5E1P2XY",
     "favicon": "favicon_asset",
     "navmapThumbnail": "assets/images/thumbnail.png"
@@ -126,7 +126,7 @@
   },
   "authoritativeMultiplayer": true,
   "worldConfiguration": {
-    "name": "monsterrecon.dcl.eth"
+    "name": "carlosmu.dcl.eth"
   },
   "logsPermissions": [
     "0x4B538E1E044922aec2F428EC7E17A99f44205fF9"

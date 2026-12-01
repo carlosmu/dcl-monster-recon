@@ -108,7 +108,7 @@ export const DEBUG_FAKE_LEADERBOARD_ENTRIES: Array<{
 // monsters caught (level 1, two of each type for 6) and the level after them unlocked, so testers
 // reach team setup and fights right away. Read by the server. Turned on only in the playtest build
 // (its own World, own storage); must stay false for monsterrecon.dcl.eth.
-export const PLAYTEST_STARTER_PACK = false
+export const PLAYTEST_STARTER_PACK = true
 export const PLAYTEST_STARTER_MONSTERS = 6
 
 // Debug layout border colors at 100% opacity, so they're clearly visible outlining containers.
