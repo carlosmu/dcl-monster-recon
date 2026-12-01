@@ -104,6 +104,13 @@ export const DEBUG_FAKE_LEADERBOARD_ENTRIES: Array<{
   { playerName: 'zzz_lastplace_zzz', score: 640, address: '0x100000000000000000000000000000000000000a', level: 0 }
 ]
 
+// PLAYTEST ONLY: a player with no saved progress starts with the first PLAYTEST_STARTER_MONSTERS
+// monsters caught (level 1, two of each type for 6) and the level after them unlocked, so testers
+// reach team setup and fights right away. Read by the server. Turned on only in the playtest build
+// (its own World, own storage); must stay false for monsterrecon.dcl.eth.
+export const PLAYTEST_STARTER_PACK = false
+export const PLAYTEST_STARTER_MONSTERS = 6
+
 // Debug layout border colors at 100% opacity, so they're clearly visible outlining containers.
 export const DEBUG_BORDER_RED = Color4.create(1, 0, 0, 1)
 export const DEBUG_BORDER_GREEN = Color4.create(0, 1, 0, 1)

@@ -4,6 +4,7 @@ import { room } from '../shared/messages'
 import checkpointsData from '../checkpoints.json'
 import { setupTeams } from './teams'
 import { weekIdFor } from '../shared/weeks'
+import { PLAYTEST_STARTER_MONSTERS, PLAYTEST_STARTER_PACK } from '../debugFlags'
 import { setupBattle } from './battle'
 import { countChallenge, setupChallenges } from './challenges'
 import { WEEKLY_EARLY_SLOTS, WEEKLY_REQUIRED_DAYS, WeeklyRewardsRecord, claimWeeklyReward, dayIdFor, getWeeklyRecord, registerLevelComplete } from './weeklyRewards'
@@ -52,6 +53,19 @@ interface PlayerProgress {
   collectionCounts: number[]
 }
 
+// A new player's progress: nothing caught - or, in the playtest build, the starter pack.
+function newPlayerProgress(): PlayerProgress {
+  const progress = defaultProgress()
+  if (PLAYTEST_STARTER_PACK) {
+    for (let slot = 0; slot < PLAYTEST_STARTER_MONSTERS && slot < TOTAL_CHECKPOINTS; slot++) {
+      progress.collectedMonsters[slot] = true
+      progress.collectionCounts[slot] = 1
+    }
+    progress.highestUnlockedCheckpoint = Math.min(TOTAL_CHECKPOINTS, PLAYTEST_STARTER_MONSTERS + 1)
+  }
+  return progress
+}
+
 function defaultProgress(): PlayerProgress {
   return {
     highestUnlockedCheckpoint: 1,
@@ -86,7 +100,7 @@ function normalizeProgress(progress: PlayerProgress): PlayerProgress {
 function getPlayerProgress(address: string): Promise<PlayerProgress> {
   let progress = progressCache.get(address)
   if (!progress) {
-    progress = (async () => normalizeProgress((await Storage.player.get<PlayerProgress>(address, PROGRESS_KEY)) ?? defaultProgress()))()
+    progress = (async () => normalizeProgress((await Storage.player.get<PlayerProgress>(address, PROGRESS_KEY)) ?? newPlayerProgress()))()
     progressCache.set(address, progress)
   }
   return progress
