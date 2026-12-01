@@ -1,0 +1,228 @@
+# Monster Recon V2 — Estructuras de datos
+
+Definiciones técnicas de la semana 1. Parte de lo que ya guarda V1, sin migrar ni renombrar sus
+claves, y agrega claves nuevas para combate, estrellas y desafíos. Todo lo que decide un resultado
+(combate, estrellas, recompensas) se calcula en el servidor autoritativo; el cliente solo envía
+elecciones (equipo, rival).
+
+Las propuestas que dependen de una decisión pendiente del roadmap están marcadas con **[decidir]**.
+
+## 1. Datos existentes de V1
+
+| Clave | Ámbito | Contenido |
+|---|---|---|
+| `progress` | jugador | `{ highestUnlockedCheckpoint, collectedMonsters: boolean[], collectionCounts: number[] }` |
+| `bestTime-{checkpoint}-{board}` | jugador | segundos (`-1` = sin récord) |
+| `weeklyRewards-{weekId}` | jugador | registro de Weekly Rewards (desactivado) |
+| `leaderboard-{weekId}` | escena | `Record<address, { playerName, score }>` |
+| `alltime-leaderboard` | escena | igual, acumulado sin reinicio |
+| `weekly-rewards-{weekId}` | escena | reporte de Weekly Rewards |
+| `known-players` | escena | `string[]` de wallets vistas (para backups) |
+
+- `weekId` = fecha UTC del lunes, con corte a las 10:00 UTC. `dayId` = fecha UTC con el mismo corte.
+- `collectedMonsters` y `collectionCounts` se indexan por **slot global** (0 = monstruo del nivel 1).
+  Las colecciones se agregan siempre al final, así que un slot nunca cambia de monstruo.
+
+### Compatibilidad con V1
+
+Nada de V1 se renombra ni se migra: el nivel de los monstruos sale de `collectionCounts`, que ya
+existe. Al agregar la nueva colección hay dos ajustes en la carga de `progress` (servidor y cliente):
+
+1. **Rellenar los arreglos** hasta `TOTAL_CHECKPOINTS` (`false` / `0`). Hoy un jugador de V1 tiene
+   arreglos de 20.
+2. **Desbloquear el nivel 21 a quien ya terminó la colección 1.** Hoy `highestUnlockedCheckpoint` se
+   queda en 20 al atrapar el monstruo 20, porque era el último nivel. Al cargar: si
+   `collectedMonsters[highest - 1]` es `true` y `highest < TOTAL_CHECKPOINTS`, subir a `highest + 1`.
+
+Sin el segundo ajuste, los jugadores que completaron V1 no podrían jugar la colección nueva.
+
+## 2. Monstruos
+
+Un monstruo se identifica por su **slot global** (`number`). Nada nuevo se guarda por monstruo:
+
+| Dato | De dónde sale |
+|---|---|
+| Colección, rareza | `collections.ts` (rango de slots) |
+| Tipo | `monsters.ts`: rota Strength → Instinct → Focus dentro de cada colección |
+| Capturas | `progress.collectionCounts[slot]` |
+| Nivel | `getMonsterLevel(slot)` a partir de las capturas. Hoy nivel = capturas. **[decidir]** fórmula (semana 3) |
+| Nombre, descripción | `collections.ts` / `monsters.ts` |
+
+El nivel nunca baja porque las capturas nunca bajan. Cambiar la fórmula no requiere migración.
+
+## 3. Equipos
+
+```ts
+type Team = [number, number, number] // slots, en orden de combate (1.º, 2.º, 3.º)
+
+interface PlayerTeams {
+  defense: Team | null
+  attack: Team | null
+  updatedAt: number // ms
+}
+```
+
+- Clave `teams` (jugador).
+- Validación en el servidor al guardar: cada slot atrapado, un monstruo de cada tipo, y **ningún
+  monstruo en los dos equipos** (decisión del GDD del 2026-11-13; el roadmap todavía la lista como
+  pendiente).
+- Primer equipo: defensa (GDD). El de ataque se habilita con 6 monstruos (2 de cada tipo).
+
+### Índice de defensores (selector de rivales)
+
+El storage por jugador no se puede listar, así que el selector necesita un índice de escena:
+
+```ts
+type DefenderIndex = Record<string /* address */, { playerName: string; stars: number; updatedAt: number }>
+```
+
+- Clave `battle-defenders` (escena). Se actualiza al guardar una defensa y después de cada combate.
+- No incluye el equipo: el servidor lo lee de `teams` del defensor al resolver el combate, así queda
+  oculto para el atacante.
+- Las defensas iniciales (cuentas del equipo) entran por el mismo camino.
+
+## 4. Combate
+
+```ts
+type MonsterType = 'Strength' | 'Instinct' | 'Focus'
+
+interface FightMonster {
+  slot: number
+  type: MonsterType
+  level: number // el que tenía al pelear, para que el replay no cambie si después sube
+}
+
+type Side = 'attacker' | 'defender'
+
+interface MatchUp {
+  attacker: FightMonster
+  defender: FightMonster
+  winner: Side | 'draw'
+  reason: 'type' | 'level' | 'draw'
+}
+
+interface FightRecord {
+  id: string // `${at}-${attacker.address}`
+  at: number // ms
+  mode: 'async' | 'live'
+  attacker: { address: string; playerName: string; team: FightMonster[] }
+  defender: { address: string; playerName: string; team: FightMonster[] }
+  matchUps: MatchUp[] // 3: 1.º vs 1.º, 2.º vs 2.º, 3.º vs 3.º
+  winner: Side | 'none'
+  decidedBy: 'matchUps' | 'levelSum' | 'none'
+  stars: { attacker: number; defender: number } // cambio aplicado a cada uno (+/-)
+}
+```
+
+- **Una sola función pura** `resolveFight(attackerTeam, defenderTeam)` → `matchUps`, `winner`,
+  `decidedBy`. Sin azar: el mismo par de equipos da siempre el mismo resultado. La usan el PvP
+  asíncrono y el presencial.
+- Reglas (GDD): Strength > Instinct > Focus > Strength; mismo tipo → mayor nivel; mismo tipo y nivel
+  → empate; gana quien gana más enfrentamientos; empate del combate → mayor suma de niveles; sumas
+  iguales → nadie gana. **[decidir]** desempates definitivos (semana 3).
+- Se calcula una vez y se guarda; el replay solo lee el `FightRecord`.
+
+### Historial
+
+- Clave `battle-history` (jugador): `FightRecord[]`, el más nuevo primero. El mismo registro se
+  guarda en el historial de los dos jugadores.
+- Tamaño: **[decidir]** propuesta 20 combates por jugador (cada registro ocupa ~1 KB).
+- Para "ataques recibidos mientras no estabas": `battle-seen` (jugador) = `at` del último combate
+  visto; los registros más nuevos se marcan como nuevos.
+
+### Límite diario
+
+```ts
+interface DailyAttacks {
+  dayId: string
+  targets: string[] // addresses atacadas hoy
+}
+```
+
+- Clave `battle-daily` (jugador). Si `dayId` no es el de hoy, se toma como vacío. Corte 10:00 UTC.
+- El servidor rechaza un ataque a una wallet que ya está en `targets`. El presencial no cuenta.
+
+## 5. Estrellas y rangos
+
+```ts
+interface BattleStats {
+  stars: number // nunca menor que 0
+  wins: number
+  losses: number
+  draws: number
+}
+```
+
+- Clave `battle` (jugador). El **rango se deriva de las estrellas** con una tabla de umbrales en
+  código, así cambiar los umbrales no requiere migración.
+- Rangos provisionales: Beginner → Intermediate → Advanced. **[decidir]** nombres, umbrales y
+  estrellas por victoria/derrota (semana 3).
+- Las estrellas son independientes de los puntos de Memory Match; ninguna clave de V1 cambia.
+
+### Ranking semanal de combate
+
+```ts
+type BattleWeek = Record<string /* address */, { playerName: string; starsGained: number; rank: string }>
+```
+
+- Clave `battle-week-{weekId}` (escena), mismo corte del lunes 10:00 UTC que el leaderboard actual.
+- Un solo registro por semana; la UI lo filtra por `rank` para mostrar un ranking por rango.
+- `rank` se actualiza en cada combate. **[decidir]** si quien sube de rango a mitad de semana cambia
+  de tabla (propuesta: sí, la tabla de su rango actual).
+
+## 6. Desafíos semanales
+
+```ts
+type ChallengeMetric =
+  | 'levelsCompleted' // monstruo atrapado (colección)
+  | 'monstersCaught' // igual que el anterior hoy; separado por si se cuenta distinto
+  | 'perfectBoards' // tablero sin errores (colección)
+  | 'fightsPlayed' // combate
+  | 'fightsWon' // combate
+
+interface ChallengeDef {
+  id: string
+  kind: 'collection' | 'combat'
+  metric: ChallengeMetric
+  target: number
+  reward: ChallengeReward
+}
+
+interface WeeklyChallengeProgress {
+  counters: Partial<Record<ChallengeMetric, number>>
+  claimed: string[] // ids de desafíos cobrados
+}
+```
+
+- Definiciones en código. Clave `challenges-{weekId}` (jugador): una nueva por semana, así el
+  reinicio es automático (como `weeklyRewards-{weekId}`).
+- Los contadores los suma el servidor a partir de los mensajes que ya recibe (`reportMonsterCaught`)
+  y de los combates. `perfectBoards` necesita que `reportBoardTime` envíe también los errores.
+- Desafíos de colección y de combate separados, para que un jugador solitario también cobre.
+- **[decidir]** qué desafíos hay cada semana (fijos o rotando por `weekId`) y la recompensa
+  (`ChallengeReward`: puntos de Memory Match, estrellas, o algo nuevo).
+- Weekly Rewards (desactivado) ya resuelve "progreso semanal + cobro único validado en el
+  servidor"; los desafíos pueden reusar ese patrón.
+
+## 7. Mensajes nuevos (resumen)
+
+| Mensaje | Dirección | Uso |
+|---|---|---|
+| `saveTeam { kind, team }` | C → S | Guardar defensa o ataque (validado) |
+| `teamsUpdate` | S → C | Equipos guardados |
+| `requestRivals` / `rivalsUpdate` | C ↔ S | Selector: nombre, rango, posición semanal |
+| `attackRival { defender }` | C → S | Resolver combate asíncrono |
+| `fightResult { record }` | S → C | Resultado para mostrar y reproducir |
+| `requestBattleHistory` / `battleHistoryUpdate` | C ↔ S | Historial |
+| `requestBattleStats` / `battleStatsUpdate` | C ↔ S | Estrellas, rango, ranking semanal |
+| `requestChallenges` / `challengesUpdate` / `claimChallenge` | C ↔ S | Desafíos |
+
+`Schemas.Map` no tiene campos opcionales: los `null` viajan como valores vacíos (`[]`, `-1`).
+
+## 8. Seguridad
+
+- El servidor resuelve el combate, aplica estrellas y valida equipos, límite diario y cobros.
+- Escrituras a una misma clave de un jugador: cache por promesa, como `getPlayerProgress`, para no
+  pisar escrituras simultáneas.
+- Memory Match sigue confiando en el cliente para puntos y capturas (como en V1). Queda fuera de
+  esta tarea; se revisa en "Verificar seguridad de resultados y recompensas" (semana 4).

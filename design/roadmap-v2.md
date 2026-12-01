@@ -63,13 +63,15 @@ Debemos reutilizar los sistemas existentes siempre que sea posible y mantener un
 
 ### Definiciones técnicas
 
-- [ ] Revisar las estructuras de datos existentes.
+→ [data-v2.md](data-v2.md)
+
+- [x] Revisar las estructuras de datos existentes.
 - [ ] Garantizar compatibilidad con los datos de jugadores de V1.
-- [ ] Definir estructuras para niveles de monstruos.
-- [ ] Definir estructuras para equipos de ataque y defensa.
-- [ ] Definir estructuras para resultados de combate.
-- [ ] Definir estructuras para estrellas y rangos.
-- [ ] Definir estructuras para desafíos semanales.
+- [x] Definir estructuras para niveles de monstruos.
+- [x] Definir estructuras para equipos de ataque y defensa.
+- [x] Definir estructuras para resultados de combate.
+- [x] Definir estructuras para estrellas y rangos.
+- [x] Definir estructuras para desafíos semanales.
 
 ### Nueva colección
 
