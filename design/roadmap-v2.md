@@ -210,10 +210,10 @@ Los desafíos de colección y combate deben ser independientes para permitir que
 
 ### Rivalidades
 
-- [ ] Mostrar los ataques recibidos mientras el jugador estaba desconectado.
-- [ ] Destacar nuevos resultados defensivos.
-- [ ] Permitir desafiar nuevamente a un rival.
-- [ ] Mostrar resultados y estadísticas relevantes.
+- [x] Mostrar los ataques recibidos mientras el jugador estaba desconectado.
+- [x] Destacar nuevos resultados defensivos.
+- [x] Permitir desafiar nuevamente a un rival.
+- [x] Mostrar resultados y estadísticas relevantes.
 
 ### Nueva colección
 

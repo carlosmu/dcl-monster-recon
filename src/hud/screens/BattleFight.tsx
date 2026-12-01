@@ -30,6 +30,9 @@ import {
   battleMessage,
   currentFight,
   getFightResultTime,
+  getHeadToHead,
+  isNewDefense,
+  revenge,
   getMatchUpRevealTime,
   isAttacking,
   isFightResultShown,
@@ -82,7 +85,7 @@ function renderRivalRow(rival: Rival) {
       }}
     >
       <GameText text={rival.playerName} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX + 4} align="left" uiTransform={{ width: 0, flexGrow: 1 }} />
-      <GameText text={rival.practice ? 'Practice' : `${getRankName(rival.stars)}  ${formatStars(rival.stars)}${rival.weeklyPosition > 0 ? `  #${rival.weeklyPosition}` : ''}`} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ width: 320 }} />
+      <GameText text={rival.practice ? 'Practice' : `${getRankName(rival.stars)}  ${formatStars(rival.stars)}${rival.weeklyPosition > 0 ? `  #${rival.weeklyPosition}` : ''}${formatHeadToHead(rival.address)}`} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ width: 400 }} />
       <UiEntity uiTransform={{ width: 200, flexShrink: 0, alignItems: 'center', justifyContent: 'flex-end', flexDirection: 'row' }}>
         {rival.attackedToday ? (
           <GameText text="Attacked today" color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />
@@ -94,8 +97,9 @@ function renderRivalRow(rival: Rival) {
   )
 }
 
-// Past fights, newest first: when, who attacked whom, each match-up (W / L / D) and the result, all
-// from the player's side; Replay plays it again. Capped at BATTLE_RIVALS_MAX_ROWS like the rivals.
+// Past fights, newest first: when, who attacked whom (defences not seen before marked NEW), the
+// result and each match-up (W / L / D), all from the player's side; Replay plays it again, and
+// Revenge attacks back whoever attacked. Capped at BATTLE_RIVALS_MAX_ROWS like the rivals.
 export function renderHistoryView() {
   return (
     <UiEntity key="history" uiTransform={{ width: '90%', flexDirection: 'column', alignItems: 'center' }}>
@@ -108,12 +112,13 @@ export function renderHistoryView() {
         <GameText text="No fights yet." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 20 } }} />
       )}
       {historyLoaded && battleHistory.slice(0, BATTLE_RIVALS_MAX_ROWS).map(renderHistoryRow)}
+      {battleMessage !== '' && <GameText text={battleMessage} color={TEXT_RED} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 10 } }} />}
     </UiEntity>
   )
 }
 
 function renderHistoryRow(fight: ShownFight, index: number) {
-  const who = fight.playerAttacked ? `You attacked ${fight.defenderName}` : `${fight.defenderName} attacked you`
+  const who = fight.playerAttacked ? `You attacked ${fight.defenderName}` : `${isNewDefense(fight) ? 'NEW  ' : ''}${fight.defenderName} attacked you`
   const marks = fight.matchUps.map((m) => (m.winner === 'attacker' ? 'W' : m.winner === 'defender' ? 'L' : 'D')).join(' ')
   const outcome = fight.winner === 'attacker' ? 'Victory' : fight.winner === 'defender' ? 'Defeat' : 'Draw'
   const result = fight.playerStars === 0 ? outcome : `${outcome} ${formatStarChange(fight.playerStars)}`
@@ -130,13 +135,21 @@ function renderHistoryRow(fight: ShownFight, index: number) {
         borderColor: SCREEN_TEXT_COLOR
       }}
     >
-      <GameText text={formatAgo(fight.at)} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} align="left" uiTransform={{ width: 110 }} />
+      <GameText text={formatAgo(fight.at)} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} align="left" uiTransform={{ width: 90 }} />
       <GameText text={who} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} align="left" uiTransform={{ width: 0, flexGrow: 1 }} />
-      <GameText text={marks} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ width: 90 }} />
-      <GameText text={result} color={fight.winner === 'defender' ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ width: 150 }} />
+      {/* The result over each match-up's W / L / D, in one column to leave room for the buttons. */}
+      <GameText text={`${result}
+${marks}`} color={fight.winner === 'defender' ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ width: 130 }} />
       {renderButton('Replay', () => replayFight(fight), true)}
+      {!fight.playerAttacked && renderButton('Revenge', () => revenge(fight), !isAttacking(), 0, 8)}
     </UiEntity>
   )
+}
+
+// "  You 2-1": the player's record against a rival, when they've fought before.
+function formatHeadToHead(address: string): string {
+  const { won, lost } = getHeadToHead(address)
+  return won + lost === 0 ? '' : `  You ${won}-${lost}`
 }
 
 // "12 stars", "1 star".

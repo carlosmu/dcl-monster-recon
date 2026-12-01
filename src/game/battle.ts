@@ -27,6 +27,7 @@ export interface Rival {
 export interface ShownFight {
   at: number
   playerAttacked: boolean
+  rivalAddress: string
   attackerName: string
   defenderName: string
   attackerTeam: FightMonster[]
@@ -43,6 +44,7 @@ interface MessageFight {
   attackerAddress: string
   attackerName: string
   attackerTeam: { slot: number; type: string; level: number }[]
+  defenderAddress: string
   defenderName: string
   defenderTeam: { slot: number; type: string; level: number }[]
   matchUps: { winner: string; reason: string }[]
@@ -62,6 +64,7 @@ function toShownFight(data: MessageFight): ShownFight {
   return {
     at: data.at,
     playerAttacked,
+    rivalAddress: playerAttacked ? data.defenderAddress : data.attackerAddress,
     attackerName: playerAttacked ? data.attackerName : data.defenderName,
     defenderName: playerAttacked ? data.defenderName : data.attackerName,
     attackerTeam: (playerAttacked ? data.attackerTeam : data.defenderTeam).map(toMonster),
@@ -97,6 +100,10 @@ let attacking = false
 export let battleHistory: ShownFight[] = []
 export let historyLoaded = false
 let fightReturnView: 'rivals' | 'history' = 'rivals'
+// When the player last opened their history: defences after it are new (the Battle button's badge).
+// historyNewSince keeps the previous value while the history is open, to mark those rows "NEW".
+let battleSeenAt = 0
+let historyNewSince = 0
 
 // Reveal pacing: the trios show face down for FIGHT_REVEAL_DELAY seconds, then one match-up turns
 // over every FIGHT_REVEAL_STEP seconds; the result shows one step after the last.
@@ -121,6 +128,9 @@ export function setupBattle() {
     battleStats.wins = data.wins
     battleStats.losses = data.losses
     battleStats.draws = data.draws
+    // Also sent when someone attacks the player while they're here: refresh the history so the new
+    // defence shows on the Battle button right away.
+    room.send('requestBattleHistory', {})
   }))
   room.send('requestBattleStats', {})
   room.onMessage('battleRankingUpdate', (data) => guard('battleRankingUpdate', () => {
@@ -135,8 +145,10 @@ export function setupBattle() {
   }))
   room.onMessage('battleHistoryUpdate', (data) => guard('battleHistoryUpdate', () => {
     battleHistory = data.fights.map(toShownFight)
+    battleSeenAt = Math.max(battleSeenAt, data.seenAt)
     historyLoaded = true
   }))
+  room.send('requestBattleHistory', {})
 }
 
 // Opens the battle ranking on the player's own rank.
@@ -223,10 +235,38 @@ function showFight(fight: ShownFight, returnTo: 'rivals' | 'history') {
   battleView = 'fight'
 }
 
+// Opening the history marks every fight in it as seen (the "NEW" marks stay while it's open).
 export function openHistory() {
   battleView = 'history'
+  battleMessage = ''
   historyLoaded = false
+  historyNewSince = battleSeenAt
+  battleSeenAt = Date.now()
+  room.send('markBattleSeen', {})
   room.send('requestBattleHistory', {})
+}
+
+// Defences the player hasn't seen yet: rivals who attacked while they were away.
+export function getUnseenDefenseCount(): number {
+  return battleHistory.filter((fight) => !fight.playerAttacked && fight.at > battleSeenAt).length
+}
+
+export function isNewDefense(fight: ShownFight): boolean {
+  return !fight.playerAttacked && fight.at > historyNewSince
+}
+
+// Attacks back whoever attacked the player (subject to the daily limit like any attack).
+export function revenge(fight: ShownFight) {
+  attackRival(fight.rivalAddress)
+}
+
+// The player's record against one rival, from their history: fights won and lost.
+export function getHeadToHead(address: string): { won: number; lost: number } {
+  const fights = battleHistory.filter((fight) => fight.rivalAddress === address)
+  return {
+    won: fights.filter((fight) => fight.winner === 'attacker').length,
+    lost: fights.filter((fight) => fight.winner === 'defender').length
+  }
 }
 
 // Plays a past fight again in the fight view; the stored result, never recomputed.

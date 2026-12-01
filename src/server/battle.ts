@@ -10,6 +10,8 @@ import { countChallenge } from './challenges'
 // Async PvP (design/data-v2.md, section 4): the rival selector, the attack against a saved defence,
 // the one-attack-per-rival-a-day limit and both players' fight history.
 const HISTORY_KEY = 'battle-history'
+// When the player last opened their history (ms): defences after it show as new.
+const SEEN_KEY = 'battle-seen'
 // Stars and fight counts (design/data-v2.md, section 5); the rank is derived from stars.
 const STATS_KEY = 'battle'
 // Weekly battle ranking (scene storage, one key per week): stars gained since Monday 10:00 UTC per
@@ -261,7 +263,13 @@ export function setupBattle(deps: BattleDeps) {
     if (!context) return
     deps.trackPlayer(context.from)
     const history = await getHistory(context.from)
-    room.send('battleHistoryUpdate', { fights: history.map(toMessageFight) }, { to: [context.from] })
+    const seenAt = (await Storage.player.get<number>(context.from, SEEN_KEY)) ?? 0
+    room.send('battleHistoryUpdate', { fights: history.map(toMessageFight), seenAt }, { to: [context.from] })
+  })
+
+  room.onMessage('markBattleSeen', async (_data, context) => {
+    if (!context) return
+    await Storage.player.set(context.from, SEEN_KEY, Date.now())
   })
 
   room.onMessage('requestRivals', async (_data, context) => {

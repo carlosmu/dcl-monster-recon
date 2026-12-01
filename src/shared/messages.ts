@@ -182,7 +182,10 @@ export const Messages = {
     myStarsGained: Schemas.Number
   }),
   battleStatsUpdate: Schemas.Map({ stars: Schemas.Number, wins: Schemas.Number, losses: Schemas.Number, draws: Schemas.Number }),
-  battleHistoryUpdate: Schemas.Map({ fights: Schemas.Array(Schemas.Map(FightFields)) }),
+  // seenAt: when the caller last opened their history (defences after it are new to them).
+  battleHistoryUpdate: Schemas.Map({ fights: Schemas.Array(Schemas.Map(FightFields)), seenAt: Schemas.Number }),
+  // Client -> Server: the caller opened their history; everything in it is seen now.
+  markBattleSeen: Schemas.Map({}),
   // Client -> Server: ask the server to consolidate every leaderboard week and every known
   // player's progress/best-times into one dated snapshot key, so it can be pulled with a single
   // `sdk-commands storage scene get`. Ignored unless the caller is OWNER_ADDRESS (see server.ts).

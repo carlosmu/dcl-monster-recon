@@ -9,6 +9,8 @@ import {
   CORNER_BUTTON_LOCK_SIZE_PX,
   CORNER_BUTTON_SLOT_WIDTH_PX,
   CORNER_BUTTON_TOP_PX,
+  CORNER_BUTTON_BADGE_COLOR,
+  CORNER_BUTTON_BADGE_SIZE_PX,
   MATCH_POPUP_BACKGROUND,
   MATCH_POPUP_BORDER_COLOR,
   MATCH_POPUP_BORDER_PX,
@@ -17,6 +19,7 @@ import {
 } from '../layout'
 import { elapsedTime, showBattle, showChallenges, showInventory, showLeaderboard } from '../../game/gameFlow'
 import { hasOneOfEachType } from '../../game/teams'
+import { getUnseenDefenseCount } from '../../game/battle'
 import { GameText } from '../GameText'
 
 interface CornerButtonProps {
@@ -31,6 +34,8 @@ interface CornerButtonProps {
   // button for a moment instead of calling onPress.
   locked?: boolean
   lockedHint?: string
+  // A count to call attention to (e.g. defences not seen yet): a red bubble on the icon when > 0.
+  badge?: number
 }
 
 // The locked button's hint: which button (its slot) and when it was tapped.
@@ -66,6 +71,22 @@ function CornerButton(props: CornerButtonProps) {
         uiTransform={{ width: CORNER_BUTTON_ICON_SIZE_PX, height: CORNER_BUTTON_ICON_SIZE_PX, flexShrink: 0 }}
         uiBackground={{ textureMode: 'stretch', texture: { src: props.iconImage }, uvs: props.iconUvs }}
       >
+        {props.badge !== undefined && props.badge > 0 && props.locked !== true && (
+          <UiEntity
+            uiTransform={{
+              positionType: 'absolute',
+              position: { top: -6, right: -6 },
+              width: CORNER_BUTTON_BADGE_SIZE_PX,
+              height: CORNER_BUTTON_BADGE_SIZE_PX,
+              borderRadius: CORNER_BUTTON_BADGE_SIZE_PX / 2,
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+            uiBackground={{ color: CORNER_BUTTON_BADGE_COLOR }}
+          >
+            <GameText text={`${props.badge}`} fontSize={CORNER_BUTTON_BADGE_SIZE_PX * 0.6} />
+          </UiEntity>
+        )}
         {(props.onPress === undefined || props.locked === true) && (
           <UiEntity
             uiTransform={{
@@ -117,6 +138,7 @@ export function CornerNav() {
         iconUvs={BATTLE_ICON_UVS}
         onPress={showBattle}
         locked={!hasOneOfEachType()}
+        badge={getUnseenDefenseCount()}
         lockedHint="Catch one monster of each type"
       />
       <CornerButton slot={1} label="Rankings" iconImage={BACK_IMAGE} iconUvs={LEADERBOARD_BUTTON_UVS} onPress={showLeaderboard} />

@@ -22,7 +22,7 @@ import {
 } from '../layout'
 import { closeBattle } from '../../game/gameFlow'
 import { formatStars, renderFightView, renderHistoryView, renderRivalsView } from './BattleFight'
-import { battleStats, battleView, openHistory, openRivals } from '../../game/battle'
+import { battleStats, battleView, getUnseenDefenseCount, openHistory, openRivals } from '../../game/battle'
 import { getNextRank, getRankName } from '../../shared/stars'
 import {
   TeamKind,
@@ -94,7 +94,7 @@ function renderTeamsView() {
           <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0 }}>
             {renderButton('Find a rival', openRivals, canChallenge)}
             <UiEntity uiTransform={{ width: 16, flexShrink: 0 }} />
-            {renderButton('History', openHistory, true)}
+            {renderButton(getUnseenDefenseCount() > 0 ? `History (${getUnseenDefenseCount()} new)` : 'History', openHistory, true)}
           </UiEntity>
           {!canChallenge && (
             <GameText text="Set your attack team to challenge rivals." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 6 } }} />
@@ -265,13 +265,13 @@ function renderPickCard(slot: number) {
 }
 
 // A text button in the popups' claim-bite style. Disabled: dimmed and ignores taps.
-export function renderButton(label: string, onPress: () => void, enabled: boolean, marginTop: number = 0) {
+export function renderButton(label: string, onPress: () => void, enabled: boolean, marginTop: number = 0, marginLeft: number = 0) {
   return (
     <UiEntity
       key={label}
       uiTransform={{
         flexShrink: 0,
-        margin: { top: marginTop },
+        margin: { top: marginTop, left: marginLeft },
         padding: { left: 18, right: 18, top: 6, bottom: 6 },
         borderRadius: MATCH_POPUP_RADIUS_PX,
         borderWidth: MATCH_POPUP_BORDER_PX,
