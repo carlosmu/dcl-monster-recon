@@ -79,10 +79,26 @@ function defaultProgress(): PlayerProgress {
 // race that was dropping all but the last checkpoint completed in a burst.
 const progressCache = new Map<string, Promise<PlayerProgress>>()
 
+// Brings progress saved by an earlier version up to the current level list (design/data-v2.md, V1
+// compatibility). When a collection is appended:
+// - the per-slot arrays saved with fewer levels are padded to TOTAL_CHECKPOINTS;
+// - a player who had caught the monster of what was then the last level stayed on it (catching it
+//   didn't unlock a next level that didn't exist yet), so the level after it unlocks now.
+// Only fixes the in-memory copy; it's saved with the player's next catch.
+function normalizeProgress(progress: PlayerProgress): PlayerProgress {
+  for (let slot = progress.collectedMonsters.length; slot < TOTAL_CHECKPOINTS; slot++) progress.collectedMonsters[slot] = false
+  for (let slot = progress.collectionCounts.length; slot < TOTAL_CHECKPOINTS; slot++) progress.collectionCounts[slot] = 0
+  const highest = progress.highestUnlockedCheckpoint
+  if (progress.collectedMonsters[highest - 1] === true && highest < TOTAL_CHECKPOINTS) {
+    progress.highestUnlockedCheckpoint = highest + 1
+  }
+  return progress
+}
+
 function getPlayerProgress(address: string): Promise<PlayerProgress> {
   let progress = progressCache.get(address)
   if (!progress) {
-    progress = (async () => (await Storage.player.get<PlayerProgress>(address, PROGRESS_KEY)) ?? defaultProgress())()
+    progress = (async () => normalizeProgress((await Storage.player.get<PlayerProgress>(address, PROGRESS_KEY)) ?? defaultProgress()))()
     progressCache.set(address, progress)
   }
   return progress

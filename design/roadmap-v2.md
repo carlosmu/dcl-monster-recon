@@ -66,7 +66,7 @@ Debemos reutilizar los sistemas existentes siempre que sea posible y mantener un
 → [data-v2.md](data-v2.md)
 
 - [x] Revisar las estructuras de datos existentes.
-- [ ] Garantizar compatibilidad con los datos de jugadores de V1.
+- [x] Garantizar compatibilidad con los datos de jugadores de V1.
 - [x] Definir estructuras para niveles de monstruos.
 - [x] Definir estructuras para equipos de ataque y defensa.
 - [x] Definir estructuras para resultados de combate.
