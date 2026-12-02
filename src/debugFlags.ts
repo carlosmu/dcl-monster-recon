@@ -111,6 +111,20 @@ export const DEBUG_FAKE_LEADERBOARD_ENTRIES: Array<{
 export const PLAYTEST_STARTER_PACK = false
 export const PLAYTEST_STARTER_MONSTERS = 6
 
+// Adds the made-up rivals below to every player's rival selector, so fights against different
+// teams and levels can be tried with one account. Fought like the Training Scout: resolved with
+// their teams, but no stars, no history, no daily limit and no challenge progress. Their stars only
+// set the rank shown. Read by the server. Must be false before v2 is merged into master.
+export const DEBUG_FAKE_RIVALS = true
+// Teams in fight order (first collection: slot % 3 gives Strength / Instinct / Focus) and each
+// monster's level.
+export const DEBUG_FAKE_RIVAL_ENTRIES: Array<{ playerName: string; stars: number; defense: number[]; levels: number[] }> = [
+  { playerName: 'Rookie Rita', stars: 3, defense: [3, 4, 5], levels: [1, 1, 1] },
+  { playerName: 'Bruno', stars: 14, defense: [7, 8, 6], levels: [2, 2, 3] },
+  { playerName: 'Mika', stars: 27, defense: [11, 9, 10], levels: [4, 2, 3] },
+  { playerName: 'Lucky Lu', stars: 41, defense: [13, 12, 14], levels: [1, 9, 1] },
+  { playerName: 'Grandmaster Zed', stars: 75, defense: [15, 19, 17], levels: [7, 6, 8] }
+]
 // Debug layout border colors at 100% opacity, so they're clearly visible outlining containers.
 export const DEBUG_BORDER_RED = Color4.create(1, 0, 0, 1)
 export const DEBUG_BORDER_GREEN = Color4.create(0, 1, 0, 1)

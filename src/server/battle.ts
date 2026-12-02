@@ -6,6 +6,7 @@ import { getDefenders, getPlayerTeams, isTeamComplete } from './teams'
 import { getRankName, starsFor } from '../shared/stars'
 import { resetDayIdFor, weekIdFor } from '../shared/weeks'
 import { countChallenge } from './challenges'
+import { DEBUG_FAKE_RIVALS, DEBUG_FAKE_RIVAL_ENTRIES } from '../debugFlags'
 
 // Async PvP (design/data-v2.md, section 4): the rival selector, the attack against a saved defence,
 // the one-attack-per-rival-a-day limit and both players' fight history.
@@ -185,11 +186,28 @@ function sendFightError(address: string, error: string) {
   room.send('fightResult', { ...EMPTY_RESULT, error }, { to: [address] })
 }
 
-// A fight against the practice rival: resolved like any other, but not stored, and no daily limit.
-function sendPracticeFight(attacker: string, playerName: string, attackerTeam: FightTeam) {
-  const monster = (slot: number): FightMonster => ({ slot, type: getMonsterType(slot), level: TRAINING_RIVAL.level })
-  const [first, second, third] = TRAINING_RIVAL.defense
-  const defenderTeam: FightTeam = [monster(first), monster(second), monster(third)]
+// Rivals fought without storing anything: the Training Scout, plus the debug rivals when
+// DEBUG_FAKE_RIVALS is on. Each has a fixed defence (slots in fight order, with levels).
+interface PracticeRival {
+  address: string
+  playerName: string
+  stars: number
+  defense: number[]
+  levels: number[]
+}
+
+const DEBUG_RIVAL_PREFIX = 'debug-rival-'
+
+function getPracticeRivals(): PracticeRival[] {
+  const training: PracticeRival = { ...TRAINING_RIVAL, stars: 0, levels: TRAINING_RIVAL.defense.map(() => TRAINING_RIVAL.level) }
+  if (!DEBUG_FAKE_RIVALS) return [training]
+  return [training, ...DEBUG_FAKE_RIVAL_ENTRIES.map((entry, index) => ({ ...entry, address: `${DEBUG_RIVAL_PREFIX}${index}` }))]
+}
+
+// A fight against a practice rival: resolved like any other, but not stored, and no daily limit.
+function sendPracticeFight(attacker: string, playerName: string, attackerTeam: FightTeam, rival: PracticeRival) {
+  const monster = (index: number): FightMonster => ({ slot: rival.defense[index], type: getMonsterType(rival.defense[index]), level: rival.levels[index] })
+  const defenderTeam: FightTeam = [monster(0), monster(1), monster(2)]
   const outcome = resolveFight(attackerTeam, defenderTeam)
   const at = Date.now()
   room.send(
@@ -201,8 +219,8 @@ function sendPracticeFight(attacker: string, playerName: string, attackerTeam: F
       attackerAddress: attacker,
       attackerName: playerName,
       attackerTeam,
-      defenderAddress: TRAINING_RIVAL.address,
-      defenderName: TRAINING_RIVAL.playerName,
+      defenderAddress: rival.address,
+      defenderName: rival.playerName,
       defenderTeam,
       matchUps: outcome.matchUps.map((m) => ({ winner: m.winner, reason: m.reason })),
       winner: outcome.winner,
@@ -290,8 +308,16 @@ export function setupBattle(deps: BattleDeps) {
       }))
     )
     rivals.sort((a, b) => b.stars - a.stars)
-    const training = { address: TRAINING_RIVAL.address, playerName: TRAINING_RIVAL.playerName, stars: 0, weeklyPosition: 0, attackedToday: false, practice: true }
-    room.send('rivalsUpdate', { rivals: [training, ...rivals] }, { to: [context.from] })
+    // The Training Scout shows as "Practice"; debug rivals look like real ones (rank from stars).
+    const practice = getPracticeRivals().map((rival) => ({
+      address: rival.address,
+      playerName: rival.playerName,
+      stars: rival.stars,
+      weeklyPosition: 0,
+      attackedToday: false,
+      practice: rival.address === TRAINING_RIVAL.address
+    }))
+    room.send('rivalsUpdate', { rivals: [...practice, ...rivals] }, { to: [context.from] })
   })
 
   room.onMessage('attackRival', async (data, context) => {
@@ -302,8 +328,9 @@ export function setupBattle(deps: BattleDeps) {
     if (defender === attacker) return sendFightError(attacker, "You can't attack yourself.")
     const attackerTeams = await getPlayerTeams(attacker)
     if (!isTeamComplete(attackerTeams.attack)) return sendFightError(attacker, 'Complete your attack team first.')
-    if (defender === TRAINING_RIVAL.address) {
-      return sendPracticeFight(attacker, data.playerName, toFightTeam(attackerTeams.attack, await deps.getCollectionCounts(attacker)))
+    const practiceRival = getPracticeRivals().find((rival) => rival.address === defender)
+    if (practiceRival !== undefined) {
+      return sendPracticeFight(attacker, data.playerName, toFightTeam(attackerTeams.attack, await deps.getCollectionCounts(attacker)), practiceRival)
     }
     const defenderTeams = await getPlayerTeams(defender)
     const defenders = await getDefenders()
