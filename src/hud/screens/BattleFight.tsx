@@ -12,6 +12,8 @@ import {
   BATTLE_SHAKE_DURATION,
   BATTLE_SHAKE_OSCILLATIONS,
   BATTLE_SHAKE_PX,
+  BATTLE_TREMBLE_HZ,
+  BATTLE_TREMBLE_PX,
   BATTLE_RESULT_FONT_SIZE_PX,
   BATTLE_RIVALS_MAX_ROWS,
   BATTLE_RIVAL_ROW_HEIGHT_PX,
@@ -33,7 +35,9 @@ import {
   getHeadToHead,
   isNewDefense,
   revenge,
+  getMatchUpAnticipation,
   getMatchUpRevealTime,
+  isAwaitingFinalMatchUp,
   isAttacking,
   isFightResultShown,
   leaveFight,
@@ -206,12 +210,13 @@ function renderMatchUpColumn(index: number) {
       key={index}
       uiTransform={{ flexDirection: 'column', alignItems: 'center', flexShrink: 0, margin: { left: index === 0 ? 0 : BATTLE_FIGHT_COLUMN_GAP_PX } }}
     >
-      {renderFightCard(`d${index}`, fight.defenderTeam[index], revealTime, defenderWon, attackerWon)}
+      {renderFightCard(`d${index}`, fight.defenderTeam[index], revealTime, getMatchUpAnticipation(index), defenderWon, attackerWon)}
       <UiEntity uiTransform={{ height: 64, flexShrink: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        {index === 2 && isAwaitingFinalMatchUp() && <GameText text="Final match-up!" color={TEXT_RED} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />}
         {revealed && <GameText text={label} color={label === 'LOSE' ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_RESULT_FONT_SIZE_PX} />}
         {revealed && <GameText text={reason} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX - 4} />}
       </UiEntity>
-      {renderFightCard(`a${index}`, fight.attackerTeam[index], revealTime, attackerWon, defenderWon)}
+      {renderFightCard(`a${index}`, fight.attackerTeam[index], revealTime, getMatchUpAnticipation(index), attackerWon, defenderWon)}
     </UiEntity>
   )
 }
@@ -220,7 +225,7 @@ function renderMatchUpColumn(index: number) {
 // down, then the back squashes to nothing and the front grows back (the flip), then the winner pops
 // in a gold frame and the loser shakes under a shade. Drawn in a box of fixed size, so the
 // animation never moves the other cards.
-function renderFightCard(key: string, monster: FightMonster, revealTime: number, won: boolean, lost: boolean) {
+function renderFightCard(key: string, monster: FightMonster, revealTime: number, anticipation: number, won: boolean, lost: boolean) {
   const widthPx = BATTLE_FIGHT_CARD_WIDTH_PX
   const collection = getCollectionForSlot(monster.slot)
   const heightPx = widthPx * (collection.prizeGridCols / collection.prizeGridRows)
@@ -232,6 +237,8 @@ function renderFightCard(key: string, monster: FightMonster, revealTime: number,
   const scale = popProgress >= 0 ? 1 + (BATTLE_POP_SCALE - 1) * Math.sin(Math.PI * popProgress) : 1
   const shakeProgress = lost && settled >= 0 && settled < BATTLE_SHAKE_DURATION ? settled / BATTLE_SHAKE_DURATION : -1
   const shakePx = shakeProgress >= 0 ? BATTLE_SHAKE_PX * Math.sin(shakeProgress * BATTLE_SHAKE_OSCILLATIONS * 2 * Math.PI) * (1 - shakeProgress) : 0
+  // Before turning over, the face-down card trembles harder and harder (anticipation).
+  const tremblePx = anticipation > 0 ? BATTLE_TREMBLE_PX * anticipation * Math.sin(revealTime * BATTLE_TREMBLE_HZ * 2 * Math.PI) : 0
   return (
     <UiEntity
       key={key}
@@ -246,7 +253,7 @@ function renderFightCard(key: string, monster: FightMonster, revealTime: number,
       <UiEntity
         uiTransform={{
           flexShrink: 0,
-          position: { left: shakePx },
+          position: { left: shakePx + tremblePx },
           borderWidth: BATTLE_CARD_FRAME_PX,
           borderColor: settled >= 0 && won ? MATCH_POPUP_BORDER_COLOR : NO_FRAME,
           borderRadius: 8

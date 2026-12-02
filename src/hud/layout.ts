@@ -410,6 +410,10 @@ export const BATTLE_POP_SCALE = 1.15
 export const BATTLE_SHAKE_DURATION = 0.4
 export const BATTLE_SHAKE_PX = 10
 export const BATTLE_SHAKE_OSCILLATIONS = 3
+// Anticipation: a face-down card trembles before it turns over, growing up to this many px, at this
+// many shakes per second.
+export const BATTLE_TREMBLE_PX = 5
+export const BATTLE_TREMBLE_HZ = 14
 export const BATTLE_RESULT_POP_DURATION = 0.35
 export const BATTLE_RESULT_POP_SCALE = 1.5
 

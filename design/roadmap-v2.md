@@ -246,7 +246,7 @@ La colección estará inspirada principalmente en isópodos, arañas saltarinas 
 ### Game feel
 
 - [ ] Mejorar animaciones de combate.
-- [ ] Generar anticipación antes de revelar resultados.
+- [x] Generar anticipación antes de revelar resultados. (las cartas tiemblan antes de darse vuelta; pausa con "Final match-up!" si el combate sigue abierto)
 - [ ] Destacar victorias inesperadas.
 - [ ] Destacar enfrentamientos decisivos.
 - [ ] Mejorar efectos visuales y sonoros.

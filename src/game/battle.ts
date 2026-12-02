@@ -109,6 +109,10 @@ let historyNewSince = 0
 // over every FIGHT_REVEAL_STEP seconds; the result shows one step after the last.
 const FIGHT_REVEAL_DELAY = 1
 const FIGHT_REVEAL_STEP = 1.5
+// When the first two match-ups leave the fight open, the last one waits this much longer ("Final
+// match-up!"). Each card trembles for FIGHT_ANTICIPATION seconds before it turns over.
+const FIGHT_FINAL_EXTRA_DELAY = 1.2
+const FIGHT_ANTICIPATION = 0.6
 
 export function setupBattle() {
   room.onMessage('rivalsUpdate', (data) => guard('rivalsUpdate', () => {
@@ -194,11 +198,35 @@ export function isAttacking(): boolean {
 // Seconds since match-up `index` started turning over (negative = still face down), and since the
 // final result showed (negative = not yet). The fight view animates off these.
 export function getMatchUpRevealTime(index: number): number {
-  return elapsedTime - fightShownAt - FIGHT_REVEAL_DELAY - index * FIGHT_REVEAL_STEP
+  const extra = index === 2 && isFinalMatchUpDecisive() ? FIGHT_FINAL_EXTRA_DELAY : 0
+  return elapsedTime - fightShownAt - FIGHT_REVEAL_DELAY - index * FIGHT_REVEAL_STEP - extra
 }
 
 export function getFightResultTime(): number {
-  return elapsedTime - fightShownAt - FIGHT_REVEAL_DELAY - 3 * FIGHT_REVEAL_STEP
+  const extra = isFinalMatchUpDecisive() ? FIGHT_FINAL_EXTRA_DELAY : 0
+  return elapsedTime - fightShownAt - FIGHT_REVEAL_DELAY - 3 * FIGHT_REVEAL_STEP - extra
+}
+
+// True when the first two match-ups leave the result open (not won twice by the same side), so the
+// last one decides it or can still tie it.
+export function isFinalMatchUpDecisive(): boolean {
+  const fight = currentFight
+  if (fight === null) return false
+  const firstTwo = fight.matchUps.slice(0, 2)
+  const wins = firstTwo.filter((m) => m.winner === 'attacker').length
+  const losses = firstTwo.filter((m) => m.winner === 'defender').length
+  return Math.abs(wins - losses) < 2
+}
+
+// 0..1 while a face-down match-up is about to turn over (the cards tremble harder), else 0.
+export function getMatchUpAnticipation(index: number): number {
+  const revealTime = getMatchUpRevealTime(index)
+  return revealTime < 0 && revealTime >= -FIGHT_ANTICIPATION ? 1 + revealTime / FIGHT_ANTICIPATION : 0
+}
+
+// "Final match-up!" shows from when the second match-up has turned over until the last one does.
+export function isAwaitingFinalMatchUp(): boolean {
+  return isFinalMatchUpDecisive() && getMatchUpRevealTime(1) >= 0 && getMatchUpRevealTime(2) < 0
 }
 
 export function isFightResultShown(): boolean {
