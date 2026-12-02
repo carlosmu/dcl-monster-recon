@@ -164,7 +164,7 @@ Guía y checklist: `design/playtest-1.md`. Build deployado en carlosmu.dcl.eth (
 
 ### First-session experience
 
-- [ ] Revisar la experiencia inicial desde el spawn.
+- [x] Revisar la experiencia inicial desde el spawn. (fuera de la zona de juego, "Walk into the camp to start collecting" en lugar de COLLECT)
 - [x] Hacer evidente el primer objetivo.
 - [x] Explicar la relación entre colección y combate.
 - [x] Implementar un tutorial interactivo de combate. (panel de bienvenida una vez por cuenta nueva; "How to battle" en Battle)

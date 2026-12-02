@@ -11,6 +11,7 @@ import { DEBUG_BORDER_GREEN, DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS, isPreviewRe
 import { DebugPanel } from './screens/DebugPanel'
 import { Header } from './screens/Header'
 import { CollectButton } from './screens/CollectButton'
+import { WalkToCampHint } from './screens/WalkToCampHint'
 import { CornerNav } from './screens/CornerNav'
 import { isBoardWindowVisible } from './anim'
 import { getHudVisibility } from './visibility'
@@ -32,7 +33,7 @@ import { isTutorialCinematicActive } from '../tutorialChase'
 import { TutorialLetterbox } from './screens/TutorialLetterbox'
 import { SpiderRain } from '../spider'
 import { BatRain } from '../bat'
-import { Splash } from '../splash'
+import { Splash, isSplashActive } from '../splash'
 
 // Shared by the Weekly Rewards entry button (WeeklyRewardsUi) and its panel (WeeklyRewardsPanel),
 // which render in different places.
@@ -119,6 +120,8 @@ export const MemoryMatchUi = () => (
         {/* Also hidden for the whole Weekly Rewards claim celebration (its toast's lifetime). */}
         {screen === 'hidden' && playerInPlayArea && !isWeeklyRewardsPanelOpen() && toastPhase !== 'rewardClaimed' &&
           <CollectButton />}
+        {screen === 'hidden' && !playerInPlayArea && !isWeeklyRewardsPanelOpen() && toastPhase !== 'rewardClaimed' && !isSplashActive() &&
+          <WalkToCampHint />}
 
         {screen === 'board' && !won && !gameOver && countdownStart !== null && (
           <Countdown />
