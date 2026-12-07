@@ -247,7 +247,7 @@ La colección estará inspirada principalmente en isópodos, arañas saltarinas 
 
 - [ ] Mejorar animaciones de combate.
 - [x] Generar anticipación antes de revelar resultados. (las cartas tiemblan antes de darse vuelta; pausa con "Final match-up!" si el combate sigue abierto)
-- [ ] Destacar victorias inesperadas.
+- [x] Destacar victorias inesperadas. ("Upset!" en dorado y sonido de captura al ganar con menor nivel total)
 - [ ] Destacar enfrentamientos decisivos.
 - [ ] Mejorar efectos visuales y sonoros.
 - [ ] Incorporar varios temas musicales (ambiente y tablero) para que no suene siempre el mismo.

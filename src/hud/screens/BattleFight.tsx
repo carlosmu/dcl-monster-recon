@@ -38,6 +38,7 @@ import {
   getMatchUpAnticipation,
   getMatchUpRevealTime,
   isAwaitingFinalMatchUp,
+  isUpsetWin,
   isAttacking,
   isFightResultShown,
   leaveFight,
@@ -295,6 +296,11 @@ function renderFightResult() {
       <UiEntity uiTransform={{ height: titleFontPx * BATTLE_RESULT_POP_SCALE * 1.2, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
         <GameText text={title} color={fight.winner === 'defender' ? TEXT_RED : TEXT_BROWN} fontSize={titleFontPx * titleScale} />
       </UiEntity>
+      {isUpsetWin(fight) && (
+        <UiEntity uiTransform={{ height: BATTLE_RESULT_FONT_SIZE_PX * BATTLE_RESULT_POP_SCALE * 1.2, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
+          <GameText text="Upset! You beat a stronger team" color={MATCH_POPUP_BORDER_COLOR} fontSize={BATTLE_RESULT_FONT_SIZE_PX * titleScale} />
+        </UiEntity>
+      )}
       <GameText text={detail} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />
       {fight.playerStars !== 0 && (
         <GameText text={`${formatStarChange(fight.playerStars)} ${Math.abs(fight.playerStars) === 1 ? 'star' : 'stars'}`} color={fight.playerStars < 0 ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_RESULT_FONT_SIZE_PX} />

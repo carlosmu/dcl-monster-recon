@@ -2,7 +2,7 @@ import { getPlayer } from '@dcl/sdk/players'
 import { room } from '../shared/messages'
 import { guard } from '../errorTrap'
 import { elapsedTime } from './gameFlow'
-import { playBoardEndSound, playFailSound, playMatchSound, playTimeoutSound } from './audio'
+import { playBoardEndSound, playFailSound, playMatchSound, playPrizeSound, playTimeoutSound } from './audio'
 import { BATTLE_FLIP_DURATION } from '../hud/layout'
 import type { FightMonster, MonsterType } from '../shared/combat'
 import { RANKS, getRankIndex } from '../shared/stars'
@@ -218,6 +218,12 @@ export function isFinalMatchUpDecisive(): boolean {
   return Math.abs(wins - losses) < 2
 }
 
+// An unexpected win: the player won with a lower total level than the rival's team.
+export function isUpsetWin(fight: ShownFight): boolean {
+  const levelSum = (team: FightMonster[]) => team.reduce((sum, m) => sum + m.level, 0)
+  return fight.winner === 'attacker' && levelSum(fight.attackerTeam) < levelSum(fight.defenderTeam)
+}
+
 // 0..1 while a face-down match-up is about to turn over (the cards tremble harder), else 0.
 export function getMatchUpAnticipation(index: number): number {
   const revealTime = getMatchUpRevealTime(index)
@@ -249,7 +255,8 @@ export function updateFightSounds() {
     soundedMatchUps++
   }
   if (!soundedResult && isFightResultShown()) {
-    if (fight.winner === 'attacker') playBoardEndSound()
+    if (isUpsetWin(fight)) playPrizeSound()
+    else if (fight.winner === 'attacker') playBoardEndSound()
     else if (fight.winner === 'defender') playTimeoutSound()
     soundedResult = true
   }
