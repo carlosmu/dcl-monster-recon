@@ -12,7 +12,7 @@ export function isMonsterCaught(slot: number): boolean {
 }
 
 // A monster as a card: its portrait, with its type in the top-left corner, its level (its number)
-// in the bottom-right one and its captures in the bottom-left one. Not caught yet: the dark silhouette,
+// in the bottom-left one and its captures in the bottom-right one. Not caught yet: the dark silhouette,
 // no corners. Sized by width; the height follows the collection's sprite cells. The Codex uses it,
 // and the team setup and the fight view will.
 // fightCaptures: show the monster as it was in a fight - always face up, with those captures - for
@@ -38,8 +38,8 @@ export function renderMonsterCard(slot: number, widthPx: number, onPress?: () =>
       onMouseDown={onPress}
     >
       {caught && renderCorner('type', fullType ? getMonsterType(slot) : getMonsterType(slot).charAt(0), badgeFontPx, { top: 0, left: 0 })}
-      {caught && renderCorner('level', `Lv${getMonsterLevel(slot)}`, badgeFontPx, { bottom: 0, right: 0 })}
-      {caught && renderCorner('captures', `x${captures}`, badgeFontPx, { bottom: 0, left: 0 })}
+      {caught && renderCorner('level', `Lv${getMonsterLevel(slot)}`, badgeFontPx, { bottom: 0, left: 0 })}
+      {caught && renderCorner('captures', `x${captures}`, badgeFontPx, { bottom: 0, right: 0 })}
     </UiEntity>
   )
 }
