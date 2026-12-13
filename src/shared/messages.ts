@@ -174,6 +174,11 @@ export const Messages = {
   // only the first time for an account with no saved progress; asking marks it shown.
   requestTutorial: Schemas.Map({}),
   tutorialUpdate: Schemas.Map({ show: Schemas.Boolean }),
+  // Preview debug panel options, kept per account so they survive a scene reload. Client -> Server:
+  // ask for them / save them. Server -> Client: the saved ones (all false when never saved).
+  requestDebugSettings: Schemas.Map({}),
+  saveDebugSettings: Schemas.Map({ skipSplash: Schemas.Boolean, unlockAllLevels: Schemas.Boolean }),
+  debugSettingsUpdate: Schemas.Map({ skipSplash: Schemas.Boolean, unlockAllLevels: Schemas.Boolean }),
   // Client -> Server: ask for this week's battle ranking of one rank (shared/stars.ts RANKS name).
   // Server -> Client: its top entries by stars gained since Monday 10:00 UTC, and the caller's own
   // position in it (0 = not in it).

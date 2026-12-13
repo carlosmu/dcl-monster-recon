@@ -21,6 +21,7 @@ import { cancelEditTeam, hasOneOfEachType, setupTeams } from './teams'
 import { openBattleRanking, resetBattleView, setupBattle, updateFightSounds } from './battle'
 import { setupChallenges } from './challenges'
 import { setupTutorial } from './tutorial'
+import { setupDebugSettings } from './debugSettings'
 
 export let COLS = CHECKPOINTS[0].boards[0].cols
 export let ROWS = CHECKPOINTS[0].boards[0].rows
@@ -509,6 +510,7 @@ export function setupGame() {
   setupBattle()
   setupChallenges()
   setupTutorial()
+  setupDebugSettings()
 
   setupWeeklyRewards(() => {
     // Same celebration moment as catching a monster (see handlePrizeCaught), with the money emote

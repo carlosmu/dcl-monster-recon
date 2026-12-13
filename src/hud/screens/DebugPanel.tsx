@@ -2,11 +2,13 @@ import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { ATLAS_02_IMAGE, WEEKLY_REWARDS_CHECKBOX_OFF_UVS, WEEKLY_REWARDS_CHECKBOX_ON_UVS } from '../atlas'
 import { closeTutorial, debugShowWelcome } from '../../game/tutorial'
-import { debugUnlockAllLevels, screen, setDebugUnlockAllLevels } from '../../game/gameFlow'
+import { debugUnlockAllLevels, screen } from '../../game/gameFlow'
+import { debugSkipSplash, setDebugSkipSplash, toggleDebugUnlockAllLevels } from '../../game/debugSettings'
 
 // Debug panel, left edge of the screen (50px in, 150px down), for tools we use while testing.
 // Rendered only in preview (MemoryMatchUi gates it on isPreviewRealm()), never in a deployed build.
-// Add a row per tool with DebugCheckbox, or a new row component next to it.
+// Add a row per tool with DebugCheckbox, or a new row component next to it. Settings that should
+// survive a reload go through game/debugSettings.ts.
 const DEBUG_PANEL_LEFT_PX = 50
 const DEBUG_PANEL_TOP_PX = 150
 const DEBUG_PANEL_WIDTH_PX = 300
@@ -37,7 +39,8 @@ export function DebugPanel() {
         textAlign="middle-left"
         uiTransform={{ width: '100%', height: DEBUG_PANEL_TITLE_FONT_SIZE_PX * 1.4 }}
       />
-      <DebugCheckbox label="Unlock all levels" checked={debugUnlockAllLevels} onToggle={() => setDebugUnlockAllLevels(!debugUnlockAllLevels)} />
+      <DebugCheckbox label="Unlock all levels" checked={debugUnlockAllLevels} onToggle={toggleDebugUnlockAllLevels} />
+      <DebugCheckbox label="Skip splash (logo)" checked={debugSkipSplash} onToggle={() => setDebugSkipSplash(!debugSkipSplash)} />
       <DebugCheckbox label="Welcome / tutorial" checked={screen === 'tutorial'} onToggle={() => (screen === 'tutorial' ? closeTutorial() : debugShowWelcome())} />
     </UiEntity>
   )

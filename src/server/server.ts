@@ -8,6 +8,7 @@ import { PLAYTEST_STARTER_MONSTERS, PLAYTEST_STARTER_PACK } from '../debugFlags'
 import { setupBattle } from './battle'
 import { countChallenge, setupChallenges } from './challenges'
 import { setupTutorial } from './tutorial'
+import { setupDebugSettings } from './debugSettings'
 import { WEEKLY_EARLY_SLOTS, WEEKLY_REQUIRED_DAYS, WeeklyRewardsRecord, claimWeeklyReward, dayIdFor, getWeeklyRecord, registerLevelComplete } from './weeklyRewards'
 
 // One leaderboard per week, each under its own key. Past weeks are simply never read again - they
@@ -312,6 +313,7 @@ export async function startServer() {
   setupTeams(async (address) => (await getPlayerProgress(address)).collectedMonsters, trackPlayer)
   setupChallenges(trackPlayer)
   setupTutorial(async (address) => ((await Storage.player.get<PlayerProgress>(address, PROGRESS_KEY)) ?? null) !== null, trackPlayer)
+  setupDebugSettings()
   setupBattle({
     trackPlayer,
     getCollectionCounts: async (address) => (await getPlayerProgress(address)).collectionCounts
