@@ -340,6 +340,10 @@ export function setupBattle(deps: BattleDeps) {
     const table = Number.isInteger(data.table) && data.table >= 0 && data.table < MAX_FIGHT_TABLES ? data.table : -1
     // A fight left open (the scene reloaded mid-fight) ends first, so its result still counts.
     if (openFights.has(attacker)) await finishFight(attacker)
+    // One fight per table, so its 3D cards show one fight.
+    for (const [other, fight] of openFights) {
+      if (other !== attacker && table >= 0 && fight.table === table) return refuse('This table is busy. Try another one.')
+    }
     if (!hasOneOfEachType(await deps.getCollectedMonsters(attacker))) return refuse('Catch one monster of each type first.')
     const practiceRival = getPracticeRivals().find((rival) => rival.address === defender)
     if (practiceRival !== undefined) {
