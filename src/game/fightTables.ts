@@ -38,6 +38,9 @@ export function isAtFightTable(): boolean {
   return tablesOccupied.size > 0
 }
 
+// For the debug panel: how many tables setupFightTables found.
+export let fightTableCount = 0
+
 export function setupFightTables() {
   const container = engine.getEntityOrNullByName(EntityNames.fight_tables)
   if (container === null) {
@@ -45,7 +48,10 @@ export function setupFightTables() {
     return
   }
   for (const [table, transform] of engine.getEntitiesWith(Transform)) {
-    if (transform.parent === container) setupTable(table)
+    if (transform.parent === container) {
+      setupTable(table)
+      fightTableCount++
+    }
   }
 }
 

@@ -324,7 +324,11 @@ export async function startServer() {
   // Preview debug panel's "Give all monsters": real saved progress, but only the local preview's
   // storage, since it's refused anywhere else.
   room.onMessage('debugGiveAllMonsters', async (_data, context) => {
-    if (!context || !isPreview()) return
+    if (!context) return
+    if (!isPreview()) {
+      console.log('[Server] debugGiveAllMonsters refused: not a preview')
+      return
+    }
     trackPlayer(context.from)
     const progress = await getPlayerProgress(context.from)
     for (let slot = 0; slot < TOTAL_CHECKPOINTS; slot++) {

@@ -3,6 +3,8 @@ import { Color4 } from '@dcl/sdk/math'
 import { UiCanvasInformation, engine } from '@dcl/sdk/ecs'
 import { isMobile } from '@dcl/sdk/platform'
 import { DEBUG_CANVAS_INFO } from '../../debugFlags'
+import { fightTableCount, isAtFightTable } from '../../game/fightTables'
+import { getCaughtSlots, hasOneOfEachType } from '../../game/teams'
 import { ATLAS_02_IMAGE, WEEKLY_REWARDS_CHECKBOX_OFF_UVS, WEEKLY_REWARDS_CHECKBOX_ON_UVS } from '../atlas'
 import { closeTutorial, debugShowWelcome } from '../../game/tutorial'
 import { SERVER_OFFLINE_THRESHOLD, debugUnlockAllLevels, elapsedTime, lastServerTick, lastServerTickAt, screen } from '../../game/gameFlow'
@@ -50,6 +52,14 @@ export function DebugPanel() {
       <DebugCheckbox label="Skip splash (logo)" checked={debugSkipSplash} onToggle={() => setDebugSkipSplash(!debugSkipSplash)} />
       <DebugCheckbox label="Welcome / tutorial" checked={screen === 'tutorial'} onToggle={() => (screen === 'tutorial' ? closeTutorial() : debugShowWelcome())} />
       <DebugButton label="Give all monsters" onPress={debugGiveAllMonsters} />
+      <DebugReadout
+        value={`Tables ${fightTableCount}, at one: ${isAtFightTable() ? 'yes' : 'no'}`}
+        color={isAtFightTable() ? Color4.Green() : Color4.White()}
+      />
+      <DebugReadout
+        value={`Caught ${getCaughtSlots().length}, battle: ${hasOneOfEachType() ? 'unlocked' : 'locked'}`}
+        color={hasOneOfEachType() ? Color4.Green() : Color4.White()}
+      />
       <DebugReadout
         value={serverOnline ? `Server online (tick ${lastServerTick})` : 'Server offline'}
         color={serverOnline ? Color4.create(0.2, 0.7, 0.3, 1) : Color4.create(0.9, 0.3, 0.3, 1)}
