@@ -1,3 +1,4 @@
+import { PlayerIdentityData, engine } from '@dcl/sdk/ecs'
 import { Storage } from '@dcl/sdk/server'
 import { room } from '../shared/messages'
 import { getMonsterType } from '../game/collections'
@@ -216,6 +217,8 @@ interface OpenFight {
 const openFights = new Map<string, OpenFight>()
 // Upper bound on a table index from a client (the scene has about 10).
 const MAX_FIGHT_TABLES = 32
+// How often the server looks for fights whose player left the scene.
+const LEAVE_CHECK_INTERVAL_S = 2
 
 // What's on the fight's table, for its 3D cards (tableFight).
 function toTableFight(fight: OpenFight, result: string) {
@@ -388,6 +391,19 @@ export function setupBattle(deps: BattleDeps) {
     const pick: FightMonster = { slot, type: getMonsterType(slot), level: monsterLevel(slot), captures: (await deps.getCollectionCounts(attacker))[slot] ?? 0 }
     playPick(attacker, fight, pick)
     if (fight.picks.length === 3) await finishFight(attacker)
+  })
+
+  // A fight whose player left the scene ends (as if they closed it), so its table frees up.
+  let leaveCheckTimer = 0
+  engine.addSystem((dt) => {
+    leaveCheckTimer += dt
+    if (leaveCheckTimer < LEAVE_CHECK_INTERVAL_S || openFights.size === 0) return
+    leaveCheckTimer = 0
+    const present = new Set<string>()
+    for (const [, identity] of engine.getEntitiesWith(PlayerIdentityData)) present.add(identity.address.toLowerCase())
+    for (const attacker of [...openFights.keys()]) {
+      if (!present.has(attacker.toLowerCase())) void finishFight(attacker)
+    }
   })
 
   room.onMessage('requestTableFights', (_data, context) => {
