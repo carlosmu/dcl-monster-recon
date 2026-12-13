@@ -152,10 +152,26 @@ export const Messages = {
       })
     )
   }),
-  // Client -> Server: attack a rival with the caller's saved attack team. The server resolves the
-  // fight against the rival's saved defence (src/shared/combat.ts), stores it in both players'
-  // history and answers with fightResult.
-  attackRival: Schemas.Map({ playerName: Schemas.String, defender: Schemas.String }),
+  // Round-by-round attack (design/roadmap-v2.md, "Pelea por rondas"). Client -> Server: start a
+  // fight against a rival's saved defence; the server claims the daily attack and keeps the
+  // defence order to itself. Server -> Client: fightStarted (error '' unless refused).
+  startFight: Schemas.Map({ playerName: Schemas.String, defender: Schemas.String }),
+  fightStarted: Schemas.Map({ error: Schemas.String, defenderAddress: Schemas.String, defenderName: Schemas.String }),
+  // Client -> Server: play one caught monster in the next round (a type not played yet this
+  // fight). Server -> Client: that round, with the rival's monster revealed. After the third, the
+  // whole fight comes in fightResult as before.
+  playRound: Schemas.Map({ slot: Schemas.Number }),
+  roundResult: Schemas.Map({
+    error: Schemas.String,
+    round: Schemas.Number,
+    attacker: FightMonsterSchema,
+    defender: FightMonsterSchema,
+    winner: Schemas.String,
+    reason: Schemas.String
+  }),
+  // Client -> Server: end the open fight now (the Battle window was closed mid-fight); the server
+  // plays the rounds left with the highest-level monster of each type left.
+  finishFight: Schemas.Map({}),
   // Server -> Client: a fight just resolved. error is '' unless the attack was refused, then the
   // rest is empty and error is shown as-is.
   fightResult: Schemas.Map({ error: Schemas.String, ...FightFields }),

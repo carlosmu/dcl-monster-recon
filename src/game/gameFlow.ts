@@ -18,7 +18,7 @@ import { prefetchLeaderboardFaces } from '../leaderboardProfileCache'
 import { closePanel as closeWeeklyRewardsPanel, openPanel as openWeeklyRewardsPanel, setupWeeklyRewards } from '../weeklyRewards'
 import { setMaxCritters } from '../critterRain'
 import { cancelEditTeam, hasOneOfEachType, setupTeams } from './teams'
-import { openBattleRanking, openRivals, resetBattleView, setupBattle, updateFightSounds } from './battle'
+import { abandonLiveFight, openBattleRanking, openRivals, resetBattleView, setupBattle, updateFightSounds } from './battle'
 import { setupChallenges } from './challenges'
 import { setupTutorial } from './tutorial'
 import { setupDebugSettings } from './debugSettings'
@@ -940,6 +940,7 @@ export function closeChallenges() {
 }
 
 export function closeBattle() {
+  abandonLiveFight()
   cancelEditTeam()
   resetBattleView()
   screen = previousScreen === 'board' ? 'board' : 'hidden'

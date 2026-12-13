@@ -318,7 +318,8 @@ export async function startServer() {
   setupDebugSettings()
   setupBattle({
     trackPlayer,
-    getCollectionCounts: async (address) => (await getPlayerProgress(address)).collectionCounts
+    getCollectionCounts: async (address) => (await getPlayerProgress(address)).collectionCounts,
+    getCollectedMonsters: async (address) => (await getPlayerProgress(address)).collectedMonsters
   })
 
   // Preview debug panel's "Give all monsters": real saved progress, but only the local preview's

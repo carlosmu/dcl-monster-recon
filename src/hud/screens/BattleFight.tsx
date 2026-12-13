@@ -70,6 +70,8 @@ import { renderButton } from './BattleScreen'
 const NO_FRAME = Color4.create(0, 0, 0, 0)
 const LOSER_SHADE = Color4.create(0, 0, 0, 0.55)
 const RIVAL_CARD_BACKGROUND = Color4.create(1, 1, 1, 0.25)
+// Stands in for a round not played yet (only drawn face down; its slot sets the card's size).
+const UNPLAYED_CARD: FightMonster = { slot: 0, type: 'Strength', level: 0 }
 
 // The rival selector, in the top half of the screen so the fight table stays in view: three rival
 // cards at a time (face, name, rank and stars, Attack), the arrows page through the rest. The
@@ -242,7 +244,8 @@ function renderMatchUpColumn(index: number) {
   const revealTime = getMatchUpRevealTime(index)
   // The label shows once the cards have turned over.
   const revealed = revealTime >= BATTLE_FLIP_DURATION
-  const matchUp = fight.matchUps[index]
+  // A live fight's rounds not played yet: both cards face down.
+  const matchUp = fight.matchUps[index] ?? { winner: '', reason: '' }
   const attackerWon = matchUp.winner === 'attacker'
   const defenderWon = matchUp.winner === 'defender'
   const label = matchUp.winner === 'draw' ? 'DRAW' : attackerWon ? 'WIN' : 'LOSE'
@@ -252,13 +255,13 @@ function renderMatchUpColumn(index: number) {
       key={index}
       uiTransform={{ flexDirection: 'column', alignItems: 'center', flexShrink: 0, margin: { left: index === 0 ? 0 : BATTLE_FIGHT_COLUMN_GAP_PX } }}
     >
-      {renderFightCard(`d${index}`, fight.defenderTeam[index], revealTime, getMatchUpAnticipation(index), defenderWon, attackerWon)}
+      {renderFightCard(`d${index}`, fight.defenderTeam[index] ?? UNPLAYED_CARD, revealTime, getMatchUpAnticipation(index), defenderWon, attackerWon)}
       <UiEntity uiTransform={{ height: 64, flexShrink: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
         {index === 2 && isAwaitingFinalMatchUp() && <GameText text="Final match-up!" color={TEXT_RED} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />}
         {revealed && <GameText text={label} color={label === 'LOSE' ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_RESULT_FONT_SIZE_PX} />}
         {revealed && <GameText text={reason} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX - 4} />}
       </UiEntity>
-      {renderFightCard(`a${index}`, fight.attackerTeam[index], revealTime, getMatchUpAnticipation(index), attackerWon, defenderWon)}
+      {renderFightCard(`a${index}`, fight.attackerTeam[index] ?? UNPLAYED_CARD, revealTime, getMatchUpAnticipation(index), attackerWon, defenderWon)}
     </UiEntity>
   )
 }

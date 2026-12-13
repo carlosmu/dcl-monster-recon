@@ -68,11 +68,12 @@ const TEAM_INFO: Record<TeamKind, { title: string; blurb: string }> = {
 export function BattleScreen() {
   // The rival selector is opened from a fight table: a short window pinned to the top, so the
   // table and the world stay visible below it.
-  if (battleView === 'rivals') {
+  // So does the fight: the hand of cards (FightHand) goes below it.
+  if (battleView === 'rivals' || battleView === 'fight') {
     return (
       <UiEntity uiTransform={{ width: '100%', height: '100%', flexDirection: 'column', justifyContent: 'flex-start' }}>
-        <Window title="Find a rival" onClose={closeBattle} minHeight="10%">
-          {renderRivalsView()}
+        <Window title={battleView === 'rivals' ? 'Find a rival' : 'Battle'} onClose={closeBattle} minHeight="10%">
+          {battleView === 'rivals' ? renderRivalsView() : renderFightView()}
         </Window>
       </UiEntity>
     )
@@ -80,7 +81,6 @@ export function BattleScreen() {
   return (
     <Window title="Battle" onClose={closeBattle} minHeight="80%">
       {battleView === 'teams' && renderTeamsView()}
-      {battleView === 'fight' && renderFightView()}
       {battleView === 'history' && renderHistoryView()}
     </Window>
   )

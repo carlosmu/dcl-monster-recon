@@ -1,10 +1,11 @@
 import { getPlayer } from '@dcl/sdk/players'
 import { room } from '../shared/messages'
 import { guard } from '../errorTrap'
-import { elapsedTime } from './gameFlow'
+import { collectedMonsters, collectionCounts, elapsedTime } from './gameFlow'
 import { playBoardEndSound, playFailSound, playMatchSound, playPrizeSound, playTimeoutSound } from './audio'
 import { BATTLE_FLIP_DURATION } from '../hud/layout'
-import type { FightMonster, MonsterType } from '../shared/combat'
+import { type FightMonster, type MonsterType, levelFromCatches } from '../shared/combat'
+import { TOTAL_CHECKPOINTS, getMonsterType } from './collections'
 import { RANKS, getRankIndex } from '../shared/stars'
 import { isAtFightTable } from './fightTables'
 import { prefetchLeaderboardFaces } from '../leaderboardProfileCache'
@@ -82,7 +83,20 @@ export let battleView: BattleView = 'teams'
 export let rivals: Rival[] = []
 export let rivalsLoaded = false
 export let currentFight: ShownFight | null = null
-export let fightShownAt = 0
+// When each match-up starts turning over (elapsedTime; missing = not played yet) and when the
+// result shows (null = not yet). A replay schedules them all at once (showFight); a live fight
+// adds one per round as the server answers.
+let matchUpRevealAt: number[] = []
+let resultAt: number | null = null
+// A fight being played round by round: the player picks a card each round from the hand
+// (getHandCards), the server reveals the rival's. pendingRound while a pick waits for its answer.
+let liveFight = false
+let pendingRound = false
+// The Battle window closed mid-fight: the server finishes it (finishFight) and its fightResult is
+// not shown.
+let abandonedFight = false
+// The monster each type's hand card shows (the arrows step through the caught ones of that type).
+const handChoice: Partial<Record<MonsterType, number>> = {}
 // The last refused attack's reason, shown on the rival selector.
 export let battleMessage = ''
 // The player's battle stats (the rank comes from stars, shared/stars.ts).
@@ -114,6 +128,8 @@ const FIGHT_REVEAL_STEP = 1.5
 // When the first two match-ups leave the fight open, the last one waits this much longer ("Final
 // match-up!"). Each card trembles for FIGHT_ANTICIPATION seconds before it turns over.
 const FIGHT_FINAL_EXTRA_DELAY = 1.2
+// In a live fight, a round's cards turn over this long after the server answers (they tremble first).
+const LIVE_REVEAL_DELAY = 0.8
 const FIGHT_ANTICIPATION = 0.6
 
 export function setupBattle() {
@@ -123,13 +139,45 @@ export function setupBattle() {
     rivalsPage = Math.min(rivalsPage, Math.max(0, getRivalsPageCount() - 1))
     prefetchLeaderboardFaces(rivals.map((r) => r.address))
   }))
-  room.onMessage('fightResult', (data) => guard('fightResult', () => {
+  room.onMessage('fightStarted', (data) => guard('fightStarted', () => {
     attacking = false
     if (data.error !== '') {
       battleMessage = data.error
       return
     }
-    showFight(toShownFight(data), 'rivals')
+    startLiveFight(data.defenderAddress, data.defenderName)
+  }))
+  room.onMessage('roundResult', (data) => guard('roundResult', () => {
+    pendingRound = false
+    const fight = currentFight
+    if (data.error !== '') {
+      battleMessage = data.error
+      return
+    }
+    if (!liveFight || fight === null || data.round !== fight.matchUps.length) return
+    fight.attackerTeam.push({ slot: data.attacker.slot, type: data.attacker.type as MonsterType, level: data.attacker.level })
+    fight.defenderTeam.push({ slot: data.defender.slot, type: data.defender.type as MonsterType, level: data.defender.level })
+    fight.matchUps.push({ winner: data.winner, reason: data.reason })
+    const extra = data.round === 2 && isFinalMatchUpDecisive() ? FIGHT_FINAL_EXTRA_DELAY : 0
+    matchUpRevealAt[data.round] = elapsedTime + LIVE_REVEAL_DELAY + extra
+  }))
+  room.onMessage('fightResult', (data) => guard('fightResult', () => {
+    attacking = false
+    if (abandonedFight) {
+      abandonedFight = false
+      return
+    }
+    if (data.error !== '') {
+      battleMessage = data.error
+      return
+    }
+    const fight = toShownFight(data)
+    if (liveFight) {
+      // Same match-ups as the rounds already shown; this adds the result and the star change.
+      liveFight = false
+      currentFight = fight
+      resultAt = (matchUpRevealAt[2] ?? elapsedTime) + FIGHT_REVEAL_STEP
+    } else showFight(fight, 'rivals')
   }))
   room.onMessage('battleStatsUpdate', (data) => guard('battleStatsUpdate', () => {
     battleStats.stars = data.stars
@@ -212,7 +260,90 @@ export function attackRival(address: string) {
   }
   attacking = true
   battleMessage = ''
-  room.send('attackRival', { playerName: getPlayer()?.name ?? 'Unknown', defender: address })
+  room.send('startFight', { playerName: getPlayer()?.name ?? 'Unknown', defender: address })
+}
+
+function startLiveFight(rivalAddress: string, rivalName: string) {
+  currentFight = {
+    at: Date.now(),
+    playerAttacked: true,
+    rivalAddress,
+    attackerName: getPlayer()?.name ?? 'You',
+    defenderName: rivalName,
+    attackerTeam: [],
+    defenderTeam: [],
+    matchUps: [],
+    winner: '',
+    decidedBy: '',
+    playerStars: 0
+  }
+  matchUpRevealAt = []
+  resultAt = null
+  liveFight = true
+  pendingRound = false
+  abandonedFight = false
+  soundedMatchUps = 0
+  soundedResult = false
+  fightReturnView = 'rivals'
+  fightLeaveOverride = null
+  battleView = 'fight'
+  for (const type of HAND_TYPES) delete handChoice[type]
+}
+
+// The hand shows while a live fight waits for the player's next card: one card per type not
+// played yet, after the last round has turned over.
+export function isPickingCard(): boolean {
+  const fight = currentFight
+  if (!liveFight || pendingRound || fight === null || fight.matchUps.length >= 3) return false
+  const last = fight.matchUps.length - 1
+  return last < 0 || getMatchUpRevealTime(last) >= BATTLE_FLIP_DURATION
+}
+
+const HAND_TYPES: MonsterType[] = ['Strength', 'Instinct', 'Focus']
+
+function getCaughtOfType(type: MonsterType): number[] {
+  const slots: number[] = []
+  for (let slot = 0; slot < TOTAL_CHECKPOINTS; slot++) if (collectedMonsters[slot] && getMonsterType(slot) === type) slots.push(slot)
+  // Highest level first, so the default card is the strongest.
+  return slots.sort((a, b) => collectionCounts[b] - collectionCounts[a])
+}
+
+// One card per type not played yet this fight: the monster it shows, its level, and how many
+// caught monsters of that type the arrows step through.
+export function getHandCards(): { type: MonsterType; slot: number; level: number; choiceIndex: number; choiceCount: number }[] {
+  const fight = currentFight
+  if (fight === null) return []
+  const cards = []
+  for (const type of HAND_TYPES) {
+    if (fight.attackerTeam.some((monster) => monster.type === type)) continue
+    const slots = getCaughtOfType(type)
+    if (slots.length === 0) continue
+    const choiceIndex = Math.min(handChoice[type] ?? 0, slots.length - 1)
+    const slot = slots[choiceIndex]
+    cards.push({ type, slot, level: levelFromCatches(collectionCounts[slot]), choiceIndex, choiceCount: slots.length })
+  }
+  return cards
+}
+
+export function stepHandCard(type: MonsterType, delta: number) {
+  const count = getCaughtOfType(type).length
+  handChoice[type] = Math.min(Math.max(0, (handChoice[type] ?? 0) + delta), Math.max(0, count - 1))
+}
+
+export function playCard(slot: number) {
+  if (!isPickingCard()) return
+  pendingRound = true
+  battleMessage = ''
+  room.send('playRound', { slot })
+}
+
+// Closing the Battle window mid-fight: the server plays the rounds left and keeps the result.
+export function abandonLiveFight() {
+  if (!liveFight) return
+  liveFight = false
+  pendingRound = false
+  abandonedFight = true
+  room.send('finishFight', {})
 }
 
 export const FIGHT_TABLE_HINT = 'Walk to a fight table to attack.'
@@ -224,13 +355,12 @@ export function isAttacking(): boolean {
 // Seconds since match-up `index` started turning over (negative = still face down), and since the
 // final result showed (negative = not yet). The fight view animates off these.
 export function getMatchUpRevealTime(index: number): number {
-  const extra = index === 2 && isFinalMatchUpDecisive() ? FIGHT_FINAL_EXTRA_DELAY : 0
-  return elapsedTime - fightShownAt - FIGHT_REVEAL_DELAY - index * FIGHT_REVEAL_STEP - extra
+  const at = matchUpRevealAt[index]
+  return at === undefined ? -Infinity : elapsedTime - at
 }
 
 export function getFightResultTime(): number {
-  const extra = isFinalMatchUpDecisive() ? FIGHT_FINAL_EXTRA_DELAY : 0
-  return elapsedTime - fightShownAt - FIGHT_REVEAL_DELAY - 3 * FIGHT_REVEAL_STEP - extra
+  return resultAt === null ? -Infinity : elapsedTime - resultAt
 }
 
 // True when the first two match-ups leave the result open (not won twice by the same side), so the
@@ -290,7 +420,10 @@ export function updateFightSounds() {
 
 function showFight(fight: ShownFight, returnTo: 'rivals' | 'history') {
   currentFight = fight
-  fightShownAt = elapsedTime
+  liveFight = false
+  const extra = isFinalMatchUpDecisive() ? FIGHT_FINAL_EXTRA_DELAY : 0
+  matchUpRevealAt = [0, 1, 2].map((index) => elapsedTime + FIGHT_REVEAL_DELAY + index * FIGHT_REVEAL_STEP + (index === 2 ? extra : 0))
+  resultAt = elapsedTime + FIGHT_REVEAL_DELAY + 3 * FIGHT_REVEAL_STEP + extra
   soundedMatchUps = 0
   soundedResult = false
   fightReturnView = returnTo

@@ -405,7 +405,11 @@ export const BATTLE_RIVAL_CARD_GAP_PX = 12
 export const BATTLE_RIVAL_FACE_SIZE_PX = 110
 export const BATTLE_RIVAL_NAME_MAX_CHARS = 14
 export const BATTLE_RIVALS_MAX_ROWS = 8
-export const BATTLE_FIGHT_CARD_WIDTH_PX = 120
+// Smaller since the fight window sits in the top half, over the hand of cards (FightHand).
+export const BATTLE_FIGHT_CARD_WIDTH_PX = 90
+// The hand of cards at the bottom during a live fight: one per type not played yet.
+export const FIGHT_HAND_CARD_WIDTH_PX = 130
+export const FIGHT_HAND_CARD_GAP_PX = 40
 export const BATTLE_FIGHT_COLUMN_GAP_PX = 40
 export const BATTLE_RESULT_FONT_SIZE_PX = 32
 // Fight animations (BattleFight.tsx): each card turns over by squashing to nothing and back
