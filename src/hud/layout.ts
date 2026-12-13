@@ -407,11 +407,14 @@ export const BATTLE_RIVAL_NAME_MAX_CHARS = 14
 export const BATTLE_RIVALS_MAX_ROWS = 8
 // Smaller since the fight window sits in the top half, over the hand of cards (FightHand).
 export const BATTLE_FIGHT_CARD_WIDTH_PX = 90
-// The hand at the bottom during a live fight: one box per round (FightHand).
-export const FIGHT_HAND_CARD_WIDTH_PX = 110
-export const FIGHT_HAND_BOX_WIDTH_PX = 240
-export const FIGHT_HAND_BOX_HEIGHT_PX = 270
-export const FIGHT_HAND_BOX_GAP_PX = 16
+// The hand at the bottom during a live fight (FightHand): the three round slots, then one big card
+// with big arrows either side.
+export const FIGHT_HAND_SLOT_WIDTH_PX = 90
+export const FIGHT_HAND_SLOT_HEIGHT_PX = 110
+export const FIGHT_HAND_SLOT_GAP_PX = 12
+export const FIGHT_HAND_SLOT_CARD_WIDTH_PX = 70
+export const FIGHT_HAND_CARD_WIDTH_PX = 170
+export const FIGHT_HAND_ARROW_SIZE_PX = 90
 export const BATTLE_FIGHT_COLUMN_GAP_PX = 40
 export const BATTLE_RESULT_FONT_SIZE_PX = 32
 // Fight animations (BattleFight.tsx): each card turns over by squashing to nothing and back
