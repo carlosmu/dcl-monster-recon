@@ -298,6 +298,14 @@ Identificar y demostrar al menos tres momentos promocionales repetibles.
 - [ ] Mantener oportunidades de conversión mobile.
 - [ ] Coordinar el experimento con Creator Success.
 
+## Mesas de combate
+
+Decidido el 2026-12-13: el combate pasa de a poco a las mesas de `fight_tables` (hijas del contenedor en el Creator Hub; objetivo ~10), para que los demás jugadores vean las peleas. La selección sigue en UI 2D (mobile).
+
+- [x] Pelear solo parado en una mesa (TriggerArea + indicador flotante; la pelea se sigue viendo en la UI).
+- [ ] El servidor reserva la mesa durante la pelea (libre / ocupada, visible para todos).
+- [ ] Mostrar la pelea en 3D sobre la mesa para los demás jugadores.
+
 ## Decisiones pendientes
 
 Estas decisiones deben resolverse durante la primera semana:
@@ -319,8 +327,8 @@ Estas decisiones deben resolverse durante la primera semana:
 Implementar únicamente si las funcionalidades obligatorias están completas y estables.
 
 - [ ] PvP presencial en tiempo real.
-- [ ] Mesas de combate interactivas.
-- [ ] Visualización de combates para espectadores.
+- [ ] Mesas de combate interactivas. (pasó al scope: ver "Mesas de combate")
+- [ ] Visualización de combates para espectadores. (pasó al scope: ver "Mesas de combate")
 - [ ] Replays animados del historial.
 - [ ] Efectos visuales adicionales.
 

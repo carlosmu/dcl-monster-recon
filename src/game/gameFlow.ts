@@ -22,6 +22,7 @@ import { openBattleRanking, resetBattleView, setupBattle, updateFightSounds } fr
 import { setupChallenges } from './challenges'
 import { setupTutorial } from './tutorial'
 import { setupDebugSettings } from './debugSettings'
+import { setupFightTables } from './fightTables'
 
 export let COLS = CHECKPOINTS[0].boards[0].cols
 export let ROWS = CHECKPOINTS[0].boards[0].rows
@@ -508,6 +509,7 @@ export function setupGame() {
   room.send('requestProgress', {})
   setupTeams()
   setupBattle()
+  setupFightTables()
   setupChallenges()
   setupTutorial()
   setupDebugSettings()

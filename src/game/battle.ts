@@ -6,6 +6,7 @@ import { playBoardEndSound, playFailSound, playMatchSound, playPrizeSound, playT
 import { BATTLE_FLIP_DURATION } from '../hud/layout'
 import type { FightMonster, MonsterType } from '../shared/combat'
 import { RANKS, getRankIndex } from '../shared/stars'
+import { isAtFightTable } from './fightTables'
 
 // Async PvP on the client: the Battle screen's views (teams, rival selector, fight), the rivals the
 // server sent, and the fight being shown. The server resolves every fight; this only asks and shows.
@@ -184,12 +185,20 @@ export function openRivals() {
   room.send('requestRivals', {})
 }
 
+// Fights happen at a fight table (fightTables.ts): the buttons are disabled away from one, and
+// this refuses too, in case the player walked off since.
 export function attackRival(address: string) {
   if (attacking) return
+  if (!isAtFightTable()) {
+    battleMessage = FIGHT_TABLE_HINT
+    return
+  }
   attacking = true
   battleMessage = ''
   room.send('attackRival', { playerName: getPlayer()?.name ?? 'Unknown', defender: address })
 }
+
+export const FIGHT_TABLE_HINT = 'Walk to a fight table to attack.'
 
 export function isAttacking(): boolean {
   return attacking

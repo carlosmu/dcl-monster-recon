@@ -25,6 +25,7 @@ import {
 import {
   type Rival,
   type ShownFight,
+  FIGHT_TABLE_HINT,
   attackRival,
   battleHistory,
   historyLoaded,
@@ -46,6 +47,7 @@ import {
   rivals,
   rivalsLoaded
 } from '../../game/battle'
+import { isAtFightTable } from '../../game/fightTables'
 import type { FightMonster } from '../../shared/combat'
 import { renderCardBack, renderMonsterCard } from '../MonsterCard'
 import { getCollectionForSlot } from '../../game/collections'
@@ -68,11 +70,19 @@ export function renderRivalsView() {
         <GameText text="Find a rival" color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
         {renderButton('Back', resetBattleView, true)}
       </UiEntity>
+      {renderFightTableHint()}
       {!rivalsLoaded && <GameText text="Loading rivals..." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 20 } }} />}
       {rivalsLoaded && shown.map(renderRivalRow)}
       {battleMessage !== '' && <GameText text={battleMessage} color={TEXT_RED} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 10 } }} />}
     </UiEntity>
   )
+}
+
+// Over the rivals and the history while the player isn't at a fight table: why Attack and Revenge
+// are disabled.
+function renderFightTableHint() {
+  if (isAtFightTable()) return null
+  return <GameText text={FIGHT_TABLE_HINT} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 10 } }} />
 }
 
 function renderRivalRow(rival: Rival) {
@@ -95,7 +105,7 @@ function renderRivalRow(rival: Rival) {
         {rival.attackedToday ? (
           <GameText text="Attacked today" color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />
         ) : (
-          renderButton('Attack', () => attackRival(rival.address), !isAttacking())
+          renderButton('Attack', () => attackRival(rival.address), !isAttacking() && isAtFightTable())
         )}
       </UiEntity>
     </UiEntity>
@@ -112,6 +122,7 @@ export function renderHistoryView() {
         <GameText text="History" color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
         {renderButton('Back', resetBattleView, true)}
       </UiEntity>
+      {renderFightTableHint()}
       {!historyLoaded && <GameText text="Loading..." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 20 } }} />}
       {historyLoaded && battleHistory.length === 0 && (
         <GameText text="No fights yet." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 20 } }} />
@@ -146,7 +157,7 @@ function renderHistoryRow(fight: ShownFight, index: number) {
       <GameText text={`${result}
 ${marks}`} color={fight.winner === 'defender' ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ width: 130 }} />
       {renderButton('Replay', () => replayFight(fight), true)}
-      {!fight.playerAttacked && renderButton('Revenge', () => revenge(fight), !isAttacking(), 0, 8)}
+      {!fight.playerAttacked && renderButton('Revenge', () => revenge(fight), !isAttacking() && isAtFightTable(), 0, 8)}
     </UiEntity>
   )
 }
