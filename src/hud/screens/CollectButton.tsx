@@ -19,7 +19,8 @@ import { GameText } from '../GameText'
 // the level and how many monsters are still missing - is in the HUD bar above (Header.tsx). Tapping
 // it does what Play did: straight into level 1 for a new player, the level selector otherwise.
 // PLACEHOLDER ART: the green claim plank (atlas_02 F7-H7) until the final button sprite lands.
-export function CollectButton() {
+// At a fight table the same button reads FIGHT and opens the rival selector (label/onPress).
+export function CollectButton(props: { label?: string; onPress?: () => void }) {
   const pulseScale = getPlayButtonPulseScale()
   const pulseWidth = COLLECT_BUTTON_WIDTH_PX * pulseScale
   const pulseHeight = COLLECT_BUTTON_HEIGHT_PX * pulseScale
@@ -78,9 +79,9 @@ export function CollectButton() {
             justifyContent: 'center'
           }}
           uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: COLLECT_BUTTON_UVS }}
-          onMouseDown={() => handlePlayPressed()}
+          onMouseDown={props.onPress ?? (() => handlePlayPressed())}
         >
-          <GameText text="COLLECT" fontSize={COLLECT_BUTTON_FONT_SIZE_PX} />
+          <GameText text={props.label ?? 'COLLECT'} fontSize={COLLECT_BUTTON_FONT_SIZE_PX} />
         </UiEntity>
       </UiEntity>
     </UiEntity>

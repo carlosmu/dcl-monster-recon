@@ -18,7 +18,7 @@ import { prefetchLeaderboardFaces } from '../leaderboardProfileCache'
 import { closePanel as closeWeeklyRewardsPanel, openPanel as openWeeklyRewardsPanel, setupWeeklyRewards } from '../weeklyRewards'
 import { setMaxCritters } from '../critterRain'
 import { cancelEditTeam, hasOneOfEachType, setupTeams } from './teams'
-import { openBattleRanking, resetBattleView, setupBattle, updateFightSounds } from './battle'
+import { openBattleRanking, openRivals, resetBattleView, setupBattle, updateFightSounds } from './battle'
 import { setupChallenges } from './challenges'
 import { setupTutorial } from './tutorial'
 import { setupDebugSettings } from './debugSettings'
@@ -918,6 +918,12 @@ export function showBattle() {
   screen = 'battle'
   cancelEditTeam()
   resetBattleView()
+}
+
+// FIGHT button shown at a fight table (in place of COLLECT): straight to the rival selector.
+export function showBattleRivals() {
+  showBattle()
+  if (screen === 'battle') openRivals()
 }
 
 // Weekly challenges (shared/challenges.ts): progress only for now.
