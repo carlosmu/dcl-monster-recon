@@ -24,7 +24,7 @@ import { CodexScreen } from './screens/CodexScreen'
 import { LeaderboardScreen } from './screens/LeaderboardScreen'
 import { BattleScreen } from './screens/BattleScreen'
 import { FightHand } from './screens/FightHand'
-import { isPickingCard } from '../game/battle'
+import { isHandShown } from '../game/battle'
 import { ChallengesScreen } from './screens/ChallengesScreen'
 import { TutorialScreen } from './screens/TutorialScreen'
 import { NotificationFeed } from './screens/NotificationFeed'
@@ -150,7 +150,7 @@ export const MemoryMatchUi = () => (
         {screen === 'battle' && (
           <BattleScreen />
         )}
-        {screen === 'battle' && isPickingCard() && <FightHand />}
+        {screen === 'battle' && isHandShown() && <FightHand />}
 
         {screen === 'challenges' && (
           <ChallengesScreen />

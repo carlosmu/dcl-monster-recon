@@ -298,8 +298,13 @@ function startLiveFight(rivalAddress: string, rivalName: string) {
   handType = null
 }
 
-// The hand shows while a live fight waits for the player's next card: one card per type not
-// played yet, after the last round has turned over.
+// The hand stays on screen for the whole live fight, so the cards already played stay in view.
+export function isHandShown(): boolean {
+  return liveFight && currentFight !== null
+}
+
+// The hand takes a card while a live fight waits for the player's next one: after the last round
+// has turned over and before the server has answered a pick.
 export function isPickingCard(): boolean {
   const fight = currentFight
   if (!liveFight || pendingRound || fight === null || fight.matchUps.length >= 3) return false
