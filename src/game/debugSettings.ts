@@ -32,3 +32,9 @@ export function toggleDebugUnlockAllLevels() {
 function saveDebugSettings() {
   room.send('saveDebugSettings', { skipSplash: debugSkipSplash, unlockAllLevels: debugUnlockAllLevels })
 }
+
+// Not a setting: marks every monster caught in this account's saved progress (preview storage only;
+// the server refuses it outside a preview). The server answers with progressUpdate.
+export function debugGiveAllMonsters() {
+  room.send('debugGiveAllMonsters', {})
+}

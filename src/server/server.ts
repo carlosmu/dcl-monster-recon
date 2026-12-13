@@ -5,6 +5,8 @@ import checkpointsData from '../checkpoints.json'
 import { setupTeams } from './teams'
 import { weekIdFor } from '../shared/weeks'
 import { PLAYTEST_STARTER_MONSTERS, PLAYTEST_STARTER_PACK } from '../debugFlags'
+// The SDK has no isPreview export; this deep path is the documented working one.
+import { isPreview } from '@dcl/asset-packs/dist/admin-toolkit-ui/fetch-utils'
 import { setupBattle } from './battle'
 import { countChallenge, setupChallenges } from './challenges'
 import { setupTutorial } from './tutorial'
@@ -317,6 +319,21 @@ export async function startServer() {
   setupBattle({
     trackPlayer,
     getCollectionCounts: async (address) => (await getPlayerProgress(address)).collectionCounts
+  })
+
+  // Preview debug panel's "Give all monsters": real saved progress, but only the local preview's
+  // storage, since it's refused anywhere else.
+  room.onMessage('debugGiveAllMonsters', async (_data, context) => {
+    if (!context || !isPreview()) return
+    trackPlayer(context.from)
+    const progress = await getPlayerProgress(context.from)
+    for (let slot = 0; slot < TOTAL_CHECKPOINTS; slot++) {
+      progress.collectedMonsters[slot] = true
+      progress.collectionCounts[slot] = Math.max(1, progress.collectionCounts[slot])
+    }
+    progress.highestUnlockedCheckpoint = TOTAL_CHECKPOINTS
+    await Storage.player.set(context.from, PROGRESS_KEY, progress)
+    room.send('progressUpdate', progress, { to: [context.from] })
   })
 
   room.onMessage('requestProgress', async (_data, context) => {

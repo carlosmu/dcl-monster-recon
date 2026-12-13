@@ -6,7 +6,7 @@ import { DEBUG_CANVAS_INFO } from '../../debugFlags'
 import { ATLAS_02_IMAGE, WEEKLY_REWARDS_CHECKBOX_OFF_UVS, WEEKLY_REWARDS_CHECKBOX_ON_UVS } from '../atlas'
 import { closeTutorial, debugShowWelcome } from '../../game/tutorial'
 import { SERVER_OFFLINE_THRESHOLD, debugUnlockAllLevels, elapsedTime, lastServerTick, lastServerTickAt, screen } from '../../game/gameFlow'
-import { debugSkipSplash, setDebugSkipSplash, toggleDebugUnlockAllLevels } from '../../game/debugSettings'
+import { debugGiveAllMonsters, debugSkipSplash, setDebugSkipSplash, toggleDebugUnlockAllLevels } from '../../game/debugSettings'
 
 // Debug panel, left edge of the screen (65px in, 205px down), for tools we use while testing.
 // Rendered only in preview (MemoryMatchUi gates it on isPreviewRealm()), never in a deployed build.
@@ -22,6 +22,7 @@ const DEBUG_CHECKBOX_SIZE_PX = 32
 const DEBUG_LABEL_FONT_SIZE_PX = 20
 const DEBUG_READOUT_FONT_SIZE_PX = 14
 const DEBUG_PANEL_COLOR = Color4.create(0, 0, 0, 0.75)
+const DEBUG_BUTTON_COLOR = Color4.create(0.25, 0.35, 0.6, 1)
 
 export function DebugPanel() {
   const serverOnline = lastServerTickAt !== null && elapsedTime - lastServerTickAt < SERVER_OFFLINE_THRESHOLD
@@ -48,6 +49,7 @@ export function DebugPanel() {
       <DebugCheckbox label="Unlock all levels" checked={debugUnlockAllLevels} onToggle={toggleDebugUnlockAllLevels} />
       <DebugCheckbox label="Skip splash (logo)" checked={debugSkipSplash} onToggle={() => setDebugSkipSplash(!debugSkipSplash)} />
       <DebugCheckbox label="Welcome / tutorial" checked={screen === 'tutorial'} onToggle={() => (screen === 'tutorial' ? closeTutorial() : debugShowWelcome())} />
+      <DebugButton label="Give all monsters" onPress={debugGiveAllMonsters} />
       <DebugReadout
         value={serverOnline ? `Server online (tick ${lastServerTick})` : 'Server offline'}
         color={serverOnline ? Color4.create(0.2, 0.7, 0.3, 1) : Color4.create(0.9, 0.3, 0.3, 1)}
@@ -102,5 +104,18 @@ function DebugReadout(props: { value: string; color: Color4 }) {
       textAlign="middle-left"
       uiTransform={{ width: '100%', height: DEBUG_READOUT_FONT_SIZE_PX * 1.4, margin: { top: 6 } }}
     />
+  )
+}
+
+// One tappable action row (no state to show), same height as a checkbox row.
+function DebugButton(props: { label: string; onPress: () => void }) {
+  return (
+    <UiEntity
+      uiTransform={{ width: '100%', height: DEBUG_ROW_HEIGHT_PX, alignItems: 'center', justifyContent: 'center', margin: { top: 6 }, borderRadius: 6 }}
+      uiBackground={{ color: DEBUG_BUTTON_COLOR }}
+      onMouseDown={props.onPress}
+    >
+      <Label value={props.label} fontSize={DEBUG_LABEL_FONT_SIZE_PX} color={Color4.White()} textAlign="middle-center" uiTransform={{ width: '100%', height: '100%' }} />
+    </UiEntity>
   )
 }

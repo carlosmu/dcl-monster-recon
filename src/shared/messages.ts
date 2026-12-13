@@ -179,6 +179,10 @@ export const Messages = {
   requestDebugSettings: Schemas.Map({}),
   saveDebugSettings: Schemas.Map({ skipSplash: Schemas.Boolean, unlockAllLevels: Schemas.Boolean }),
   debugSettingsUpdate: Schemas.Map({ skipSplash: Schemas.Boolean, unlockAllLevels: Schemas.Boolean }),
+  // Client -> Server (preview debug panel): mark every monster caught (at least level 1) and every
+  // level unlocked in the caller's saved progress; answered with progressUpdate. Ignored outside a
+  // preview.
+  debugGiveAllMonsters: Schemas.Map({}),
   // Client -> Server: ask for this week's battle ranking of one rank (shared/stars.ts RANKS name).
   // Server -> Client: its top entries by stars gained since Monday 10:00 UTC, and the caller's own
   // position in it (0 = not in it).
