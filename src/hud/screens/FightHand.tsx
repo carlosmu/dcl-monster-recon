@@ -55,7 +55,7 @@ export function FightHand() {
         <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
           {renderArrow('<', card.count > 1, () => stepHandCard(-1))}
           <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', margin: { left: 16, right: 16 } }}>
-            {renderMonsterCard(card.slot, FIGHT_HAND_CARD_WIDTH_PX, canPlay ? () => playCard(card.slot) : undefined, card.captures, 1, true)}
+            {renderMonsterCard(card.slot, FIGHT_HAND_CARD_WIDTH_PX, canPlay ? () => playCard(card.slot) : undefined, card.captures, 1, false)}
           </UiEntity>
           {renderArrow('>', card.count > 1, () => stepHandCard(1))}
         </UiEntity>
