@@ -1,25 +1,31 @@
 import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
+import { UiCanvasInformation, engine } from '@dcl/sdk/ecs'
+import { isMobile } from '@dcl/sdk/platform'
+import { DEBUG_CANVAS_INFO } from '../../debugFlags'
 import { ATLAS_02_IMAGE, WEEKLY_REWARDS_CHECKBOX_OFF_UVS, WEEKLY_REWARDS_CHECKBOX_ON_UVS } from '../atlas'
 import { closeTutorial, debugShowWelcome } from '../../game/tutorial'
-import { debugUnlockAllLevels, screen } from '../../game/gameFlow'
+import { SERVER_OFFLINE_THRESHOLD, debugUnlockAllLevels, elapsedTime, lastServerTick, lastServerTickAt, screen } from '../../game/gameFlow'
 import { debugSkipSplash, setDebugSkipSplash, toggleDebugUnlockAllLevels } from '../../game/debugSettings'
 
-// Debug panel, left edge of the screen (50px in, 150px down), for tools we use while testing.
+// Debug panel, left edge of the screen (70px in, 200px down), for tools we use while testing.
 // Rendered only in preview (MemoryMatchUi gates it on isPreviewRealm()), never in a deployed build.
 // Add a row per tool with DebugCheckbox, or a new row component next to it. Settings that should
 // survive a reload go through game/debugSettings.ts.
-const DEBUG_PANEL_LEFT_PX = 50
-const DEBUG_PANEL_TOP_PX = 150
+const DEBUG_PANEL_LEFT_PX = 70
+const DEBUG_PANEL_TOP_PX = 200
 const DEBUG_PANEL_WIDTH_PX = 300
 const DEBUG_PANEL_PADDING_PX = 12
 const DEBUG_PANEL_TITLE_FONT_SIZE_PX = 16
 const DEBUG_ROW_HEIGHT_PX = 40
 const DEBUG_CHECKBOX_SIZE_PX = 32
 const DEBUG_LABEL_FONT_SIZE_PX = 20
+const DEBUG_READOUT_FONT_SIZE_PX = 14
 const DEBUG_PANEL_COLOR = Color4.create(0, 0, 0, 0.75)
 
 export function DebugPanel() {
+  const serverOnline = lastServerTickAt !== null && elapsedTime - lastServerTickAt < SERVER_OFFLINE_THRESHOLD
+  const canvasInfo = UiCanvasInformation.getOrNull(engine.RootEntity)
   return (
     <UiEntity
       uiTransform={{
@@ -42,6 +48,20 @@ export function DebugPanel() {
       <DebugCheckbox label="Unlock all levels" checked={debugUnlockAllLevels} onToggle={toggleDebugUnlockAllLevels} />
       <DebugCheckbox label="Skip splash (logo)" checked={debugSkipSplash} onToggle={() => setDebugSkipSplash(!debugSkipSplash)} />
       <DebugCheckbox label="Welcome / tutorial" checked={screen === 'tutorial'} onToggle={() => (screen === 'tutorial' ? closeTutorial() : debugShowWelcome())} />
+      <DebugReadout
+        value={serverOnline ? `Server online (tick ${lastServerTick})` : 'Server offline'}
+        color={serverOnline ? Color4.create(0.2, 0.7, 0.3, 1) : Color4.create(0.9, 0.3, 0.3, 1)}
+      />
+      {DEBUG_CANVAS_INFO && (
+        <DebugReadout
+          value={
+            canvasInfo
+              ? `canvas ${canvasInfo.width.toFixed(0)}x${canvasInfo.height.toFixed(0)} dpr=${canvasInfo.devicePixelRatio.toFixed(2)} mobile=${isMobile()}`
+              : 'canvas: null'
+          }
+          color={Color4.Yellow()}
+        />
+      )}
     </UiEntity>
   )
 }
@@ -69,5 +89,18 @@ function DebugCheckbox(props: { label: string; checked: boolean; onToggle: () =>
         uiTransform={{ width: 0, flexGrow: 1, height: '100%' }}
       />
     </UiEntity>
+  )
+}
+
+// One line of read-only status text (server heartbeat, canvas size).
+function DebugReadout(props: { value: string; color: Color4 }) {
+  return (
+    <Label
+      value={props.value}
+      fontSize={DEBUG_READOUT_FONT_SIZE_PX}
+      color={props.color}
+      textAlign="middle-left"
+      uiTransform={{ width: '100%', height: DEBUG_READOUT_FONT_SIZE_PX * 1.4, margin: { top: 6 } }}
+    />
   )
 }

@@ -23,7 +23,6 @@ import { LeaderboardScreen } from './screens/LeaderboardScreen'
 import { BattleScreen } from './screens/BattleScreen'
 import { ChallengesScreen } from './screens/ChallengesScreen'
 import { TutorialScreen } from './screens/TutorialScreen'
-import { DebugFooter } from './screens/DebugFooter'
 import { NotificationFeed } from './screens/NotificationFeed'
 import { TimesUpOverlay } from './screens/TimesUpOverlay'
 import { RewardSpotlight } from './screens/RewardSpotlight'
@@ -173,9 +172,6 @@ export const MemoryMatchUi = () => (
           </UiEntity>
         )}
       </UiEntity>
-
-      {/* footer */}
-      <DebugFooter />
 
     </UiEntity>
 

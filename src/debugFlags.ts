@@ -28,9 +28,9 @@ export const DEBUG_CELL_LABELS = false
 // nested boxes actually resolve.
 export const DEBUG_LAYOUT_BORDERS = false
 
-// Pins a readout of UiCanvasInformation (real screen size, device pixel ratio) to the bottom-left,
+// Adds a readout of UiCanvasInformation (real screen size, device pixel ratio) to the debug panel,
 // for checking how the 1920x1080 virtual canvas maps onto a real screen. Preview-only either way:
-// isPreviewRealm() hides it in a deployed build even with this left on.
+// the debug panel itself only renders in preview.
 export const DEBUG_CANVAS_INFO = true
 
 // TEMP (duration calibration): dumps every recorded board best-time to console on scene load, to
