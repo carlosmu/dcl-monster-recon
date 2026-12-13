@@ -4,7 +4,7 @@ import { guard } from '../errorTrap'
 import { collectedMonsters, collectionCounts, elapsedTime } from './gameFlow'
 import { playBoardEndSound, playFailSound, playMatchSound, playPrizeSound, playTimeoutSound } from './audio'
 import { BATTLE_FLIP_DURATION } from '../hud/layout'
-import { type FightMonster, type MonsterType, levelFromCatches } from '../shared/combat'
+import type { FightMonster, MonsterType } from '../shared/combat'
 import { TOTAL_CHECKPOINTS, getMonsterType } from './collections'
 import { RANKS, getRankIndex } from '../shared/stars'
 import { isAtFightTable } from './fightTables'
@@ -46,10 +46,10 @@ interface MessageFight {
   at: number
   attackerAddress: string
   attackerName: string
-  attackerTeam: { slot: number; type: string; level: number }[]
+  attackerTeam: MessageMonster[]
   defenderAddress: string
   defenderName: string
-  defenderTeam: { slot: number; type: string; level: number }[]
+  defenderTeam: MessageMonster[]
   matchUps: { winner: string; reason: string }[]
   winner: string
   decidedBy: string
@@ -59,8 +59,13 @@ interface MessageFight {
 
 const FLIPPED_SIDE: Record<string, string> = { attacker: 'defender', defender: 'attacker' }
 
+type MessageMonster = { slot: number; type: string; level: number; captures: number }
+
+function toFightMonster(m: MessageMonster): FightMonster {
+  return { slot: m.slot, type: m.type as MonsterType, level: m.level, captures: m.captures }
+}
+
 function toShownFight(data: MessageFight): ShownFight {
-  const toMonster = (m: { slot: number; type: string; level: number }): FightMonster => ({ slot: m.slot, type: m.type as MonsterType, level: m.level })
   const myAddress = getPlayer()?.userId?.toLowerCase() ?? ''
   const playerAttacked = data.attackerAddress.toLowerCase() === myAddress
   const side = (winner: string) => (playerAttacked ? winner : FLIPPED_SIDE[winner] ?? winner)
@@ -70,8 +75,8 @@ function toShownFight(data: MessageFight): ShownFight {
     rivalAddress: playerAttacked ? data.defenderAddress : data.attackerAddress,
     attackerName: playerAttacked ? data.attackerName : data.defenderName,
     defenderName: playerAttacked ? data.defenderName : data.attackerName,
-    attackerTeam: (playerAttacked ? data.attackerTeam : data.defenderTeam).map(toMonster),
-    defenderTeam: (playerAttacked ? data.defenderTeam : data.attackerTeam).map(toMonster),
+    attackerTeam: (playerAttacked ? data.attackerTeam : data.defenderTeam).map(toFightMonster),
+    defenderTeam: (playerAttacked ? data.defenderTeam : data.attackerTeam).map(toFightMonster),
     matchUps: data.matchUps.map((m) => ({ winner: side(m.winner), reason: m.reason })),
     winner: side(data.winner),
     decidedBy: data.decidedBy,
@@ -155,8 +160,8 @@ export function setupBattle() {
       return
     }
     if (!liveFight || fight === null || data.round !== fight.matchUps.length) return
-    fight.attackerTeam.push({ slot: data.attacker.slot, type: data.attacker.type as MonsterType, level: data.attacker.level })
-    fight.defenderTeam.push({ slot: data.defender.slot, type: data.defender.type as MonsterType, level: data.defender.level })
+    fight.attackerTeam.push(toFightMonster(data.attacker))
+    fight.defenderTeam.push(toFightMonster(data.defender))
     fight.matchUps.push({ winner: data.winner, reason: data.reason })
     const extra = data.round === 2 && isFinalMatchUpDecisive() ? FIGHT_FINAL_EXTRA_DELAY : 0
     matchUpRevealAt[data.round] = elapsedTime + LIVE_REVEAL_DELAY + extra
@@ -304,13 +309,13 @@ const HAND_TYPES: MonsterType[] = ['Strength', 'Instinct', 'Focus']
 function getCaughtOfType(type: MonsterType): number[] {
   const slots: number[] = []
   for (let slot = 0; slot < TOTAL_CHECKPOINTS; slot++) if (collectedMonsters[slot] && getMonsterType(slot) === type) slots.push(slot)
-  // Highest level first, so the default card is the strongest.
-  return slots.sort((a, b) => collectionCounts[b] - collectionCounts[a])
+  // Highest level (the highest slot) first, so the default card is the strongest.
+  return slots.reverse()
 }
 
-// One card per type not played yet this fight: the monster it shows, its level, and how many
+// One card per type not played yet this fight: the monster it shows, its captures, and how many
 // caught monsters of that type the arrows step through.
-export function getHandCards(): { type: MonsterType; slot: number; level: number; choiceIndex: number; choiceCount: number }[] {
+export function getHandCards(): { type: MonsterType; slot: number; captures: number; choiceIndex: number; choiceCount: number }[] {
   const fight = currentFight
   if (fight === null) return []
   const cards = []
@@ -320,7 +325,7 @@ export function getHandCards(): { type: MonsterType; slot: number; level: number
     if (slots.length === 0) continue
     const choiceIndex = Math.min(handChoice[type] ?? 0, slots.length - 1)
     const slot = slots[choiceIndex]
-    cards.push({ type, slot, level: levelFromCatches(collectionCounts[slot]), choiceIndex, choiceCount: slots.length })
+    cards.push({ type, slot, captures: collectionCounts[slot], choiceIndex, choiceCount: slots.length })
   }
   return cards
 }

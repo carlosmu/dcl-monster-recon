@@ -1,7 +1,7 @@
 import { Storage } from '@dcl/sdk/server'
 import { room } from '../shared/messages'
 import { getMonsterType } from '../game/collections'
-import { type FightMonster, type FightTeam, type MonsterType, TRAINING_RIVAL, levelFromCatches, resolveFight, resolveMatchUp } from '../shared/combat'
+import { type FightMonster, type FightTeam, type MonsterType, TRAINING_RIVAL, monsterLevel, resolveFight, resolveMatchUp } from '../shared/combat'
 import { getDefenders, getPlayerTeams, isTeamComplete } from './teams'
 import { getRankName, starsFor } from '../shared/stars'
 import { resetDayIdFor, weekIdFor } from '../shared/weeks'
@@ -24,10 +24,17 @@ type BattleWeek = Record<string, { playerName: string; starsGained: number; rank
 const DAILY_KEY = 'battle-daily'
 const HISTORY_SIZE = 20
 
+// Fights stored before 2026-12-13 have no captures: their level was the catch count then.
 interface StoredFightMonster {
   slot: number
   type: string
   level: number
+  captures?: number
+}
+
+function toMessageMonster(monster: StoredFightMonster) {
+  if (monster.captures === undefined) return { slot: monster.slot, type: monster.type, level: monsterLevel(monster.slot), captures: monster.level }
+  return { slot: monster.slot, type: monster.type, level: monster.level, captures: monster.captures }
 }
 
 // What both players' history keeps for a fight. Replays only read it; the winner is never
@@ -164,31 +171,31 @@ async function addToHistory(address: string, record: FightRecord) {
 }
 
 function toFightTeam(slots: number[], collectionCounts: number[]): FightTeam {
-  const monster = (slot: number): FightMonster => ({ slot, type: getMonsterType(slot), level: levelFromCatches(collectionCounts[slot] ?? 0) })
+  const monster = (slot: number): FightMonster => ({ slot, type: getMonsterType(slot), level: monsterLevel(slot), captures: collectionCounts[slot] ?? 0 })
   return [monster(slots[0]), monster(slots[1]), monster(slots[2])]
 }
 
 // Rivals fought without storing anything: the Training Scout, plus the debug rivals when
-// DEBUG_FAKE_RIVALS is on. Each has a fixed defence (slots in fight order, with levels).
+// DEBUG_FAKE_RIVALS is on. Each has a fixed defence (slots in fight order, with captures).
 interface PracticeRival {
   address: string
   playerName: string
   stars: number
   defense: number[]
-  levels: number[]
+  captures: number[]
 }
 
 const DEBUG_RIVAL_PREFIX = 'debug-rival-'
 
 function getPracticeRivals(): PracticeRival[] {
-  const training: PracticeRival = { ...TRAINING_RIVAL, stars: 0, levels: TRAINING_RIVAL.defense.map(() => TRAINING_RIVAL.level) }
+  const training: PracticeRival = { ...TRAINING_RIVAL, stars: 0, captures: TRAINING_RIVAL.defense.map(() => TRAINING_RIVAL.captures) }
   if (!DEBUG_FAKE_RIVALS) return [training]
   return [training, ...DEBUG_FAKE_RIVAL_ENTRIES.map((entry, index) => ({ ...entry, address: `${DEBUG_RIVAL_PREFIX}${index}` }))]
 }
 
-// A practice rival's defence, in fight order with its fixed levels.
+// A practice rival's defence, in fight order with its fixed captures.
 function practiceDefense(rival: PracticeRival): FightTeam {
-  const monster = (index: number): FightMonster => ({ slot: rival.defense[index], type: getMonsterType(rival.defense[index]), level: rival.levels[index] })
+  const monster = (index: number): FightMonster => ({ slot: rival.defense[index], type: getMonsterType(rival.defense[index]), level: monsterLevel(rival.defense[index]), captures: rival.captures[index] })
   return [monster(0), monster(1), monster(2)]
 }
 
@@ -207,7 +214,7 @@ interface OpenFight {
 const openFights = new Map<string, OpenFight>()
 
 const MONSTER_TYPES: MonsterType[] = ['Strength', 'Instinct', 'Focus']
-const NO_MONSTER = { slot: -1, type: '', level: 0 }
+const NO_MONSTER = { slot: -1, type: '', level: 0, captures: 0 }
 
 function hasOneOfEachType(collected: boolean[]): boolean {
   return MONSTER_TYPES.every((type) => collected.some((caught, slot) => caught === true && getMonsterType(slot) === type))
@@ -219,10 +226,10 @@ function toMessageFight(record: FightRecord) {
     at: record.at,
     attackerAddress: record.attacker.address,
     attackerName: record.attacker.playerName,
-    attackerTeam: record.attacker.team,
+    attackerTeam: record.attacker.team.map(toMessageMonster),
     defenderAddress: record.defender.address,
     defenderName: record.defender.playerName,
-    defenderTeam: record.defender.team,
+    defenderTeam: record.defender.team.map(toMessageMonster),
     matchUps: record.matchUps,
     winner: record.winner,
     decidedBy: record.decidedBy,
@@ -347,7 +354,7 @@ export function setupBattle(deps: BattleDeps) {
     if (!Number.isInteger(slot) || collected[slot] !== true) return refuse('You can only play monsters you caught.')
     if (fight.picks.some((pick) => pick.type === getMonsterType(slot))) return refuse('You already played that type.')
     if (fight.picks.length >= 3) return
-    const pick: FightMonster = { slot, type: getMonsterType(slot), level: levelFromCatches((await deps.getCollectionCounts(attacker))[slot] ?? 0) }
+    const pick: FightMonster = { slot, type: getMonsterType(slot), level: monsterLevel(slot), captures: (await deps.getCollectionCounts(attacker))[slot] ?? 0 }
     playPick(attacker, fight, pick)
     if (fight.picks.length === 3) await finishFight(attacker)
   })
@@ -366,7 +373,7 @@ export function setupBattle(deps: BattleDeps) {
   }
 
   // Ends the attacker's open fight: plays any round left with the highest-level caught monster of
-  // each type not played yet, then stores it and sends fightResult as a whole.
+  // each type not played yet (the highest slot), then stores it and sends fightResult as a whole.
   async function finishFight(attacker: string) {
     const fight = openFights.get(attacker)
     if (fight === undefined) return
@@ -377,9 +384,9 @@ export function setupBattle(deps: BattleDeps) {
         if (fight.picks.some((pick) => pick.type === type)) continue
         let best = -1
         for (let slot = 0; slot < collected.length; slot++) {
-          if (collected[slot] === true && getMonsterType(slot) === type && (best === -1 || (counts[slot] ?? 0) > (counts[best] ?? 0))) best = slot
+          if (collected[slot] === true && getMonsterType(slot) === type) best = slot
         }
-        if (best !== -1) playPick(attacker, fight, { slot: best, type, level: levelFromCatches(counts[best] ?? 0) })
+        if (best !== -1) playPick(attacker, fight, { slot: best, type, level: monsterLevel(best), captures: counts[best] ?? 0 })
       }
     }
     openFights.delete(attacker)

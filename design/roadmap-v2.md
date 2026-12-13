@@ -314,6 +314,7 @@ Decidido el 2026-12-13 (sale de "Fuera del scope: ataques manuales"):
 - La carta del rival se revela después de elegir; su orden queda solo en el servidor.
 - Mínimo para pelear y para defender: 3 monstruos, uno de cada tipo. Un monstruo puede estar en la defensa y también usarse para atacar.
 - Mano de cartas abajo (donde está FIGHT), rondas en la ventana de arriba. UI 2D.
+- Nivel = número del monstruo (tomate 1 … 20). Las veces que se capturó son sus **capturas**. Cada ronda: tipo, después nivel, después capturas. Pelea empatada en rondas: suma de niveles.
 
 - [x] Servidor: pelea por pasos (empezar, jugar ronda x3, cerrar) con orden del rival oculto.
 - [x] Cliente: mano de cartas abajo y rondas arriba.

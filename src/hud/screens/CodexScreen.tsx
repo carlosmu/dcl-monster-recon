@@ -135,7 +135,7 @@ function renderMonsterDetail(slot: number) {
           uiTransform={{ margin: { top: 4 } }}
         />
         <GameText
-          text={caught ? `Level ${level}  |  Caught x${collectionCounts[slot]}` : `Catch it on level ${slot + 1}`}
+          text={caught ? `Level ${level}  |  Captures x${collectionCounts[slot]}` : `Catch it on level ${slot + 1}`}
           fontSize={CODEX_DETAIL_INFO_FONT_SIZE_PX}
           uiTransform={{ margin: { top: 4 } }}
         />

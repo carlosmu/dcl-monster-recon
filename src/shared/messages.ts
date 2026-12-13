@@ -3,7 +3,7 @@ import { registerMessages } from '@dcl/sdk/network'
 
 // A fight as it travels to the client (design/data-v2.md, FightRecord): each team is 3 monsters in
 // fight order, and matchUps[i] is attacker team[i] vs defender team[i].
-const FightMonsterSchema = Schemas.Map({ slot: Schemas.Number, type: Schemas.String, level: Schemas.Number })
+const FightMonsterSchema = Schemas.Map({ slot: Schemas.Number, type: Schemas.String, level: Schemas.Number, captures: Schemas.Number })
 const FightFields = {
   id: Schemas.String,
   at: Schemas.Number,

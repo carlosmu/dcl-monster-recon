@@ -71,7 +71,7 @@ const NO_FRAME = Color4.create(0, 0, 0, 0)
 const LOSER_SHADE = Color4.create(0, 0, 0, 0.55)
 const RIVAL_CARD_BACKGROUND = Color4.create(1, 1, 1, 0.25)
 // Stands in for a round not played yet (only drawn face down; its slot sets the card's size).
-const UNPLAYED_CARD: FightMonster = { slot: 0, type: 'Strength', level: 0 }
+const UNPLAYED_CARD: FightMonster = { slot: 0, type: 'Strength', level: 0, captures: 0 }
 
 // The rival selector, in the top half of the screen so the fight table stays in view: three rival
 // cards at a time (face, name, rank and stars, Attack), the arrows page through the rest. The
@@ -249,7 +249,7 @@ function renderMatchUpColumn(index: number) {
   const attackerWon = matchUp.winner === 'attacker'
   const defenderWon = matchUp.winner === 'defender'
   const label = matchUp.winner === 'draw' ? 'DRAW' : attackerWon ? 'WIN' : 'LOSE'
-  const reason = matchUp.reason === 'type' ? 'by type' : matchUp.reason === 'level' ? 'by level' : 'same type and level'
+  const reason = matchUp.reason === 'type' ? 'by type' : matchUp.reason === 'level' ? 'by level' : matchUp.reason === 'captures' ? 'by captures' : 'same monster'
   return (
     <UiEntity
       key={index}
@@ -305,7 +305,7 @@ function renderFightCard(key: string, monster: FightMonster, revealTime: number,
         }}
       >
         {faceUp
-          ? renderMonsterCard(monster.slot, widthPx * scale, undefined, monster.level, squash)
+          ? renderMonsterCard(monster.slot, widthPx * scale, undefined, monster.captures, squash)
           : renderCardBack(key, widthPx, squash)}
         {settled >= 0 && lost && (
           <UiEntity

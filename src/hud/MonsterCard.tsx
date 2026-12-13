@@ -4,26 +4,26 @@ import { getUvsForPrizeQuadrant } from './atlas'
 import { GameText } from './GameText'
 import { getCollectionForSlot } from '../game/collections'
 import { collectedMonsters } from '../game/gameFlow'
-import { getMonsterLevel, getMonsterType } from '../game/monsters'
+import { getMonsterCaptures, getMonsterLevel, getMonsterType } from '../game/monsters'
 import { DEBUG_CODEX_SHOW_ALL_MONSTERS } from '../debugFlags'
 
 export function isMonsterCaught(slot: number): boolean {
   return DEBUG_CODEX_SHOW_ALL_MONSTERS || collectedMonsters[slot] === true
 }
 
-// A monster as a card: its portrait, with its type in the top-left corner and its level in the
-// bottom-right one (GDD: "type icon and level in big corners"). Not caught yet: the dark silhouette,
+// A monster as a card: its portrait, with its type in the top-left corner, its level (its number)
+// in the bottom-right one and its captures in the bottom-left one. Not caught yet: the dark silhouette,
 // no corners. Sized by width; the height follows the collection's sprite cells. The Codex uses it,
 // and the team setup and the fight view will.
-// fightLevel: show the monster as it was in a fight - always face up, with that level - for a
-// monster that may be another player's (the fight view).
+// fightCaptures: show the monster as it was in a fight - always face up, with those captures - for
+// a monster that may be another player's (the fight view).
 // widthScale squashes the card sideways only (its height stays), for the fight view's flip.
 // PLACEHOLDER ART: the type is its initial (S / I / F) until there are type icons.
-export function renderMonsterCard(slot: number, widthPx: number, onPress?: () => void, fightLevel?: number, widthScale: number = 1) {
+export function renderMonsterCard(slot: number, widthPx: number, onPress?: () => void, fightCaptures?: number, widthScale: number = 1) {
   const collection = getCollectionForSlot(slot)
   const heightPx = widthPx * (collection.prizeGridCols / collection.prizeGridRows)
-  const caught = fightLevel !== undefined || isMonsterCaught(slot)
-  const level = fightLevel ?? getMonsterLevel(slot)
+  const caught = fightCaptures !== undefined || isMonsterCaught(slot)
+  const captures = fightCaptures ?? getMonsterCaptures(slot)
   const badgeFontPx = Math.max(MONSTER_CARD_MIN_BADGE_FONT_PX, Math.round(widthPx * MONSTER_CARD_BADGE_FONT_RATIO))
   return (
     <UiEntity
@@ -37,7 +37,8 @@ export function renderMonsterCard(slot: number, widthPx: number, onPress?: () =>
       onMouseDown={onPress}
     >
       {caught && renderCorner('type', getMonsterType(slot).charAt(0), badgeFontPx, { top: 0, left: 0 })}
-      {caught && renderCorner('level', `Lv${level}`, badgeFontPx, { bottom: 0, right: 0 })}
+      {caught && renderCorner('level', `Lv${getMonsterLevel(slot)}`, badgeFontPx, { bottom: 0, right: 0 })}
+      {caught && renderCorner('captures', `x${captures}`, badgeFontPx, { bottom: 0, left: 0 })}
     </UiEntity>
   )
 }

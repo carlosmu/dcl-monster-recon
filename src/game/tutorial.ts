@@ -2,7 +2,7 @@ import { engine } from '@dcl/sdk/ecs'
 import { room } from '../shared/messages'
 import { guard } from '../errorTrap'
 import { isSplashActive } from '../splash'
-import { type FightMonster, type FightTeam, TRAINING_RIVAL, resolveFight } from '../shared/combat'
+import { type FightMonster, type FightTeam, TRAINING_RIVAL, monsterLevel, resolveFight } from '../shared/combat'
 import { getMonsterType } from './collections'
 import { showLocalFight } from './battle'
 import { closeTutorialScreen, screen, showTutorialScreen, toastPhase } from './gameFlow'
@@ -25,7 +25,7 @@ export let tutorialMessage = ''
 export const TUTORIAL_RIVAL_ORDER = [TRAINING_RIVAL.defense[1], TRAINING_RIVAL.defense[2], TRAINING_RIVAL.defense[0]]
 // The loaned trio's starting order: loses all three match-ups, so the player has to think.
 const START_ORDER = [TRAINING_RIVAL.defense[2], TRAINING_RIVAL.defense[0], TRAINING_RIVAL.defense[1]]
-export const TUTORIAL_LEVEL = TRAINING_RIVAL.level
+export const TUTORIAL_CAPTURES = TRAINING_RIVAL.captures
 
 // The server says whether to open the welcome panel; it opens once the splash is gone and nothing
 // else is on screen.
@@ -95,7 +95,7 @@ export function tapTutorialPosition(position: number) {
 }
 
 export function toTutorialMonster(slot: number): FightMonster {
-  return { slot, type: getMonsterType(slot), level: TUTORIAL_LEVEL }
+  return { slot, type: getMonsterType(slot), level: monsterLevel(slot), captures: TUTORIAL_CAPTURES }
 }
 
 // Fights in the shared fight view. Continue goes to the end on a win, or back to the order to try

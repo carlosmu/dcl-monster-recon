@@ -4,12 +4,13 @@
 
 export type MonsterType = 'Strength' | 'Instinct' | 'Focus'
 
-// A monster as it enters a fight: its level is frozen here, so a replay doesn't change when the
-// monster levels up later.
+// A monster as it enters a fight. level is the monster's number (monsterLevel); captures, how many
+// times its owner had caught it, frozen here so a replay doesn't change after more catches.
 export interface FightMonster {
   slot: number
   type: MonsterType
   level: number
+  captures: number
 }
 
 // In fight order: 1st, 2nd, 3rd.
@@ -21,8 +22,9 @@ export interface MatchUp {
   attacker: FightMonster
   defender: FightMonster
   winner: Side | 'draw'
-  // 'type': the type triangle decided it; 'level': same type, higher level; 'draw': same type and level.
-  reason: 'type' | 'level' | 'draw'
+  // 'type': the type triangle decided it; 'level': same type, higher level; 'captures': the same
+  // monster, more captures; 'draw': the same monster and captures.
+  reason: 'type' | 'level' | 'captures' | 'draw'
 }
 
 export interface FightOutcome {
@@ -33,21 +35,20 @@ export interface FightOutcome {
   decidedBy: 'matchUps' | 'levelSum' | 'none'
 }
 
-// A monster's level from how many times it was caught. PROVISIONAL until the level formula is set
-// (week 3, after playtest 1): 1 on the first catch, +1 per repeat, 0 while not caught. Shared so the
-// Codex and the server's fights use the same number.
-export function levelFromCatches(catches: number): number {
-  return catches
+// A monster's level is its number: the Memory Match level that awards it (tomato 1, carrot 2, ...).
+// Decided 2026-12-13; how many times it was caught is its captures, a separate number.
+export function monsterLevel(slot: number): number {
+  return slot + 1
 }
 
 // The practice rival every player can attack, so the rival selector is never empty and a first
 // fight can be won: a fixed defence of the first collection's first three monsters (one of each
-// type) at level 1. No daily limit, no history, no stars (server/battle.ts).
+// type), caught once each. No daily limit, no history, no stars (server/battle.ts).
 export const TRAINING_RIVAL = {
   address: 'training-scout',
   playerName: 'Training Scout',
   defense: [0, 1, 2],
-  level: 1
+  captures: 1
 }
 
 // Strength beats Instinct, Instinct beats Focus, Focus beats Strength.
@@ -63,6 +64,9 @@ export function resolveMatchUp(attacker: FightMonster, defender: FightMonster): 
   }
   if (attacker.level !== defender.level) {
     return { attacker, defender, winner: attacker.level > defender.level ? 'attacker' : 'defender', reason: 'level' }
+  }
+  if (attacker.captures !== defender.captures) {
+    return { attacker, defender, winner: attacker.captures > defender.captures ? 'attacker' : 'defender', reason: 'captures' }
   }
   return { attacker, defender, winner: 'draw', reason: 'draw' }
 }

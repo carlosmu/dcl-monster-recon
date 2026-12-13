@@ -34,7 +34,7 @@ export function FightHand() {
             key={card.type}
             uiTransform={{ flexDirection: 'column', alignItems: 'center', flexShrink: 0, margin: { left: index === 0 ? 0 : FIGHT_HAND_CARD_GAP_PX } }}
           >
-            {renderMonsterCard(card.slot, FIGHT_HAND_CARD_WIDTH_PX, () => playCard(card.slot), card.level)}
+            {renderMonsterCard(card.slot, FIGHT_HAND_CARD_WIDTH_PX, () => playCard(card.slot), card.captures)}
             {card.choiceCount > 1 && (
               <UiEntity uiTransform={{ flexDirection: 'row', margin: { top: 6 } }}>
                 {renderCollectionArrow(-1, card.choiceIndex, (delta) => stepHandCard(card.type, delta), card.choiceCount)}

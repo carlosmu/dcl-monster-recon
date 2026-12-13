@@ -117,13 +117,13 @@ export const PLAYTEST_STARTER_MONSTERS = 6
 // set the rank shown. Read by the server. Must be false before v2 is merged into master.
 export const DEBUG_FAKE_RIVALS = true
 // Teams in fight order (first collection: slot % 3 gives Strength / Instinct / Focus) and each
-// monster's level.
-export const DEBUG_FAKE_RIVAL_ENTRIES: Array<{ playerName: string; stars: number; defense: number[]; levels: number[] }> = [
-  { playerName: 'Rookie Rita', stars: 3, defense: [3, 4, 5], levels: [1, 1, 1] },
-  { playerName: 'Bruno', stars: 14, defense: [7, 8, 6], levels: [2, 2, 3] },
-  { playerName: 'Mika', stars: 27, defense: [11, 9, 10], levels: [4, 2, 3] },
-  { playerName: 'Lucky Lu', stars: 41, defense: [13, 12, 14], levels: [1, 9, 1] },
-  { playerName: 'Grandmaster Zed', stars: 75, defense: [15, 19, 17], levels: [7, 6, 8] }
+// monster's captures (its level is its number, shared/combat.ts monsterLevel).
+export const DEBUG_FAKE_RIVAL_ENTRIES: Array<{ playerName: string; stars: number; defense: number[]; captures: number[] }> = [
+  { playerName: 'Rookie Rita', stars: 3, defense: [3, 4, 5], captures: [1, 1, 1] },
+  { playerName: 'Bruno', stars: 14, defense: [7, 8, 6], captures: [2, 2, 3] },
+  { playerName: 'Mika', stars: 27, defense: [11, 9, 10], captures: [4, 2, 3] },
+  { playerName: 'Lucky Lu', stars: 41, defense: [13, 12, 14], captures: [1, 9, 1] },
+  { playerName: 'Grandmaster Zed', stars: 75, defense: [15, 19, 17], captures: [7, 6, 8] }
 ]
 // Debug layout border colors at 100% opacity, so they're clearly visible outlining containers.
 export const DEBUG_BORDER_RED = Color4.create(1, 0, 0, 1)

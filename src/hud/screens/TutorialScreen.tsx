@@ -11,7 +11,7 @@ import {
 } from '../layout'
 import { handlePlayPressed, playerInPlayArea } from '../../game/gameFlow'
 import {
-  TUTORIAL_LEVEL,
+  TUTORIAL_CAPTURES,
   TUTORIAL_RIVAL_ORDER,
   closeTutorial,
   isTutorialFromBattle,
@@ -108,7 +108,7 @@ function renderOrderPosition(slot: number, position: number) {
       }}
       onMouseDown={() => tapTutorialPosition(position)}
     >
-      {renderMonsterCard(slot, BATTLE_TEAM_CARD_WIDTH_PX, () => tapTutorialPosition(position), TUTORIAL_LEVEL)}
+      {renderMonsterCard(slot, BATTLE_TEAM_CARD_WIDTH_PX, () => tapTutorialPosition(position), TUTORIAL_CAPTURES)}
     </UiEntity>
   )
 }
@@ -160,7 +160,7 @@ function renderCardRow(key: string, slots: number[], withTypes: boolean) {
           key={`${key}-${slot}`}
           uiTransform={{ flexDirection: 'column', alignItems: 'center', flexShrink: 0, margin: { left: index === 0 ? 0 : BATTLE_CARD_GAP_PX + 2 * BATTLE_CARD_FRAME_PX } }}
         >
-          {renderMonsterCard(slot, BATTLE_TEAM_CARD_WIDTH_PX, undefined, TUTORIAL_LEVEL)}
+          {renderMonsterCard(slot, BATTLE_TEAM_CARD_WIDTH_PX, undefined, TUTORIAL_CAPTURES)}
           {withTypes && <GameText text={getMonsterType(slot)} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />}
         </UiEntity>
       ))}
