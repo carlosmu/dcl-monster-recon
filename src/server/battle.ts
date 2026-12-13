@@ -209,9 +209,31 @@ interface OpenFight {
   defenderTeam: FightTeam
   picks: FightMonster[]
   practice: boolean
+  table: number
+  winners: string[]
 }
 
 const openFights = new Map<string, OpenFight>()
+// Upper bound on a table index from a client (the scene has about 10).
+const MAX_FIGHT_TABLES = 32
+
+// What's on the fight's table, for its 3D cards (tableFight).
+function toTableFight(fight: OpenFight, result: string) {
+  return {
+    table: fight.table,
+    attackerName: fight.playerName,
+    defenderName: fight.defenderName,
+    attacker: fight.picks.map((pick) => pick.slot),
+    defender: fight.defenderTeam.slice(0, fight.picks.length).map((monster) => monster.slot),
+    winners: fight.winners,
+    result
+  }
+}
+
+// Tells every client what's on the fight's table.
+function broadcastTableFight(fight: OpenFight, result: string) {
+  if (fight.table >= 0) room.send('tableFight', toTableFight(fight, result))
+}
 
 const MONSTER_TYPES: MonsterType[] = ['Strength', 'Instinct', 'Focus']
 const NO_MONSTER = { slot: -1, type: '', level: 0, captures: 0 }
@@ -315,12 +337,14 @@ export function setupBattle(deps: BattleDeps) {
     deps.trackPlayer(attacker)
     const refuse = (error: string) => room.send('fightStarted', { error, defenderAddress: '', defenderName: '' }, { to: [attacker] })
     if (defender === attacker) return refuse("You can't attack yourself.")
+    const table = Number.isInteger(data.table) && data.table >= 0 && data.table < MAX_FIGHT_TABLES ? data.table : -1
     // A fight left open (the scene reloaded mid-fight) ends first, so its result still counts.
     if (openFights.has(attacker)) await finishFight(attacker)
     if (!hasOneOfEachType(await deps.getCollectedMonsters(attacker))) return refuse('Catch one monster of each type first.')
     const practiceRival = getPracticeRivals().find((rival) => rival.address === defender)
     if (practiceRival !== undefined) {
-      openFights.set(attacker, { playerName: data.playerName, defenderAddress: defender, defenderName: practiceRival.playerName, defenderTeam: practiceDefense(practiceRival), picks: [], practice: true })
+      openFights.set(attacker, { playerName: data.playerName, defenderAddress: defender, defenderName: practiceRival.playerName, defenderTeam: practiceDefense(practiceRival), picks: [], practice: true, table, winners: [] })
+      broadcastTableFight(openFights.get(attacker)!, '')
       room.send('fightStarted', { error: '', defenderAddress: defender, defenderName: practiceRival.playerName }, { to: [attacker] })
       return
     }
@@ -338,8 +362,11 @@ export function setupBattle(deps: BattleDeps) {
       defenderName: defenders[defender].playerName,
       defenderTeam: toFightTeam(defenderTeams.defense, await deps.getCollectionCounts(defender)),
       picks: [],
-      practice: false
+      practice: false,
+      table,
+      winners: []
     })
+    broadcastTableFight(openFights.get(attacker)!, '')
     room.send('fightStarted', { error: '', defenderAddress: defender, defenderName: defenders[defender].playerName }, { to: [attacker] })
   })
 
@@ -359,6 +386,14 @@ export function setupBattle(deps: BattleDeps) {
     if (fight.picks.length === 3) await finishFight(attacker)
   })
 
+  room.onMessage('requestTableFights', (_data, context) => {
+    if (!context) return
+    for (const fight of openFights.values()) {
+      if (fight.table < 0) continue
+      room.send('tableFight', toTableFight(fight, ''), { to: [context.from] })
+    }
+  })
+
   room.onMessage('finishFight', async (_data, context) => {
     if (!context) return
     await finishFight(context.from)
@@ -369,6 +404,8 @@ export function setupBattle(deps: BattleDeps) {
     const round = fight.picks.length
     fight.picks.push(pick)
     const matchUp = resolveMatchUp(pick, fight.defenderTeam[round])
+    fight.winners.push(matchUp.winner)
+    if (fight.picks.length < 3) broadcastTableFight(fight, '')
     room.send('roundResult', { error: '', round, attacker: pick, defender: fight.defenderTeam[round], winner: matchUp.winner, reason: matchUp.reason }, { to: [attacker] })
   }
 
@@ -390,9 +427,10 @@ export function setupBattle(deps: BattleDeps) {
       }
     }
     openFights.delete(attacker)
-    if (fight.picks.length < 3) return
+    if (fight.picks.length < 3) return broadcastTableFight(fight, 'cancel')
     const attackerTeam: FightTeam = [fight.picks[0], fight.picks[1], fight.picks[2]]
     const outcome = resolveFight(attackerTeam, fight.defenderTeam)
+    broadcastTableFight(fight, outcome.winner)
     const at = Date.now()
     const defender = fight.defenderAddress
     const record: FightRecord = {

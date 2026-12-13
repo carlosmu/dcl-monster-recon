@@ -8,6 +8,7 @@ import {
   Tween,
   TweenLoop,
   TweenSequence,
+  VisibilityComponent,
   engine,
   triggerAreaEventsSystem
 } from '@dcl/sdk/ecs'
@@ -16,7 +17,8 @@ import { EntityNames } from '../../assets/scene/entity-names'
 
 // Fight tables: every child of the composite's fight_tables container is one (add more by
 // duplicating a table in the Creator Hub, no code change). Attacking a rival needs the player to
-// stand at one; the fight itself still plays in the UI.
+// stand at one; the fight plays in the UI and, for everyone around, as 3D cards over the table
+// (tableFightView.ts).
 
 // Trigger box around a table, in its local frame: covers the table (about 2.5 x 1.5 m) plus a
 // metre or so around it, and is 2.5 m tall so the avatar capsule always overlaps it.
@@ -38,6 +40,22 @@ export function isAtFightTable(): boolean {
   return tablesOccupied.size > 0
 }
 
+// Every table, by entity number, so all clients (and the server's tableFight) agree on the index.
+export const fightTables: Entity[] = []
+const markers = new Map<Entity, Entity>()
+
+// The index of the table the player stands at, or -1.
+export function getFightTableIndex(): number {
+  for (const table of tablesOccupied) return fightTables.indexOf(table)
+  return -1
+}
+
+// The marker hides while the table's 3D cards are up.
+export function setFightTableMarkerVisible(table: Entity, visible: boolean) {
+  const marker = markers.get(table)
+  if (marker !== undefined) VisibilityComponent.createOrReplace(marker, { visible })
+}
+
 // For the debug panel: how many tables setupFightTables found.
 export let fightTableCount = 0
 
@@ -48,11 +66,11 @@ export function setupFightTables() {
     return
   }
   for (const [table, transform] of engine.getEntitiesWith(Transform)) {
-    if (transform.parent === container) {
-      setupTable(table)
-      fightTableCount++
-    }
+    if (transform.parent === container) fightTables.push(table)
   }
+  fightTables.sort((a, b) => a - b)
+  for (const table of fightTables) setupTable(table)
+  fightTableCount = fightTables.length
 }
 
 function setupTable(table: Entity) {
@@ -72,4 +90,5 @@ function setupTable(table: Entity) {
     mode: Tween.Mode.Move({ start: Vector3.create(0, MARKER_LOW_Y, 0), end: Vector3.create(0, MARKER_HIGH_Y, 0) })
   })
   TweenSequence.createOrReplace(marker, { sequence: [], loop: TweenLoop.TL_YOYO })
+  markers.set(table, marker)
 }

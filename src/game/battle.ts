@@ -1,5 +1,6 @@
 import { getPlayer } from '@dcl/sdk/players'
 import { room } from '../shared/messages'
+import { getFightTableIndex } from './fightTables'
 import { guard } from '../errorTrap'
 import { collectedMonsters, collectionCounts, elapsedTime } from './gameFlow'
 import { playBoardEndSound, playFailSound, playMatchSound, playPrizeSound, playTimeoutSound } from './audio'
@@ -267,7 +268,7 @@ export function attackRival(address: string) {
   }
   attacking = true
   battleMessage = ''
-  room.send('startFight', { playerName: getPlayer()?.name ?? 'Unknown', defender: address })
+  room.send('startFight', { playerName: getPlayer()?.name ?? 'Unknown', defender: address, table: getFightTableIndex() })
 }
 
 function startLiveFight(rivalAddress: string, rivalName: string) {

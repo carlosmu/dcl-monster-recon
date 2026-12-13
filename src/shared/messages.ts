@@ -154,8 +154,9 @@ export const Messages = {
   }),
   // Round-by-round attack (design/roadmap-v2.md, "Pelea por rondas"). Client -> Server: start a
   // fight against a rival's saved defence; the server claims the daily attack and keeps the
-  // defence order to itself. Server -> Client: fightStarted (error '' unless refused).
-  startFight: Schemas.Map({ playerName: Schemas.String, defender: Schemas.String }),
+  // defence order to itself. table is the fight table the attacker stands at (its index in
+  // fight_tables, by entity number). Server -> Client: fightStarted (error '' unless refused).
+  startFight: Schemas.Map({ playerName: Schemas.String, defender: Schemas.String, table: Schemas.Number }),
   fightStarted: Schemas.Map({ error: Schemas.String, defenderAddress: Schemas.String, defenderName: Schemas.String }),
   // Client -> Server: play one caught monster in the next round (a type not played yet this
   // fight). Server -> Client: that round, with the rival's monster revealed. After the third, the
@@ -172,6 +173,21 @@ export const Messages = {
   // Client -> Server: end the open fight now (the Battle window was closed mid-fight); the server
   // plays the rounds left with the highest-level monster of each type left.
   finishFight: Schemas.Map({}),
+  // Server -> every client: what's on a fight table, for its 3D cards (game/tableFightView.ts) - at
+  // the start, after each round and at the end. attacker / defender are the slots played so far
+  // (the defence only as far as revealed), winners each round's winner. result is '' while it's
+  // playing, the fight's winner once it's over, or 'cancel' when it ended with nothing to show.
+  // Client -> Server: requestTableFights, for the fights already on when the scene loads.
+  tableFight: Schemas.Map({
+    table: Schemas.Number,
+    attackerName: Schemas.String,
+    defenderName: Schemas.String,
+    attacker: Schemas.Array(Schemas.Number),
+    defender: Schemas.Array(Schemas.Number),
+    winners: Schemas.Array(Schemas.String),
+    result: Schemas.String
+  }),
+  requestTableFights: Schemas.Map({}),
   // Server -> Client: a fight just resolved. error is '' unless the attack was refused, then the
   // rest is empty and error is shown as-is.
   fightResult: Schemas.Map({ error: Schemas.String, ...FightFields }),

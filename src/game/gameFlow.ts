@@ -22,6 +22,7 @@ import { abandonLiveFight, openBattleRanking, openRivals, resetBattleView, setup
 import { setupChallenges } from './challenges'
 import { setupTutorial } from './tutorial'
 import { setupDebugSettings } from './debugSettings'
+import { setupTableFightView } from './tableFightView'
 import { setupFightTables } from './fightTables'
 
 export let COLS = CHECKPOINTS[0].boards[0].cols
@@ -510,6 +511,7 @@ export function setupGame() {
   setupTeams()
   setupBattle()
   setupFightTables()
+  setupTableFightView()
   setupChallenges()
   setupTutorial()
   setupDebugSettings()
