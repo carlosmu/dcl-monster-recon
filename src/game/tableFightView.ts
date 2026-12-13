@@ -1,6 +1,4 @@
 import {
-  Billboard,
-  BillboardMode,
   EasingFunction,
   Entity,
   Font,
@@ -16,10 +14,10 @@ import { Color3, Color4, Vector2, Vector3 } from '@dcl/sdk/math'
 import { timers } from '@dcl-sdk/utils'
 import { room } from '../shared/messages'
 import { getCollectionForSlot } from './collections'
-import { monsterLevel } from '../shared/combat'
 import { fightTables, setFightTableMarkerVisible } from './fightTables'
 
-// The 3D side of a fight, seen by everyone around the table: over it, facing the camera, the
+// The 3D side of a fight, seen by everyone around the table: over it like a screen (turned with the
+// table, no billboard), the
 // attacker's three cards on the left and the defender's on the right, names over each side. A card
 // sits face down until its round is played, then pops open on the monster; the round's winner grows
 // and the loser dims. At the end the result shows over the cards for a few seconds, then it all goes.
@@ -27,13 +25,13 @@ import { fightTables, setFightTableMarkerVisible } from './fightTables'
 // PLACEHOLDER ART: plain coloured planes for the card backs until the card art lands.
 
 const GROUP_Y = 1.7
+const GROUP_SCALE = 0.7 // the whole screen, cards and text
 const CARD_WIDTH = 0.42
 const CARD_HEIGHT = 0.52
 const CARD_GAP = 0.08
 const SIDE_GAP = 0.5 // from the centre to each side's first card
 const NAME_Y = 0.52
 const RESULT_Y = 0.95
-const LEVEL_Y = -0.36
 const POP_MS = 250
 const WIN_SCALE = 1.2
 const RESULT_HOLD_MS = 6000
@@ -45,7 +43,6 @@ const GOLD = Color4.create(1, 0.78, 0.2, 1)
 
 interface CardView {
   entity: Entity
-  level: Entity
   slot: number // -1 = face down
   winner: string // the round's winner once known
 }
@@ -86,8 +83,7 @@ export function setupTableFightView() {
 
 function createView(table: Entity): TableView {
   const group = engine.addEntity()
-  Transform.create(group, { parent: table, position: Vector3.create(0, GROUP_Y, 0) })
-  Billboard.create(group, { billboardMode: BillboardMode.BM_Y })
+  Transform.create(group, { parent: table, position: Vector3.create(0, GROUP_Y, 0), scale: Vector3.create(GROUP_SCALE, GROUP_SCALE, GROUP_SCALE) })
   const cards: CardView[] = []
   for (let i = 0; i < 6; i++) {
     const side = i < 3 ? -1 : 1
@@ -96,8 +92,7 @@ function createView(table: Entity): TableView {
     Transform.create(entity, { parent: group, position: Vector3.create(x, 0, 0), scale: Vector3.create(CARD_WIDTH, CARD_HEIGHT, 1) })
     MeshRenderer.setPlane(entity)
     setBack(entity)
-    const level = createText(group, x, LEVEL_Y, TEXT_SIZE)
-    cards.push({ entity, level, slot: -1, winner: '' })
+    cards.push({ entity, slot: -1, winner: '' })
   }
   const nameX = SIDE_GAP + CARD_WIDTH * 1.5 + CARD_GAP
   return {
@@ -123,7 +118,6 @@ function updateCard(card: CardView, slot: number, winner: string, side: 'attacke
     card.slot = slot
     if (slot === -1) setBack(card.entity)
     else setMonster(card.entity, slot)
-    setText(card.level, slot === -1 ? '' : `Lv${monsterLevel(slot)}`, Color4.White())
     popTo(card.entity, 1, true)
   }
   if (slot === -1 || winner === card.winner) return
