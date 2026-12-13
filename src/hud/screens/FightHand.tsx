@@ -48,6 +48,11 @@ export function FightHand() {
         {[0, 1, 2].map((index) => renderRoundSlot(index, round))}
       </UiEntity>
       {round < 3 && card !== null && (
+        <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0, margin: { bottom: 10 } }}>
+          {getHandTypes().map((type) => renderTypeButton(type, type === card.type))}
+        </UiEntity>
+      )}
+      {round < 3 && card !== null && (
         <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
           {renderArrow('<', card.count > 1, () => stepHandCard(-1))}
           {/* PLACEHOLDER ART: a plain framed rectangle until the card texture lands. */}
@@ -64,9 +69,6 @@ export function FightHand() {
             }}
             uiBackground={{ color: HAND_CARD_FRAME_COLOR }}
           >
-            <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0, margin: { bottom: 10 } }}>
-              {getHandTypes().map((type) => renderTypeButton(type, type === card.type))}
-            </UiEntity>
             {renderMonsterCard(card.slot, FIGHT_HAND_CARD_WIDTH_PX, canPlay ? () => playCard(card.slot) : undefined, card.captures, 1, false)}
           </UiEntity>
           {renderArrow('>', card.count > 1, () => stepHandCard(1))}
