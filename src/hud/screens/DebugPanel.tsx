@@ -8,12 +8,12 @@ import { closeTutorial, debugShowWelcome } from '../../game/tutorial'
 import { SERVER_OFFLINE_THRESHOLD, debugUnlockAllLevels, elapsedTime, lastServerTick, lastServerTickAt, screen } from '../../game/gameFlow'
 import { debugSkipSplash, setDebugSkipSplash, toggleDebugUnlockAllLevels } from '../../game/debugSettings'
 
-// Debug panel, left edge of the screen (70px in, 200px down), for tools we use while testing.
+// Debug panel, left edge of the screen (65px in, 205px down), for tools we use while testing.
 // Rendered only in preview (MemoryMatchUi gates it on isPreviewRealm()), never in a deployed build.
 // Add a row per tool with DebugCheckbox, or a new row component next to it. Settings that should
 // survive a reload go through game/debugSettings.ts.
-const DEBUG_PANEL_LEFT_PX = 70
-const DEBUG_PANEL_TOP_PX = 200
+const DEBUG_PANEL_LEFT_PX = 65
+const DEBUG_PANEL_TOP_PX = 205
 const DEBUG_PANEL_WIDTH_PX = 300
 const DEBUG_PANEL_PADDING_PX = 12
 const DEBUG_PANEL_TITLE_FONT_SIZE_PX = 16
