@@ -306,13 +306,27 @@ Decidido el 2026-12-13: el combate pasa de a poco a las mesas de `fight_tables` 
 - [ ] El servidor reserva la mesa durante la pelea (libre / ocupada, visible para todos).
 - [ ] Mostrar la pelea en 3D sobre la mesa para los demás jugadores.
 
+### Pelea por rondas
+
+Decidido el 2026-12-13 (sale de "Fuera del scope: ataques manuales"):
+
+- Se elige la carta en cada una de las 3 rondas, sin equipo de ataque guardado. Cada pelea usa un monstruo de cada tipo, de cualquiera de los capturados (con varios Instinct se elige cuál).
+- La carta del rival se revela después de elegir; su orden queda solo en el servidor.
+- Mínimo para pelear y para defender: 3 monstruos, uno de cada tipo. Un monstruo puede estar en la defensa y también usarse para atacar.
+- Mano de cartas abajo (donde está FIGHT), rondas en la ventana de arriba. UI 2D.
+
+- [ ] Servidor: pelea por pasos (empezar, jugar ronda x3, cerrar) con orden del rival oculto.
+- [ ] Cliente: mano de cartas abajo y rondas arriba.
+- [ ] Quitar el equipo de ataque.
+- [ ] Adaptar el tutorial de combate.
+
 ## Decisiones pendientes
 
 Estas decisiones deben resolverse durante la primera semana:
 
-- Cantidad de monstruos necesarios para comenzar a combatir.
+- ~~Cantidad de monstruos necesarios para comenzar a combatir.~~ Decidido: 3, uno de cada tipo (ver "Pelea por rondas").
 - Restricciones de composición de equipos.
-- Posibilidad de reutilizar monstruos entre ataque y defensa.
+- ~~Posibilidad de reutilizar monstruos entre ataque y defensa.~~ Decidido: sí (ver "Pelea por rondas").
 - Fórmula de progresión mediante capturas duplicadas.
 - Reglas definitivas de desempate.
 - Profundidad estratégica del combate.
@@ -338,7 +352,7 @@ Implementar únicamente si las funcionalidades obligatorias están completas y e
 - Equipamiento.
 - Cartas de acción coleccionables.
 - Sistemas complejos de deck-building.
-- Ataques manuales durante el combate.
+- Ataques manuales durante el combate. (excepto elegir la carta de cada ronda: ver "Pelea por rondas")
 - Sistemas independientes de entrenamiento.
 - Intercambio de monstruos entre jugadores.
 - Modelos y animaciones 3D exclusivos para combate.
