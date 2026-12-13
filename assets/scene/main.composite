@@ -1087,6 +1087,48 @@
             "parent": 0
           }
         },
+        "698": {
+          "json": {
+            "position": {
+              "x": 32,
+              "y": 0,
+              "z": 32
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "w": 1
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "parent": 530
+          }
+        },
+        "699": {
+          "json": {
+            "position": {
+              "x": -8.5,
+              "y": 1,
+              "z": 2.25
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "w": 1
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "parent": 698
+          }
+        },
         "66072": {
           "json": {
             "position": {
@@ -1350,6 +1392,13 @@
         "562": {
           "json": {
             "src": "assets/models/pine.gltf",
+            "visibleMeshesCollisionMask": 0,
+            "invisibleMeshesCollisionMask": 3
+          }
+        },
+        "699": {
+          "json": {
+            "src": "assets/models/table.gltf",
             "visibleMeshesCollisionMask": 0,
             "invisibleMeshesCollisionMask": 3
           }
@@ -1621,6 +1670,16 @@
             "value": "loc"
           }
         },
+        "698": {
+          "json": {
+            "value": "fight_tables"
+          }
+        },
+        "699": {
+          "json": {
+            "value": "table.gltf"
+          }
+        },
         "66072": {
           "json": {
             "value": "pine.gltf_10"
@@ -1832,7 +1891,8 @@
                   529,
                   514,
                   515,
-                  534
+                  534,
+                  698
                 ]
               },
               {
@@ -1993,6 +2053,17 @@
               },
               {
                 "entity": 563,
+                "children": []
+              },
+              {
+                "entity": 698,
+                "open": true,
+                "children": [
+                  699
+                ]
+              },
+              {
+                "entity": 699,
                 "children": []
               }
             ]
@@ -2165,6 +2236,12 @@
           "json": {}
         },
         "563": {
+          "json": {}
+        },
+        "698": {
+          "json": {}
+        },
+        "699": {
           "json": {}
         },
         "66072": {
@@ -2621,7 +2698,7 @@
       }
     },
     {
-      "name": "inspector::SceneMetadata-v6",
+      "name": "inspector::SceneMetadata-v5",
       "jsonSchema": {
         "type": "object",
         "properties": {
@@ -2955,26 +3032,6 @@
               "type": "boolean",
               "serializationType": "boolean"
             }
-          },
-          "multiplayerServer": {
-            "type": "boolean",
-            "serializationType": "optional",
-            "optionalJsonSchema": {
-              "type": "boolean",
-              "serializationType": "boolean"
-            }
-          },
-          "logsPermissions": {
-            "type": "array",
-            "serializationType": "optional",
-            "optionalJsonSchema": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "serializationType": "utf8-string"
-              },
-              "serializationType": "array"
-            }
           }
         },
         "serializationType": "map"
@@ -2993,10 +3050,6 @@
             "email": "carlos.damian.munoz@gmail.com",
             "tags": [],
             "layout": {
-              "base": {
-                "x": 0,
-                "y": 0
-              },
               "parcels": [
                 {
                   "x": 0,
@@ -3254,7 +3307,11 @@
                   "x": 7,
                   "y": 0
                 }
-              ]
+              ],
+              "base": {
+                "x": 0,
+                "y": 0
+              }
             },
             "silenceVoiceChat": false,
             "disablePortableExperiences": false,
@@ -3297,11 +3354,7 @@
             },
             "creator": "0x4B538E1E044922aec2F428EC7E17A99f44205fF9",
             "disableNearbyVoiceChat": false,
-            "hideLandscapeTerrain": true,
-            "multiplayerServer": true,
-            "logsPermissions": [
-              "0x4B538E1E044922aec2F428EC7E17A99f44205fF9"
-            ]
+            "hideLandscapeTerrain": true
           }
         }
       }
