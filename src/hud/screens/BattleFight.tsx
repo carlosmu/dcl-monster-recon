@@ -317,7 +317,7 @@ export function renderFightCard(key: string, monster: FightMonster, revealTime: 
   )
 }
 
-export function renderFightResult() {
+function renderFightResult() {
   const fight = currentFight
   if (fight === null) return null
   const title = fight.winner === 'attacker' ? 'Victory!' : fight.winner === 'defender' ? 'Defeat' : 'Draw'

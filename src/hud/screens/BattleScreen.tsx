@@ -21,7 +21,8 @@ import {
   TIMER_BAR_TRACK_COLOR
 } from '../layout'
 import { closeBattle } from '../../game/gameFlow'
-import { formatStars, renderFightResult, renderHistoryView, renderRivalsView } from './BattleFight'
+import { formatStars, renderHistoryView, renderRivalsView } from './BattleFight'
+import { FightResultPanel } from './FightResultPanel'
 import { battleStats, battleView, getUnseenDefenseCount, isFightResultShown, openHistory, openRivals } from '../../game/battle'
 import { getNextRank, getRankName } from '../../shared/stars'
 import {
@@ -74,15 +75,7 @@ export function BattleScreen() {
   // The fight has no window: its rounds play in the fight HUD at the top (FightHud), the hand of
   // cards (FightHand) is at the bottom, and the result shows as a panel in the middle.
   if (battleView === 'fight') {
-    if (!isFightResultShown()) return null
-    return (
-      <UiEntity
-        uiTransform={{ flexDirection: 'column', alignItems: 'center', padding: 24, borderRadius: MATCH_POPUP_RADIUS_PX, borderWidth: MATCH_POPUP_BORDER_PX, borderColor: MATCH_POPUP_BORDER_COLOR }}
-        uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
-      >
-        {renderFightResult()}
-      </UiEntity>
-    )
+    return isFightResultShown() ? <FightResultPanel /> : null
   }
   return (
     <Window title="Battle" onClose={closeBattle} minHeight="80%">
