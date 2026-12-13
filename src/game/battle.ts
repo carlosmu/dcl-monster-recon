@@ -296,6 +296,12 @@ function startLiveFight(rivalAddress: string, rivalName: string) {
   battleView = 'fight'
   handType = null
   handIndex = 0
+  prefetchFightFaces(rivalAddress)
+}
+
+// The fight HUD shows both players' faces.
+function prefetchFightFaces(rivalAddress: string) {
+  prefetchLeaderboardFaces([getPlayer()?.userId ?? '', rivalAddress])
 }
 
 // The hand stays on screen for the whole live fight, so the cards already played stay in view.
@@ -449,6 +455,7 @@ export function updateFightSounds() {
 
 function showFight(fight: ShownFight, returnTo: 'rivals' | 'history') {
   currentFight = fight
+  prefetchFightFaces(fight.rivalAddress)
   liveFight = false
   const extra = isFinalMatchUpDecisive() ? FIGHT_FINAL_EXTRA_DELAY : 0
   matchUpRevealAt = [0, 1, 2].map((index) => elapsedTime + FIGHT_REVEAL_DELAY + index * FIGHT_REVEAL_STEP + (index === 2 ? extra : 0))

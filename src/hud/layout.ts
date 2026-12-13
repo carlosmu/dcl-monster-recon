@@ -407,13 +407,12 @@ export const BATTLE_RIVAL_NAME_MAX_CHARS = 14
 export const BATTLE_RIVALS_MAX_ROWS = 8
 // Smaller since the fight window sits in the top half, over the hand of cards (FightHand).
 export const BATTLE_FIGHT_CARD_WIDTH_PX = 90
-// The hand at the bottom during a live fight (FightHand): the three round slots, then one big card
-// with big arrows either side.
-export const FIGHT_HAND_SLOT_WIDTH_PX = 90
-export const FIGHT_HAND_SLOT_HEIGHT_PX = 110
-export const FIGHT_HAND_SLOT_GAP_PX = 12
-export const FIGHT_HAND_SLOT_CARD_WIDTH_PX = 70
+// The hand at the bottom during a live fight (FightHand): one big card with big arrows either side.
 export const FIGHT_HAND_CARD_WIDTH_PX = 170
+// The fight HUD at the top (FightHud), in place of the score / collection bar.
+export const FIGHT_HUD_CARD_WIDTH_PX = 60
+export const FIGHT_HUD_FACE_SIZE_PX = 56
+export const FIGHT_HUD_PLAYER_WIDTH_PX = 100
 export const FIGHT_HAND_ARROW_SIZE_PX = 90
 export const BATTLE_FIGHT_COLUMN_GAP_PX = 40
 export const BATTLE_RESULT_FONT_SIZE_PX = 32

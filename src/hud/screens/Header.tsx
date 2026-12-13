@@ -46,14 +46,18 @@ import { musicMuted } from '../../game/audio'
 import { ResolvedCollection, getCollectionForCheckpoint } from '../../game/collections'
 import { getPausedBlinkColor, getShownScore, getTimerColor, getTimerScale, isBoardReached, showingBoardProgress } from '../anim'
 import { getHudVisibility } from '../visibility'
+import { battleView, currentFight } from '../../game/battle'
+import { FightHud } from './FightHud'
 
 // Top HUD bar, centred at the top of the column: wooden plates joined side by side (V2 mockup).
 // Exploring: score | collection badge | collection progress.
 // On a board (or with a board paused behind a window): score | timer | boards 1-2-3.
 // The music toggle sits to the left of the bar in both modes.
+// During a fight the bar gives way to the fight HUD (FightHud): both players and their cards.
 // PLACEHOLDER ART: every plate stretches the score box (atlas_01 C1-F2) until the final sprites land.
 export function Header() {
   const onBoard = screen === 'board' || previousScreen === 'board'
+  const fighting = screen === 'battle' && battleView === 'fight' && currentFight !== null
   return (
     <UiEntity
       uiTransform={{
@@ -68,7 +72,8 @@ export function Header() {
     >
       {/* The plates; the music toggle hangs off its left edge so the plates stay centred. When the
       bar is hidden (visibility.ts) the row keeps its height, so the column below doesn't jump. */}
-      {getHudVisibility().hudBar && (
+      {fighting && <FightHud />}
+      {!fighting && getHudVisibility().hudBar && (
         <UiEntity uiTransform={{ height: HUD_PLATE_HEIGHT_PX, flexDirection: 'row', alignItems: 'center' }}>
           <MusicButton />
           <ScorePlate />

@@ -270,8 +270,7 @@ function renderMatchUpColumn(index: number) {
 // down, then the back squashes to nothing and the front grows back (the flip), then the winner pops
 // in a gold frame and the loser shakes under a shade. Drawn in a box of fixed size, so the
 // animation never moves the other cards.
-function renderFightCard(key: string, monster: FightMonster, revealTime: number, anticipation: number, won: boolean, lost: boolean) {
-  const widthPx = BATTLE_FIGHT_CARD_WIDTH_PX
+export function renderFightCard(key: string, monster: FightMonster, revealTime: number, anticipation: number, won: boolean, lost: boolean, widthPx: number = BATTLE_FIGHT_CARD_WIDTH_PX) {
   const collection = getCollectionForSlot(monster.slot)
   const heightPx = widthPx * (collection.prizeGridCols / collection.prizeGridRows)
   const half = BATTLE_FLIP_DURATION / 2
@@ -318,7 +317,7 @@ function renderFightCard(key: string, monster: FightMonster, revealTime: number,
   )
 }
 
-function renderFightResult() {
+export function renderFightResult() {
   const fight = currentFight
   if (fight === null) return null
   const title = fight.winner === 'attacker' ? 'Victory!' : fight.winner === 'defender' ? 'Defeat' : 'Draw'
