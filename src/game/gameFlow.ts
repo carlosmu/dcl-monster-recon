@@ -909,7 +909,7 @@ export function closeLeaderboard() {
   previousScreen = null
 }
 
-// Battle screen: the defence and attack teams for now; the rival selector and history come later.
+// Battle screen: the defence team, the rival selector, the fight and the history.
 // Locked (the corner button shows a padlock) until one monster of each type is caught.
 export function showBattle() {
   if (isBoardSequenceRunning() || !hasOneOfEachType()) return

@@ -29,12 +29,9 @@ import {
   cancelEditTeam,
   draft,
   editingKind,
-  getAttackBlocker,
   getCaughtSlots,
-  getOtherTeamOf,
   isSavingTeam,
   isTeamComplete,
-  teamNotice,
   pickMonster,
   saveDraft,
   savedTeams,
@@ -50,20 +47,17 @@ import { GameText, TEXT_BROWN, TEXT_RED } from '../GameText'
 import { Window } from '../Window'
 
 const NO_FRAME = Color4.create(0, 0, 0, 0)
-// Light: a monster in the other team can still be picked (it moves), the mark only says where it is.
-const IN_OTHER_TEAM_SHADE = Color4.create(0, 0, 0, 0.35)
 // Text colour, not uiTransform opacity, so it dims the same on mobile.
 const DISABLED_TEXT = Color4.create(1, 1, 1, 0.4)
 
 const TEAM_INFO: Record<TeamKind, { title: string; blurb: string }> = {
-  defense: { title: 'Defence', blurb: 'Guards you while\nyou are away.' },
-  attack: { title: 'Attack', blurb: 'Your team to\nchallenge rivals.' }
+  defense: { title: 'Defence', blurb: 'Guards you while\nyou are away.' }
 }
 
-// Battle screen, for now the two teams (GDD): a defence team, which guards the player while they're
-// away, and an attack team, both three monsters (one of each type) in fight order. Edit opens a
-// team: tap a monster to add it (it takes the place of the one of its type), tap it again to take it
-// out, tap two of the team's positions to swap them, then Save. The server checks and saves.
+// Battle screen: the defence team, which guards the player while they're away, three monsters (one
+// of each type) in fight order (attacks pick a card per round instead). Edit opens it: tap a
+// monster to add it (it takes the place of the one of its type), tap it again to take it out, tap
+// two of the team's positions to swap them, then Save. The server checks and saves.
 // The same window also holds the rival selector and the fight (RivalsView, FightView).
 export function BattleScreen() {
   // The rival selector is opened from a fight table: a short window pinned to the top, so the
@@ -87,31 +81,23 @@ export function BattleScreen() {
 }
 
 function renderTeamsView() {
-  const canChallenge = isTeamComplete('attack') && editingKind === null
   return (
     <UiEntity key="teams" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
       {renderRankPanel()}
       {renderTeamRow('defense')}
-      {renderTeamRow('attack')}
       {editingKind !== null && renderPicker()}
-      {teamNotice !== '' && editingKind === null && (
-        <GameText text={teamNotice} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 10 } }} />
-      )}
       {teamMessage !== '' && (
         <GameText text={teamMessage} color={TEXT_RED} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 10 } }} />
       )}
       {editingKind === null && (
         <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', margin: { top: BATTLE_ROW_GAP_PX } }}>
           <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0 }}>
-            {renderButton('Find a rival', openRivals, canChallenge)}
+            {renderButton('Find a rival', openRivals, true)}
             <UiEntity uiTransform={{ width: 16, flexShrink: 0 }} />
             {renderButton(getUnseenDefenseCount() > 0 ? `History (${getUnseenDefenseCount()} new)` : 'History', openHistory, true)}
             <UiEntity uiTransform={{ width: 16, flexShrink: 0 }} />
             {renderButton('How to battle', replayTutorial, true)}
           </UiEntity>
-          {!canChallenge && (
-            <GameText text="Set your attack team to challenge rivals." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 6 } }} />
-          )}
         </UiEntity>
       )}
     </UiEntity>
@@ -153,7 +139,6 @@ function renderRankPanel() {
 function renderTeamRow(kind: TeamKind) {
   const editing = editingKind === kind
   const slots = editing ? draft : savedTeams[kind]
-  const blocker = kind === 'attack' ? getAttackBlocker() : null
   return (
     <UiEntity
       key={kind}
@@ -162,7 +147,7 @@ function renderTeamRow(kind: TeamKind) {
       <UiEntity uiTransform={{ width: BATTLE_LABEL_WIDTH_PX, flexShrink: 0, flexDirection: 'column', alignItems: 'flex-start' }}>
         <GameText text={TEAM_INFO[kind].title} color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} align="left" />
         <GameText
-          text={!editing && slots.length > 0 && !isTeamComplete(kind) ? 'Incomplete: a monster\nmoved to the other team.' : TEAM_INFO[kind].blurb}
+          text={!editing && slots.length > 0 && !isTeamComplete(kind) ? 'Incomplete: save it\nagain with 3 monsters.' : TEAM_INFO[kind].blurb}
           color={!editing && slots.length > 0 && !isTeamComplete(kind) ? TEXT_RED : TEXT_BROWN}
           fontSize={BATTLE_TEXT_FONT_SIZE_PX}
           align="left"
@@ -174,10 +159,7 @@ function renderTeamRow(kind: TeamKind) {
       <UiEntity uiTransform={{ flexGrow: 1, flexDirection: 'column', alignItems: 'flex-end' }}>
         {editing && renderButton('Save', saveDraft, !isSavingTeam())}
         {editing && renderButton('Cancel', cancelEditTeam, true, 8)}
-        {!editing && blocker === null && renderButton(slots.length === 0 ? 'Set' : 'Edit', () => startEditTeam(kind), editingKind === null)}
-        {!editing && blocker !== null && (
-          <GameText text={blocker} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} maxWidth={200} align="right" />
-        )}
+        {!editing && renderButton(slots.length === 0 ? 'Set' : 'Edit', () => startEditTeam(kind), editingKind === null)}
       </UiEntity>
     </UiEntity>
   )
@@ -225,8 +207,7 @@ function renderTeamPosition(kind: TeamKind, position: number, slot: number, edit
   )
 }
 
-// The player's caught monsters, to pick from while editing. In the draft: framed in gold. In the
-// other team: lightly shaded and marked; picking one moves it here on Save.
+// The player's caught monsters, to pick from while editing. In the draft: framed in gold.
 function renderPicker() {
   const caught = getCaughtSlots()
   const rows = Math.ceil(caught.length / BATTLE_PICK_COLS)
@@ -250,7 +231,6 @@ function renderPicker() {
 
 function renderPickCard(slot: number) {
   const inDraft = draft.includes(slot)
-  const otherTeam = getOtherTeamOf(slot)
   const heightPx = BATTLE_PICK_CARD_WIDTH_PX * cardHeightRatio(slot)
   return (
     <UiEntity
@@ -265,14 +245,6 @@ function renderPickCard(slot: number) {
       }}
     >
       {renderMonsterCard(slot, BATTLE_PICK_CARD_WIDTH_PX, () => pickMonster(slot))}
-      {otherTeam !== null && (
-        <UiEntity
-          uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 }, width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}
-          uiBackground={{ color: IN_OTHER_TEAM_SHADE }}
-        >
-          <GameText text={otherTeam === 'defense' ? 'DEF' : 'ATK'} fontSize={20} />
-        </UiEntity>
-      )}
     </UiEntity>
   )
 }

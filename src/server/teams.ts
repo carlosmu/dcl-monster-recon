@@ -2,18 +2,16 @@ import { Storage } from '@dcl/sdk/server'
 import { room } from '../shared/messages'
 import { TOTAL_CHECKPOINTS, getMonsterType } from '../game/collections'
 
-// Defence and attack teams (design/data-v2.md, section 3).
+// The defence team (design/data-v2.md, section 3). Attacks pick a card per round instead of a
+// saved team; an attack team saved before that is ignored.
 const TEAMS_KEY = 'teams'
 // Scene-wide index of every player with a defence team, for the rival selector (player storage
 // can't be listed). It never holds the team itself: the fight reads it from the defender's own
 // storage, so the attacker can't see it.
 const DEFENDERS_KEY = 'battle-defenders'
 
-export type TeamKind = 'defense' | 'attack'
-
 // A team is 3 slots in fight order. EMPTY_SLOT marks a hole left when one of its monsters moved to
-// the other team: the team is incomplete until it's saved again with 3 monsters. An incomplete
-// attack can't fight; an incomplete defence isn't listed as a rival.
+// the old attack team: the defence is incomplete (not listed as a rival) until it's saved again.
 export const EMPTY_SLOT = -1
 
 export interface PlayerTeams {
@@ -61,7 +59,7 @@ function validateTeam(slots: number[], collectedMonsters: boolean[]): string | n
 }
 
 function sendTeams(address: string, teams: PlayerTeams, error: string) {
-  room.send('teamsUpdate', { defense: teams.defense ?? [], attack: teams.attack ?? [], error }, { to: [address] })
+  room.send('teamsUpdate', { defense: teams.defense ?? [], error }, { to: [address] })
 }
 
 // getCollectedMonsters reads the caller's caught monsters from the server's progress (server.ts).
@@ -77,25 +75,18 @@ export function setupTeams(getCollectedMonsters: (address: string) => Promise<bo
     trackPlayer(context.from)
     const address = context.from
     const teams = await getPlayerTeams(address)
-    if (data.kind !== 'defense' && data.kind !== 'attack') return
-    const kind: TeamKind = data.kind
+    if (data.kind !== 'defense') return
     const slots = [...data.slots]
     const error = validateTeam(slots, await getCollectedMonsters(address))
     if (error !== null) {
       sendTeams(address, teams, error)
       return
     }
-    // A monster can't be in both teams: one taken from the other team moves, leaving a hole there.
-    const otherKind: TeamKind = kind === 'defense' ? 'attack' : 'defense'
-    const other = teams[otherKind]
-    const otherAfter = other === null ? null : other.map((slot) => (slots.includes(slot) ? EMPTY_SLOT : slot))
-    const previous = { team: teams[kind], other, updatedAt: teams.updatedAt }
-    teams[kind] = slots
-    teams[otherKind] = otherAfter !== null && otherAfter.every((slot) => slot === EMPTY_SLOT) ? null : otherAfter
+    const previous = { team: teams.defense, updatedAt: teams.updatedAt }
+    teams.defense = slots
     teams.updatedAt = Date.now()
     if (!(await Storage.player.set(address, TEAMS_KEY, teams))) {
-      teams[kind] = previous.team
-      teams[otherKind] = previous.other
+      teams.defense = previous.team
       teams.updatedAt = previous.updatedAt
       sendTeams(address, teams, 'Could not save the team. Try again.')
       return
@@ -111,6 +102,6 @@ export function setupTeams(getCollectedMonsters: (address: string) => Promise<bo
       await Storage.set(DEFENDERS_KEY, defenders)
     }
     sendTeams(address, teams, '')
-    console.log(`[Server] ${data.playerName} (${address}) saved ${kind} team [${slots.join(', ')}]`)
+    console.log(`[Server] ${data.playerName} (${address}) saved defence [${slots.join(', ')}]`)
   })
 }

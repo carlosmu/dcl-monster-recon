@@ -127,13 +127,13 @@ export const Messages = {
   }),
   // Client -> Server: ask for the caller's saved teams (scene load).
   requestTeams: Schemas.Map({}),
-  // Client -> Server: save the defence or the attack team. kind is 'defense' | 'attack'; slots are
-  // the 3 monsters in fight order. The server checks each is caught and one of each type; any taken
-  // from the other team moves, leaving a -1 hole there (design/data-v2.md, section 3).
+  // Client -> Server: save the defence team (kind 'defense', the only team since attacks pick a
+  // card per round). slots are the 3 monsters in fight order; the server checks each is caught and
+  // one of each type.
   saveTeam: Schemas.Map({ playerName: Schemas.String, kind: Schemas.String, slots: Schemas.Array(Schemas.Number) }),
-  // Server -> Client: the caller's teams ([] = not set, -1 = a hole). error is '' unless the last saveTeam was
-  // rejected, then it's shown as-is and the teams are unchanged.
-  teamsUpdate: Schemas.Map({ defense: Schemas.Array(Schemas.Number), attack: Schemas.Array(Schemas.Number), error: Schemas.String }),
+  // Server -> Client: the caller's defence ([] = not set, -1 = a hole left by the old attack team).
+  // error is '' unless the last saveTeam was rejected, then it's shown as-is and nothing changed.
+  teamsUpdate: Schemas.Map({ defense: Schemas.Array(Schemas.Number), error: Schemas.String }),
   // Client -> Server: ask for the players the caller can attack (everyone with a defence team but
   // the caller). Server -> Client: them, by stars (the client derives the rank, shared/stars.ts);
   // attackedToday = already attacked since the last 10:00 UTC (one attack per rival a day).
