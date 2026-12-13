@@ -60,12 +60,12 @@ const TEAM_INFO: Record<TeamKind, { title: string; blurb: string }> = {
 // two of the team's positions to swap them, then Save. The server checks and saves.
 // The same window also holds the rival selector and the fight (RivalsView, FightView).
 export function BattleScreen() {
-  // The rival selector is opened from a fight table: a short window pinned to the top, so the
-  // table and the world stay visible below it.
-  // So does the fight: the hand of cards (FightHand) goes below it.
+  // The rival selector is opened from a fight table: a short window pinned to the bottom, so the
+  // player's avatar stays in view above it. The fight is pinned to the top instead, with the hand
+  // of cards (FightHand) below it.
   if (battleView === 'rivals' || battleView === 'fight') {
     return (
-      <UiEntity uiTransform={{ width: '100%', height: '100%', flexDirection: 'column', justifyContent: 'flex-start' }}>
+      <UiEntity uiTransform={{ width: '100%', height: '100%', flexDirection: 'column', justifyContent: battleView === 'rivals' ? 'flex-end' : 'flex-start' }}>
         <Window title={battleView === 'rivals' ? 'Find a rival' : 'Battle'} onClose={closeBattle} minHeight="10%">
           {battleView === 'rivals' ? renderRivalsView() : renderFightView()}
         </Window>

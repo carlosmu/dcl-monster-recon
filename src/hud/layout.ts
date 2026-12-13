@@ -397,12 +397,12 @@ export const CORNER_BUTTON_BADGE_COLOR = Color4.fromHexString('#be1e1e')
 export const BATTLE_RANK_BAR_WIDTH_PX = 320
 // Rival selector rows (capped: the window doesn't scroll) and the fight view's cards and labels.
 export const BATTLE_RIVAL_ROW_HEIGHT_PX = 56
-// Rival selector cards (three per page, arrows either side): portrait, sized so the window stays in
-// the top half of the screen and leaves the table in view.
+// Rival selector cards (three per page, arrows either side): portrait, sized so the window stays
+// under half the screen height and the player's avatar shows above it.
 export const BATTLE_RIVAL_CARD_WIDTH_PX = 200
-export const BATTLE_RIVAL_CARD_HEIGHT_PX = 290
+export const BATTLE_RIVAL_CARD_HEIGHT_PX = 240
 export const BATTLE_RIVAL_CARD_GAP_PX = 12
-export const BATTLE_RIVAL_FACE_SIZE_PX = 110
+export const BATTLE_RIVAL_FACE_SIZE_PX = 80
 export const BATTLE_RIVAL_NAME_MAX_CHARS = 14
 export const BATTLE_RIVALS_MAX_ROWS = 8
 // Smaller since the fight window sits in the top half, over the hand of cards (FightHand).
