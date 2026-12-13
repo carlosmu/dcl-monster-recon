@@ -100,8 +100,10 @@ let pendingRound = false
 // The Battle window closed mid-fight: the server finishes it (finishFight) and its fightResult is
 // not shown.
 let abandonedFight = false
-// The monster each type's hand card shows (the arrows step through the caught ones of that type).
+// The monster each type's hand card shows (the arrows step through the caught ones of that type),
+// and the type picked in the hand's type selector (null = the first one not played yet).
 const handChoice: Partial<Record<MonsterType, number>> = {}
+let handType: MonsterType | null = null
 // The last refused attack's reason, shown on the rival selector.
 export let battleMessage = ''
 // The player's battle stats (the rank comes from stars, shared/stars.ts).
@@ -293,6 +295,7 @@ function startLiveFight(rivalAddress: string, rivalName: string) {
   fightLeaveOverride = null
   battleView = 'fight'
   for (const type of HAND_TYPES) delete handChoice[type]
+  handType = null
 }
 
 // The hand shows while a live fight waits for the player's next card: one card per type not
@@ -328,6 +331,16 @@ export function getHandCards(): { type: MonsterType; slot: number; captures: num
     cards.push({ type, slot, captures: collectionCounts[slot], choiceIndex, choiceCount: slots.length })
   }
   return cards
+}
+
+// The hand's card for the type picked in its selector (falls back to the first type left).
+export function getSelectedHandCard() {
+  const cards = getHandCards()
+  return cards.find((card) => card.type === handType) ?? cards[0] ?? null
+}
+
+export function selectHandType(type: MonsterType) {
+  handType = type
 }
 
 export function stepHandCard(type: MonsterType, delta: number) {
