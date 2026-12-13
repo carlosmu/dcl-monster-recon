@@ -315,9 +315,9 @@ Decidido el 2026-12-13 (sale de "Fuera del scope: ataques manuales"):
 - Mínimo para pelear y para defender: 3 monstruos, uno de cada tipo. Un monstruo puede estar en la defensa y también usarse para atacar.
 - Mano de cartas abajo (donde está FIGHT), rondas en la ventana de arriba. UI 2D.
 
-- [ ] Servidor: pelea por pasos (empezar, jugar ronda x3, cerrar) con orden del rival oculto.
-- [ ] Cliente: mano de cartas abajo y rondas arriba.
-- [ ] Quitar el equipo de ataque.
+- [x] Servidor: pelea por pasos (empezar, jugar ronda x3, cerrar) con orden del rival oculto.
+- [x] Cliente: mano de cartas abajo y rondas arriba.
+- [x] Quitar el equipo de ataque.
 - [ ] Adaptar el tutorial de combate.
 
 ## Decisiones pendientes
