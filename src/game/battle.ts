@@ -100,7 +100,9 @@ let pendingRound = false
 // The Battle window closed mid-fight: the server finishes it (finishFight) and its fightResult is
 // not shown.
 let abandonedFight = false
-// Which of the playable monsters (getPlayableSlots) the hand's big card shows; the arrows step it.
+// The type picked with the hand's type buttons (null = the first one left) and which of the
+// player's monsters of that type the big card shows (the arrows step it).
+let handType: MonsterType | null = null
 let handIndex = 0
 // The last refused attack's reason, shown on the rival selector.
 export let battleMessage = ''
@@ -292,6 +294,7 @@ function startLiveFight(rivalAddress: string, rivalName: string) {
   fightReturnView = 'rivals'
   fightLeaveOverride = null
   battleView = 'fight'
+  handType = null
   handIndex = 0
 }
 
@@ -309,30 +312,48 @@ export function isPickingCard(): boolean {
   return last < 0 || getMatchUpRevealTime(last) >= BATTLE_FLIP_DURATION
 }
 
-// The monsters the player can play this round: caught, of a type not played yet this fight,
-// highest level first.
-function getPlayableSlots(): number[] {
+const HAND_TYPES: MonsterType[] = ['Strength', 'Instinct', 'Focus']
+
+// The types the player can still play this fight (not played yet, with a caught monster).
+export function getHandTypes(): MonsterType[] {
   const fight = currentFight
   if (fight === null) return []
+  return HAND_TYPES.filter((type) => !fight.attackerTeam.some((monster) => monster.type === type) && getCaughtOfType(type).length > 0)
+}
+
+// The type the hand shows: the one picked, or the first one left.
+export function getSelectedHandType(): MonsterType | null {
+  const types = getHandTypes()
+  return handType !== null && types.includes(handType) ? handType : types[0] ?? null
+}
+
+export function selectHandType(type: MonsterType) {
+  handType = type
+  handIndex = 0
+}
+
+// Caught monsters of a type, highest level first.
+function getCaughtOfType(type: MonsterType): number[] {
   const slots: number[] = []
-  for (let slot = TOTAL_CHECKPOINTS - 1; slot >= 0; slot--) {
-    if (collectedMonsters[slot] && !fight.attackerTeam.some((monster) => monster.type === getMonsterType(slot))) slots.push(slot)
-  }
+  for (let slot = TOTAL_CHECKPOINTS - 1; slot >= 0; slot--) if (collectedMonsters[slot] && getMonsterType(slot) === type) slots.push(slot)
   return slots
 }
 
-// The hand's big card: the monster it shows, its captures, and where it is among the playable ones.
+// The hand's big card: the monster it shows, its captures, and where it is among the player's
+// monsters of the selected type.
 export function getHandCard(): { slot: number; type: MonsterType; captures: number; index: number; count: number } | null {
-  const slots = getPlayableSlots()
-  if (slots.length === 0) return null
+  const type = getSelectedHandType()
+  if (type === null) return null
+  const slots = getCaughtOfType(type)
   const index = ((handIndex % slots.length) + slots.length) % slots.length
   const slot = slots[index]
-  return { slot, type: getMonsterType(slot), captures: collectionCounts[slot], index, count: slots.length }
+  return { slot, type, captures: collectionCounts[slot], index, count: slots.length }
 }
 
-// The arrows wrap around, so either one reaches every card.
+// The arrows wrap around, so either one reaches every monster of the type.
 export function stepHandCard(delta: number) {
-  const count = getPlayableSlots().length
+  const type = getSelectedHandType()
+  const count = type === null ? 0 : getCaughtOfType(type).length
   if (count > 0) handIndex = (((handIndex + delta) % count) + count) % count
 }
 
@@ -340,6 +361,7 @@ export function playCard(slot: number) {
   if (!isPickingCard()) return
   pendingRound = true
   battleMessage = ''
+  handType = null
   handIndex = 0
   room.send('playRound', { slot })
 }

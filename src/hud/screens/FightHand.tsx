@@ -12,7 +12,8 @@ import {
   MATCH_POPUP_RADIUS_PX,
   getPlayButtonBottomPercent
 } from '../layout'
-import { currentFight, getHandCard, isPickingCard, playCard, stepHandCard } from '../../game/battle'
+import { currentFight, getHandCard, getHandTypes, isPickingCard, playCard, selectHandType, stepHandCard } from '../../game/battle'
+import type { MonsterType } from '../../shared/combat'
 import { renderMonsterCard } from '../MonsterCard'
 import { GameText } from '../GameText'
 import { renderButton } from './BattleScreen'
@@ -21,11 +22,13 @@ const LABEL_FONT_SIZE_PX = 20
 const ARROW_FONT_SIZE_PX = 48
 const FUTURE_SLOT_COLOR = Color4.create(0.4, 0.4, 0.4, 0.6)
 const ARROW_COLOR = Color4.create(0, 0, 0, 0.5)
+const TYPE_BUTTON_SELECTED_COLOR = Color4.create(0.79, 0.58, 0.21, 1)
+const TYPE_BUTTON_FONT_SIZE_PX = 24
 
 // A live fight's hand, where the Collect / FIGHT button goes. On top, the three rounds: filled with
-// the card played in each, the current one framed in gold, the ones to come grey. Below, one big
-// card with big arrows either side to browse every monster the player can still play (caught, of a
-// type not played yet, strongest first), and Play. Play waits while a round is turning over.
+// the card played in each, the current one framed in gold, the ones to come grey. Below, a button
+// per type not played yet, then one big card with big arrows either side to browse the player's
+// monsters of that type (strongest first), and Fight!, which waits while a round is turning over.
 export function FightHand() {
   const round = currentFight?.matchUps.length ?? 0
   const card = getHandCard()
@@ -44,21 +47,26 @@ export function FightHand() {
         {[0, 1, 2].map((index) => renderRoundSlot(index, round))}
       </UiEntity>
       {round < 3 && card !== null && (
+        <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0, margin: { bottom: 10 } }}>
+          {getHandTypes().map((type) => renderTypeButton(type, type === card.type))}
+        </UiEntity>
+      )}
+      {round < 3 && card !== null && (
         <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
           {renderArrow('<', card.count > 1, () => stepHandCard(-1))}
           <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', margin: { left: 16, right: 16 } }}>
-            {renderMonsterCard(card.slot, FIGHT_HAND_CARD_WIDTH_PX, canPlay ? () => playCard(card.slot) : undefined, card.captures)}
+            {renderMonsterCard(card.slot, FIGHT_HAND_CARD_WIDTH_PX, canPlay ? () => playCard(card.slot) : undefined, card.captures, 1, true)}
             <UiEntity
               uiTransform={{ padding: { left: 12, right: 12, top: 2, bottom: 2 }, margin: { top: 6 }, borderRadius: MATCH_POPUP_RADIUS_PX }}
               uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
             >
-              <GameText text={`${card.type}  ${card.index + 1}/${card.count}`} fontSize={LABEL_FONT_SIZE_PX} />
+              <GameText text={`${card.type} ${card.index + 1}/${card.count}`} fontSize={LABEL_FONT_SIZE_PX} />
             </UiEntity>
           </UiEntity>
           {renderArrow('>', card.count > 1, () => stepHandCard(1))}
         </UiEntity>
       )}
-      {round < 3 && card !== null && renderButton('Play', () => playCard(card.slot), canPlay, 10)}
+      {round < 3 && card !== null && renderButton('Fight!', () => playCard(card.slot), canPlay, 10)}
     </UiEntity>
   )
 }
@@ -88,6 +96,20 @@ function renderRoundSlot(index: number, round: number) {
       ) : (
         <GameText text={`${index + 1}`} fontSize={LABEL_FONT_SIZE_PX + 12} />
       )}
+    </UiEntity>
+  )
+}
+
+// Picks which type the big card shows; gold when picked.
+function renderTypeButton(type: MonsterType, selected: boolean) {
+  return (
+    <UiEntity
+      key={type}
+      uiTransform={{ padding: { left: 16, right: 16, top: 6, bottom: 6 }, margin: { left: 6, right: 6 }, borderRadius: MATCH_POPUP_RADIUS_PX, borderWidth: 2, borderColor: MATCH_POPUP_BORDER_COLOR }}
+      uiBackground={{ color: selected ? TYPE_BUTTON_SELECTED_COLOR : MATCH_POPUP_BACKGROUND }}
+      onMouseDown={() => selectHandType(type)}
+    >
+      <GameText text={type} fontSize={TYPE_BUTTON_FONT_SIZE_PX} />
     </UiEntity>
   )
 }
