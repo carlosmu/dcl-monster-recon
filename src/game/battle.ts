@@ -243,12 +243,27 @@ export const RIVALS_PER_PAGE = 3
 // Kept when a fight ends and the selector reopens, so the player lands back on the same page.
 export let rivalsPage = 0
 
-export function getRivalsPageCount(): number {
-  return Math.ceil(rivals.length / RIVALS_PER_PAGE)
+// The rank filter's buttons: -1 = all rivals, else a RANKS index.
+export let rivalsRankFilter = -1
+
+export function setRivalsRankFilter(index: number) {
+  rivalsRankFilter = index
+  rivalsPage = 0
 }
 
+// The rivals the filter lets through.
+export function getShownRivals(): Rival[] {
+  return rivalsRankFilter === -1 ? rivals : rivals.filter((rival) => getRankIndex(rival.stars) === rivalsRankFilter)
+}
+
+export function getRivalsPageCount(): number {
+  return Math.ceil(getShownRivals().length / RIVALS_PER_PAGE)
+}
+
+// The arrows go round: past the last page comes the first.
 export function stepRivalsPage(delta: number) {
-  rivalsPage = Math.min(Math.max(0, rivalsPage + delta), Math.max(0, getRivalsPageCount() - 1))
+  const count = getRivalsPageCount()
+  if (count > 0) rivalsPage = (((rivalsPage + delta) % count) + count) % count
 }
 
 export function openRivals() {

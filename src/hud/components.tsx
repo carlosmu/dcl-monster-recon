@@ -60,9 +60,10 @@ export function renderMonsterIcon(slot: number, widthPx: number) {
 // empty box of the same size, so the line between the arrows stays centred) when there is no
 // collection that way.
 // PLACEHOLDER ART: "<" / ">" on atlas_02's plain purple disc.
-export function renderCollectionArrow(direction: -1 | 1, currentIndex: number, onStep: (delta: number) => void, count: number = RESOLVED_COLLECTIONS.length) {
+// wrap: the arrows go round (always shown while there's more than one page).
+export function renderCollectionArrow(direction: -1 | 1, currentIndex: number, onStep: (delta: number) => void, count: number = RESOLVED_COLLECTIONS.length, wrap: boolean = false) {
   const target = currentIndex + direction
-  if (target < 0 || target >= count) {
+  if (wrap ? count < 2 : target < 0 || target >= count) {
     return <UiEntity key={direction} uiTransform={{ width: SELECTOR_ARROW_SIZE_PX, height: SELECTOR_ARROW_SIZE_PX, flexShrink: 0 }} />
   }
   return (

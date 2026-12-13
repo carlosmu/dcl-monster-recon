@@ -97,11 +97,16 @@ function getSummaryLines(): SummaryLine[] {
         : 'Everything tied'
   lines.push({ text: decided, color: Color4.White(), fontSize: LINE_FONT_SIZE_PX + 4 })
   if (isUpsetWin(fight)) lines.push({ text: 'Upset! You beat a stronger team', color: GOLD, fontSize: LINE_FONT_SIZE_PX + 4 })
-  if (fight.playerStars !== 0) {
-    const stars = `${fight.playerStars > 0 ? '+' : ''}${fight.playerStars} ${Math.abs(fight.playerStars) === 1 ? 'star' : 'stars'}`
-    lines.push({ text: stars, color: fight.playerStars > 0 ? GOLD : LIGHT_RED, fontSize: BATTLE_RESULT_FONT_SIZE_PX })
-  }
+  lines.push({ text: describeStars(fight.playerStars, fight.winner), color: fight.playerStars > 0 ? GOLD : fight.playerStars < 0 ? LIGHT_RED : Color4.White(), fontSize: BATTLE_RESULT_FONT_SIZE_PX })
   return lines
+}
+
+// The star change, always shown. No change on a win only happens in practice; on a loss, when the
+// player had no stars to lose.
+function describeStars(stars: number, winner: string): string {
+  if (stars !== 0) return `${stars > 0 ? '+' : ''}${stars} ${Math.abs(stars) === 1 ? 'star' : 'stars'}`
+  if (winner === 'draw') return 'Draw: 0 stars'
+  return winner === 'attacker' ? 'Practice: no stars' : 'No stars lost'
 }
 
 // "Rogue Tomato Lv1".

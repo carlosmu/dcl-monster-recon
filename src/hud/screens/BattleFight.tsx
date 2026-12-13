@@ -27,35 +27,7 @@ import {
   SCREEN_SUBTITLE_FONT_SIZE_PX,
   SCREEN_TEXT_COLOR
 } from '../layout'
-import {
-  type Rival,
-  type ShownFight,
-  FIGHT_TABLE_HINT,
-  attackRival,
-  battleHistory,
-  historyLoaded,
-  replayFight,
-  battleMessage,
-  currentFight,
-  getFightResultTime,
-  getHeadToHead,
-  isNewDefense,
-  revenge,
-  getMatchUpAnticipation,
-  getMatchUpRevealTime,
-  isAwaitingFinalMatchUp,
-  isUpsetWin,
-  isAttacking,
-  isFightResultShown,
-  leaveFight,
-  resetBattleView,
-  RIVALS_PER_PAGE,
-  getRivalsPageCount,
-  rivals,
-  rivalsLoaded,
-  rivalsPage,
-  stepRivalsPage
-} from '../../game/battle'
+import { type Rival, type ShownFight, FIGHT_TABLE_HINT, attackRival, battleHistory, historyLoaded, replayFight, battleMessage, currentFight, getFightResultTime, getHeadToHead, isNewDefense, revenge, getMatchUpAnticipation, getMatchUpRevealTime, isAwaitingFinalMatchUp, isUpsetWin, isAttacking, isFightResultShown, leaveFight, resetBattleView, RIVALS_PER_PAGE, getRivalsPageCount, rivalsLoaded, rivalsPage, stepRivalsPage, getShownRivals, rivalsRankFilter, setRivalsRankFilter } from '../../game/battle'
 import { isAtFightTable } from '../../game/fightTables'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { FALLBACK_PROFILE_PIC_IMAGE } from '../atlas'
@@ -63,13 +35,15 @@ import { renderCollectionArrow } from '../components'
 import type { FightMonster } from '../../shared/combat'
 import { renderCardBack, renderMonsterCard } from '../MonsterCard'
 import { getCollectionForSlot } from '../../game/collections'
-import { getRankName } from '../../shared/stars'
+import { RANKS, getRankName } from '../../shared/stars'
 import { GameText, TEXT_BROWN, TEXT_RED } from '../GameText'
 import { renderButton } from './BattleScreen'
 
 const NO_FRAME = Color4.create(0, 0, 0, 0)
 const LOSER_SHADE = Color4.create(0, 0, 0, 0.55)
 const RIVAL_CARD_BACKGROUND = Color4.create(1, 1, 1, 0.25)
+const RANK_FILTER_SELECTED_COLOR = Color4.create(0.79, 0.58, 0.21, 1)
+const RANK_FILTER_FONT_SIZE_PX = 18
 // Stands in for a round not played yet (only drawn face down; its slot sets the card's size).
 const UNPLAYED_CARD: FightMonster = { slot: 0, type: 'Strength', level: 0, captures: 0 }
 
@@ -78,19 +52,39 @@ const UNPLAYED_CARD: FightMonster = { slot: 0, type: 'Strength', level: 0, captu
 // practice rival comes first, marked "Practice" instead of a rank. One attack per rival a day (the
 // server enforces it; here it just shows).
 export function renderRivalsView() {
-  const shown = rivals.slice(rivalsPage * RIVALS_PER_PAGE, (rivalsPage + 1) * RIVALS_PER_PAGE)
+  const shown = getShownRivals().slice(rivalsPage * RIVALS_PER_PAGE, (rivalsPage + 1) * RIVALS_PER_PAGE)
   return (
     <UiEntity key="rivals" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
+      <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0, margin: { bottom: 8 } }}>
+        {renderRankFilterButton(-1, 'All')}
+        {RANKS.map((rank, index) => renderRankFilterButton(index, rank.name))}
+      </UiEntity>
       <UiEntity uiTransform={{ width: '100%', height: BATTLE_RIVAL_CARD_HEIGHT_PX, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-        {renderCollectionArrow(-1, rivalsPage, stepRivalsPage, getRivalsPageCount())}
+        {renderCollectionArrow(-1, rivalsPage, stepRivalsPage, getRivalsPageCount(), true)}
         <UiEntity uiTransform={{ height: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', margin: { left: BATTLE_RIVAL_CARD_GAP_PX, right: BATTLE_RIVAL_CARD_GAP_PX } }}>
           {!rivalsLoaded && <GameText text="Loading rivals..." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />}
+          {rivalsLoaded && shown.length === 0 && <GameText text="No rivals in this rank yet" color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />}
           {rivalsLoaded && shown.map(renderRivalCard)}
         </UiEntity>
-        {renderCollectionArrow(1, rivalsPage, stepRivalsPage, getRivalsPageCount())}
+        {renderCollectionArrow(1, rivalsPage, stepRivalsPage, getRivalsPageCount(), true)}
       </UiEntity>
       {renderFightTableHint()}
       {battleMessage !== '' && <GameText text={battleMessage} color={TEXT_RED} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 10 } }} />}
+    </UiEntity>
+  )
+}
+
+// One of the rank filter's buttons (index -1 = all); gold when picked.
+function renderRankFilterButton(index: number, label: string) {
+  const selected = rivalsRankFilter === index
+  return (
+    <UiEntity
+      key={label}
+      uiTransform={{ padding: { left: 12, right: 12, top: 4, bottom: 4 }, margin: { left: 4, right: 4 }, borderRadius: 10, borderWidth: 2, borderColor: SCREEN_TEXT_COLOR }}
+      uiBackground={{ color: selected ? RANK_FILTER_SELECTED_COLOR : Color4.Clear() }}
+      onMouseDown={() => setRivalsRankFilter(index)}
+    >
+      <GameText text={label} color={selected ? Color4.White() : TEXT_BROWN} fontSize={RANK_FILTER_FONT_SIZE_PX} />
     </UiEntity>
   )
 }
