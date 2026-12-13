@@ -56,12 +56,6 @@ export function FightHand() {
           {renderArrow('<', card.count > 1, () => stepHandCard(-1))}
           <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', margin: { left: 16, right: 16 } }}>
             {renderMonsterCard(card.slot, FIGHT_HAND_CARD_WIDTH_PX, canPlay ? () => playCard(card.slot) : undefined, card.captures, 1, true)}
-            <UiEntity
-              uiTransform={{ padding: { left: 12, right: 12, top: 2, bottom: 2 }, margin: { top: 6 }, borderRadius: MATCH_POPUP_RADIUS_PX }}
-              uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
-            >
-              <GameText text={`${card.type} ${card.index + 1}/${card.count}`} fontSize={LABEL_FONT_SIZE_PX} />
-            </UiEntity>
           </UiEntity>
           {renderArrow('>', card.count > 1, () => stepHandCard(1))}
         </UiEntity>
