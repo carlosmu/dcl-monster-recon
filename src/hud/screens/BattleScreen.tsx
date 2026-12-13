@@ -66,10 +66,20 @@ const TEAM_INFO: Record<TeamKind, { title: string; blurb: string }> = {
 // out, tap two of the team's positions to swap them, then Save. The server checks and saves.
 // The same window also holds the rival selector and the fight (RivalsView, FightView).
 export function BattleScreen() {
+  // The rival selector is opened from a fight table: a short window pinned to the top, so the
+  // table and the world stay visible below it.
+  if (battleView === 'rivals') {
+    return (
+      <UiEntity uiTransform={{ width: '100%', height: '100%', flexDirection: 'column', justifyContent: 'flex-start' }}>
+        <Window title="Find a rival" onClose={closeBattle} minHeight="10%">
+          {renderRivalsView()}
+        </Window>
+      </UiEntity>
+    )
+  }
   return (
     <Window title="Battle" onClose={closeBattle} minHeight="80%">
       {battleView === 'teams' && renderTeamsView()}
-      {battleView === 'rivals' && renderRivalsView()}
       {battleView === 'fight' && renderFightView()}
       {battleView === 'history' && renderHistoryView()}
     </Window>

@@ -7,6 +7,7 @@ import { BATTLE_FLIP_DURATION } from '../hud/layout'
 import type { FightMonster, MonsterType } from '../shared/combat'
 import { RANKS, getRankIndex } from '../shared/stars'
 import { isAtFightTable } from './fightTables'
+import { prefetchLeaderboardFaces } from '../leaderboardProfileCache'
 
 // Async PvP on the client: the Battle screen's views (teams, rival selector, fight), the rivals the
 // server sent, and the fight being shown. The server resolves every fight; this only asks and shows.
@@ -119,6 +120,8 @@ export function setupBattle() {
   room.onMessage('rivalsUpdate', (data) => guard('rivalsUpdate', () => {
     rivals = data.rivals.map((r) => ({ ...r }))
     rivalsLoaded = true
+    rivalsPage = Math.min(rivalsPage, Math.max(0, getRivalsPageCount() - 1))
+    prefetchLeaderboardFaces(rivals.map((r) => r.address))
   }))
   room.onMessage('fightResult', (data) => guard('fightResult', () => {
     attacking = false
@@ -173,9 +176,23 @@ function showRankingRank(index: number) {
 
 export function resetBattleView() {
   battleView = 'teams'
+  rivalsPage = 0
   battleMessage = ''
   currentFight = null
   fightLeaveOverride = null
+}
+
+// The rival selector shows RIVALS_PER_PAGE rivals as cards; the arrows page through the rest.
+export const RIVALS_PER_PAGE = 3
+// Kept when a fight ends and the selector reopens, so the player lands back on the same page.
+export let rivalsPage = 0
+
+export function getRivalsPageCount(): number {
+  return Math.ceil(rivals.length / RIVALS_PER_PAGE)
+}
+
+export function stepRivalsPage(delta: number) {
+  rivalsPage = Math.min(Math.max(0, rivalsPage + delta), Math.max(0, getRivalsPageCount() - 1))
 }
 
 export function openRivals() {

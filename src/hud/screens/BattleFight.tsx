@@ -17,6 +17,11 @@ import {
   BATTLE_RESULT_FONT_SIZE_PX,
   BATTLE_RIVALS_MAX_ROWS,
   BATTLE_RIVAL_ROW_HEIGHT_PX,
+  BATTLE_RIVAL_CARD_GAP_PX,
+  BATTLE_RIVAL_CARD_HEIGHT_PX,
+  BATTLE_RIVAL_CARD_WIDTH_PX,
+  BATTLE_RIVAL_FACE_SIZE_PX,
+  BATTLE_RIVAL_NAME_MAX_CHARS,
   BATTLE_TEXT_FONT_SIZE_PX,
   MATCH_POPUP_BORDER_COLOR,
   SCREEN_SUBTITLE_FONT_SIZE_PX,
@@ -44,10 +49,17 @@ import {
   isFightResultShown,
   leaveFight,
   resetBattleView,
+  RIVALS_PER_PAGE,
+  getRivalsPageCount,
   rivals,
-  rivalsLoaded
+  rivalsLoaded,
+  rivalsPage,
+  stepRivalsPage
 } from '../../game/battle'
 import { isAtFightTable } from '../../game/fightTables'
+import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
+import { FALLBACK_PROFILE_PIC_IMAGE } from '../atlas'
+import { renderCollectionArrow } from '../components'
 import type { FightMonster } from '../../shared/combat'
 import { renderCardBack, renderMonsterCard } from '../MonsterCard'
 import { getCollectionForSlot } from '../../game/collections'
@@ -57,22 +69,25 @@ import { renderButton } from './BattleScreen'
 
 const NO_FRAME = Color4.create(0, 0, 0, 0)
 const LOSER_SHADE = Color4.create(0, 0, 0, 0.55)
+const RIVAL_CARD_BACKGROUND = Color4.create(1, 1, 1, 0.25)
 
-// Rival selector: everyone with a defence team, by stars, each with their rank. One
-// attack per rival a day (the server enforces it; here it just shows). The practice rival always
-// comes first, marked "Practice" instead of a level. The list is capped at
-// BATTLE_RIVALS_MAX_ROWS, since the window doesn't scroll.
+// The rival selector, in the top half of the screen so the fight table stays in view: three rival
+// cards at a time (face, name, rank and stars, Attack), the arrows page through the rest. The
+// practice rival comes first, marked "Practice" instead of a rank. One attack per rival a day (the
+// server enforces it; here it just shows).
 export function renderRivalsView() {
-  const shown = rivals.slice(0, BATTLE_RIVALS_MAX_ROWS)
+  const shown = rivals.slice(rivalsPage * RIVALS_PER_PAGE, (rivalsPage + 1) * RIVALS_PER_PAGE)
   return (
-    <UiEntity key="rivals" uiTransform={{ width: '90%', flexDirection: 'column', alignItems: 'center' }}>
-      <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-        <GameText text="Find a rival" color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
-        {renderButton('Back', resetBattleView, true)}
+    <UiEntity key="rivals" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
+      <UiEntity uiTransform={{ width: '100%', height: BATTLE_RIVAL_CARD_HEIGHT_PX, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+        {renderCollectionArrow(-1, rivalsPage, stepRivalsPage, getRivalsPageCount())}
+        <UiEntity uiTransform={{ height: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', margin: { left: BATTLE_RIVAL_CARD_GAP_PX, right: BATTLE_RIVAL_CARD_GAP_PX } }}>
+          {!rivalsLoaded && <GameText text="Loading rivals..." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />}
+          {rivalsLoaded && shown.map(renderRivalCard)}
+        </UiEntity>
+        {renderCollectionArrow(1, rivalsPage, stepRivalsPage, getRivalsPageCount())}
       </UiEntity>
       {renderFightTableHint()}
-      {!rivalsLoaded && <GameText text="Loading rivals..." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 20 } }} />}
-      {rivalsLoaded && shown.map(renderRivalRow)}
       {battleMessage !== '' && <GameText text={battleMessage} color={TEXT_RED} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 10 } }} />}
     </UiEntity>
   )
@@ -85,29 +100,44 @@ function renderFightTableHint() {
   return <GameText text={FIGHT_TABLE_HINT} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 10 } }} />
 }
 
-function renderRivalRow(rival: Rival) {
+function renderRivalCard(rival: Rival, index: number) {
+  const name = rival.playerName.length > BATTLE_RIVAL_NAME_MAX_CHARS ? `${rival.playerName.slice(0, BATTLE_RIVAL_NAME_MAX_CHARS - 1)}.` : rival.playerName
+  const rank = rival.practice ? 'Practice' : `${getRankName(rival.stars)}${rival.weeklyPosition > 0 ? `  #${rival.weeklyPosition}` : ''}`
   return (
     <UiEntity
       key={rival.address}
       uiTransform={{
-        width: '100%',
-        height: BATTLE_RIVAL_ROW_HEIGHT_PX,
+        width: BATTLE_RIVAL_CARD_WIDTH_PX,
+        height: BATTLE_RIVAL_CARD_HEIGHT_PX,
         flexShrink: 0,
-        flexDirection: 'row',
+        flexDirection: 'column',
         alignItems: 'center',
-        borderWidth: { bottom: 1, top: 0, left: 0, right: 0 },
+        justifyContent: 'space-between',
+        padding: 10,
+        margin: { left: index === 0 ? 0 : BATTLE_RIVAL_CARD_GAP_PX },
+        borderRadius: 12,
+        borderWidth: 2,
         borderColor: SCREEN_TEXT_COLOR
       }}
+      uiBackground={{ color: RIVAL_CARD_BACKGROUND }}
     >
-      <GameText text={rival.playerName} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX + 4} align="left" uiTransform={{ width: 0, flexGrow: 1 }} />
-      <GameText text={rival.practice ? 'Practice' : `${getRankName(rival.stars)}  ${formatStars(rival.stars)}${rival.weeklyPosition > 0 ? `  #${rival.weeklyPosition}` : ''}${formatHeadToHead(rival.address)}`} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ width: 400 }} />
-      <UiEntity uiTransform={{ width: 200, flexShrink: 0, alignItems: 'center', justifyContent: 'flex-end', flexDirection: 'row' }}>
-        {rival.attackedToday ? (
-          <GameText text="Attacked today" color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />
-        ) : (
-          renderButton('Attack', () => attackRival(rival.address), !isAttacking() && isAtFightTable())
-        )}
-      </UiEntity>
+      <UiEntity
+        uiTransform={{ width: BATTLE_RIVAL_FACE_SIZE_PX, height: BATTLE_RIVAL_FACE_SIZE_PX, flexShrink: 0, borderRadius: 999 }}
+        uiBackground={{
+          textureMode: 'stretch',
+          texture: { src: getLeaderboardFaceUrl(rival.address) ?? FALLBACK_PROFILE_PIC_IMAGE },
+          uvs: [0, 0, 0, 1, 1, 1, 1, 0],
+          color: Color4.White()
+        }}
+      />
+      <GameText text={name} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX + 2} />
+      <GameText text={rank} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />
+      {!rival.practice && <GameText text={`${formatStars(rival.stars)}${formatHeadToHead(rival.address)}`} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />}
+      {rival.attackedToday ? (
+        <GameText text="Attacked today" color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />
+      ) : (
+        renderButton('Attack', () => attackRival(rival.address), !isAttacking() && isAtFightTable())
+      )}
     </UiEntity>
   )
 }
