@@ -2,10 +2,11 @@ import { executeTask } from '@dcl/sdk/ecs'
 import { getRealm } from '~system/Runtime'
 import { room } from '../shared/messages'
 import { guard } from '../errorTrap'
+import { PLAYTEST_DEBUG_PANEL } from '../debugFlags'
 
-// Preview debug panel options that survive a scene reload: saved per account on the server
-// (server/debugSettings.ts, which also holds the defaults). Asked for only in a preview, so a
-// deployed build never applies them. The monster ones are applied by the server, which answers a
+// Debug panel options that survive a scene reload: saved per account on the server
+// (server/debugSettings.ts, which also holds the defaults). Asked for only in a preview or while
+// PLAYTEST_DEBUG_PANEL is on, so a release build never applies them. The monster ones are applied by the server, which answers a
 // change with progressUpdate.
 export let debugSkipSplash = true
 export let debugStarterMonsters = true
@@ -19,7 +20,7 @@ export function setupDebugSettings() {
   }))
   executeTask(async () => {
     const { realmInfo } = await getRealm({})
-    if (realmInfo?.isPreview) room.send('requestDebugSettings', {})
+    if (realmInfo?.isPreview || PLAYTEST_DEBUG_PANEL) room.send('requestDebugSettings', {})
   })
 }
 

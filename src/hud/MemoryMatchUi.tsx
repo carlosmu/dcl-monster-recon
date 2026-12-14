@@ -9,7 +9,7 @@ import { isAtFightTable } from '../game/fightTables'
 import { hasOneOfEachType } from '../game/teams'
 import { getCapturedError } from '../errorTrap'
 import { ErrorOverlay } from './screens/ErrorOverlay'
-import { DEBUG_BORDER_GREEN, DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS, isPreviewRealm } from '../debugFlags'
+import { DEBUG_BORDER_GREEN, DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS, isDebugPanelEnabled } from '../debugFlags'
 import { DebugPanel } from './screens/DebugPanel'
 import { Header } from './screens/Header'
 import { CollectButton } from './screens/CollectButton'
@@ -215,7 +215,7 @@ export const MemoryMatchUi = () => (
       <TutorialLetterbox />
     )}
     {/* Testing tools, left edge of the screen; preview only. */}
-    {isPreviewRealm() && !isFullScreenWindowOpen() && <DebugPanel />}
+    {isDebugPanelEnabled() && !isFullScreenWindowOpen() && <DebugPanel />}
     <SpiderRain />
     <BatRain />
     <Splash />

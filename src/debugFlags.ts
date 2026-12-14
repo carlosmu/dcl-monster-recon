@@ -112,6 +112,18 @@ export const DEBUG_FAKE_LEADERBOARD_ENTRIES: Array<{
 export const PLAYTEST_STARTER_PACK = true
 export const PLAYTEST_STARTER_MONSTERS = 3
 
+// PLAYTEST ONLY: the debug panel (hud/screens/DebugPanel.tsx) also in a deployed build, for every
+// player, and its settings applied there (server/debugSettings.ts) instead of the starter pack
+// above. Its monster options only change what that player is shown, never their saved progress.
+// Must be false before v2 is merged into master.
+export const PLAYTEST_DEBUG_PANEL = true
+
+// Whether the debug panel shows and its settings apply: always in a preview, deployed only while
+// PLAYTEST_DEBUG_PANEL is on.
+export function isDebugPanelEnabled(): boolean {
+  return isPreviewRealm() || PLAYTEST_DEBUG_PANEL
+}
+
 // Adds the made-up rivals below to every player's rival selector, so fights against different
 // teams and levels can be tried with one account. Fought like the Training Scout: resolved with
 // their teams, but no stars, no history, no daily limit and no challenge progress. Their stars only

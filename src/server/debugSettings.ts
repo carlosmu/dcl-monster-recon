@@ -2,11 +2,11 @@ import { Storage } from '@dcl/sdk/server'
 // The SDK has no isPreview export; this deep path is the documented working one.
 import { isPreview } from '@dcl/asset-packs/dist/admin-toolkit-ui/fetch-utils'
 import { room } from '../shared/messages'
-import { PLAYTEST_STARTER_PACK } from '../debugFlags'
+import { PLAYTEST_DEBUG_PANEL, PLAYTEST_STARTER_PACK } from '../debugFlags'
 
-// Preview debug panel options (hud/screens/DebugPanel.tsx), saved per account so they survive a
-// scene reload. Only a preview client ever asks for or saves them, and they only change that
-// account's own preview, so nothing here needs validating.
+// Debug panel options (hud/screens/DebugPanel.tsx), saved per account so they survive a scene
+// reload. Used in a preview, and deployed while PLAYTEST_DEBUG_PANEL is on; they only change what
+// that account is shown (never its saved progress), so nothing here needs validating.
 const DEBUG_SETTINGS_KEY = 'debug-settings'
 
 type DebugSettings = { skipSplash: boolean; starterMonsters: boolean; allMonsters: boolean }
@@ -26,9 +26,10 @@ function getDebugSettings(address: string): Promise<DebugSettings> {
 }
 
 // Monsters shown as caught on top of the saved progress (server.ts getShownProgress), never saved:
-// in a preview, what the debug panel says; deployed, the playtest starter pack if it's on.
+// what the debug panel says (in a preview, or deployed with PLAYTEST_DEBUG_PANEL); otherwise the
+// playtest starter pack if it's on.
 export async function getDebugMonsters(address: string): Promise<'none' | 'starter' | 'all'> {
-  if (!isPreview()) return PLAYTEST_STARTER_PACK ? 'starter' : 'none'
+  if (!isPreview() && !PLAYTEST_DEBUG_PANEL) return PLAYTEST_STARTER_PACK ? 'starter' : 'none'
   const settings = await getDebugSettings(address)
   return settings.allMonsters ? 'all' : settings.starterMonsters ? 'starter' : 'none'
 }

@@ -14,7 +14,8 @@ import {
 } from '../../game/debugSettings'
 
 // Debug panel, left edge of the screen (65px in, 205px down), for tools we use while testing.
-// Rendered only in preview (MemoryMatchUi gates it on isPreviewRealm()), never in a deployed build.
+// Rendered in a preview, and deployed while PLAYTEST_DEBUG_PANEL is on (MemoryMatchUi gates it on
+// isDebugPanelEnabled()).
 // One checkbox per tool. "Unlock 3 monsters" (each collection's first three) and "Give all monsters"
 // only add monsters to what the game sees, never to the saved progress, so switching them off
 // brings it back. Settings that should survive a reload go through game/debugSettings.ts.
@@ -48,7 +49,7 @@ export function DebugPanel() {
       uiBackground={{ color: DEBUG_PANEL_COLOR }}
     >
       <Label
-        value="DEBUG (preview only)"
+        value="Playtest Debug Panel"
         fontSize={DEBUG_PANEL_TITLE_FONT_SIZE_PX}
         color={Color4.Yellow()}
         textAlign="middle-left"
