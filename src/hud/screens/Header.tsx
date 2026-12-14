@@ -9,8 +9,6 @@ import {
   CLOSE_BUTTON_SIZE_PX,
   HEADER_LEFT_BOX_PADDING_PX,
   HEADER_LEFT_BOX_WIDTH_PX,
-  HUD_BAR_BACKGROUND,
-  HUD_BAR_RADIUS_PX,
   HUD_BOARDS_PLATE_WIDTH_PX,
   HUD_MUSIC_BUTTON_GAP_PX,
   HUD_COLLECTION_BADGE_WIDTH_PX,
@@ -35,6 +33,8 @@ import {
   BACK_IMAGE,
   BOARD_PROGRESS_PIP_UVS,
   COLLECT_BUTTON_UVS,
+  HUD_BG_IMAGE,
+  HUD_BG_SLICES,
   LOCKED_PRIZE_TINT,
   MUSIC_OFF_UVS,
   MUSIC_ON_UVS,
@@ -51,8 +51,8 @@ import { getHudVisibility } from '../visibility'
 import { battleView, currentFight } from '../../game/battle'
 import { FightHud } from './FightHud'
 
-// Top HUD bar, centred at the top of the column: one solid brown panel behind its sections, side
-// by side.
+// Top HUD bar, centred at the top of the column: one wooden plank (hud_bg.png, nine-sliced) behind
+// its sections, side by side.
 // Exploring: score | collection badge | collection progress.
 // On a board (or with a board paused behind a window): score | timer | boards 1-2-3.
 // The music toggle sits to the left of the bar in both modes.
@@ -77,8 +77,8 @@ export function Header() {
       {fighting && <FightHud />}
       {!fighting && getHudVisibility().hudBar && (
         <UiEntity
-          uiTransform={{ height: HUD_PLATE_HEIGHT_PX, flexDirection: 'row', alignItems: 'center', borderRadius: HUD_BAR_RADIUS_PX }}
-          uiBackground={{ color: HUD_BAR_BACKGROUND }}
+          uiTransform={{ height: HUD_PLATE_HEIGHT_PX, flexDirection: 'row', alignItems: 'center' }}
+          uiBackground={{ textureMode: 'nine-slices', texture: { src: HUD_BG_IMAGE }, textureSlices: HUD_BG_SLICES }}
         >
           <MusicButton />
           <ScorePlate />
@@ -90,7 +90,7 @@ export function Header() {
   )
 }
 
-// One section of the bar, over the shared panel (no background of its own).
+// One section of the bar, over the shared plank (no background of its own).
 function Plate(props: { width: number; children?: ReactEcs.JSX.ReactNode }) {
   return (
     <UiEntity

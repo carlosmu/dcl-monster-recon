@@ -64,7 +64,7 @@ export const BODY_PADDING_PX = 22
 export const ACCENT_COLOR = Color4.fromHexString('#F2B33D')
 
 // Corner navigation (CornerNav.tsx): a row of icons with a label under each in the screen's
-// top-right corner, side by side with no gap, on one panel as tall as the HUD bar (90% black,
+// top-right corner, side by side with no gap, on one panel as tall as the HUD bar (80% black,
 // accent border). Each slot is a bit wider than its icon so "Challenges" fits.
 export const CORNER_BUTTON_SLOT_WIDTH_PX = 90
 export const CORNER_BUTTON_ICON_SIZE_PX = 54
@@ -78,16 +78,13 @@ export const NOTIFICATION_FEED_GAP_PX = 8
 export const CORNER_PANEL_PADDING_PX = 8
 export const CORNER_PANEL_BORDER_PX = 3
 export const CORNER_PANEL_RADIUS_PX = 12
-export const CORNER_PANEL_BACKGROUND = Color4.create(0, 0, 0, 0.9)
+export const CORNER_PANEL_BACKGROUND = Color4.create(0, 0, 0, 0.8)
 // The lock drawn over an icon whose screen isn't built yet.
 export const CORNER_BUTTON_LOCK_SIZE_PX = 26
 
 // Top HUD bar (Header.tsx): wooden plates joined side by side, centred at the top of the column.
 // Exploring: score | collection badge | collection progress. On a board: score | timer | boards.
 export const HUD_PLATE_HEIGHT_PX = 90
-// The bar's background: one solid brown panel behind all its sections.
-export const HUD_BAR_BACKGROUND = Color4.fromHexString('#6B3A1E')
-export const HUD_BAR_RADIUS_PX = 12
 export const HUD_COLLECTION_BADGE_WIDTH_PX = 280
 export const HUD_COLLECTION_ICON_SIZE_PX = 64
 export const HUD_COLLECTION_NAME_FONT_SIZE_PX = 28
