@@ -11,6 +11,7 @@ import {
 } from '../layout'
 import { currentFight, getHandCard, getHandNeighbor, getHandTypes, isPickingCard, playCard, selectHandType, stepHandCard } from '../../game/battle'
 import type { MonsterType } from '../../shared/combat'
+import { MONSTER_NAMES } from '../../game/collections'
 import { renderMonsterCard } from '../MonsterCard'
 import { GameText } from '../GameText'
 import { renderButton } from './BattleScreen'
@@ -19,6 +20,7 @@ const ARROW_FONT_SIZE_PX = 48
 const ARROW_COLOR = Color4.create(0, 0, 0, 0.5)
 const TYPE_BUTTON_SELECTED_COLOR = Color4.create(0.79, 0.58, 0.21, 1)
 const TYPE_BUTTON_FONT_SIZE_PX = 18
+const NAME_FONT_SIZE_PX = 22
 const HAND_CARD_FRAME_COLOR = Color4.create(0.18, 0.14, 0.11, 0.95)
 
 // A live fight's hand, where the Collect / FIGHT button goes: a button per type not played yet,
@@ -61,6 +63,7 @@ export function FightHand() {
             }}
             uiBackground={{ color: HAND_CARD_FRAME_COLOR }}
           >
+            <GameText text={MONSTER_NAMES[card.slot] ?? 'Monster'} fontSize={NAME_FONT_SIZE_PX} maxWidth={FIGHT_HAND_CARD_WIDTH_PX} uiTransform={{ margin: { bottom: 6 } }} />
             {renderMonsterCard(card.slot, FIGHT_HAND_CARD_WIDTH_PX, canPlay ? () => playCard(card.slot) : undefined, card.captures, 1, false)}
           </UiEntity>
           {renderArrow('>', 1, card.count > 1, () => stepHandCard(1))}
