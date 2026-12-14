@@ -9,6 +9,7 @@ import {
   CLOSE_BUTTON_SIZE_PX,
   HEADER_LEFT_BOX_PADDING_PX,
   HEADER_LEFT_BOX_WIDTH_PX,
+  HUD_BOARDS_LABEL_FONT_SIZE_PX,
   HUD_BOARDS_PLATE_WIDTH_PX,
   HUD_MUSIC_BUTTON_GAP_PX,
   HUD_COLLECTION_BADGE_WIDTH_PX,
@@ -166,11 +167,14 @@ function TimerBar() {
   )
 }
 
-// Board 1/2/3 of the current level: a pip is filled once its board is on screen (isBoardReached).
+// Board 1/2/3 of the current level, under a "Board" label: a dark circle per board, filled green
+// once that board is on screen (isBoardReached).
 function BoardsPlate() {
   return (
     <Plate width={HUD_BOARDS_PLATE_WIDTH_PX}>
-      <UiEntity uiTransform={{ width: '100%', height: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+      <UiEntity uiTransform={{ width: '100%', height: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        <GameText text="Board" fontSize={HUD_BOARDS_LABEL_FONT_SIZE_PX} uiTransform={{ margin: { bottom: 2 } }} />
+        <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
         {[0, 1, 2].map((boardIndex) => (
           <UiEntity
             key={boardIndex}
@@ -179,6 +183,7 @@ function BoardsPlate() {
               height: BOARD_PROGRESS_PIP_SIZE_PX,
               flexShrink: 0,
               margin: { left: boardIndex === 0 ? 0 : BOARD_PROGRESS_PIP_GAP_PX },
+              borderRadius: BOARD_PROGRESS_PIP_SIZE_PX / 2,
               alignItems: 'center',
               justifyContent: 'center'
             }}
@@ -193,6 +198,7 @@ function BoardsPlate() {
             <GameText text={`${boardIndex + 1}`} fontSize={BOARD_PROGRESS_FONT_SIZE} />
           </UiEntity>
         ))}
+        </UiEntity>
       </UiEntity>
     </Plate>
   )

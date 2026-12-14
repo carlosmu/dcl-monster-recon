@@ -93,6 +93,7 @@ export const HUD_LEVEL_PILL_HEIGHT_PX = 34
 export const HUD_LEVEL_FONT_SIZE_PX = 22
 export const HUD_PROGRESS_ICON_SIZE_PX = 56
 export const HUD_BOARDS_PLATE_WIDTH_PX = 200
+export const HUD_BOARDS_LABEL_FONT_SIZE_PX = 20 // "Board", over the 1-2-3 pips
 // Gap between the music toggle and the bar's left edge.
 export const HUD_MUSIC_BUTTON_GAP_PX = 12
 // Distance from the screen's right edge to the corner row and the notification feed; more on mobile.
@@ -102,9 +103,10 @@ export function getScreenRightMarginPx(): number {
 
 // Board 1/2/3 pips in the HUD bar's boards plate (Header.tsx), while playing a level's 3 boards.
 export const BOARD_PROGRESS_PIP_GAP_PX = 14
-// Fully transparent, so an unreached pip shows the plate behind it. Exists because the background
-// has to be overwritten rather than omitted - see the pip's uiBackground for why.
-export const BOARD_PROGRESS_PIP_EMPTY_COLOR = Color4.create(0, 0, 0, 0)
+// A dark circle for a board not reached yet, so the three read as slots before they fill green.
+// Also needed because the background has to be overwritten rather than omitted - see the pip's
+// uiBackground for why.
+export const BOARD_PROGRESS_PIP_EMPTY_COLOR = Color4.create(0, 0, 0, 0.35)
 // Raw px on the 1920x1080 virtual canvas, deliberately NOT vh: the pip number uses
 // BOARD_PROGRESS_FONT_SIZE, which is virtual-canvas px, so a vh-sized circle drifted out of
 // proportion with the digit inside it on any screen whose height ratio differs from desktop's -
