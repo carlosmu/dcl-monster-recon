@@ -2,12 +2,11 @@ import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { MONSTER_NAMES, getCollectionForSlot, levelInCollection } from '../../game/collections'
 import { canPlayCodexLevel, isCheckpointUnlocked, playCodexLevel, playerInPlayArea } from '../../game/gameFlow'
-import { getMonsterCaptures, getMonsterLevel, getMonsterRarity, getMonsterType } from '../../game/monsters'
+import { getMonsterCaptures, getMonsterLevel, getMonsterType } from '../../game/monsters'
 import { type MonsterType, typeBeatenBy, typeBeats } from '../../shared/combat'
 import { ATLAS_02_IMAGE, COLLECT_BUTTON_UVS, LOCKED_PRIZE_TINT, LOCK_ICON_UVS, getUvsForPrizeQuadrant } from '../atlas'
 import { GameText } from '../GameText'
 import { isMonsterCaught } from '../MonsterCard'
-import { RarityIcon } from './RarityIcon'
 import { TypeIcon } from './TypeIcon'
 import {
   CODEX_DETAILS_BACKGROUND,
@@ -20,7 +19,6 @@ import {
   CODEX_PLAY_DISABLED,
   CODEX_PLAY_FONT_PX,
   CODEX_PLAY_HEIGHT_PX,
-  CODEX_RARITY_ICON_PX,
   CODEX_SPACING_PX,
   CODEX_TEXT,
   CODEX_TEXT_SOFT,
@@ -30,8 +28,7 @@ import {
   getCodexPortraitHeightPx
 } from './codexStyle'
 
-// The Codex's right column, always open on the selected monster: big portrait, name, type and
-// rarity, level and captures, what its type beats and loses to, and PLAY LEVEL N for the Memory
+// The Codex's details column, always open on the selected monster: big portrait, name, type, level and captures, what its type beats and loses to, and PLAY LEVEL N for the Memory
 // Match level that awards it. A monster not caught yet shows its silhouette, "???", "Not collected
 // yet" and the level to catch it on instead of level and captures.
 // A monster's level is fixed (its number in its collection, shared/combat.ts monsterLevel), so
@@ -41,7 +38,6 @@ export function MonsterDetails(props: { slot: number }) {
   const collection = getCollectionForSlot(slot)
   const caught = isMonsterCaught(slot)
   const type = getMonsterType(slot)
-  const rarity = getMonsterRarity(slot).label
   const portraitHeightPx = getCodexPortraitHeightPx()
   const captures = getMonsterCaptures(slot)
   return (
@@ -71,9 +67,6 @@ export function MonsterDetails(props: { slot: number }) {
       <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', margin: { top: CODEX_SPACING_PX } }}>
         <TypeIcon type={type} sizePx={CODEX_TYPE_ICON_PX} />
         <GameText text={type} color={CODEX_TEXT} fontSize={CODEX_INFO_FONT_PX} uiTransform={{ margin: { left: 6 } }} />
-        <GameText text="|" color={CODEX_TEXT_SOFT} fontSize={CODEX_INFO_FONT_PX} uiTransform={{ margin: { left: 10, right: 10 } }} />
-        <RarityIcon rarity={rarity} sizePx={CODEX_RARITY_ICON_PX} />
-        <GameText text={rarity} color={CODEX_TEXT} fontSize={CODEX_INFO_FONT_PX} uiTransform={{ margin: { left: 6 } }} />
       </UiEntity>
       {caught ? (
         <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', justifyContent: 'space-between', margin: { top: CODEX_SPACING_PX } }}>

@@ -1,4 +1,3 @@
-import { getCollectionForSlot, type ResolvedRarity } from './collections'
 import { collectionCounts } from './gameFlow'
 import { monsterLevel } from '../shared/combat'
 
@@ -16,11 +15,6 @@ export function getMonsterLevel(slot: number): number {
 
 export function getMonsterCaptures(slot: number): number {
   return collectionCounts[slot] ?? 0
-}
-
-export function getMonsterRarity(slot: number): ResolvedRarity {
-  const collection = getCollectionForSlot(slot)
-  return collection.rarities.find((r) => slot >= r.start && slot <= r.end) ?? collection.rarities[0]
 }
 
 // One line per monster, in slot order (index 0 = checkpoint 1), matching MONSTER_NAMES.

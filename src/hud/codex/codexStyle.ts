@@ -32,13 +32,7 @@ export const TYPE_COLORS: Record<MonsterType, Color4> = {
   Focus: Color4.fromHexString('#469CE8')
 }
 
-// Keyed by the rarity labels collections declare (game/collections.ts).
-export const RARITY_COLORS: Record<string, Color4> = {
-  Common: Color4.fromHexString('#938B80'),
-  Rare: Color4.fromHexString('#398DE5'),
-  Exotic: Color4.fromHexString('#A44CDB'),
-  Epic: Color4.fromHexString('#E9AC28')
-}
+export const CODEX_THUMB_BORDER = Color4.fromHexString('#938B80') // every thumbnail's inner frame
 
 // Each collection's banner colour, and the monster (its index in the collection) whose portrait
 // stands in for the collection's emblem until there is one. Keyed by CollectionConfig id.
@@ -71,11 +65,10 @@ export const CODEX_PROGRESS_HEIGHT_PX = 10
 export const CODEX_ROW_HEADER_HEIGHT_PX = 32
 export const CODEX_ROW_GAP_PX = 10 // under each type row
 export const CODEX_TYPE_ICON_PX = 28
-export const CODEX_RARITY_ICON_PX = 16
 export const CODEX_THUMB_GAP_PX = 8
 export const CODEX_THUMB_MAX_PX = 130
 export const CODEX_THUMB_SELECTED_BORDER_PX = 3 // gold, outside
-export const CODEX_THUMB_RARITY_BORDER_PX = 3
+export const CODEX_THUMB_BORDER_PX = 3
 export const CODEX_THUMB_RADIUS_PX = 10
 export const CODEX_THUMB_PADDING_PX = 6
 export const CODEX_DETAILS_PADDING_PX = 16
@@ -149,7 +142,7 @@ export function getCodexPortraitHeightPx(): number {
   const below =
     2 * CODEX_DETAILS_PADDING_PX +
     line(CODEX_NAME_FONT_PX) +
-    3 * line(CODEX_INFO_FONT_PX) + // type | rarity, level / captures (or the two "not collected" lines)
+    3 * line(CODEX_INFO_FONT_PX) + // type, level / captures (or the two "not collected" lines)
     2 * CODEX_SPACING_PX + CODEX_DIVIDER_PX + // separator
     2 * line(CODEX_INFO_FONT_PX) + // strong / weak against
     CODEX_SPACING_PX * 2 + CODEX_PLAY_HEIGHT_PX +

@@ -3,14 +3,9 @@ import type { MonsterType } from '../shared/combat'
 import { featuredCollectionId, isCollectionPublished } from '../shared/seasons'
 
 // A "collection" is one full monster set: its own memory-match card art, its own prize sprite
-// sheet, and its own rarity breakdown. To add a future collection, append a new entry here (with
-// its own images and rarity counts) and append its checkpoints to checkpoints.json — existing
+// sheet, and its number of monsters. To add a future collection, append a new entry here (with
+// its own images and size) and append its checkpoints to checkpoints.json — existing
 // collections' slot ranges, images, and any persisted player progress keyed off them are untouched.
-export interface RarityDef {
-  label: string
-  count: number
-}
-
 export interface CollectionConfig {
   id: string
   name: string // shown in the HUD's collection badge and the board title
@@ -19,7 +14,7 @@ export interface CollectionConfig {
   prizeImage: string // monster prize sprites
   prizeGridCols: number
   prizeGridRows: number
-  rarities: RarityDef[] // Common, Rare, Exotic, Epic, in that order
+  size: number // how many monsters (and levels) it has
 }
 
 export const COLLECTIONS: CollectionConfig[] = [
@@ -31,12 +26,7 @@ export const COLLECTIONS: CollectionConfig[] = [
     prizeImage: 'assets/images/prizes_01.png',
     prizeGridCols: 5,
     prizeGridRows: 4,
-    rarities: [
-      { label: 'Common', count: 8 },
-      { label: 'Rare', count: 6 },
-      { label: 'Exotic', count: 4 },
-      { label: 'Epic', count: 2 }
-    ]
+    size: 20
   },
   {
     id: 'prizes_02',
@@ -46,44 +36,24 @@ export const COLLECTIONS: CollectionConfig[] = [
     prizeImage: 'assets/images/prizes_02.png',
     prizeGridCols: 5,
     prizeGridRows: 4,
-    rarities: [
-      { label: 'Common', count: 8 },
-      { label: 'Rare', count: 6 },
-      { label: 'Exotic', count: 4 },
-      { label: 'Epic', count: 2 }
-    ]
+    size: 20
   }
 ]
 
-export interface ResolvedRarity extends RarityDef {
-  collection: ResolvedCollection
-  start: number // global 0-based checkpoint/slot index, inclusive
-  end: number
-  rowSize: number
-}
-
 export interface ResolvedCollection extends CollectionConfig {
-  rarities: ResolvedRarity[]
   start: number // global 0-based checkpoint/slot index this collection starts at, inclusive
   end: number
 }
 
-// Assigns each collection (and each rarity within it) a contiguous slice of the global 0-based
-// checkpoint/slot range, in COLLECTIONS order. A new collection appended at the end just continues
-// the numbering — it never renumbers or collides with an earlier collection's slots.
+// Assigns each collection a contiguous slice of the global 0-based checkpoint/slot range, in
+// COLLECTIONS order. A new collection appended at the end just continues the numbering — it never
+// renumbers or collides with an earlier collection's slots.
 export const RESOLVED_COLLECTIONS: ResolvedCollection[] = (() => {
   let offset = 0
   return COLLECTIONS.map((collection) => {
     const start = offset
-    // rarities is filled in below, once `resolved` itself exists, so each rarity can reference it.
-    const resolved: ResolvedCollection = { ...collection, rarities: [], start, end: start }
-    resolved.rarities = collection.rarities.map((r) => {
-      const rarityStart = offset
-      offset += r.count
-      return { ...r, collection: resolved, start: rarityStart, end: offset - 1, rowSize: r.count }
-    })
-    resolved.end = offset - 1
-    return resolved
+    offset += collection.size
+    return { ...collection, start, end: offset - 1 }
   })
 })()
 
@@ -136,7 +106,7 @@ export interface CheckpointConfig {
 
 // One entry per checkpoint; checkpoint N's monster is global slot N - 1, resolved to a collection
 // and local sprite index via getCollectionForCheckpoint()/getCollectionForSlot(). This length must
-// equal the sum of every COLLECTIONS[].rarities[].count — when appending a new collection, also
+// equal the sum of every COLLECTIONS[].size — when appending a new collection, also
 // append that many checkpoints here (new collections are added at the end, never inserted).
 export const CHECKPOINTS: CheckpointConfig[] = checkpointsData
 export const TOTAL_CHECKPOINTS = CHECKPOINTS.length
