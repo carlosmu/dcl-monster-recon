@@ -3,12 +3,13 @@ import { Color4 } from '@dcl/sdk/math'
 import {
   BATTLE_FLIP_DURATION,
   BATTLE_TEXT_FONT_SIZE_PX,
+  CLASH_FALL_S,
   CLASH_HIT_S,
   CLASH_RESULT_S,
   CLASH_REVEAL_S,
   CLASH_RUSH_S,
+  CLASH_SETTLE_S,
   FIGHT_CLASH_CARD_WIDTH_PX,
-  FIGHT_CLASH_RUSH_PX,
   MATCH_POPUP_BACKGROUND,
   MATCH_POPUP_BORDER_COLOR,
   MATCH_POPUP_BORDER_PX,
@@ -21,8 +22,9 @@ import { GameText } from '../GameText'
 
 // A live fight's round played out in the middle of the screen, in step with the one over the fight
 // table (game/tableFightView.ts; timing in layout.ts CLASH_*): the player's card and the rival's
-// face-down one come up, the rival's turns over, they rush at each other, then the winner grows,
-// the loser goes dark and WIN / LOSE shows under each. When it ends, the round turns over in the
+// face-down one come up, the rival's turns over, they rush at each other and crash: the winner
+// slides to the middle and grows, the loser is knocked off, falling and spinning off the screen,
+// and WIN / LOSE shows under each (on a draw both bounce back). When it ends, the round turns over in the
 // fight HUD at the top (FightHud). The hand (FightHand) steps aside while it plays.
 // Why it went that way shows three ways once it's decided: a line under the cards ("Strength beats
 // Instinct", "Same type: Lv12 beats Lv5"...), the deciding corner of each card lit (gold on the
@@ -34,6 +36,11 @@ const LABEL_FONT_SIZE_PX = 30
 const NAME_FONT_SIZE_PX = 20
 const NAME_MAX_CHARS = 14
 const VS_WIDTH_PX = 90
+// The loser's way out after the crash: pushed back this far, dropping this far (off the screen),
+// turning over this many times.
+const KNOCK_PX = 120
+const FALL_PX = 900
+const SPINS = 3
 const GOLD = Color4.create(1, 0.78, 0.2, 1)
 const LIGHT_RED = Color4.create(1, 0.4, 0.35, 1)
 const LOSER_SHADE = Color4.create(0, 0, 0, 0.55)
@@ -69,6 +76,7 @@ export function FightClash() {
   const matchUp = fight.matchUps[index]
   if (attacker === undefined || defender === undefined || matchUp === undefined) return null
   const resulted = time >= CLASH_RESULT_S
+  const crashed = time >= CLASH_HIT_S + CLASH_RUSH_S
   const why = explainMatchUp(attacker, defender, matchUp.winner, matchUp.reason)
   return (
     <UiEntity
@@ -86,7 +94,7 @@ export function FightClash() {
       <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
         {renderSide('attacker', fight.attackerName, attacker, time, matchUp.winner, matchUp.reason)}
         <UiEntity uiTransform={{ width: VS_WIDTH_PX, flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
-          <GameText text="VS" fontSize={LABEL_FONT_SIZE_PX} />
+          {!(crashed && matchUp.winner !== 'draw') && <GameText text="VS" fontSize={LABEL_FONT_SIZE_PX} />}
         </UiEntity>
         {renderSide('defender', fight.defenderName, defender, time, matchUp.winner, matchUp.reason)}
       </UiEntity>
@@ -117,19 +125,38 @@ function renderSide(side: 'attacker' | 'defender', name: string, monster: FightM
     if (flip >= 0 && flip < half) squash = 1 - flip / half
     else if (flip >= half && flip < BATTLE_FLIP_DURATION) squash = (flip - half) / half
   }
-  // The rush: towards the other card (easing in), then back (easing out).
+  // The rush: towards the other card (easing in) until their edges meet. Then the winner slides on
+  // to the middle (easing out), the loser is knocked back, dropping and turning over (squashed
+  // sideways and back, face and back by turns) until it's gone; on a draw both go back.
+  const centerPx = (widthPx * WIN_SCALE + VS_WIDTH_PX) / 2 // from a card's place to the middle
+  const meetPx = centerPx - widthPx / 2
   const hit = time - CLASH_HIT_S
-  const rush = hit < 0 || hit >= 2 * CLASH_RUSH_S ? 0 : hit < CLASH_RUSH_S ? (hit / CLASH_RUSH_S) ** 2 : (1 - (hit - CLASH_RUSH_S) / CLASH_RUSH_S) ** 2
-  const offsetPx = FIGHT_CLASH_RUSH_PX * rush * (side === 'attacker' ? 1 : -1)
+  const crash = hit - CLASH_RUSH_S
+  let offsetPx = 0
+  let dropPx = 0
+  let gone = false
+  if (hit >= 0 && crash < 0) offsetPx = meetPx * (hit / CLASH_RUSH_S) ** 2
+  else if (crash >= 0 && winner === 'draw') offsetPx = crash < CLASH_RUSH_S ? meetPx * (1 - crash / CLASH_RUSH_S) ** 2 : 0
+  else if (crash >= 0 && winner === side) offsetPx = meetPx + (centerPx - meetPx) * (1 - (1 - Math.min(1, crash / CLASH_SETTLE_S)) ** 2)
+  else if (crash >= 0) {
+    const fall = crash / CLASH_FALL_S
+    gone = fall >= 1
+    offsetPx = meetPx - KNOCK_PX * fall
+    dropPx = FALL_PX * fall ** 2
+    const turn = Math.cos(SPINS * 2 * Math.PI * fall)
+    squash = Math.abs(turn)
+    faceUp = turn >= 0
+  }
+  offsetPx *= side === 'attacker' ? 1 : -1
   const label = winner === 'draw' ? 'DRAW' : won ? 'WIN' : 'LOSE'
   const corner = reason === 'type' || reason === 'level' || reason === 'captures' ? reason : undefined
   const highlight: CornerHighlight | undefined = corner !== undefined && (won || lost) ? { corner, color: won ? GOLD : LIGHT_RED } : undefined
   const shown = name.length > NAME_MAX_CHARS ? `${name.slice(0, NAME_MAX_CHARS - 1)}.` : name
   return (
-    <UiEntity key={side} uiTransform={{ flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
+    <UiEntity key={side} uiTransform={{ flexShrink: 0, flexDirection: 'column', alignItems: 'center', zIndex: winner === side ? 1 : 0 }}>
       <GameText text={shown} fontSize={NAME_FONT_SIZE_PX} uiTransform={{ margin: { bottom: 4 } }} />
       <UiEntity uiTransform={{ width: widthPx * WIN_SCALE, height: heightPx * WIN_SCALE, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
-        <UiEntity uiTransform={{ flexShrink: 0, position: { left: offsetPx } }}>
+        <UiEntity uiTransform={{ flexShrink: 0, position: { left: offsetPx, top: dropPx }, display: gone ? 'none' : 'flex' }}>
           {faceUp ? renderMonsterCard(monster.slot, widthPx * scale, undefined, monster.captures, squash, true, true, undefined, highlight) : renderCardBack(`clash-${side}`, widthPx, squash)}
           {lost && (
             <UiEntity uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 }, width: '100%', height: '100%' }} uiBackground={{ color: LOSER_SHADE }} />

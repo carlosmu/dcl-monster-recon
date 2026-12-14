@@ -11,14 +11,14 @@ import {
   VisibilityComponent,
   engine
 } from '@dcl/sdk/ecs'
-import { Color3, Color4, Vector2, Vector3 } from '@dcl/sdk/math'
+import { Color3, Color4, Quaternion, Vector2, Vector3 } from '@dcl/sdk/math'
 import { timers } from '@dcl-sdk/utils'
 import { room } from '../shared/messages'
 import { getCollectionForSlot, getMonsterType } from './collections'
 import { monsterLevel } from '../shared/combat'
 import { fightTables, setFightTableMarkerVisible } from './fightTables'
 import { getLeaderboardFaceUrl, prefetchLeaderboardFaces } from '../leaderboardProfileCache'
-import { CLASH_HIT_S, CLASH_RESULT_S, CLASH_REVEAL_S, CLASH_RUSH_S, TABLE_CLASH_DURATION_S } from '../hud/layout'
+import { CLASH_FALL_S, CLASH_HIT_S, CLASH_RESULT_S, CLASH_REVEAL_S, CLASH_RUSH_S, CLASH_SETTLE_S, TABLE_CLASH_DURATION_S } from '../hud/layout'
 
 // The 3D side of a fight, seen by everyone around the table, laid out like the fight HUD (FightHud)
 // and turned with the table like a screen (no billboard):
@@ -27,7 +27,8 @@ import { CLASH_HIT_S, CLASH_RESULT_S, CLASH_REVEAL_S, CLASH_RUSH_S, TABLE_CLASH_
 //   the monster; the round's winner grows and the loser dims.
 // - below, where the table's cone floats when it's free, each round is played out (the clash): the
 //   attacker's card and the defender's face-down one come up, the defender's turns over, they rush
-//   at each other, the winner grows, the loser dims, WIN / LOSE under them and why under that
+//   at each other and crash: the winner slides to the middle and grows, the loser is knocked off,
+//   falling and spinning out of sight (on a draw both bounce back), WIN / LOSE under them and why under that
 //   ("Strength beats Instinct", "Same type: Lv12 beats Lv5"...). Only then does the round
 //   go up to the top row - and the player's own UI turns its cards over at the same moment
 //   (battle.ts waits TABLE_CLASH_DURATION_S).
@@ -49,7 +50,11 @@ const NAME_Y = -(FACE_SIZE / 2 + 0.18) // under the face
 const CLASH_Y = 1.95
 const CLASH_CARD_SCALE = 1.5 // x the top row's card size
 const CLASH_X = 0.55 // each card's centre, from the middle
-const CLASH_HIT_X = 0.36 // where they meet
+const CLASH_HIT_X = (CARD_WIDTH * CLASH_CARD_SCALE) / 2 // where they meet, edge to edge
+// The loser's way out after the crash: pushed back this far, dropping this far, turning this many times.
+const CLASH_KNOCK_X = 0.5
+const CLASH_FALL_Y = 3
+const CLASH_SPINS = 3
 const CLASH_LABEL_Y = -(CARD_HEIGHT * CLASH_CARD_SCALE / 2 + 0.16)
 const CLASH_WHY_Y = CLASH_LABEL_Y - 0.3
 
@@ -105,9 +110,16 @@ interface TableView {
   knownRounds: number // rounds heard of (in the top row, clashing or queued)
   queue: Round[] // rounds waiting for their clash
   clashing: boolean
+  falling: Falling | null // the clash's loser on its way out
   resultText: string // '' until the fight is over
   over: boolean // the result is showing
   timers: number[]
+}
+
+interface Falling {
+  entity: Entity
+  direction: number // -1 the attacker's (off to the left), 1 the defender's
+  time: number
 }
 
 const views = new Map<number, TableView>()
@@ -143,11 +155,12 @@ export function setupTableFightView() {
     playNext(index, table, view)
   })
   room.send('requestTableFights', {})
-  // The faces come from the profile cache as they load.
-  engine.addSystem(() => {
+  // The faces come from the profile cache as they load; a clash's loser falls.
+  engine.addSystem((dt) => {
     for (const view of views.values()) {
       applyFace(view.attacker)
       applyFace(view.defender)
+      if (view.falling !== null) fall(view, view.falling, dt)
     }
   })
 }
@@ -188,6 +201,7 @@ function createView(table: Entity): TableView {
     knownRounds: 0,
     queue: [],
     clashing: false,
+    falling: null,
     resultText: '',
     over: false,
     timers: []
@@ -247,8 +261,11 @@ function playNext(index: number, table: Entity, view: TableView) {
   setText(view.result, '', GOLD)
   setText(view.clashAttackerLabel, '', GOLD)
   setText(view.clashDefenderLabel, '', GOLD)
-  Transform.getMutable(view.clashAttacker).position = Vector3.create(-CLASH_X, 0, 0)
-  Transform.getMutable(view.clashDefender).position = Vector3.create(CLASH_X, 0, 0)
+  for (const [card, x] of [[view.clashAttacker, -CLASH_X], [view.clashDefender, CLASH_X]] as const) {
+    const transform = Transform.getMutable(card)
+    transform.position = Vector3.create(x, 0, 0)
+    transform.rotation = Quaternion.Identity()
+  }
   setMonster(view.clashAttacker, round.attacker)
   setBack(view.clashDefender)
   setClashCardsVisible(view, true)
@@ -262,9 +279,19 @@ function playNext(index: number, table: Entity, view: TableView) {
     rush(view.clashAttacker, -CLASH_X, -CLASH_HIT_X, EasingFunction.EF_EASEINQUAD)
     rush(view.clashDefender, CLASH_X, CLASH_HIT_X, EasingFunction.EF_EASEINQUAD)
   })
+  // The crash: the winner on to the middle, the loser off (both back on a draw).
   after(view, CLASH_HIT_S + CLASH_RUSH_MS / 1000, () => {
-    rush(view.clashAttacker, -CLASH_HIT_X, -CLASH_X, EasingFunction.EF_EASEOUTQUAD)
-    rush(view.clashDefender, CLASH_HIT_X, CLASH_X, EasingFunction.EF_EASEOUTQUAD)
+    if (round.winner === 'draw') {
+      rush(view.clashAttacker, -CLASH_HIT_X, -CLASH_X, EasingFunction.EF_EASEOUTQUAD)
+      rush(view.clashDefender, CLASH_HIT_X, CLASH_X, EasingFunction.EF_EASEOUTQUAD)
+      return
+    }
+    const attackerWon = round.winner === 'attacker'
+    const [winner, loser] = attackerWon ? [view.clashAttacker, view.clashDefender] : [view.clashDefender, view.clashAttacker]
+    const direction = attackerWon ? 1 : -1 // the loser's side
+    rush(winner, -direction * CLASH_HIT_X, 0, EasingFunction.EF_EASEOUTQUAD, CLASH_SETTLE_S * 1000)
+    Tween.deleteFrom(loser)
+    view.falling = { entity: loser, direction, time: 0 }
   })
   after(view, CLASH_RESULT_S, () => {
     showClashSide(view.clashAttacker, view.clashAttackerLabel, round.attacker, round.winner, 'attacker')
@@ -303,6 +330,18 @@ function explain(round: Round): string {
   return round.winner === 'draw' ? 'Same monster: draw' : 'Same monster: more captures'
 }
 
+// The clash's loser knocked back, dropping and spinning, hidden once it's out of sight.
+function fall(view: TableView, falling: Falling, dt: number) {
+  falling.time += dt
+  const t = Math.min(1, falling.time / CLASH_FALL_S)
+  const transform = Transform.getMutable(falling.entity)
+  transform.position = Vector3.create(falling.direction * (CLASH_HIT_X + CLASH_KNOCK_X * t), -CLASH_FALL_Y * t * t, 0)
+  transform.rotation = Quaternion.fromEulerDegrees(0, 0, -falling.direction * CLASH_SPINS * 360 * t)
+  if (t < 1) return
+  VisibilityComponent.createOrReplace(falling.entity, { visible: false })
+  view.falling = null
+}
+
 function setClashCardsVisible(view: TableView, visible: boolean) {
   VisibilityComponent.createOrReplace(view.clashAttacker, { visible })
   VisibilityComponent.createOrReplace(view.clashDefender, { visible })
@@ -335,9 +374,9 @@ function popTo(entity: Entity, scale: number, fromZero: boolean) {
   Tween.createOrReplace(entity, { duration: POP_MS, easingFunction: EasingFunction.EF_EASEOUTBACK, mode: Tween.Mode.Scale({ start, end }) })
 }
 
-function rush(entity: Entity, fromX: number, toX: number, easingFunction: EasingFunction) {
+function rush(entity: Entity, fromX: number, toX: number, easingFunction: EasingFunction, durationMs: number = CLASH_RUSH_MS) {
   Tween.createOrReplace(entity, {
-    duration: CLASH_RUSH_MS,
+    duration: durationMs,
     easingFunction,
     mode: Tween.Mode.Move({ start: Vector3.create(fromX, 0, 0), end: Vector3.create(toX, 0, 0) })
   })
