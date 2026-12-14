@@ -5,11 +5,9 @@ import { getUvsForPrizeQuadrant } from '../atlas'
 import { renderCollectionArrow } from '../components'
 import { GameText } from '../GameText'
 import {
-  CODEX_BANNER_BORDER_PX,
   CODEX_BANNER_HEIGHT_PX,
   CODEX_BANNER_ICON_PX,
   CODEX_COLLECTION_COUNT_FONT_PX,
-  CODEX_GOLD,
   CODEX_PROGRESS_HEIGHT_PX,
   CODEX_PROGRESS_TRACK,
   CODEX_SPACING_PX,
@@ -19,9 +17,9 @@ import {
   getCodexCollectionNameFontPx
 } from './codexStyle'
 
-// Top of the Codex's grid column: the collection's banner -
-// "<  [icon] Insects Collection 15/20  >" on its colour, gold-edged - and a bar of how much of it is caught.
-// PLACEHOLDER ART: the banner is a plain rounded box, the emblem a monster's portrait
+// Top of the Codex's grid column: the collection's title row -
+// "<  [icon] Insects Collection 15/20  >", no fill, the count in the collection's colour - and a bar of how much of it is caught.
+// PLACEHOLDER ART: the emblem is a monster's portrait
 // (COLLECTION_STYLES iconIndex), the arrows the level selector's.
 export function CollectionHeader(props: { collection: ResolvedCollection; collectionIndex: number; caught: number; onStep: (delta: number) => void }) {
   const { collection, collectionIndex, caught, onStep } = props
@@ -37,12 +35,8 @@ export function CollectionHeader(props: { collection: ResolvedCollection; collec
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderWidth: CODEX_BANNER_BORDER_PX,
-          borderColor: CODEX_GOLD,
-          borderRadius: CODEX_BANNER_HEIGHT_PX / 4,
           padding: { left: 4, right: 4 }
         }}
-        uiBackground={{ color: style.color }}
       >
         {renderCollectionArrow(-1, collectionIndex, onStep)}
         <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -55,7 +49,7 @@ export function CollectionHeader(props: { collection: ResolvedCollection; collec
             }}
           />
           <GameText text={`${collection.name} Collection`} color={Color4.White()} fontSize={getCodexCollectionNameFontPx()} />
-          <GameText text={`${caught}/${total}`} color={Color4.White()} fontSize={CODEX_COLLECTION_COUNT_FONT_PX} uiTransform={{ margin: { left: 14 } }} />
+          <GameText text={`${caught}/${total}`} color={style.color} fontSize={CODEX_COLLECTION_COUNT_FONT_PX} uiTransform={{ margin: { left: 14 } }} />
         </UiEntity>
         {renderCollectionArrow(1, collectionIndex, onStep)}
       </UiEntity>
