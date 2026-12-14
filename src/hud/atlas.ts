@@ -4,6 +4,8 @@ import { COLLECTIONS } from '../game/collections'
 export const BACK_IMAGE = 'assets/images/atlas_01.png'
 export const ATLAS_02_IMAGE = 'assets/images/atlas_02.png'
 export const SPINNER_IMAGE = 'assets/images/spinner.png'
+// The HUD bar's wooden plank (copied from Claim Bite), nine-sliced in Header.tsx.
+export const HUD_BG_IMAGE = 'assets/images/hud_bg.png'
 // Frame background shared by the memory-match board, checkpoint select, codex, and leaderboard
 // screens. Cropped from atlas_02.png quadrants A1-D4 into its own file because nine-slicing in
 // DCL only reads the full texture (no custom uvs).
@@ -93,7 +95,6 @@ export const BACK_UVS = getUvsForBlock(0, 0, 2, 2, BACK_ATLAS_GRID)
 // Header button icons are 2x2 blocks of atlas_01.png.
 export const LEADERBOARD_BUTTON_UVS = getUvsForBlock(0, 4, 2, 2, BACK_ATLAS_GRID) // A5-B6
 export const CODEX_BUTTON_UVS = getUvsForBlock(0, 2, 2, 2, BACK_ATLAS_GRID) // A3-B4
-export const SCORE_BACKGROUND_UVS = getUvsForBlock(2, 0, 4, 2, BACK_ATLAS_GRID) // C1-F2
 export const PLAY_GLOW_UVS = getUvsForBlock(0, 6, 4, 2, BACK_ATLAS_GRID) // A7-D8 - same 4x2 span as the button
 export const SCORE_ICON_UVS = getUvsForBlock(6, 4, 2, 2, BACK_ATLAS_GRID) // G5-H6
 export const TIMER_ICON_UVS = getUvsForBlock(4, 4, 2, 2, BACK_ATLAS_GRID) // E5-F6

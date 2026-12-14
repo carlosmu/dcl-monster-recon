@@ -33,10 +33,10 @@ import {
   BACK_IMAGE,
   BOARD_PROGRESS_PIP_UVS,
   COLLECT_BUTTON_UVS,
+  HUD_BG_IMAGE,
   LOCKED_PRIZE_TINT,
   MUSIC_OFF_UVS,
   MUSIC_ON_UVS,
-  SCORE_BACKGROUND_UVS,
   SCORE_ICON_UVS,
   TIMER_ICON_UVS,
   getUvsForPrizeQuadrant
@@ -50,12 +50,12 @@ import { getHudVisibility } from '../visibility'
 import { battleView, currentFight } from '../../game/battle'
 import { FightHud } from './FightHud'
 
-// Top HUD bar, centred at the top of the column: wooden plates joined side by side (V2 mockup).
+// Top HUD bar, centred at the top of the column: one wooden plank (hud_bg.png, nine-sliced) behind
+// its sections, side by side.
 // Exploring: score | collection badge | collection progress.
 // On a board (or with a board paused behind a window): score | timer | boards 1-2-3.
 // The music toggle sits to the left of the bar in both modes.
 // During a fight the bar gives way to the fight HUD (FightHud): both players and their cards.
-// PLACEHOLDER ART: every plate stretches the score box (atlas_01 C1-F2) until the final sprites land.
 export function Header() {
   const onBoard = screen === 'board' || previousScreen === 'board'
   const fighting = screen === 'battle' && battleView === 'fight' && currentFight !== null
@@ -75,7 +75,10 @@ export function Header() {
       bar is hidden (visibility.ts) the row keeps its height, so the column below doesn't jump. */}
       {fighting && <FightHud />}
       {!fighting && getHudVisibility().hudBar && (
-        <UiEntity uiTransform={{ height: HUD_PLATE_HEIGHT_PX, flexDirection: 'row', alignItems: 'center' }}>
+        <UiEntity
+          uiTransform={{ height: HUD_PLATE_HEIGHT_PX, flexDirection: 'row', alignItems: 'center' }}
+          uiBackground={{ textureMode: 'nine-slices', texture: { src: HUD_BG_IMAGE }, textureSlices: HUD_BG_SLICES }}
+        >
           <MusicButton />
           <ScorePlate />
           {onBoard ? <TimerPlate /> : <CollectionBadge />}
@@ -86,6 +89,11 @@ export function Header() {
   )
 }
 
+// The plank's frame and corners keep their shape; only the middle stretches to the bar's width.
+const HUD_BG_EDGE = 0.1 // of the image, each side
+const HUD_BG_SLICES = { top: HUD_BG_EDGE, bottom: HUD_BG_EDGE, left: HUD_BG_EDGE, right: HUD_BG_EDGE }
+
+// One section of the bar, over the shared plank (no background of its own).
 function Plate(props: { width: number; children?: ReactEcs.JSX.ReactNode }) {
   return (
     <UiEntity
@@ -98,7 +106,6 @@ function Plate(props: { width: number; children?: ReactEcs.JSX.ReactNode }) {
         justifyContent: 'space-between',
         padding: { left: HEADER_LEFT_BOX_PADDING_PX, right: HEADER_LEFT_BOX_PADDING_PX }
       }}
-      uiBackground={{ textureMode: 'stretch', texture: { src: BACK_IMAGE }, uvs: SCORE_BACKGROUND_UVS }}
     >
       {props.children}
     </UiEntity>
