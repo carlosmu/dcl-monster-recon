@@ -6,13 +6,11 @@ import { setupTeams } from './teams'
 import { weekIdFor } from '../shared/weeks'
 import { isCollectionPublished, seasonFor } from '../shared/seasons'
 import { RESOLVED_COLLECTIONS, getCollectionForCheckpoint } from '../game/collections'
-import { PLAYTEST_STARTER_MONSTERS, PLAYTEST_STARTER_PACK } from '../debugFlags'
-// The SDK has no isPreview export; this deep path is the documented working one.
-import { isPreview } from '@dcl/asset-packs/dist/admin-toolkit-ui/fetch-utils'
+import { PLAYTEST_STARTER_MONSTERS } from '../debugFlags'
 import { setupBattle } from './battle'
 import { countChallenge, setupChallenges } from './challenges'
 import { setupTutorial } from './tutorial'
-import { setupDebugSettings } from './debugSettings'
+import { getDebugMonsters, setupDebugSettings } from './debugSettings'
 import { WEEKLY_EARLY_SLOTS, WEEKLY_REQUIRED_DAYS, WeeklyRewardsRecord, claimWeeklyReward, dayIdFor, getWeeklyRecord, registerLevelComplete } from './weeklyRewards'
 
 // One leaderboard per week, each under its own key. Past weeks are simply never read again - they
@@ -61,15 +59,23 @@ interface PlayerProgress {
   collectionCounts: number[]
 }
 
-// PLAYTEST_STARTER_PACK: the first PLAYTEST_STARTER_MONSTERS monsters of each collection caught, at
-// least once, for every player.
-function addStarterPack(progress: PlayerProgress) {
+// The progress the game sees: the saved one plus the debug panel's monsters in a preview, or the
+// playtest starter pack (server/debugSettings.ts getDebugMonsters) - the first
+// PLAYTEST_STARTER_MONSTERS of each collection, or all of them; each caught at least once. A copy:
+// never saved.
+async function getShownProgress(address: string): Promise<PlayerProgress> {
+  const progress = await getPlayerProgress(address)
+  const extra = await getDebugMonsters(address)
+  if (extra === 'none') return progress
+  const shown: PlayerProgress = { ...progress, collectedMonsters: [...progress.collectedMonsters], collectionCounts: [...progress.collectionCounts] }
   for (const collection of RESOLVED_COLLECTIONS) {
-    for (let slot = collection.start; slot < collection.start + PLAYTEST_STARTER_MONSTERS && slot <= collection.end; slot++) {
-      progress.collectedMonsters[slot] = true
-      progress.collectionCounts[slot] = Math.max(1, progress.collectionCounts[slot] ?? 0)
+    const last = extra === 'all' ? collection.end : Math.min(collection.end, collection.start + PLAYTEST_STARTER_MONSTERS - 1)
+    for (let slot = collection.start; slot <= last; slot++) {
+      shown.collectedMonsters[slot] = true
+      shown.collectionCounts[slot] = Math.max(1, shown.collectionCounts[slot] ?? 0)
     }
   }
+  return shown
 }
 
 function defaultProgress(): PlayerProgress {
@@ -96,7 +102,6 @@ const progressCache = new Map<string, Promise<PlayerProgress>>()
 function normalizeProgress(progress: PlayerProgress): PlayerProgress {
   for (let slot = progress.collectedMonsters.length; slot < TOTAL_CHECKPOINTS; slot++) progress.collectedMonsters[slot] = false
   for (let slot = progress.collectionCounts.length; slot < TOTAL_CHECKPOINTS; slot++) progress.collectionCounts[slot] = 0
-  if (PLAYTEST_STARTER_PACK) addStarterPack(progress)
   const highest = progress.highestUnlockedCheckpoint
   if (progress.collectedMonsters[highest - 1] === true && highest < TOTAL_CHECKPOINTS) {
     progress.highestUnlockedCheckpoint = highest + 1
@@ -303,7 +308,7 @@ export async function startServer() {
       progress.highestUnlockedCheckpoint++
     }
     await Storage.player.set(context.from, PROGRESS_KEY, progress)
-    room.send('progressUpdate', progress, { to: [context.from] })
+    room.send('progressUpdate', await getShownProgress(context.from), { to: [context.from] })
     const level = highestWonLevel(progress)
     if (level !== (levels.get(context.from) ?? 0)) {
       levels.set(context.from, level)
@@ -333,40 +338,20 @@ export async function startServer() {
     sendWeeklyRewards(context.from, await getWeeklyRecord(context.from, weekId))
   })
 
-  setupTeams(async (address) => (await getPlayerProgress(address)).collectedMonsters, trackPlayer)
+  setupTeams(async (address) => (await getShownProgress(address)).collectedMonsters, trackPlayer)
   setupChallenges(trackPlayer)
   setupTutorial(async (address) => ((await Storage.player.get<PlayerProgress>(address, PROGRESS_KEY)) ?? null) !== null, trackPlayer)
-  setupDebugSettings()
+  setupDebugSettings(async (address) => room.send('progressUpdate', await getShownProgress(address), { to: [address] }))
   setupBattle({
     trackPlayer,
-    getCollectionCounts: async (address) => (await getPlayerProgress(address)).collectionCounts,
-    getCollectedMonsters: async (address) => (await getPlayerProgress(address)).collectedMonsters
-  })
-
-  // Preview debug panel's "Give all monsters": real saved progress, but only the local preview's
-  // storage, since it's refused anywhere else.
-  room.onMessage('debugGiveAllMonsters', async (_data, context) => {
-    if (!context) return
-    if (!isPreview()) {
-      console.log('[Server] debugGiveAllMonsters refused: not a preview')
-      return
-    }
-    trackPlayer(context.from)
-    const progress = await getPlayerProgress(context.from)
-    for (let slot = 0; slot < TOTAL_CHECKPOINTS; slot++) {
-      progress.collectedMonsters[slot] = true
-      progress.collectionCounts[slot] = Math.max(1, progress.collectionCounts[slot])
-    }
-    progress.highestUnlockedCheckpoint = TOTAL_CHECKPOINTS
-    await Storage.player.set(context.from, PROGRESS_KEY, progress)
-    room.send('progressUpdate', progress, { to: [context.from] })
+    getCollectionCounts: async (address) => (await getShownProgress(address)).collectionCounts,
+    getCollectedMonsters: async (address) => (await getShownProgress(address)).collectedMonsters
   })
 
   room.onMessage('requestProgress', async (_data, context) => {
     if (!context) return
     trackPlayer(context.from)
-    const progress = await getPlayerProgress(context.from)
-    room.send('progressUpdate', progress, { to: [context.from] })
+    room.send('progressUpdate', await getShownProgress(context.from), { to: [context.from] })
   })
 
   // TEMP (duration calibration): dumps every bestTime-* key for the caller. Remove once

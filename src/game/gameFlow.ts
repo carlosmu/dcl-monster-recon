@@ -183,21 +183,12 @@ export let screen: Screen = 'hidden'
 export let previousScreen: Screen | null = null
 export let currentCheckpoint = 1
 export let currentBoardIndex = 0 // 0-based index into the current checkpoint's boards array
-// Debug panel (preview only, see hud/screens/DebugPanel.tsx): unlocks every level of the collections
-// out for this session. Saved progress is untouched. Starts from the DEBUG_UNLOCK_ALL_CHECKPOINTS
-// flag, which still works on its own.
-export let debugUnlockAllLevels = DEBUG_UNLOCK_ALL_CHECKPOINTS
-
-export function setDebugUnlockAllLevels(on: boolean) {
-  debugUnlockAllLevels = on
-}
-
 // Each collection is played on its own: its first level is open as soon as the collection is out
 // (shared/seasons.ts), and each next one once the monster of the one before it is caught.
 export function isCheckpointUnlocked(checkpoint: number): boolean {
   const collection = getCollectionForCheckpoint(checkpoint)
   if (RESOLVED_COLLECTIONS.indexOf(collection) >= getPublishedCollectionCount()) return false
-  return debugUnlockAllLevels || checkpoint - 1 === collection.start || collectedMonsters[checkpoint - 2] === true
+  return DEBUG_UNLOCK_ALL_CHECKPOINTS || checkpoint - 1 === collection.start || collectedMonsters[checkpoint - 2] === true
 }
 
 // The level to play next in a collection: its first one whose monster isn't caught, or its last.

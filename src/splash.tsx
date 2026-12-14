@@ -2,6 +2,7 @@ import { engine } from '@dcl/sdk/ecs'
 import { Color4 } from '@dcl/sdk/math'
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { debugSkipSplash } from './game/debugSettings'
+import { isPreviewRealm } from './debugFlags'
 
 // Full-screen image shown on scene start: holds fully opaque, then fades out and is removed.
 const SPLASH_IMAGE = 'assets/images/thumbnail.png'
@@ -13,9 +14,9 @@ let splashDone = false
 
 function splashSystem(dt: number) {
   splashTime += dt
-  // Preview debug panel's "Skip splash" cuts it short once the saved setting arrives (a moment
-  // after load, so the logo still flashes briefly).
-  if (debugSkipSplash || splashTime >= SPLASH_HOLD_S + SPLASH_FADE_S) {
+  // Preview debug panel's "Skip splash" (on by default) cuts it short once the realm is known to be
+  // a preview (a moment after load, so the logo still flashes briefly).
+  if ((debugSkipSplash && isPreviewRealm()) || splashTime >= SPLASH_HOLD_S + SPLASH_FADE_S) {
     splashDone = true
     engine.removeSystem(splashSystem)
   }

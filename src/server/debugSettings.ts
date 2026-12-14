@@ -1,28 +1,50 @@
 import { Storage } from '@dcl/sdk/server'
+// The SDK has no isPreview export; this deep path is the documented working one.
+import { isPreview } from '@dcl/asset-packs/dist/admin-toolkit-ui/fetch-utils'
 import { room } from '../shared/messages'
+import { PLAYTEST_STARTER_PACK } from '../debugFlags'
 
 // Preview debug panel options (hud/screens/DebugPanel.tsx), saved per account so they survive a
 // scene reload. Only a preview client ever asks for or saves them, and they only change that
-// client's own debug view, so nothing here needs validating.
+// account's own preview, so nothing here needs validating.
 const DEBUG_SETTINGS_KEY = 'debug-settings'
 
-type DebugSettings = { skipSplash: boolean; unlockAllLevels: boolean }
+type DebugSettings = { skipSplash: boolean; starterMonsters: boolean; allMonsters: boolean }
 
-export function setupDebugSettings() {
+const DEFAULTS: DebugSettings = { skipSplash: true, starterMonsters: true, allMonsters: false }
+
+// Cached by promise, like server.ts's progressCache, so concurrent reads share one Storage read.
+const cache = new Map<string, Promise<DebugSettings>>()
+
+function getDebugSettings(address: string): Promise<DebugSettings> {
+  let settings = cache.get(address)
+  if (!settings) {
+    settings = (async () => ({ ...DEFAULTS, ...((await Storage.player.get<Partial<DebugSettings>>(address, DEBUG_SETTINGS_KEY)) ?? {}) }))()
+    cache.set(address, settings)
+  }
+  return settings
+}
+
+// Monsters shown as caught on top of the saved progress (server.ts getShownProgress), never saved:
+// in a preview, what the debug panel says; deployed, the playtest starter pack if it's on.
+export async function getDebugMonsters(address: string): Promise<'none' | 'starter' | 'all'> {
+  if (!isPreview()) return PLAYTEST_STARTER_PACK ? 'starter' : 'none'
+  const settings = await getDebugSettings(address)
+  return settings.allMonsters ? 'all' : settings.starterMonsters ? 'starter' : 'none'
+}
+
+// onMonstersChanged: the account's shown monsters changed, so it gets its progress again.
+export function setupDebugSettings(onMonstersChanged: (address: string) => void) {
   room.onMessage('requestDebugSettings', async (_data, context) => {
     if (!context) return
-    const saved = await Storage.player.get<DebugSettings>(context.from, DEBUG_SETTINGS_KEY)
-    room.send(
-      'debugSettingsUpdate',
-      { skipSplash: saved?.skipSplash ?? false, unlockAllLevels: saved?.unlockAllLevels ?? false },
-      { to: [context.from] }
-    )
+    const { skipSplash, starterMonsters, allMonsters } = await getDebugSettings(context.from)
+    room.send('debugSettingsUpdate', { skipSplash, starterMonsters, allMonsters }, { to: [context.from] })
   })
   room.onMessage('saveDebugSettings', async (data, context) => {
     if (!context) return
-    await Storage.player.set<DebugSettings>(context.from, DEBUG_SETTINGS_KEY, {
-      skipSplash: data.skipSplash,
-      unlockAllLevels: data.unlockAllLevels
-    })
+    const settings: DebugSettings = { skipSplash: data.skipSplash, starterMonsters: data.starterMonsters, allMonsters: data.allMonsters }
+    cache.set(context.from, Promise.resolve(settings))
+    await Storage.player.set<DebugSettings>(context.from, DEBUG_SETTINGS_KEY, settings)
+    onMonstersChanged(context.from)
   })
 }

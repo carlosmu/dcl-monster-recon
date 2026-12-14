@@ -219,14 +219,11 @@ export const Messages = {
   requestTutorial: Schemas.Map({}),
   tutorialUpdate: Schemas.Map({ show: Schemas.Boolean }),
   // Preview debug panel options, kept per account so they survive a scene reload. Client -> Server:
-  // ask for them / save them. Server -> Client: the saved ones (all false when never saved).
+  // ask for them / save them. Server -> Client: the saved ones (server/debugSettings.ts DEFAULTS when
+  // never saved). starterMonsters / allMonsters add monsters to the progress the game sees, unsaved.
   requestDebugSettings: Schemas.Map({}),
-  saveDebugSettings: Schemas.Map({ skipSplash: Schemas.Boolean, unlockAllLevels: Schemas.Boolean }),
-  debugSettingsUpdate: Schemas.Map({ skipSplash: Schemas.Boolean, unlockAllLevels: Schemas.Boolean }),
-  // Client -> Server (preview debug panel): mark every monster caught (at least level 1) and every
-  // level unlocked in the caller's saved progress; answered with progressUpdate. Ignored outside a
-  // preview.
-  debugGiveAllMonsters: Schemas.Map({}),
+  saveDebugSettings: Schemas.Map({ skipSplash: Schemas.Boolean, starterMonsters: Schemas.Boolean, allMonsters: Schemas.Boolean }),
+  debugSettingsUpdate: Schemas.Map({ skipSplash: Schemas.Boolean, starterMonsters: Schemas.Boolean, allMonsters: Schemas.Boolean }),
   // Client -> Server: ask for this week's battle ranking of one rank (shared/stars.ts RANKS name).
   // Server -> Client: its top entries by stars gained since Monday 10:00 UTC, and the caller's own
   // position in it (0 = not in it).

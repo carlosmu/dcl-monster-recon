@@ -104,10 +104,11 @@ export const DEBUG_FAKE_LEADERBOARD_ENTRIES: Array<{
   { playerName: 'zzz_lastplace_zzz', score: 640, address: '0x100000000000000000000000000000000000000a', level: 0 }
 ]
 
-// PLAYTEST ONLY: every player, new or not, has the first PLAYTEST_STARTER_MONSTERS monsters of each
-// collection caught (one of each type for 3; at least one capture each), so the level after them is
-// open and testers reach team setup and fights right away. Read by the server. Must be false before
-// v2 is merged into master.
+// PLAYTEST ONLY: in a deployed build, every player is shown the first PLAYTEST_STARTER_MONSTERS
+// monsters of each collection as caught (one of each type for 3; at least one capture each), so the
+// level after them is open and testers reach team setup and fights right away. Never saved to their
+// progress. In a preview the debug panel's "Unlock 3 monsters" decides instead. Read by the server
+// (server/debugSettings.ts). Must be false before v2 is merged into master.
 export const PLAYTEST_STARTER_PACK = true
 export const PLAYTEST_STARTER_MONSTERS = 3
 

@@ -2,16 +2,20 @@ import { executeTask } from '@dcl/sdk/ecs'
 import { getRealm } from '~system/Runtime'
 import { room } from '../shared/messages'
 import { guard } from '../errorTrap'
-import { debugUnlockAllLevels, setDebugUnlockAllLevels } from './gameFlow'
 
 // Preview debug panel options that survive a scene reload: saved per account on the server
-// (server/debugSettings.ts). Asked for only in a preview, so a deployed build never applies them.
-export let debugSkipSplash = false
+// (server/debugSettings.ts, which also holds the defaults). Asked for only in a preview, so a
+// deployed build never applies them. The monster ones are applied by the server, which answers a
+// change with progressUpdate.
+export let debugSkipSplash = true
+export let debugStarterMonsters = true
+export let debugAllMonsters = false
 
 export function setupDebugSettings() {
   room.onMessage('debugSettingsUpdate', (data) => guard('debugSettingsUpdate', () => {
     debugSkipSplash = data.skipSplash
-    if (data.unlockAllLevels !== debugUnlockAllLevels) setDebugUnlockAllLevels(data.unlockAllLevels)
+    debugStarterMonsters = data.starterMonsters
+    debugAllMonsters = data.allMonsters
   }))
   executeTask(async () => {
     const { realmInfo } = await getRealm({})
@@ -24,17 +28,16 @@ export function setDebugSkipSplash(on: boolean) {
   saveDebugSettings()
 }
 
-export function toggleDebugUnlockAllLevels() {
-  setDebugUnlockAllLevels(!debugUnlockAllLevels)
+export function setDebugStarterMonsters(on: boolean) {
+  debugStarterMonsters = on
+  saveDebugSettings()
+}
+
+export function setDebugAllMonsters(on: boolean) {
+  debugAllMonsters = on
   saveDebugSettings()
 }
 
 function saveDebugSettings() {
-  room.send('saveDebugSettings', { skipSplash: debugSkipSplash, unlockAllLevels: debugUnlockAllLevels })
-}
-
-// Not a setting: marks every monster caught in this account's saved progress (preview storage only;
-// the server refuses it outside a preview). The server answers with progressUpdate.
-export function debugGiveAllMonsters() {
-  room.send('debugGiveAllMonsters', {})
+  room.send('saveDebugSettings', { skipSplash: debugSkipSplash, starterMonsters: debugStarterMonsters, allMonsters: debugAllMonsters })
 }
