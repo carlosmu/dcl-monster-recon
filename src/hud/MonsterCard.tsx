@@ -19,8 +19,9 @@ export function isMonsterCaught(slot: number): boolean {
 // a monster that may be another player's (the fight view).
 // widthScale squashes the card sideways only (its height stays), for the fight view's flip.
 // showType false leaves the type corner out (the fight hand's big card: its type buttons say it).
+// showBadges false leaves every corner out (the fight hand's arrow previews).
 // PLACEHOLDER ART: the type is its initial (S / I / F) until there are type icons.
-export function renderMonsterCard(slot: number, widthPx: number, onPress?: () => void, fightCaptures?: number, widthScale: number = 1, showType: boolean = true) {
+export function renderMonsterCard(slot: number, widthPx: number, onPress?: () => void, fightCaptures?: number, widthScale: number = 1, showType: boolean = true, showBadges: boolean = true) {
   const collection = getCollectionForSlot(slot)
   const heightPx = widthPx * (collection.prizeGridCols / collection.prizeGridRows)
   const caught = fightCaptures !== undefined || isMonsterCaught(slot)
@@ -37,9 +38,9 @@ export function renderMonsterCard(slot: number, widthPx: number, onPress?: () =>
       }}
       onMouseDown={onPress}
     >
-      {caught && showType && renderCorner('type', getMonsterType(slot).charAt(0), badgeFontPx, { top: 0, left: 0 })}
-      {caught && renderCorner('level', `Lv${getMonsterLevel(slot)}`, badgeFontPx, { bottom: 0, left: 0 })}
-      {caught && renderCorner('captures', `x${captures}`, badgeFontPx, { bottom: 0, right: 0 })}
+      {caught && showBadges && showType && renderCorner('type', getMonsterType(slot).charAt(0), badgeFontPx, { top: 0, left: 0 })}
+      {caught && showBadges && renderCorner('level', `Lv${getMonsterLevel(slot)}`, badgeFontPx, { bottom: 0, left: 0 })}
+      {caught && showBadges && renderCorner('captures', `x${captures}`, badgeFontPx, { bottom: 0, right: 0 })}
     </UiEntity>
   )
 }

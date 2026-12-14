@@ -106,7 +106,7 @@ function renderArrow(label: string, delta: number, enabled: boolean, onPress: ()
       onMouseDown={enabled ? onPress : undefined}
     >
       <GameText text={label} fontSize={ARROW_FONT_SIZE_PX} color={enabled ? Color4.White() : Color4.create(1, 1, 1, 0.3)} />
-      {neighbor !== null && renderMonsterCard(neighbor.slot, FIGHT_HUD_CARD_WIDTH_PX, onPress, neighbor.captures, 1, false)}
+      {neighbor !== null && renderMonsterCard(neighbor.slot, FIGHT_HUD_CARD_WIDTH_PX, onPress, neighbor.captures, 1, false, false)}
     </UiEntity>
   )
 }
