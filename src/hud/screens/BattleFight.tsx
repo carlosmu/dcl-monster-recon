@@ -33,11 +33,12 @@ import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { FALLBACK_PROFILE_PIC_IMAGE } from '../atlas'
 import { renderCollectionArrow } from '../components'
 import type { FightMonster } from '../../shared/combat'
-import { renderCardBack, renderMonsterCard } from '../MonsterCard'
+import { type CornerHighlight, renderCardBack, renderMonsterCard } from '../MonsterCard'
 import { getCollectionForSlot } from '../../game/collections'
 import { RANKS, getRankName } from '../../shared/stars'
-import { GameText, TEXT_BROWN, TEXT_RED } from '../GameText'
+import { GameText, TEXT_BROWN, TEXT_RED, measureGameText } from '../GameText'
 import { renderButton } from './BattleScreen'
+import { explainMatchUp } from './FightClash'
 
 const NO_FRAME = Color4.create(0, 0, 0, 0)
 const LOSER_SHADE = Color4.create(0, 0, 0, 0.55)
@@ -46,6 +47,14 @@ const RANK_FILTER_SELECTED_COLOR = Color4.create(0.79, 0.58, 0.21, 1)
 const RANK_FILTER_FONT_SIZE_PX = 18
 // Stands in for a round not played yet (only drawn face down; its slot sets the card's size).
 const UNPLAYED_CARD: FightMonster = { slot: 0, type: 'Strength', level: 0, captures: 0 }
+// Why a match-up went that way, under its WIN / LOSE: wrapped to the column (its card plus most of
+// the gap), in a box as tall as the longest line needs so the columns don't move.
+const WHY_FONT_SIZE_PX = BATTLE_TEXT_FONT_SIZE_PX - 4
+const WHY_MAX_WIDTH_PX = BATTLE_FIGHT_CARD_WIDTH_PX * BATTLE_POP_SCALE + BATTLE_FIGHT_COLUMN_GAP_PX
+const MATCH_UP_LABEL_HEIGHT_PX = 64 - WHY_FONT_SIZE_PX * 1.2 + measureGameText('Same monster: x99 beats x99 captures', WHY_FONT_SIZE_PX, WHY_MAX_WIDTH_PX).height
+// The corner that decided a match-up, lit on both cards: gold on the winner, red on the loser.
+const WIN_CORNER_COLOR = Color4.create(1, 0.78, 0.2, 1)
+const LOSE_CORNER_COLOR = Color4.create(1, 0.4, 0.35, 1)
 
 // The rival selector, in the top half of the screen so the fight table stays in view: three rival
 // cards at a time (face, name, rank and stars, Attack), the arrows page through the rest. The
@@ -243,19 +252,22 @@ function renderMatchUpColumn(index: number) {
   const attackerWon = matchUp.winner === 'attacker'
   const defenderWon = matchUp.winner === 'defender'
   const label = matchUp.winner === 'draw' ? 'DRAW' : attackerWon ? 'WIN' : 'LOSE'
-  const reason = matchUp.reason === 'type' ? 'by type' : matchUp.reason === 'level' ? 'by level' : matchUp.reason === 'captures' ? 'by captures' : 'same monster'
+  const attacker = fight.attackerTeam[index] ?? UNPLAYED_CARD
+  const defender = fight.defenderTeam[index] ?? UNPLAYED_CARD
+  const why = explainMatchUp(attacker, defender, matchUp.winner, matchUp.reason)
+  const corner = matchUp.reason === 'type' || matchUp.reason === 'level' || matchUp.reason === 'captures' ? matchUp.reason : undefined
   return (
     <UiEntity
       key={index}
       uiTransform={{ flexDirection: 'column', alignItems: 'center', flexShrink: 0, margin: { left: index === 0 ? 0 : BATTLE_FIGHT_COLUMN_GAP_PX } }}
     >
-      {renderFightCard(`d${index}`, fight.defenderTeam[index] ?? UNPLAYED_CARD, revealTime, getMatchUpAnticipation(index), defenderWon, attackerWon)}
-      <UiEntity uiTransform={{ height: 64, flexShrink: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+      {renderFightCard(`d${index}`, defender, revealTime, getMatchUpAnticipation(index), defenderWon, attackerWon, undefined, corner)}
+      <UiEntity uiTransform={{ height: MATCH_UP_LABEL_HEIGHT_PX, flexShrink: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
         {index === 2 && isAwaitingFinalMatchUp() && <GameText text="Final match-up!" color={TEXT_RED} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />}
         {revealed && <GameText text={label} color={label === 'LOSE' ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_RESULT_FONT_SIZE_PX} />}
-        {revealed && <GameText text={reason} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX - 4} />}
+        {revealed && <GameText text={why} color={TEXT_BROWN} fontSize={WHY_FONT_SIZE_PX} maxWidth={WHY_MAX_WIDTH_PX} />}
       </UiEntity>
-      {renderFightCard(`a${index}`, fight.attackerTeam[index] ?? UNPLAYED_CARD, revealTime, getMatchUpAnticipation(index), attackerWon, defenderWon)}
+      {renderFightCard(`a${index}`, attacker, revealTime, getMatchUpAnticipation(index), attackerWon, defenderWon, undefined, corner)}
     </UiEntity>
   )
 }
@@ -263,8 +275,8 @@ function renderMatchUpColumn(index: number) {
 // One card of a match-up, animated off revealTime (seconds since it started turning over): face
 // down, then the back squashes to nothing and the front grows back (the flip), then the winner pops
 // in a gold frame and the loser shakes under a shade. Drawn in a box of fixed size, so the
-// animation never moves the other cards.
-export function renderFightCard(key: string, monster: FightMonster, revealTime: number, anticipation: number, won: boolean, lost: boolean, widthPx: number = BATTLE_FIGHT_CARD_WIDTH_PX) {
+// animation never moves the other cards. corner: the one that decided the match-up, lit once it's settled.
+export function renderFightCard(key: string, monster: FightMonster, revealTime: number, anticipation: number, won: boolean, lost: boolean, widthPx: number = BATTLE_FIGHT_CARD_WIDTH_PX, corner?: CornerHighlight['corner']) {
   const collection = getCollectionForSlot(monster.slot)
   const heightPx = widthPx * (collection.prizeGridCols / collection.prizeGridRows)
   const half = BATTLE_FLIP_DURATION / 2
@@ -276,6 +288,7 @@ export function renderFightCard(key: string, monster: FightMonster, revealTime: 
   const shakeProgress = lost && settled >= 0 && settled < BATTLE_SHAKE_DURATION ? settled / BATTLE_SHAKE_DURATION : -1
   const shakePx = shakeProgress >= 0 ? BATTLE_SHAKE_PX * Math.sin(shakeProgress * BATTLE_SHAKE_OSCILLATIONS * 2 * Math.PI) * (1 - shakeProgress) : 0
   // Before turning over, the face-down card trembles harder and harder (anticipation).
+  const highlight: CornerHighlight | undefined = corner !== undefined && settled >= 0 && (won || lost) ? { corner, color: won ? WIN_CORNER_COLOR : LOSE_CORNER_COLOR } : undefined
   const tremblePx = anticipation > 0 ? BATTLE_TREMBLE_PX * anticipation * Math.sin(revealTime * BATTLE_TREMBLE_HZ * 2 * Math.PI) : 0
   return (
     <UiEntity
@@ -298,7 +311,7 @@ export function renderFightCard(key: string, monster: FightMonster, revealTime: 
         }}
       >
         {faceUp
-          ? renderMonsterCard(monster.slot, widthPx * scale, undefined, monster.captures, squash)
+          ? renderMonsterCard(monster.slot, widthPx * scale, undefined, monster.captures, squash, true, true, undefined, highlight)
           : renderCardBack(key, widthPx, squash)}
         {settled >= 0 && lost && (
           <UiEntity

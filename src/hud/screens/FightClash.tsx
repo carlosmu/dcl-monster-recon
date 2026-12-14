@@ -69,7 +69,7 @@ export function FightClash() {
   const matchUp = fight.matchUps[index]
   if (attacker === undefined || defender === undefined || matchUp === undefined) return null
   const resulted = time >= CLASH_RESULT_S
-  const why = explain(attacker, defender, matchUp.winner, matchUp.reason)
+  const why = explainMatchUp(attacker, defender, matchUp.winner, matchUp.reason)
   return (
     <UiEntity
       uiTransform={{
@@ -143,8 +143,8 @@ function renderSide(side: 'attacker' | 'defender', name: string, monster: FightM
   )
 }
 
-// The rule that decided the round, with the winner's value first.
-function explain(attacker: FightMonster, defender: FightMonster, winner: string, reason: string): string {
+// The rule that decided the round, with the winner's value first. The replay (BattleFight) uses it too.
+export function explainMatchUp(attacker: FightMonster, defender: FightMonster, winner: string, reason: string): string {
   const [best, worst] = winner === 'defender' ? [defender, attacker] : [attacker, defender]
   if (reason === 'type') return `${best.type} beats ${worst.type}`
   if (reason === 'level') return `Same type: Lv${best.level} beats Lv${worst.level}`
