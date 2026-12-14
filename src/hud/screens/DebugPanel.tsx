@@ -23,7 +23,7 @@ import {
 // right of them and under the HUD bar.
 const DEBUG_PANEL_LEFT_PX = 65
 const DEBUG_PANEL_TOP_PX = 205
-const DEBUG_PANEL_LEFT_MOBILE_PX = 220
+const DEBUG_PANEL_LEFT_MOBILE_PX = 120
 const DEBUG_PANEL_TOP_MOBILE_PX = 130
 const DEBUG_PANEL_WIDTH_PX = 300
 const DEBUG_PANEL_PADDING_PX = 12
