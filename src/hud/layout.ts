@@ -60,13 +60,16 @@ export const CANVAS_MAIN_PADDING_PX = 11
 export const BODY_PADDING_PX = 22
 
 // Corner navigation (CornerNav.tsx): a row of icons with a label under each, no frame, in the
-// screen's top-right corner (V2 mockup). Each slot is wider than its icon so "Challenges" fits.
-export const CORNER_BUTTON_SLOT_WIDTH_PX = 120
+// screen's top-right corner (V2 mockup), side by side with no gap. Each slot is a bit wider than its
+// icon so "Challenges" fits.
+export const CORNER_BUTTON_SLOT_WIDTH_PX = 104
 export const CORNER_BUTTON_ICON_SIZE_PX = 80
 export const CORNER_BUTTON_LABEL_FONT_SIZE_PX = 20
 export const CORNER_BUTTON_LABEL_GAP_PX = 4
 export const CORNER_BUTTON_HEIGHT_PX = CORNER_BUTTON_ICON_SIZE_PX + CORNER_BUTTON_LABEL_GAP_PX + CORNER_BUTTON_LABEL_FONT_SIZE_PX
-export const CORNER_BUTTON_GAP_PX = 8
+export const CORNER_BUTTON_GAP_PX = 0
+// Between the corner row and the notification feed under it.
+export const NOTIFICATION_FEED_GAP_PX = 8
 // The lock drawn over an icon whose screen isn't built yet.
 export const CORNER_BUTTON_LOCK_SIZE_PX = 36
 
@@ -85,7 +88,7 @@ export const HUD_BOARDS_PLATE_WIDTH_PX = 200
 export const HUD_MUSIC_BUTTON_GAP_PX = 12
 // Distance from the screen's right edge to the corner row and the notification feed; more on mobile.
 export function getScreenRightMarginPx(): number {
-  return isMobile() ? 48 : 32
+  return isMobile() ? 32 : 16
 }
 
 // Board 1/2/3 pips in the HUD bar's boards plate (Header.tsx), while playing a level's 3 boards.
@@ -171,7 +174,7 @@ export const HEADER_LEFT_BOX_PADDING_PX = 22
 // Corner row top: same top as the HUD bar (canvas_main's top padding).
 export const CORNER_BUTTON_TOP_PX = CANVAS_MAIN_PADDING_PX
 // The notification feed starts under the corner row, one gap below it.
-export const NOTIFICATION_FEED_TOP_PX = CORNER_BUTTON_TOP_PX + CORNER_BUTTON_HEIGHT_PX + CORNER_BUTTON_GAP_PX
+export const NOTIFICATION_FEED_TOP_PX = CORNER_BUTTON_TOP_PX + CORNER_BUTTON_HEIGHT_PX + NOTIFICATION_FEED_GAP_PX
 
 // Collect button (CollectButton.tsx): the game's main call to action, centred at the bottom of the
 // body while no window is open. Its art is the green claim plank (atlas_02 F7-H7), ~3:1; the context
