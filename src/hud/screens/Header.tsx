@@ -43,7 +43,7 @@ import {
 import { GameText } from '../GameText'
 import { GAME_DURATION, collectedMonsters, highestUnlockedCheckpoint, previousScreen, screen, timeRemaining, toggleMusic, won } from '../../game/gameFlow'
 import { musicMuted } from '../../game/audio'
-import { ResolvedCollection, getCollectionForCheckpoint } from '../../game/collections'
+import { ResolvedCollection, getCollectionForCheckpoint, levelInCollection } from '../../game/collections'
 import { getPausedBlinkColor, getShownScore, getTimerColor, getTimerScale, isBoardReached, showingBoardProgress } from '../anim'
 import { getHudVisibility } from '../visibility'
 import { battleView, currentFight } from '../../game/battle'
@@ -232,7 +232,7 @@ function CollectionBadge() {
           uiTransform={{ width: HUD_LEVEL_PILL_WIDTH_PX, height: HUD_LEVEL_PILL_HEIGHT_PX, margin: { top: 4 }, alignItems: 'center', justifyContent: 'center' }}
           uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: COLLECT_BUTTON_UVS }}
         >
-          <GameText text={`Level ${highestUnlockedCheckpoint}`} fontSize={HUD_LEVEL_FONT_SIZE_PX} />
+          <GameText text={`Level ${levelInCollection(highestUnlockedCheckpoint - 1)}`} fontSize={HUD_LEVEL_FONT_SIZE_PX} />
         </UiEntity>
       </UiEntity>
     </Plate>

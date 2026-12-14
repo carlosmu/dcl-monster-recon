@@ -12,6 +12,7 @@ import {
 import { Color4, Vector3 } from '@dcl/sdk/math'
 import { EntityNames } from '../assets/scene/entity-names'
 import { getLeaderboardFaceUrl } from './leaderboardProfileCache'
+import { RESOLVED_COLLECTIONS, getCollectionForSlot, levelInCollection } from './game/collections'
 
 // In-world copy of the leaderboard's rows only - no title, no frame. Everything hangs off an
 // anchor entity placed in the Creator Hub (LBoard_Weekly, LBoard_All_Time), so moving/rotating/
@@ -182,6 +183,13 @@ function createRow(parent: Entity, index: number): Row3d {
   }
 }
 
+// The highest level won (global, 1-based; 0 = none) as its collection and its level in it: "C2 L5".
+function formatLevel(level: number): string {
+  if (level <= 0) return '0'
+  const slot = level - 1
+  return `C${RESOLVED_COLLECTIONS.indexOf(getCollectionForSlot(slot)) + 1} L${levelInCollection(slot)}`
+}
+
 // Column titles, only over the two numeric columns - rank, face and name read fine without one.
 // Sits one row above row 1 (see createRow).
 function createHeader(parent: Entity) {
@@ -228,7 +236,7 @@ export function updateLeaderboard3d(anchorName: EntityNames, entries: Leaderboar
     row.address = entry?.address ?? ''
     TextShape.getMutable(row.rank).text = entry ? `${index + 1}.` : ''
     TextShape.getMutable(row.name).text = entry ? truncateName(entry.playerName) : ''
-    TextShape.getMutable(row.level).text = entry?.level !== undefined ? `${entry.level}` : ''
+    TextShape.getMutable(row.level).text = entry?.level !== undefined ? formatLevel(entry.level) : ''
     TextShape.getMutable(row.score).text = entry ? `${entry.score}` : ''
     applyFace(row)
   })
