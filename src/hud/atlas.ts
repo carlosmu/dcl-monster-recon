@@ -27,14 +27,20 @@ export const PRELOAD_TEXTURES: string[] = [
   ...COLLECTIONS.flatMap((c) => [c.cardImage, c.prizeImage, c.prizeImageLocked])
 ]
 
+// How far a prize cell's UVs are pulled in on every side, in texture units. The silhouette sheets
+// (*_not_collected.png) are 1024px, so a 5x4 cell is 204.8 x 256px: its edges fall between pixels
+// and texture filtering picked up a sliver of the neighbouring monster. ~2px of a 1024 sheet (4px
+// of the 2000px colour ones) is cropped off each edge, all empty margin.
+const PRIZE_CELL_INSET = 2 / 1024
+
 // index is LOCAL to the collection's own prize grid (i.e. global slot minus the collection's start).
 export function getUvsForPrizeQuadrant(index: number, gridCols: number, gridRows: number): number[] {
   const col = index % gridCols
   const row = Math.floor(index / gridCols)
-  const u1 = col / gridCols
-  const u2 = (col + 1) / gridCols
-  const v1 = (gridRows - row - 1) / gridRows
-  const v2 = (gridRows - row) / gridRows
+  const u1 = col / gridCols + PRIZE_CELL_INSET
+  const u2 = (col + 1) / gridCols - PRIZE_CELL_INSET
+  const v1 = (gridRows - row - 1) / gridRows + PRIZE_CELL_INSET
+  const v2 = (gridRows - row) / gridRows - PRIZE_CELL_INSET
   return [u1, v1, u1, v2, u2, v2, u2, v1]
 }
 
