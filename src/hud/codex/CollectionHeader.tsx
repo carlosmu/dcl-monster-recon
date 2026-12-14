@@ -21,7 +21,7 @@ import {
   getCodexCollectionNameFontPx
 } from './codexStyle'
 
-// Top of the Codex's grid column: "<  [ [icon] Insects     15/20 ]  >" - a slim ribbon in the
+// Top of the Codex's grid column: "<  [ [icon] Insects     15/20 ]  >" - a ribbon in the
 // collection's colour, thin gold edge, the name centred in ivory, the count at its right end, the
 // arrows outside it at both ends - and right under it a bar of how much of the collection is caught.
 // PLACEHOLDER ART: the emblem is a monster's portrait (COLLECTION_STYLES iconIndex), the arrows the
