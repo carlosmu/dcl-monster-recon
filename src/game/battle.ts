@@ -372,6 +372,16 @@ export function getHandCard(): { slot: number; type: MonsterType; captures: numb
   return { slot, type, captures: collectionCounts[slot], index, count: slots.length }
 }
 
+// The card an arrow leads to (delta -1 / 1 from the big card), previewed small inside the arrow.
+export function getHandNeighbor(delta: number): { slot: number; captures: number } | null {
+  const type = getSelectedHandType()
+  if (type === null) return null
+  const slots = getCaughtOfType(type)
+  const index = (((handIndex + delta) % slots.length) + slots.length) % slots.length
+  const slot = slots[index]
+  return { slot, captures: collectionCounts[slot] }
+}
+
 // The arrows wrap around, so either one reaches every monster of the type.
 export function stepHandCard(delta: number) {
   const type = getSelectedHandType()
