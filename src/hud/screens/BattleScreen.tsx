@@ -45,12 +45,12 @@ import {
 import { getCollectionForSlot } from '../../game/collections'
 import { replayTutorial } from '../../game/tutorial'
 import { renderMonsterCard } from '../MonsterCard'
-import { GameText, TEXT_BROWN, TEXT_RED } from '../GameText'
+import { GameText, TEXT_IVORY, textIvory, TEXT_BROWN, TEXT_RED } from '../GameText'
 import { Window } from '../Window'
 
 const NO_FRAME = Color4.create(0, 0, 0, 0)
 // Text colour, not uiTransform opacity, so it dims the same on mobile.
-const DISABLED_TEXT = Color4.create(1, 1, 1, 0.4)
+const DISABLED_TEXT = textIvory(0.4)
 
 const TEAM_INFO: Record<TeamKind, { title: string; blurb: string }> = {
   defense: { title: 'Defense', blurb: 'Guards you while\nyou are away.' }
@@ -272,7 +272,7 @@ export function renderButton(label: string, onPress: () => void, enabled: boolea
       uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
       onMouseDown={enabled ? onPress : undefined}
     >
-      <GameText text={label} fontSize={BATTLE_BUTTON_FONT_SIZE_PX} color={enabled ? Color4.White() : DISABLED_TEXT} />
+      <GameText text={label} fontSize={BATTLE_BUTTON_FONT_SIZE_PX} color={enabled ? TEXT_IVORY : DISABLED_TEXT} />
     </UiEntity>
   )
 }

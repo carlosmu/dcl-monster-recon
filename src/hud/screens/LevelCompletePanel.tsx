@@ -28,7 +28,7 @@ import {
   toastExitStartedAt,
   toastPhaseStartedAt
 } from '../../game/gameFlow'
-import { GameText } from '../GameText'
+import { GameText, TEXT_IVORY } from '../GameText'
 
 const HIDDEN = Color4.create(1, 1, 1, 0)
 
@@ -44,7 +44,7 @@ function countUp(index: number, value: number): number {
 
 // One "label ... value" line. Unrevealed lines are drawn transparent, so the panel keeps its size.
 function renderLine(index: number, label: string, value: string, fontSize: number) {
-  const color = lineElapsed(index) >= 0 ? Color4.White() : HIDDEN
+  const color = lineElapsed(index) >= 0 ? TEXT_IVORY : HIDDEN
   return (
     <UiEntity
       key={label}
@@ -122,7 +122,7 @@ export function LevelCompletePanel() {
             <GameText
               text={`New best time: ${lastBoardTime.toFixed(1)}s`}
               fontSize={LEVEL_COMPLETE_BADGE_FONT_SIZE_PX}
-              color={lineElapsed(4) >= 0 ? Color4.White() : HIDDEN}
+              color={lineElapsed(4) >= 0 ? TEXT_IVORY : HIDDEN}
             />
           </UiEntity>
         )}

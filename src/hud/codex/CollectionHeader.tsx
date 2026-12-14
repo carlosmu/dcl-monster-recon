@@ -1,13 +1,12 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import type { ResolvedCollection } from '../../game/collections'
 import { renderCollectionArrow } from '../components'
-import { GameText } from '../GameText'
+import { GameText, TEXT_IVORY } from '../GameText'
 import {
   CODEX_BANNER_HEIGHT_PX,
   CODEX_BANNER_ICON_PX,
   CODEX_COLLECTION_COUNT_FONT_PX,
   CODEX_GOLD,
-  CODEX_IVORY,
   CODEX_PROGRESS_HEIGHT_PX,
   CODEX_PROGRESS_TRACK,
   CODEX_RIBBON_BORDER_PX,
@@ -58,13 +57,13 @@ export function CollectionHeader(props: { collection: ResolvedCollection; collec
           {style.emblem && (
             <UiEntity
               uiTransform={{ width: CODEX_BANNER_ICON_PX * PORTRAIT_ASPECT, height: CODEX_BANNER_ICON_PX, flexShrink: 0, margin: { right: 10 } }}
-              uiBackground={{ textureMode: 'stretch', texture: { src: style.emblem }, color: CODEX_IVORY }}
+              uiBackground={{ textureMode: 'stretch', texture: { src: style.emblem }, color: TEXT_IVORY }}
             />
           )}
-          <GameText text={collection.name} color={CODEX_IVORY} fontSize={getCodexCollectionNameFontPx()} />
+          <GameText text={collection.name} color={TEXT_IVORY} fontSize={getCodexCollectionNameFontPx()} />
           <GameText
             text={`${caught}/${total}`}
-            color={CODEX_IVORY}
+            color={TEXT_IVORY}
             fontSize={CODEX_COLLECTION_COUNT_FONT_PX}
             uiTransform={{ positionType: 'absolute', position: { right: 14 } }}
           />

@@ -14,7 +14,7 @@ import { FALLBACK_PROFILE_PIC_IMAGE } from '../atlas'
 import { currentFight, getMatchUpAnticipation, getMatchUpRevealTime, isAwaitingFinalMatchUp } from '../../game/battle'
 import type { FightMonster } from '../../shared/combat'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
-import { GameText, TEXT_RED } from '../GameText'
+import { GameText, TEXT_IVORY, TEXT_RED } from '../GameText'
 import { renderFightCard } from './BattleFight'
 
 const NAME_FONT_SIZE_PX = 18
@@ -96,7 +96,7 @@ function renderCardSlot(side: 'a' | 'd', index: number, showLabel: boolean) {
     <UiEntity key={`${side}${index}`} uiTransform={{ flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
       {renderFightCard(`hud-${side}${index}`, monster, revealTime, getMatchUpAnticipation(index), won, lost, FIGHT_HUD_CARD_WIDTH_PX)}
       <UiEntity uiTransform={{ height: LABEL_HEIGHT_PX, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
-        {showLabel && revealed && <GameText text={label} color={label === 'LOSE' ? TEXT_RED : Color4.White()} fontSize={LABEL_FONT_SIZE_PX} />}
+        {showLabel && revealed && <GameText text={label} color={label === 'LOSE' ? TEXT_RED : TEXT_IVORY} fontSize={LABEL_FONT_SIZE_PX} />}
       </UiEntity>
     </UiEntity>
   )

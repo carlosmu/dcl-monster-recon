@@ -1,12 +1,11 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
-import { Color4 } from '@dcl/sdk/math'
 import { MONSTER_NAMES, getCollectionForSlot, levelInCollection } from '../../game/collections'
 import { canPlayCodexLevel, isCheckpointUnlocked, playCodexLevel, playerInPlayArea } from '../../game/gameFlow'
 import { getMonsterCaptures, getMonsterLevel, getMonsterType } from '../../game/monsters'
 import { MAX_POWER, type MonsterType, monsterPower, typeBeatenBy, typeBeats } from '../../shared/combat'
 import { ACCENT_COLOR } from '../layout'
 import { ATLAS_02_IMAGE, COLLECT_BUTTON_UVS, LOCKED_PRIZE_TINT, LOCK_ICON_UVS, getUvsForPrizeQuadrant } from '../atlas'
-import { GameText } from '../GameText'
+import { GameText, TEXT_IVORY } from '../GameText'
 import { isMonsterCaught } from '../MonsterCard'
 import { TypeIcon } from './TypeIcon'
 import {
@@ -161,7 +160,7 @@ function renderPlayButton(slot: number) {
           uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: LOCK_ICON_UVS }}
         />
       )}
-      <GameText text={label} color={Color4.White()} fontSize={CODEX_PLAY_FONT_PX} />
+      <GameText text={label} color={TEXT_IVORY} fontSize={CODEX_PLAY_FONT_PX} />
     </UiEntity>
   )
 }

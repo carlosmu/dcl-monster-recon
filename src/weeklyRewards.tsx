@@ -5,7 +5,7 @@ import { getPlayer } from '@dcl/sdk/players'
 import { timers } from '@dcl-sdk/utils'
 import { room } from './shared/messages'
 import { guard } from './errorTrap'
-import { GameText, TEXT_BROWN, TEXT_RED } from './hud/GameText'
+import { GameText, TEXT_IVORY, TEXT_BROWN, TEXT_RED } from './hud/GameText'
 import { DEBUG_FORCE_WEEKLY_REWARDS_HINTS } from './debugFlags'
 
 // Weekly Rewards MVP: codex frame + bitmap font, solid-color buttons. All validation
@@ -50,7 +50,7 @@ const MISSION_FONT_SIZE_PX = 28
 const FOOTER_FONT_SIZE_PX = 18
 // Credit amounts: "50 <credits icon>" in white on a purple badge. Fixed width, so every amount
 // (5, 50, ...) gets the same badge regardless of digit count.
-const CREDITS_COLOR = Color4.White()
+const CREDITS_COLOR = TEXT_IVORY
 const CREDITS_BADGE_COLOR = Color4.fromHexString('#571B87')
 const CREDITS_BADGE_WIDTH_PX = 84
 const CREDITS_BADGE_HEIGHT_PX = 36
@@ -387,7 +387,7 @@ export const WeeklyRewardsPanel = (props: WeeklyRewardsUiProps) => (
               uiTransform={{ padding: { top: 2, bottom: 2, left: 8, right: 8 }, borderRadius: OFFLINE_BADGE_RADIUS_PX }}
               uiBackground={{ color: OFFLINE_BADGE_COLOR }}
             >
-              <Label value="Server is offline" fontSize={OFFLINE_BADGE_FONT_SIZE_PX} color={Color4.White()} textAlign="middle-center" />
+              <Label value="Server is offline" fontSize={OFFLINE_BADGE_FONT_SIZE_PX} color={TEXT_IVORY} textAlign="middle-center" />
             </UiEntity>
           ) : (
             Array.from({ length: requiredDays }, (_, i) => (

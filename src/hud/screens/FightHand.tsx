@@ -14,7 +14,7 @@ import { currentFight, getHandCard, getHandNeighbor, getHandTypes, isPickingCard
 import type { MonsterType } from '../../shared/combat'
 import { MONSTER_NAMES } from '../../game/collections'
 import { renderMonsterCard } from '../MonsterCard'
-import { GameText, measureGameText } from '../GameText'
+import { GameText, TEXT_IVORY, textIvory, measureGameText } from '../GameText'
 import { renderButton } from './BattleScreen'
 
 const ARROW_FONT_SIZE_PX = 48
@@ -112,7 +112,7 @@ function renderArrow(label: string, delta: number, enabled: boolean, onPress: ()
       uiBackground={{ color: ARROW_COLOR }}
       onMouseDown={enabled ? onPress : undefined}
     >
-      <GameText text={label} fontSize={ARROW_FONT_SIZE_PX} color={enabled ? Color4.White() : Color4.create(1, 1, 1, 0.3)} />
+      <GameText text={label} fontSize={ARROW_FONT_SIZE_PX} color={enabled ? TEXT_IVORY : textIvory(0.3)} />
       {neighbor !== null && renderMonsterCard(neighbor.slot, FIGHT_HUD_CARD_WIDTH_PX, onPress, neighbor.captures, 1, false, false)}
     </UiEntity>
   )

@@ -1,5 +1,4 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
-import { Color4 } from '@dcl/sdk/math'
 import { DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS, DEBUG_SCORE_OVERRIDE } from '../../debugFlags'
 import {
   BOARD_PROGRESS_FONT_SIZE,
@@ -43,7 +42,7 @@ import {
   TIMER_ICON_UVS,
   getUvsForPrizeQuadrant
 } from '../atlas'
-import { GameText } from '../GameText'
+import { GameText, TEXT_IVORY } from '../GameText'
 import { GAME_DURATION, collectedMonsters, getNextCheckpoint, previousScreen, screen, timeRemaining, toggleMusic, won } from '../../game/gameFlow'
 import { musicMuted } from '../../game/audio'
 import { ResolvedCollection, getFeaturedCollection, levelInCollection } from '../../game/collections'
@@ -115,7 +114,7 @@ function ScorePlate() {
     <Plate width={HEADER_LEFT_BOX_WIDTH_PX}>
       <UiEntity uiTransform={{ width: STAT_ICON_SIZE_PX, height: STAT_ICON_SIZE_PX, flexShrink: 0 }} uiBackground={{ textureMode: 'stretch', texture: { src: BACK_IMAGE }, uvs: SCORE_ICON_UVS }} />
       <UiEntity uiTransform={{ flexGrow: 1, height: '100%', justifyContent: 'flex-end', alignItems: 'center' }}>
-        <GameText text={DEBUG_SCORE_OVERRIDE ? '99.999' : `${getShownScore()}`} fontSize={STAT_FONT_SIZE_PX} color={Color4.White()} />
+        <GameText text={DEBUG_SCORE_OVERRIDE ? '99.999' : `${getShownScore()}`} fontSize={STAT_FONT_SIZE_PX} color={TEXT_IVORY} />
       </UiEntity>
     </Plate>
   )

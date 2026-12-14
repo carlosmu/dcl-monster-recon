@@ -21,7 +21,6 @@ export const CODEX_TEXT = Color4.fromHexString('#2c180b') // the parchment scree
 export const CODEX_TEXT_SOFT = Color4.fromHexString('#2c180bb3')
 export const CODEX_LINE = Color4.fromHexString('#2c180b40') // column divider, row rules, separators
 export const CODEX_GOLD = Color4.fromHexString('#C99535')
-export const CODEX_IVORY = Color4.fromHexString('#F6EBD2') // text on the collection ribbon
 export const CODEX_THUMB_BACKGROUND = Color4.fromHexString('#2c180b1f') // a shade darker than the parchment
 export const CODEX_DETAILS_BACKGROUND = Color4.fromHexString('#fff6e066') // a shade lighter than the parchment
 export const CODEX_PROGRESS_TRACK = Color4.fromHexString('#2c180b33')

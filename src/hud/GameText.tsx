@@ -14,14 +14,17 @@ const GAME_FONT_FALLBACK = 'serif'
 
 // Text colours. Unlike the bitmap text (whose tint mobile ignored), a Label's colour - alpha
 // included - applies everywhere.
-export const TEXT_WHITE = Color4.White()
+export const TEXT_IVORY = Color4.fromHexString('#F6EBD2') // the game's light text (was plain white)
+export function textIvory(alpha: number): Color4 {
+  return Color4.create(TEXT_IVORY.r, TEXT_IVORY.g, TEXT_IVORY.b, alpha)
+}
 export const TEXT_BROWN = Color4.fromHexString('#2c180b') // the parchment screens' text
 export const TEXT_RED = Color4.fromHexString('#be1e1e') // error messages
 
 interface GameTextProps {
   text: string // '\n' starts a new line
   fontSize: number
-  color?: Color4 // default white
+  color?: Color4 // default ivory
   // Merged over the estimated box (width/height below), so a caller's own width/height win.
   uiTransform?: UiTransformProps
   align?: 'left' | 'center' | 'right' // default centre
@@ -41,7 +44,7 @@ export function GameText(props: GameTextProps) {
     <Label
       value={text}
       fontSize={fontSize}
-      color={props.color ?? TEXT_WHITE}
+      color={props.color ?? TEXT_IVORY}
       font={GAME_FONT_FALLBACK}
       fontSrc={GAME_FONT_SRC}
       textAlign={textAlign}

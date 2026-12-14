@@ -13,7 +13,7 @@ import {
 import { currentFight, getFightResultTime, isUpsetWin, leaveFight } from '../../game/battle'
 import { MONSTER_NAMES } from '../../game/collections'
 import type { FightMonster } from '../../shared/combat'
-import { GameText } from '../GameText'
+import { GameText, TEXT_IVORY, textIvory } from '../GameText'
 import { renderButton } from './BattleScreen'
 
 const PANEL_WIDTH_PX = 720
@@ -23,7 +23,7 @@ const LINE_STEP_S = 0.45
 const LINE_FONT_SIZE_PX = BATTLE_TEXT_FONT_SIZE_PX
 const GOLD = MATCH_POPUP_BORDER_COLOR
 const LIGHT_RED = Color4.create(1, 0.45, 0.4, 1)
-const DIM_WHITE = Color4.create(1, 1, 1, 0.75)
+const DIM_WHITE = textIvory(0.75)
 
 interface SummaryLine {
   text: string
@@ -39,7 +39,7 @@ export function FightResultPanel() {
   if (fight === null) return null
   const t = getFightResultTime()
   const title = fight.winner === 'attacker' ? 'Victory!' : fight.winner === 'defender' ? 'Defeat' : 'Draw'
-  const titleColor = fight.winner === 'attacker' ? GOLD : fight.winner === 'defender' ? LIGHT_RED : Color4.White()
+  const titleColor = fight.winner === 'attacker' ? GOLD : fight.winner === 'defender' ? LIGHT_RED : TEXT_IVORY
   const popProgress = Math.min(1, t / BATTLE_RESULT_POP_DURATION)
   const titleFontPx = (BATTLE_RESULT_FONT_SIZE_PX + 20) * (BATTLE_RESULT_POP_SCALE - (BATTLE_RESULT_POP_SCALE - 1) * popProgress)
   const lines = getSummaryLines()
@@ -82,7 +82,7 @@ function getSummaryLines(): SummaryLine[] {
     const why = matchUp.reason === 'type' ? 'by type' : matchUp.reason === 'level' ? 'by level' : matchUp.reason === 'captures' ? 'by power' : 'same monster'
     return {
       text: `${index + 1}. ${describe(mine)} vs ${describe(theirs)}: ${outcome} ${why}`,
-      color: outcome === 'WIN' ? GOLD : outcome === 'LOSE' ? LIGHT_RED : Color4.White(),
+      color: outcome === 'WIN' ? GOLD : outcome === 'LOSE' ? LIGHT_RED : TEXT_IVORY,
       fontSize: LINE_FONT_SIZE_PX
     }
   })
@@ -95,9 +95,9 @@ function getSummaryLines(): SummaryLine[] {
       : fight.decidedBy === 'levelSum'
         ? `Rounds tied ${wins} - ${losses}. Level sum ${levelSum(fight.attackerTeam)} vs ${levelSum(fight.defenderTeam)}`
         : 'Everything tied'
-  lines.push({ text: decided, color: Color4.White(), fontSize: LINE_FONT_SIZE_PX + 4 })
+  lines.push({ text: decided, color: TEXT_IVORY, fontSize: LINE_FONT_SIZE_PX + 4 })
   if (isUpsetWin(fight)) lines.push({ text: 'Upset! You beat a stronger team', color: GOLD, fontSize: LINE_FONT_SIZE_PX + 4 })
-  lines.push({ text: describeStars(fight.playerStars, fight.winner), color: fight.playerStars > 0 ? GOLD : fight.playerStars < 0 ? LIGHT_RED : Color4.White(), fontSize: BATTLE_RESULT_FONT_SIZE_PX })
+  lines.push({ text: describeStars(fight.playerStars, fight.winner), color: fight.playerStars > 0 ? GOLD : fight.playerStars < 0 ? LIGHT_RED : TEXT_IVORY, fontSize: BATTLE_RESULT_FONT_SIZE_PX })
   return lines
 }
 

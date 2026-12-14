@@ -1,10 +1,10 @@
 import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
-import { Color4 } from '@dcl/sdk/math'
 import { NotificationEvent } from '../game/gameFlow'
 import { MONSTER_NAMES, getCollectionForSlot, getPublishedCollectionCount } from '../game/collections'
 import { ATLAS_02_IMAGE, PRELOAD_TEXTURES, SELECTOR_ARROW_UVS, SPINNER_IMAGE, getUvsForPrizeQuadrant } from './atlas'
 import { getSpinnerUvs } from './anim'
 import { SELECTOR_ARROW_FONT_SIZE_PX, SELECTOR_ARROW_SIZE_PX } from './layout'
+import { TEXT_IVORY } from './GameText'
 
 // Second line of the notification - the action registered for the player named on the first line.
 export function getNotificationActionText(event: NotificationEvent): string {
@@ -68,7 +68,7 @@ export function renderCollectionArrow(direction: -1 | 1, currentIndex: number, o
       <Label
         value={direction < 0 ? '<' : '>'}
         fontSize={SELECTOR_ARROW_FONT_SIZE_PX}
-        color={Color4.White()}
+        color={TEXT_IVORY}
         textAlign="middle-center"
         uiTransform={{ width: '100%', height: '100%' }}
       />

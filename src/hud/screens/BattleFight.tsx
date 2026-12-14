@@ -36,7 +36,7 @@ import type { FightMonster } from '../../shared/combat'
 import { type CornerHighlight, renderCardBack, renderMonsterCard } from '../MonsterCard'
 import { getCollectionForSlot } from '../../game/collections'
 import { RANKS, getRankName } from '../../shared/stars'
-import { GameText, TEXT_BROWN, TEXT_RED, measureGameText } from '../GameText'
+import { GameText, TEXT_IVORY, TEXT_BROWN, TEXT_RED, measureGameText } from '../GameText'
 import { renderButton } from './BattleScreen'
 import { explainMatchUp } from './FightClash'
 
@@ -93,7 +93,7 @@ function renderRankFilterButton(index: number, label: string) {
       uiBackground={{ color: selected ? RANK_FILTER_SELECTED_COLOR : Color4.Clear() }}
       onMouseDown={() => setRivalsRankFilter(index)}
     >
-      <GameText text={label} color={selected ? Color4.White() : TEXT_BROWN} fontSize={RANK_FILTER_FONT_SIZE_PX} />
+      <GameText text={label} color={selected ? TEXT_IVORY : TEXT_BROWN} fontSize={RANK_FILTER_FONT_SIZE_PX} />
     </UiEntity>
   )
 }

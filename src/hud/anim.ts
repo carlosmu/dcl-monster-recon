@@ -3,6 +3,7 @@ import { Color4 } from '@dcl/sdk/math'
 import { CellState, TOAST_EXIT_DURATION, TOAST_SHAKE_DURATION, countdownStart, currentBoardIndex, elapsedTime, gameOver, playButtonSpinnerUntil, screen, timeRemaining, toastExitStartedAt, toastPhase, toastPhaseStartedAt, toastShakeStartedAt, totalScore, won, wonAt } from '../game/gameFlow'
 import { CARD_FEEDBACK_BORDER_PX, CARD_MATCH_BORDER_HOLD, CARD_MATCH_BORDER_PX, CARD_MATCH_COLOR, CARD_MATCH_FLASH_DURATION, CARD_MATCH_POP_DURATION, CARD_MATCH_POP_SCALE, CARD_MISMATCH_COLOR, CARD_MISMATCH_SHAKE_DURATION, CARD_MISMATCH_SHAKE_OSCILLATIONS, CARD_MISMATCH_SHAKE_PX, MONSTER_PULSE_MAX_SCALE, MONSTER_PULSE_PERIOD, PAUSED_BLINK_PERIOD, PLAY_BUTTON_BOTTOM_PERCENT_DESKTOP, PLAY_BUTTON_BOTTOM_PERCENT_MOBILE, PLAY_BUTTON_PULSE_MAX_SCALE, PLAY_GLOW_MAX_OPACITY, PLAY_GLOW_MIN_OPACITY, PLAY_PULSE_PERIOD, SCORE_COUNT_RATE, TIMER_BEAT_MAX_SCALE, TIMER_BLINK_PERIOD, TIMER_LOW_TIME_THRESHOLD, TOAST_ENTER_DURATION, TOAST_OFFSCREEN_BOTTOM_PERCENT, TOAST_SHAKE_MAGNITUDE_PX, TOAST_SHAKE_OSCILLATIONS } from './layout'
 import { SPINNER_BASE_UVS, SPINNER_DEGREES_PER_SECOND, rotateUvsAroundCenter } from './atlas'
+import { TEXT_IVORY, textIvory } from './GameText'
 
 // Visible from Play through the checkpoint's 3 boards (including the "Board complete!" toast
 // between them) - hidden once the sequence moves into the prize chase, and on every other screen.
@@ -114,16 +115,16 @@ export function getShownScore(): number {
 }
 
 export function getTimerColor(): Color4 {
-  if (timeRemaining > TIMER_LOW_TIME_THRESHOLD) return Color4.White()
+  if (timeRemaining > TIMER_LOW_TIME_THRESHOLD) return TEXT_IVORY
   const phase = ((elapsedTime % TIMER_BLINK_PERIOD) / TIMER_BLINK_PERIOD) * 2 // 0..2
-  const triangle = phase <= 1 ? phase : 2 - phase // 0..1..0 - white (0) to red (1) and back
-  return Color4.create(1, 1 - triangle, 1 - triangle, 1)
+  const triangle = phase <= 1 ? phase : 2 - phase // 0..1..0 - ivory (0) to red (1) and back
+  return Color4.lerp(TEXT_IVORY, Color4.Red(), triangle)
 }
 
 export function getPausedBlinkColor(): Color4 {
   const phase = ((elapsedTime % PAUSED_BLINK_PERIOD) / PAUSED_BLINK_PERIOD) * 2 // 0..2
   const triangle = phase <= 1 ? phase : 2 - phase // 0..1..0
-  return Color4.create(1, 1, 1, 0.3 + triangle * 0.7) // alpha 0.3..1..0.3
+  return textIvory(0.3 + triangle * 0.7) // alpha 0.3..1..0.3
 }
 
 export function getSpinnerUvs(): number[] {

@@ -18,7 +18,7 @@ import {
 import { currentFight, getClash } from '../../game/battle'
 import { monsterPower, type FightMonster, type MonsterType } from '../../shared/combat'
 import { type CornerHighlight, renderCardBack, renderMonsterCard } from '../MonsterCard'
-import { GameText } from '../GameText'
+import { GameText, TEXT_IVORY } from '../GameText'
 
 // A live fight's round played out in the middle of the screen, in step with the one over the fight
 // table (game/tableFightView.ts; timing in layout.ts CLASH_*): the player's card and the rival's
@@ -164,7 +164,7 @@ function renderSide(side: 'attacker' | 'defender', name: string, monster: FightM
         </UiEntity>
       </UiEntity>
       <UiEntity uiTransform={{ height: LABEL_FONT_SIZE_PX * 1.4, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
-        {resultTime >= 0 && <GameText text={label} color={label === 'WIN' ? GOLD : label === 'LOSE' ? LIGHT_RED : Color4.White()} fontSize={LABEL_FONT_SIZE_PX} />}
+        {resultTime >= 0 && <GameText text={label} color={label === 'WIN' ? GOLD : label === 'LOSE' ? LIGHT_RED : TEXT_IVORY} fontSize={LABEL_FONT_SIZE_PX} />}
       </UiEntity>
     </UiEntity>
   )
@@ -185,7 +185,7 @@ function renderTriangle(attacker: FightMonster | undefined, defender: FightMonst
   const types = [attacker?.type, defender?.type]
   const winnerType = winner === 'attacker' ? attacker?.type : winner === 'defender' ? defender?.type : undefined
   const loserType = winner === 'attacker' ? defender?.type : winner === 'defender' ? attacker?.type : undefined
-  const nodeColor = (type: MonsterType) => (reason !== 'type' ? (types.includes(type) ? Color4.White() : DIM) : type === winnerType ? GOLD : type === loserType ? LIGHT_RED : DIM)
+  const nodeColor = (type: MonsterType) => (reason !== 'type' ? (types.includes(type) ? TEXT_IVORY : DIM) : type === winnerType ? GOLD : type === loserType ? LIGHT_RED : DIM)
   return (
     <UiEntity uiTransform={{ width: TRIANGLE_WIDTH_PX, height: TRIANGLE_HEIGHT_PX, flexShrink: 0, margin: { top: 4 } }}>
       {TRIANGLE_EDGES.map(([from, to]) => {

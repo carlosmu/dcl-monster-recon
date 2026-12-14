@@ -20,7 +20,7 @@ import { type LeaderboardEntry, type LeaderboardTab, closeLeaderboard, leaderboa
 import { seasonFor, seasonStartMs } from '../../shared/seasons'
 import { battleRanking, battleStats, rankingRankIndex, stepRankingRank } from '../../game/battle'
 import { RANKS, getRankIndex } from '../../shared/stars'
-import { GameText, TEXT_BROWN } from '../GameText'
+import { GameText, TEXT_IVORY, TEXT_BROWN } from '../GameText'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { renderCollectionArrow } from '../components'
 import { Window } from '../Window'
@@ -77,7 +77,7 @@ function renderTab(label: string, tab: LeaderboardTab) {
       uiBackground={{ color: selected ? MATCH_POPUP_BACKGROUND : Color4.create(0, 0, 0, 0) }}
       onMouseDown={() => setLeaderboardTab(tab)}
     >
-      <GameText text={label} fontSize={TAB_FONT_SIZE_PX} color={selected ? Color4.White() : TEXT_BROWN} />
+      <GameText text={label} fontSize={TAB_FONT_SIZE_PX} color={selected ? TEXT_IVORY : TEXT_BROWN} />
     </UiEntity>
   )
 }
