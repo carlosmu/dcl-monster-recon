@@ -92,11 +92,11 @@ export const PORTRAIT_ASPECT = 0.8
 // The Codex is wider than canvas_main (the column every other window opens in): this much of the
 // virtual width, up to a cap (desktop 1500). On mobile it takes the whole screen (hud/visibility.ts
 // isFullScreenWindowOpen) but a thin margin top and bottom and a wider one on each side, kept clear
-// for the client's own buttons (profile, emotes), which no scene can hide: 1320 wide.
+// for the client's own buttons (profile, emotes), which no scene can hide: 1188 wide.
 const CODEX_SIDE_MARGIN_PX = 80
 const CODEX_MAX_WIDTH_PX = 1500
 export const CODEX_FULL_SCREEN_MARGIN_PX = 24
-export const CODEX_FULL_SCREEN_SIDE_MARGIN_PX = 140
+export const CODEX_FULL_SCREEN_SIDE_MARGIN_PX = 206
 export function getCodexWidthPx(): number {
   if (isFullScreenWindowOpen()) return getVirtualWidthPx() - 2 * CODEX_FULL_SCREEN_SIDE_MARGIN_PX
   return Math.min(getVirtualWidthPx() - 2 * CODEX_SIDE_MARGIN_PX, CODEX_MAX_WIDTH_PX)
