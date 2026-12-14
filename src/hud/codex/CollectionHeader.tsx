@@ -20,7 +20,7 @@ import {
 } from './codexStyle'
 
 // Top of the Codex's grid column: the collection's banner -
-// "<  [icon] Collection: Insects 15/20  >" on its colour, gold-edged - and a bar of how much of it is caught.
+// "<  [icon] Insects Collection 15/20  >" on its colour, gold-edged - and a bar of how much of it is caught.
 // PLACEHOLDER ART: the banner is a plain rounded box, the emblem a monster's portrait
 // (COLLECTION_STYLES iconIndex), the arrows the level selector's.
 export function CollectionHeader(props: { collection: ResolvedCollection; collectionIndex: number; caught: number; onStep: (delta: number) => void }) {
@@ -54,7 +54,7 @@ export function CollectionHeader(props: { collection: ResolvedCollection; collec
               uvs: getUvsForPrizeQuadrant(style.iconIndex, collection.prizeGridCols, collection.prizeGridRows)
             }}
           />
-          <GameText text={`Collection: ${collection.name}`} color={Color4.White()} fontSize={getCodexCollectionNameFontPx()} />
+          <GameText text={`${collection.name} Collection`} color={Color4.White()} fontSize={getCodexCollectionNameFontPx()} />
           <GameText text={`${caught}/${total}`} color={Color4.White()} fontSize={CODEX_COLLECTION_COUNT_FONT_PX} uiTransform={{ margin: { left: 14 } }} />
         </UiEntity>
         {renderCollectionArrow(1, collectionIndex, onStep)}
