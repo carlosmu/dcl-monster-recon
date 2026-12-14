@@ -25,8 +25,8 @@ export interface MatchUp {
   defender: FightMonster
   winner: Side | 'draw'
   // 'type': the type triangle decided it; 'level': same type, higher level; 'captures': same type
-  // and level (the same monster, or its peer in another collection), more captures; 'draw': same
-  // type, level and captures.
+  // and level (the same monster, or its peer in another collection), more power (monsterPower);
+  // 'draw': same type, level and power.
   reason: 'type' | 'level' | 'captures' | 'draw'
 }
 
@@ -43,6 +43,13 @@ export interface FightOutcome {
 // times it was caught is its captures, a separate number.
 export function monsterLevel(slot: number): number {
   return levelInCollection(slot)
+}
+
+// A monster's power: its captures, up to MAX_POWER (decided 2026-12-14). Replaying its level to
+// catch it again powers it up; past MAX_POWER more captures still count but no longer help in a fight.
+export const MAX_POWER = 10
+export function monsterPower(captures: number): number {
+  return Math.min(captures, MAX_POWER)
 }
 
 // The practice rival every player can attack, so the rival selector is never empty and a first
@@ -78,8 +85,10 @@ export function resolveMatchUp(attacker: FightMonster, defender: FightMonster): 
   if (attacker.level !== defender.level) {
     return { attacker, defender, winner: attacker.level > defender.level ? 'attacker' : 'defender', reason: 'level' }
   }
-  if (attacker.captures !== defender.captures) {
-    return { attacker, defender, winner: attacker.captures > defender.captures ? 'attacker' : 'defender', reason: 'captures' }
+  const attackerPower = monsterPower(attacker.captures)
+  const defenderPower = monsterPower(defender.captures)
+  if (attackerPower !== defenderPower) {
+    return { attacker, defender, winner: attackerPower > defenderPower ? 'attacker' : 'defender', reason: 'captures' }
   }
   return { attacker, defender, winner: 'draw', reason: 'draw' }
 }

@@ -1,3 +1,4 @@
+import { monsterPower } from '../shared/combat'
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { MATCH_POPUP_BACKGROUND, MATCH_POPUP_BORDER_COLOR, MONSTER_CARD_BADGE_FONT_RATIO, MONSTER_CARD_MIN_BADGE_FONT_PX, SELECTOR_BADGE_COLOR } from './layout'
@@ -44,7 +45,7 @@ export function renderMonsterCard(slot: number, widthPx: number, onPress?: () =>
     >
       {caught && showBadges && showType && renderCorner('type', getMonsterType(slot).charAt(0), badgeFontPx, { top: 0, left: 0 }, highlight)}
       {caught && showBadges && renderCorner('level', `Lv${getMonsterLevel(slot)}`, badgeFontPx, { bottom: 0, left: 0 }, highlight)}
-      {caught && showBadges && renderCorner('captures', `x${captures}`, badgeFontPx, { bottom: 0, right: 0 }, highlight)}
+      {caught && showBadges && renderCorner('captures', `x${monsterPower(captures)}`, badgeFontPx, { bottom: 0, right: 0 }, highlight)}
     </UiEntity>
   )
 }

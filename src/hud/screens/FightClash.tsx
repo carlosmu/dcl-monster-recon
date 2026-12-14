@@ -16,7 +16,7 @@ import {
   MATCH_POPUP_RADIUS_PX
 } from '../layout'
 import { currentFight, getClash } from '../../game/battle'
-import type { FightMonster, MonsterType } from '../../shared/combat'
+import { monsterPower, type FightMonster, type MonsterType } from '../../shared/combat'
 import { type CornerHighlight, renderCardBack, renderMonsterCard } from '../MonsterCard'
 import { GameText } from '../GameText'
 
@@ -175,8 +175,8 @@ export function explainMatchUp(attacker: FightMonster, defender: FightMonster, w
   const [best, worst] = winner === 'defender' ? [defender, attacker] : [attacker, defender]
   if (reason === 'type') return `${best.type} beats ${worst.type}`
   if (reason === 'level') return `Same type: Lv${best.level} beats Lv${worst.level}`
-  if (reason === 'captures') return `Same level: x${best.captures} beats x${worst.captures} captures`
-  return 'Same level, same captures: draw'
+  if (reason === 'captures') return `Same level: power ${monsterPower(best.captures)} beats ${monsterPower(worst.captures)}`
+  return 'Same level, same power: draw'
 }
 
 // The type triangle. Before the round is decided (no monsters given) it's all dim; then both

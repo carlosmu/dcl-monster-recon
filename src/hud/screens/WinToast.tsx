@@ -12,9 +12,11 @@ import {
   TIMER_BAR_FILL_COLOR,
   TIMER_BAR_LOW_COLOR,
   TIMER_BAR_TRACK_COLOR,
-  TOAST_LIFT_PX
+  TOAST_LIFT_PX,
+  ACCENT_COLOR
 } from '../layout'
-import { currentCheckpoint, toastPhase, wonMonsterQuadrant } from '../../game/gameFlow'
+import { MAX_POWER, monsterPower } from '../../shared/combat'
+import { collectionCounts, currentCheckpoint, toastPhase, wonMonsterQuadrant } from '../../game/gameFlow'
 import { GameText } from '../GameText'
 import { renderMonsterIcon } from '../components'
 import { PRIZE_CHASE_MAX_ATTEMPTS, getPrizeChaseChancesRemaining, getPrizeChaseDistance, getPrizeChaseHopFraction } from '../../prizeChase'
@@ -67,10 +69,10 @@ export function WinToast() {
           </UiEntity>
         )}
         {toastPhase === 'monsterCollected' && (
-          <GameText
-            text={`${MONSTER_NAMES[currentCheckpoint - 1] ?? 'Monster'} Collected!`}
-            fontSize={28}
-          />
+          <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center' }}>
+            <GameText text={`${MONSTER_NAMES[currentCheckpoint - 1] ?? 'Monster'} Collected!`} fontSize={28} />
+            {renderPowerGain()}
+          </UiEntity>
         )}
         {toastPhase === 'monsterNotCollected' && (
           <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center' }}>
@@ -81,6 +83,32 @@ export function WinToast() {
         {toastPhase === 'rewardClaimed' && (
           <GameText text="Reward Claimed" fontSize={28} />
         )}
+      </UiEntity>
+    </UiEntity>
+  )
+}
+
+// Under "Collected!": the monster's power with this catch counted (collectionCounts is already up
+// by one), as a line and a bar of MAX_POWER segments - "Power up!" when it grew, "Max power" once
+// it's full, plain "Power" on the first catch.
+const POWER_BAR_WIDTH_PX = 240
+const POWER_BAR_HEIGHT_PX = 14
+function renderPowerGain() {
+  const captures = collectionCounts[currentCheckpoint - 1] ?? 0
+  const power = monsterPower(captures)
+  const grew = captures > 1 && power > monsterPower(captures - 1)
+  const title = captures <= 1 ? 'Power' : grew ? 'Power up!' : 'Max power'
+  return (
+    <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', margin: { top: 6 } }}>
+      <GameText text={`${title}  ${power}/${MAX_POWER}`} fontSize={20} color={ACCENT_COLOR} />
+      <UiEntity uiTransform={{ width: POWER_BAR_WIDTH_PX, height: POWER_BAR_HEIGHT_PX, flexDirection: 'row', margin: { top: 4 } }}>
+        {Array.from({ length: MAX_POWER }, (_, i) => (
+          <UiEntity
+            key={`power-${i}`}
+            uiTransform={{ flexGrow: 1, height: '100%', margin: { left: i === 0 ? 0 : 3 }, borderRadius: 3 }}
+            uiBackground={{ color: i < power ? ACCENT_COLOR : TIMER_BAR_TRACK_COLOR }}
+          />
+        ))}
       </UiEntity>
     </UiEntity>
   )

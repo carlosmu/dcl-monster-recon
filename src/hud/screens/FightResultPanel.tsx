@@ -79,7 +79,7 @@ function getSummaryLines(): SummaryLine[] {
     const mine = fight.attackerTeam[index]
     const theirs = fight.defenderTeam[index]
     const outcome = matchUp.winner === 'attacker' ? 'WIN' : matchUp.winner === 'defender' ? 'LOSE' : 'DRAW'
-    const why = matchUp.reason === 'type' ? 'by type' : matchUp.reason === 'level' ? 'by level' : matchUp.reason === 'captures' ? 'by captures' : 'same monster'
+    const why = matchUp.reason === 'type' ? 'by type' : matchUp.reason === 'level' ? 'by level' : matchUp.reason === 'captures' ? 'by power' : 'same monster'
     return {
       text: `${index + 1}. ${describe(mine)} vs ${describe(theirs)}: ${outcome} ${why}`,
       color: outcome === 'WIN' ? GOLD : outcome === 'LOSE' ? LIGHT_RED : Color4.White(),
