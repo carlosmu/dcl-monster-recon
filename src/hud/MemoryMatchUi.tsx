@@ -16,7 +16,7 @@ import { CollectButton } from './screens/CollectButton'
 import { WalkToCampHint } from './screens/WalkToCampHint'
 import { CornerNav } from './screens/CornerNav'
 import { isBoardWindowVisible } from './anim'
-import { getHudVisibility } from './visibility'
+import { getHudVisibility, isFullScreenWindowOpen } from './visibility'
 import { Countdown } from './screens/Countdown'
 import { BoardScreen } from './screens/BoardScreen'
 import { CheckpointSelectScreen } from './screens/CheckpointSelectScreen'
@@ -139,7 +139,7 @@ export const MemoryMatchUi = () => (
           <CheckpointSelectScreen />
         )}
 
-        {screen === 'inventory' && (
+        {screen === 'inventory' && !isFullScreenWindowOpen() && (
           <CodexScreen />
         )}
 
@@ -204,7 +204,10 @@ export const MemoryMatchUi = () => (
       <WinToast />
     )}
 
-    {WEEKLY_REWARDS_ENABLED && <WeeklyRewardsUi {...getWeeklyRewardsUiProps()} />}
+    {WEEKLY_REWARDS_ENABLED && !isFullScreenWindowOpen() && <WeeklyRewardsUi {...getWeeklyRewardsUiProps()} />}
+
+    {/* The Monster Codex on mobile: over the whole screen, everything else hidden (visibility.ts). */}
+    {isFullScreenWindowOpen() && <CodexScreen fullScreen />}
 
     {/* Cinema-style letterbox bars for the checkpoint-1 tutorial cinematic (see tutorialChase.ts) -
     last sibling so it draws over everything else, full-screen (not just canvas_main). */}
@@ -212,7 +215,7 @@ export const MemoryMatchUi = () => (
       <TutorialLetterbox />
     )}
     {/* Testing tools, left edge of the screen; preview only. */}
-    {isPreviewRealm() && <DebugPanel />}
+    {isPreviewRealm() && !isFullScreenWindowOpen() && <DebugPanel />}
     <SpiderRain />
     <BatRain />
     <Splash />

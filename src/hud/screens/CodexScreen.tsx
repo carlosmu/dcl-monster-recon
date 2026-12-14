@@ -10,6 +10,7 @@ import { MonsterDetails } from '../codex/MonsterDetails'
 import { MonsterTypeRow } from '../codex/MonsterTypeRow'
 import {
   CODEX_COLUMN_GAP_PX,
+  CODEX_FULL_SCREEN_MARGIN_PX,
   CODEX_DIVIDER_PX,
   CODEX_LINE,
   CODEX_TYPE_ORDER,
@@ -29,7 +30,8 @@ import {
 // collection's first monster caught (gameFlow.ts getDefaultCodexSlot).
 // Wider than canvas_main, the column the other windows open in: it sits over the body, centred on
 // it, like the Weekly Rewards panel (MemoryMatchUi.tsx), at its own width (codexStyle.ts).
-export function CodexScreen() {
+// fullScreen (mobile): over the whole screen instead, with only a thin margin round it.
+export function CodexScreen(props: { fullScreen?: boolean }) {
   const collection = RESOLVED_COLLECTIONS[codexCollectionIndex] ?? RESOLVED_COLLECTIONS[0]
   const selected =
     codexSelectedSlot !== null && codexSelectedSlot >= collection.start && codexSelectedSlot <= collection.end
@@ -45,33 +47,36 @@ export function CodexScreen() {
   const thumbSizePx = getCodexThumbSizePx(Math.max(...slotsByType.map((row) => row.slots.length)))
   const widthPx = getCodexWidthPx()
   const contentHeightPx = getCodexContentHeightPx()
+  const margin = props.fullScreen === true ? CODEX_FULL_SCREEN_MARGIN_PX : BODY_PADDING_PX
   return (
     <UiEntity
       uiTransform={{
         positionType: 'absolute',
-        position: { top: 0, left: (getCanvasMainWidthPx() - widthPx) / 2 },
-        width: widthPx,
+        position: { top: 0, left: props.fullScreen === true ? 0 : (getCanvasMainWidthPx() - widthPx) / 2 },
+        width: props.fullScreen === true ? '100%' : widthPx,
         height: '100%',
-        padding: { top: BODY_PADDING_PX, bottom: BODY_PADDING_PX },
+        padding: { top: margin, bottom: margin },
         alignItems: 'center',
         justifyContent: 'center'
       }}
     >
-      <Window onClose={closeInventory} minHeight="0%">
-        <UiEntity uiTransform={{ width: '100%', height: contentHeightPx, flexDirection: 'row', flexShrink: 0 }}>
-          <UiEntity uiTransform={{ width: getCodexLeftWidthPx(), height: '100%', flexDirection: 'column', flexShrink: 0 }}>
-            <CollectionHeader collection={collection} collectionIndex={codexCollectionIndex} caught={caught} onStep={stepCodexCollection} />
-            {slotsByType.map(({ type, slots }) => MonsterTypeRow({ type, slots, thumbSizePx, selectedSlot: selected, onSelect: selectCodexSlot }))}
+      <UiEntity uiTransform={{ width: widthPx, flexShrink: 0 }}>
+        <Window onClose={closeInventory} minHeight="0%">
+          <UiEntity uiTransform={{ width: '100%', height: contentHeightPx, flexDirection: 'row', flexShrink: 0 }}>
+            <UiEntity uiTransform={{ width: getCodexLeftWidthPx(), height: '100%', flexDirection: 'column', flexShrink: 0 }}>
+              <CollectionHeader collection={collection} collectionIndex={codexCollectionIndex} caught={caught} onStep={stepCodexCollection} />
+              {slotsByType.map(({ type, slots }) => MonsterTypeRow({ type, slots, thumbSizePx, selectedSlot: selected, onSelect: selectCodexSlot }))}
+            </UiEntity>
+            <UiEntity
+              uiTransform={{ width: CODEX_DIVIDER_PX, height: '100%', flexShrink: 0, margin: { left: CODEX_COLUMN_GAP_PX, right: CODEX_COLUMN_GAP_PX } }}
+              uiBackground={{ color: CODEX_LINE }}
+            />
+            <UiEntity uiTransform={{ width: getCodexRightWidthPx(), height: '100%', flexShrink: 0, padding: { top: getCodexDetailsTopPx() } }}>
+              <MonsterDetails slot={selected} />
+            </UiEntity>
           </UiEntity>
-          <UiEntity
-            uiTransform={{ width: CODEX_DIVIDER_PX, height: '100%', flexShrink: 0, margin: { left: CODEX_COLUMN_GAP_PX, right: CODEX_COLUMN_GAP_PX } }}
-            uiBackground={{ color: CODEX_LINE }}
-          />
-          <UiEntity uiTransform={{ width: getCodexRightWidthPx(), height: '100%', flexShrink: 0, padding: { top: getCodexDetailsTopPx() } }}>
-            <MonsterDetails slot={selected} />
-          </UiEntity>
-        </UiEntity>
-      </Window>
+        </Window>
+      </UiEntity>
     </UiEntity>
   )
 }

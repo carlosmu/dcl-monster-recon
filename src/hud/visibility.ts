@@ -1,3 +1,4 @@
+import { isMobile } from '@dcl/sdk/platform'
 import { isBoardSequenceRunning, screen } from '../game/gameFlow'
 import { isCelebrationCameraActive } from '../celebration'
 import { isTutorialCinematicActive } from '../tutorialChase'
@@ -9,6 +10,7 @@ import { isBoardWindowVisible } from './anim'
 //
 // | Moment                                  | HUD bar | Corner row | Feed |
 // | Splash / tutorial cinematic             |   no    |     no     |  no  |
+// | Full-screen window (Codex on mobile)    |   no    |     no     |  no  |
 // | Celebration camera (3s orbit)           |   yes   |     no     |  no  |
 // | Board window up                         |   yes   |     no     |  no  |
 // | Combat tutorial window                  |   yes   |     no     |  yes |
@@ -23,8 +25,15 @@ export interface HudVisibility {
   notificationFeed: boolean
 }
 
+// On mobile the Monster Codex takes the whole screen: the rest of the scene's UI goes (the HUD
+// above, the Weekly Rewards button and the debug panel in MemoryMatchUi.tsx) and so do the native
+// touch controls (touchControls.ts).
+export function isFullScreenWindowOpen(): boolean {
+  return isMobile() && screen === 'inventory'
+}
+
 export function getHudVisibility(): HudVisibility {
-  if (isSplashActive() || isTutorialCinematicActive()) {
+  if (isSplashActive() || isTutorialCinematicActive() || isFullScreenWindowOpen()) {
     return { hudBar: false, cornerRow: false, notificationFeed: false }
   }
   const celebrating = isCelebrationCameraActive()

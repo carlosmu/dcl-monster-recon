@@ -12,6 +12,7 @@ import {
   getViewportHeightPx,
   getVirtualWidthPx
 } from '../layout'
+import { isFullScreenWindowOpen } from '../visibility'
 
 // Everything the Monster Codex (screens/CodexScreen.tsx and the components in this folder) is laid
 // out and painted with: colours, sizes, gaps, and the placeholder art each icon uses for now. Swap
@@ -89,10 +90,13 @@ export const CODEX_SPACING_PX = 6 // between lines in the details panel
 export const PORTRAIT_ASPECT = 0.8
 
 // The Codex is wider than canvas_main (the column every other window opens in): this much of the
-// virtual width, up to a cap. Desktop 1500, mobile 1440.
+// virtual width, up to a cap (desktop 1500). On mobile it takes the whole screen but a thin margin
+// all round (hud/visibility.ts isFullScreenWindowOpen): 1552 wide.
 const CODEX_SIDE_MARGIN_PX = 80
 const CODEX_MAX_WIDTH_PX = 1500
+export const CODEX_FULL_SCREEN_MARGIN_PX = 24
 export function getCodexWidthPx(): number {
+  if (isFullScreenWindowOpen()) return getVirtualWidthPx() - 2 * CODEX_FULL_SCREEN_MARGIN_PX
   return Math.min(getVirtualWidthPx() - 2 * CODEX_SIDE_MARGIN_PX, CODEX_MAX_WIDTH_PX)
 }
 
@@ -112,8 +116,9 @@ export function getCodexRightWidthPx(): number {
 const CODEX_HEIGHT_SAFETY_PX = 8
 
 // The height the window's content can take without scrolling: the visible screen minus the HUD
-// bar, canvas_main's and the body's padding and the frame's.
+// bar, canvas_main's and the body's padding and the frame's - or, full screen, minus its margin.
 export function getCodexContentHeightPx(): number {
+  if (isFullScreenWindowOpen()) return getViewportHeightPx() - 2 * CODEX_FULL_SCREEN_MARGIN_PX - 2 * getFramePaddingPx() - CODEX_HEIGHT_SAFETY_PX
   return getViewportHeightPx() - 2 * CANVAS_MAIN_PADDING_PX - HUD_PLATE_HEIGHT_PX - 2 * BODY_PADDING_PX - 2 * getFramePaddingPx() - CODEX_HEIGHT_SAFETY_PX
 }
 
