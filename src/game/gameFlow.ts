@@ -18,7 +18,7 @@ import { prefetchLeaderboardFaces } from '../leaderboardProfileCache'
 import { closePanel as closeWeeklyRewardsPanel, openPanel as openWeeklyRewardsPanel, setupWeeklyRewards } from '../weeklyRewards'
 import { setMaxCritters } from '../critterRain'
 import { cancelEditTeam, hasOneOfEachType, setupTeams } from './teams'
-import { abandonLiveFight, openBattleRanking, openRivals, resetBattleView, setupBattle, updateFightSounds } from './battle'
+import { abandonLiveFight, isFightMusicView, openBattleRanking, openRivals, resetBattleView, setupBattle, updateFightSounds } from './battle'
 import { setupChallenges } from './challenges'
 import { setupTutorial } from './tutorial'
 import { setupDebugSettings } from './debugSettings'
@@ -382,19 +382,24 @@ export function toggleMusic() {
   }
 }
 
-// A live fight (from its FIGHT button until it's closed) has its own music, in place of the
-// ambient or board music, which comes back after.
+// Fighting has its own music, in place of the ambient or board music, which comes back after: from
+// the rival selector, through the live fight, until the player leaves them (battle.ts isFightMusicView).
 let fightMusicOn = false
 
-export function startFightMusic() {
+function updateFightMusic() {
+  const wanted = screen === 'battle' && isFightMusicView()
+  if (wanted && !fightMusicOn) startFightMusic()
+  else if (!wanted && fightMusicOn) endFightMusic()
+}
+
+function startFightMusic() {
   fightMusicOn = true
   stopBoardMusic()
   stopAmbientMusic()
   playFightMusic()
 }
 
-export function endFightMusic() {
-  if (!fightMusicOn) return
+function endFightMusic() {
   fightMusicOn = false
   stopFightMusic()
   resumeMusic()
@@ -582,6 +587,7 @@ export function startGameLoop() {
   const tick = (dt: number) => {
     elapsedTime += dt
     updateFightSounds()
+    updateFightMusic()
     setMaxCritters(getMaxCritters())
     const wasInPlayArea = playerInPlayArea
     playerInPlayArea = isPlayerInPlayArea()
@@ -974,7 +980,6 @@ export function closeBattle() {
   resetBattleView()
   screen = previousScreen === 'board' ? 'board' : 'hidden'
   previousScreen = null
-  endFightMusic()
 }
 
 // The welcome panel and combat tutorial (game/tutorial.ts), in their own window. Opened over nothing

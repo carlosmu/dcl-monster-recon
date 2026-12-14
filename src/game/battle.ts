@@ -2,7 +2,7 @@ import { getPlayer } from '@dcl/sdk/players'
 import { room } from '../shared/messages'
 import { getFightTableIndex } from './fightTables'
 import { guard } from '../errorTrap'
-import { collectedMonsters, collectionCounts, elapsedTime, endFightMusic, startFightMusic } from './gameFlow'
+import { collectedMonsters, collectionCounts, elapsedTime } from './gameFlow'
 import { playBoardEndSound, playFailSound, playMatchSound, playPrizeSound, playTimeoutSound } from './audio'
 import { BATTLE_FLIP_DURATION, TABLE_CLASH_DURATION_S } from '../hud/layout'
 import type { FightMonster, MonsterType } from '../shared/combat'
@@ -269,6 +269,12 @@ export function stepRivalsPage(delta: number) {
   if (count > 0) rivalsPage = (((rivalsPage + delta) % count) + count) % count
 }
 
+// The fight music plays on the rival selector and in a fight attacked from it (gameFlow.ts
+// updateFightMusic); not in replays from the history or the tutorial's fight.
+export function isFightMusicView(): boolean {
+  return battleView === 'rivals' || (battleView === 'fight' && fightReturnView === 'rivals' && fightLeaveOverride === null)
+}
+
 export function openRivals() {
   battleView = 'rivals'
   battleMessage = ''
@@ -317,7 +323,6 @@ function startLiveFight(rivalAddress: string, rivalName: string) {
   handType = null
   handIndex = 0
   prefetchFightFaces(rivalAddress)
-  startFightMusic()
 }
 
 // The fight HUD shows both players' faces.
@@ -564,7 +569,6 @@ export function replayFight(fight: ShownFight) {
 // Closing a fight goes back where it came from: the rival selector (refreshed: that rival is now
 // attacked today) or the history.
 export function leaveFight() {
-  endFightMusic()
   currentFight = null
   const override = fightLeaveOverride
   fightLeaveOverride = null
