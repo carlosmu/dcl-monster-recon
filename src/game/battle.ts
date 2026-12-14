@@ -4,7 +4,7 @@ import { getFightTableIndex } from './fightTables'
 import { guard } from '../errorTrap'
 import { collectedMonsters, collectionCounts, elapsedTime } from './gameFlow'
 import { playBoardEndSound, playFailSound, playMatchSound, playPrizeSound, playTimeoutSound } from './audio'
-import { BATTLE_FLIP_DURATION } from '../hud/layout'
+import { BATTLE_FLIP_DURATION, TABLE_CLASH_DURATION_S } from '../hud/layout'
 import type { FightMonster, MonsterType } from '../shared/combat'
 import { TOTAL_CHECKPOINTS, getMonsterType } from './collections'
 import { RANKS, getRankIndex } from '../shared/stars'
@@ -94,6 +94,8 @@ export let currentFight: ShownFight | null = null
 // adds one per round as the server answers.
 let matchUpRevealAt: number[] = []
 let resultAt: number | null = null
+// When each live round's clash started (elapsedTime; the server's answer). Replays have none.
+let clashAt: number[] = []
 // A fight being played round by round: the player picks a card each round from the hand
 // (getHandCard), the server reveals the rival's. pendingRound while a pick waits for its answer.
 let liveFight = false
@@ -136,8 +138,8 @@ const FIGHT_REVEAL_STEP = 1.5
 // When the first two match-ups leave the fight open, the last one waits this much longer ("Final
 // match-up!"). Each card trembles for FIGHT_ANTICIPATION seconds before it turns over.
 const FIGHT_FINAL_EXTRA_DELAY = 1.2
-// In a live fight, a round's cards turn over this long after the server answers (they tremble first).
-const LIVE_REVEAL_DELAY = 0.8
+// In a live fight, a round's cards turn over once its clash over the table is done
+// (TABLE_CLASH_DURATION_S after the server answers; they tremble first).
 const FIGHT_ANTICIPATION = 0.6
 
 export function setupBattle() {
@@ -166,8 +168,9 @@ export function setupBattle() {
     fight.attackerTeam.push(toFightMonster(data.attacker))
     fight.defenderTeam.push(toFightMonster(data.defender))
     fight.matchUps.push({ winner: data.winner, reason: data.reason })
-    const extra = data.round === 2 && isFinalMatchUpDecisive() ? FIGHT_FINAL_EXTRA_DELAY : 0
-    matchUpRevealAt[data.round] = elapsedTime + LIVE_REVEAL_DELAY + extra
+    // The round is played out first (the clash: over the table and in FightClash); the HUD turns it over after.
+    clashAt[data.round] = elapsedTime
+    matchUpRevealAt[data.round] = elapsedTime + TABLE_CLASH_DURATION_S
   }))
   room.onMessage('fightResult', (data) => guard('fightResult', () => {
     attacking = false
@@ -302,6 +305,7 @@ function startLiveFight(rivalAddress: string, rivalName: string) {
   }
   matchUpRevealAt = []
   resultAt = null
+  clashAt = []
   liveFight = true
   pendingRound = false
   abandonedFight = false
@@ -320,9 +324,23 @@ function prefetchFightFaces(rivalAddress: string) {
   prefetchLeaderboardFaces([getPlayer()?.userId ?? '', rivalAddress])
 }
 
-// The hand stays on screen for the whole live fight, so the cards already played stay in view.
+// The hand stays on screen for the whole live fight, so the cards already played stay in view,
+// except while a round's clash plays in the middle of the screen (no card can be played then).
 export function isHandShown(): boolean {
-  return liveFight && currentFight !== null
+  return liveFight && currentFight !== null && getClash() === null
+}
+
+// The live round whose clash is playing, and seconds into it; null when none is.
+export function getClash(): { index: number; time: number } | null {
+  const fight = currentFight
+  if (fight === null || battleView !== 'fight') return null
+  for (let index = 0; index < clashAt.length; index++) {
+    const at = clashAt[index]
+    if (at === undefined || fight.matchUps[index] === undefined) continue
+    const time = elapsedTime - at
+    if (time >= 0 && time < TABLE_CLASH_DURATION_S) return { index, time }
+  }
+  return null
 }
 
 // The hand takes a card while a live fight waits for the player's next one: after the last round
@@ -486,6 +504,7 @@ function showFight(fight: ShownFight, returnTo: 'rivals' | 'history') {
   const extra = isFinalMatchUpDecisive() ? FIGHT_FINAL_EXTRA_DELAY : 0
   matchUpRevealAt = [0, 1, 2].map((index) => elapsedTime + FIGHT_REVEAL_DELAY + index * FIGHT_REVEAL_STEP + (index === 2 ? extra : 0))
   resultAt = elapsedTime + FIGHT_REVEAL_DELAY + 3 * FIGHT_REVEAL_STEP + extra
+  clashAt = []
   soundedMatchUps = 0
   soundedResult = false
   fightReturnView = returnTo

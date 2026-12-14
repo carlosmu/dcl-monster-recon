@@ -177,10 +177,13 @@ export const Messages = {
   // the start, after each round and at the end. attacker / defender are the slots played so far
   // (the defence only as far as revealed), winners each round's winner. result is '' while it's
   // playing, the fight's winner once it's over, or 'cancel' when it ended with nothing to show.
+  // The addresses are for the players' faces.
   // Client -> Server: requestTableFights, for the fights already on when the scene loads.
   tableFight: Schemas.Map({
     table: Schemas.Number,
+    attackerAddress: Schemas.String,
     attackerName: Schemas.String,
+    defenderAddress: Schemas.String,
     defenderName: Schemas.String,
     attacker: Schemas.Array(Schemas.Number),
     defender: Schemas.Array(Schemas.Number),

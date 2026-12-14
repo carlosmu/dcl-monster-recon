@@ -204,6 +204,7 @@ function practiceDefense(rival: PracticeRival): FightTeam {
 // each round reveals one monster. Practice fights (the Training Scout, debug rivals) aren't stored
 // and have no daily limit.
 interface OpenFight {
+  attackerAddress: string
   playerName: string
   defenderAddress: string
   defenderName: string
@@ -224,7 +225,9 @@ const LEAVE_CHECK_INTERVAL_S = 2
 function toTableFight(fight: OpenFight, result: string) {
   return {
     table: fight.table,
+    attackerAddress: fight.attackerAddress,
     attackerName: fight.playerName,
+    defenderAddress: fight.defenderAddress,
     defenderName: fight.defenderName,
     attacker: fight.picks.map((pick) => pick.slot),
     defender: fight.defenderTeam.slice(0, fight.picks.length).map((monster) => monster.slot),
@@ -350,7 +353,7 @@ export function setupBattle(deps: BattleDeps) {
     if (!hasOneOfEachType(await deps.getCollectedMonsters(attacker))) return refuse('Catch one monster of each type first.')
     const practiceRival = getPracticeRivals().find((rival) => rival.address === defender)
     if (practiceRival !== undefined) {
-      openFights.set(attacker, { playerName: data.playerName, defenderAddress: defender, defenderName: practiceRival.playerName, defenderTeam: practiceDefense(practiceRival), picks: [], practice: true, table, winners: [] })
+      openFights.set(attacker, { attackerAddress: attacker, playerName: data.playerName, defenderAddress: defender, defenderName: practiceRival.playerName, defenderTeam: practiceDefense(practiceRival), picks: [], practice: true, table, winners: [] })
       broadcastTableFight(openFights.get(attacker)!, '')
       room.send('fightStarted', { error: '', defenderAddress: defender, defenderName: practiceRival.playerName }, { to: [attacker] })
       return
@@ -364,6 +367,7 @@ export function setupBattle(deps: BattleDeps) {
     daily.targets.push(defender)
     await Storage.player.set(attacker, DAILY_KEY, daily)
     openFights.set(attacker, {
+      attackerAddress: attacker,
       playerName: data.playerName,
       defenderAddress: defender,
       defenderName: defenders[defender].playerName,

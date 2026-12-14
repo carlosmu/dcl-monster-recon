@@ -8,6 +8,7 @@ import {
   TextShape,
   Transform,
   Tween,
+  VisibilityComponent,
   engine
 } from '@dcl/sdk/ecs'
 import { Color3, Color4, Vector2, Vector3 } from '@dcl/sdk/math'
@@ -15,31 +16,56 @@ import { timers } from '@dcl-sdk/utils'
 import { room } from '../shared/messages'
 import { getCollectionForSlot } from './collections'
 import { fightTables, setFightTableMarkerVisible } from './fightTables'
+import { getLeaderboardFaceUrl, prefetchLeaderboardFaces } from '../leaderboardProfileCache'
+import { CLASH_HIT_S, CLASH_RESULT_S, CLASH_REVEAL_S, CLASH_RUSH_S, TABLE_CLASH_DURATION_S } from '../hud/layout'
 
-// The 3D side of a fight, seen by everyone around the table: over it like a screen (turned with the
-// table, no billboard), the
-// attacker's three cards on the left and the defender's on the right, names over each side. A card
-// sits face down until its round is played, then pops open on the monster; the round's winner grows
-// and the loser dims. At the end the result shows over the cards for a few seconds, then it all goes.
+// The 3D side of a fight, seen by everyone around the table, laid out like the fight HUD (FightHud)
+// and turned with the table like a screen (no billboard):
+// - on top, the attacker's face, name and three cards on the left, VS, then the defender's cards,
+//   name and face on the right. A card sits face down until its round is over, then pops open on
+//   the monster; the round's winner grows and the loser dims.
+// - below, where the table's cone floats when it's free, each round is played out (the clash): the
+//   attacker's card and the defender's face-down one come up, the defender's turns over, they rush
+//   at each other, the winner grows, the loser dims, WIN / LOSE under them. Only then does the round
+//   go up to the top row - and the player's own UI turns its cards over at the same moment
+//   (battle.ts waits TABLE_CLASH_DURATION_S).
+// At the end the result shows in the centre for a few seconds, then it all goes.
 // The server sends what's on each table (tableFight); this only draws it.
 // PLACEHOLDER ART: plain coloured planes for the card backs until the card art lands.
 
-const GROUP_Y = 1.7
-const GROUP_SCALE = 0.7 // the whole screen, cards and text
+// Top row (the HUD), in the table's frame, and everything in it scaled by GROUP_SCALE.
+const HUD_Y = 2.75
+const GROUP_SCALE = 0.7
 const CARD_WIDTH = 0.42
 const CARD_HEIGHT = 0.52
 const CARD_GAP = 0.08
-const SIDE_GAP = 0.5 // from the centre to each side's first card
-const NAME_Y = 0.52
-const RESULT_Y = 0.95
+const SIDE_GAP = 0.45 // from the centre (VS) to each side's nearest card
+const FACE_SIZE = 0.5
+const FACE_GAP = 0.15 // between a side's outer card and its face
+const NAME_Y = -(FACE_SIZE / 2 + 0.18) // under the face
+// The clash, a little under where the cone floats (fightTables.ts MARKER_LOW_Y), same GROUP_SCALE.
+const CLASH_Y = 1.95
+const CLASH_CARD_SCALE = 1.5 // x the top row's card size
+const CLASH_X = 0.55 // each card's centre, from the middle
+const CLASH_HIT_X = 0.36 // where they meet
+const CLASH_LABEL_Y = -(CARD_HEIGHT * CLASH_CARD_SCALE / 2 + 0.16)
+
+// One round's clash timing (CLASH_*_S, TABLE_CLASH_DURATION_S) is in hud/layout.ts, shared with the UI's.
+const CLASH_RUSH_MS = CLASH_RUSH_S * 1000
+
 const POP_MS = 250
 const WIN_SCALE = 1.2
 const RESULT_HOLD_MS = 6000
 const TEXT_SIZE = 2.2
+const VS_TEXT_SIZE = 3
+const LABEL_TEXT_SIZE = 2.6
 const RESULT_TEXT_SIZE = 3.5
+const LOSER_GLOW = 0.3
 const BACK_COLOR = Color4.create(0.25, 0.15, 0.08, 1)
 const BACK_GLOW = Color3.create(0.6, 0.42, 0.12)
 const GOLD = Color4.create(1, 0.78, 0.2, 1)
+const RED = Color4.create(1, 0.3, 0.25, 1)
+const FALLBACK_FACE_IMAGE = 'assets/images/fallback_profile_pic.png'
 
 interface CardView {
   entity: Entity
@@ -47,70 +73,228 @@ interface CardView {
   winner: string // the round's winner once known
 }
 
+interface Round {
+  index: number
+  attacker: number
+  defender: number
+  winner: string // 'attacker' | 'defender' | 'draw'
+}
+
+interface Side {
+  address: string
+  face: Entity
+  appliedFaceUrl: string
+  name: Entity
+}
+
 interface TableView {
-  group: Entity
-  attackerName: Entity
-  defenderName: Entity
+  root: Entity
+  attacker: Side
+  defender: Side
+  cards: CardView[] // top row: 0-2 attacker, 3-5 defender
+  clash: Entity // the clash's group, hidden between rounds
+  clashAttacker: Entity
+  clashDefender: Entity
+  clashAttackerLabel: Entity
+  clashDefenderLabel: Entity
   result: Entity
-  cards: CardView[] // 0-2 attacker, 3-5 defender
-  hideTimer: number
+  knownRounds: number // rounds heard of (in the top row, clashing or queued)
+  queue: Round[] // rounds waiting for their clash
+  clashing: boolean
+  resultText: string // '' until the fight is over
+  over: boolean // the result is showing
+  timers: number[]
 }
 
 const views = new Map<number, TableView>()
 
 export function setupTableFightView() {
   room.onMessage('tableFight', (data) => {
-    const table = fightTables[data.table]
+    const index = data.table
+    const table = fightTables[index]
     if (table === undefined) return
-    const view = views.get(data.table) ?? createView(table)
-    views.set(data.table, view)
-    if (view.hideTimer !== -1) timers.clearTimeout(view.hideTimer)
-    view.hideTimer = -1
-    if (data.result === 'cancel') return removeView(data.table, table)
-    setText(view.attackerName, data.attackerName, Color4.White())
-    setText(view.defenderName, data.defenderName, Color4.White())
-    for (let i = 0; i < 3; i++) {
-      updateCard(view.cards[i], data.attacker[i] ?? -1, data.winners[i] ?? '', 'attacker')
-      updateCard(view.cards[3 + i], data.defender[i] ?? -1, data.winners[i] ?? '', 'defender')
+    if (data.result === 'cancel') return removeView(index, table)
+    let view = views.get(index)
+    // A new fight on a table still showing the last one's result.
+    if (view !== undefined && (view.over || data.attacker.length < view.knownRounds)) {
+      removeView(index, table)
+      view = undefined
     }
-    const result = data.result === '' ? '' : data.result === 'draw' ? 'Draw' : `${data.result === 'attacker' ? data.attackerName : data.defenderName} wins!`
-    setText(view.result, result, GOLD)
+    // Joined mid-fight (scene loaded, or walked in range): the rounds so far go straight to the top row.
+    const fresh = view === undefined
+    if (view === undefined) {
+      view = createView(table)
+      views.set(index, view)
+    }
+    setSide(view.attacker, data.attackerAddress, data.attackerName)
+    setSide(view.defender, data.defenderAddress, data.defenderName)
+    for (let i = view.knownRounds; i < data.attacker.length; i++) {
+      const round: Round = { index: i, attacker: data.attacker[i], defender: data.defender[i] ?? -1, winner: data.winners[i] ?? '' }
+      if (fresh) showInRow(view, round)
+      else view.queue.push(round)
+    }
+    view.knownRounds = data.attacker.length
+    if (data.result !== '') view.resultText = data.result === 'draw' ? 'Draw' : `${data.result === 'attacker' ? data.attackerName : data.defenderName} wins!`
     setFightTableMarkerVisible(table, false)
-    if (data.result !== '') view.hideTimer = timers.setTimeout(() => removeView(data.table, table), RESULT_HOLD_MS)
+    playNext(index, table, view)
   })
   room.send('requestTableFights', {})
+  // The faces come from the profile cache as they load.
+  engine.addSystem(() => {
+    for (const view of views.values()) {
+      applyFace(view.attacker)
+      applyFace(view.defender)
+    }
+  })
 }
 
 function createView(table: Entity): TableView {
-  const group = engine.addEntity()
-  Transform.create(group, { parent: table, position: Vector3.create(0, GROUP_Y, 0), scale: Vector3.create(GROUP_SCALE, GROUP_SCALE, GROUP_SCALE) })
+  const root = engine.addEntity()
+  Transform.create(root, { parent: table })
+
+  const hud = engine.addEntity()
+  Transform.create(hud, { parent: root, position: Vector3.create(0, HUD_Y, 0), scale: Vector3.create(GROUP_SCALE, GROUP_SCALE, GROUP_SCALE) })
   const cards: CardView[] = []
   for (let i = 0; i < 6; i++) {
-    const side = i < 3 ? -1 : 1
-    const x = side * (SIDE_GAP + CARD_WIDTH / 2 + (i % 3) * (CARD_WIDTH + CARD_GAP))
-    const entity = engine.addEntity()
-    Transform.create(entity, { parent: group, position: Vector3.create(x, 0, 0), scale: Vector3.create(CARD_WIDTH, CARD_HEIGHT, 1) })
-    MeshRenderer.setPlane(entity)
+    // Like the HUD: the attacker's first card is the outermost, the defender's the innermost.
+    const x = i < 3 ? -(SIDE_GAP + CARD_WIDTH / 2 + (2 - i) * (CARD_WIDTH + CARD_GAP)) : SIDE_GAP + CARD_WIDTH / 2 + (i - 3) * (CARD_WIDTH + CARD_GAP)
+    const entity = createPlane(hud, x, 0, CARD_WIDTH, CARD_HEIGHT)
     setBack(entity)
     cards.push({ entity, slot: -1, winner: '' })
   }
-  const nameX = SIDE_GAP + CARD_WIDTH * 1.5 + CARD_GAP
-  return {
-    group,
-    attackerName: createText(group, -nameX, NAME_Y, TEXT_SIZE),
-    defenderName: createText(group, nameX, NAME_Y, TEXT_SIZE),
-    result: createText(group, 0, RESULT_Y, RESULT_TEXT_SIZE),
+  setText(createText(hud, 0, 0, VS_TEXT_SIZE), 'VS', Color4.White())
+  const faceX = SIDE_GAP + 3 * CARD_WIDTH + 2 * CARD_GAP + FACE_GAP + FACE_SIZE / 2
+
+  const clash = engine.addEntity()
+  Transform.create(clash, { parent: root, position: Vector3.create(0, CLASH_Y, 0), scale: Vector3.create(GROUP_SCALE, GROUP_SCALE, GROUP_SCALE) })
+  const clashAttacker = createPlane(clash, -CLASH_X, 0, CARD_WIDTH * CLASH_CARD_SCALE, CARD_HEIGHT * CLASH_CARD_SCALE)
+  const clashDefender = createPlane(clash, CLASH_X, 0, CARD_WIDTH * CLASH_CARD_SCALE, CARD_HEIGHT * CLASH_CARD_SCALE)
+  const view: TableView = {
+    root,
+    attacker: createSide(hud, -faceX),
+    defender: createSide(hud, faceX),
     cards,
-    hideTimer: -1
+    clash,
+    clashAttacker,
+    clashDefender,
+    clashAttackerLabel: createText(clash, -CLASH_X, CLASH_LABEL_Y, LABEL_TEXT_SIZE),
+    clashDefenderLabel: createText(clash, CLASH_X, CLASH_LABEL_Y, LABEL_TEXT_SIZE),
+    result: createText(clash, 0, 0, RESULT_TEXT_SIZE),
+    knownRounds: 0,
+    queue: [],
+    clashing: false,
+    resultText: '',
+    over: false,
+    timers: []
   }
+  setClashCardsVisible(view, false)
+  return view
+}
+
+function createSide(parent: Entity, x: number): Side {
+  const face = createPlane(parent, x, 0, FACE_SIZE, FACE_SIZE)
+  VisibilityComponent.create(face, { visible: false })
+  return { address: '', face, appliedFaceUrl: '', name: createText(parent, x, NAME_Y, TEXT_SIZE) }
+}
+
+function setSide(side: Side, address: string, name: string) {
+  if (address !== side.address) {
+    side.address = address
+    prefetchLeaderboardFaces([address])
+  }
+  setText(side.name, name, Color4.White())
+}
+
+// The player's face, or the fallback picture (no profile yet, or a practice rival).
+function applyFace(side: Side) {
+  const url = side.address === '' ? '' : (getLeaderboardFaceUrl(side.address) ?? FALLBACK_FACE_IMAGE)
+  if (url === side.appliedFaceUrl) return
+  side.appliedFaceUrl = url
+  VisibilityComponent.getMutable(side.face).visible = url !== ''
+  if (url !== '') Material.setBasicMaterial(side.face, { texture: Material.Texture.Common({ src: url }) })
 }
 
 function removeView(index: number, table: Entity) {
   const view = views.get(index)
   if (view === undefined) return
-  engine.removeEntityWithChildren(view.group)
+  for (const id of view.timers) timers.clearTimeout(id)
+  engine.removeEntityWithChildren(view.root)
   views.delete(index)
   setFightTableMarkerVisible(table, true)
+}
+
+function after(view: TableView, seconds: number, run: () => void) {
+  view.timers.push(timers.setTimeout(run, seconds * 1000))
+}
+
+// Plays the next queued round's clash, or, with none left and the fight over, its result.
+function playNext(index: number, table: Entity, view: TableView) {
+  if (view.clashing || view.over) return
+  const round = view.queue.shift()
+  if (round === undefined) {
+    if (view.resultText === '') return
+    view.over = true
+    setText(view.result, view.resultText, GOLD)
+    after(view, RESULT_HOLD_MS / 1000, () => removeView(index, table))
+    return
+  }
+  view.clashing = true
+  setText(view.result, '', GOLD)
+  setText(view.clashAttackerLabel, '', GOLD)
+  setText(view.clashDefenderLabel, '', GOLD)
+  Transform.getMutable(view.clashAttacker).position = Vector3.create(-CLASH_X, 0, 0)
+  Transform.getMutable(view.clashDefender).position = Vector3.create(CLASH_X, 0, 0)
+  setMonster(view.clashAttacker, round.attacker)
+  setBack(view.clashDefender)
+  setClashCardsVisible(view, true)
+  popTo(view.clashAttacker, CLASH_CARD_SCALE, true)
+  popTo(view.clashDefender, CLASH_CARD_SCALE, true)
+  after(view, CLASH_REVEAL_S, () => {
+    if (round.defender !== -1) setMonster(view.clashDefender, round.defender)
+    popTo(view.clashDefender, CLASH_CARD_SCALE, true)
+  })
+  after(view, CLASH_HIT_S, () => {
+    rush(view.clashAttacker, -CLASH_X, -CLASH_HIT_X, EasingFunction.EF_EASEINQUAD)
+    rush(view.clashDefender, CLASH_X, CLASH_HIT_X, EasingFunction.EF_EASEINQUAD)
+  })
+  after(view, CLASH_HIT_S + CLASH_RUSH_MS / 1000, () => {
+    rush(view.clashAttacker, -CLASH_HIT_X, -CLASH_X, EasingFunction.EF_EASEOUTQUAD)
+    rush(view.clashDefender, CLASH_HIT_X, CLASH_X, EasingFunction.EF_EASEOUTQUAD)
+  })
+  after(view, CLASH_RESULT_S, () => {
+    showClashSide(view.clashAttacker, view.clashAttackerLabel, round.attacker, round.winner, 'attacker')
+    showClashSide(view.clashDefender, view.clashDefenderLabel, round.defender, round.winner, 'defender')
+  })
+  after(view, TABLE_CLASH_DURATION_S, () => {
+    setClashCardsVisible(view, false)
+    setText(view.clashAttackerLabel, '', GOLD)
+    setText(view.clashDefenderLabel, '', GOLD)
+    showInRow(view, round)
+    view.clashing = false
+    playNext(index, table, view)
+  })
+}
+
+function showClashSide(card: Entity, label: Entity, slot: number, winner: string, side: 'attacker' | 'defender') {
+  if (winner === 'draw') return setText(label, 'DRAW', Color4.White())
+  if (winner === side) {
+    popTo(card, CLASH_CARD_SCALE * WIN_SCALE, false)
+    setText(label, 'WIN', GOLD)
+  } else {
+    if (slot !== -1) setMonster(card, slot, LOSER_GLOW)
+    setText(label, 'LOSE', RED)
+  }
+}
+
+function setClashCardsVisible(view: TableView, visible: boolean) {
+  VisibilityComponent.createOrReplace(view.clashAttacker, { visible })
+  VisibilityComponent.createOrReplace(view.clashDefender, { visible })
+}
+
+// A round over: its two cards turn over in the top row, the winner grown, the loser dimmed.
+function showInRow(view: TableView, round: Round) {
+  updateCard(view.cards[round.index], round.attacker, round.winner, 'attacker')
+  updateCard(view.cards[3 + round.index], round.defender, round.winner, 'defender')
 }
 
 function updateCard(card: CardView, slot: number, winner: string, side: 'attacker' | 'defender') {
@@ -123,14 +307,30 @@ function updateCard(card: CardView, slot: number, winner: string, side: 'attacke
   if (slot === -1 || winner === card.winner) return
   card.winner = winner
   if (winner === side) popTo(card.entity, WIN_SCALE, false)
-  else if (winner !== 'draw') setMonster(card.entity, slot, 0.3)
+  else if (winner !== 'draw') setMonster(card.entity, slot, LOSER_GLOW)
 }
 
-// Scales the card from nothing (a fresh reveal) or its current size to scale x its base size.
+// Scales a card from nothing (a fresh reveal: it opens sideways) or its current size to scale x
+// its base size (a top-row card's; the clash cards pass their bigger scale).
 function popTo(entity: Entity, scale: number, fromZero: boolean) {
   const end = Vector3.create(CARD_WIDTH * scale, CARD_HEIGHT * scale, 1)
-  const start = fromZero ? Vector3.create(0, CARD_HEIGHT, 1) : Transform.get(entity).scale
+  const start = fromZero ? Vector3.create(0, CARD_HEIGHT * scale, 1) : Transform.get(entity).scale
   Tween.createOrReplace(entity, { duration: POP_MS, easingFunction: EasingFunction.EF_EASEOUTBACK, mode: Tween.Mode.Scale({ start, end }) })
+}
+
+function rush(entity: Entity, fromX: number, toX: number, easingFunction: EasingFunction) {
+  Tween.createOrReplace(entity, {
+    duration: CLASH_RUSH_MS,
+    easingFunction,
+    mode: Tween.Mode.Move({ start: Vector3.create(fromX, 0, 0), end: Vector3.create(toX, 0, 0) })
+  })
+}
+
+function createPlane(parent: Entity, x: number, y: number, width: number, height: number): Entity {
+  const entity = engine.addEntity()
+  Transform.create(entity, { parent, position: Vector3.create(x, y, 0), scale: Vector3.create(width, height, 1) })
+  MeshRenderer.setPlane(entity)
+  return entity
 }
 
 function setBack(entity: Entity) {

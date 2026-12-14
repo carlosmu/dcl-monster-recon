@@ -1,0 +1,115 @@
+import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
+import { Color4 } from '@dcl/sdk/math'
+import {
+  BATTLE_FLIP_DURATION,
+  BATTLE_TEXT_FONT_SIZE_PX,
+  CLASH_HIT_S,
+  CLASH_RESULT_S,
+  CLASH_REVEAL_S,
+  CLASH_RUSH_S,
+  FIGHT_CLASH_CARD_WIDTH_PX,
+  FIGHT_CLASH_RUSH_PX,
+  MATCH_POPUP_BACKGROUND,
+  MATCH_POPUP_BORDER_COLOR,
+  MATCH_POPUP_BORDER_PX,
+  MATCH_POPUP_RADIUS_PX
+} from '../layout'
+import { currentFight, getClash } from '../../game/battle'
+import type { FightMonster } from '../../shared/combat'
+import { renderCardBack, renderMonsterCard } from '../MonsterCard'
+import { GameText } from '../GameText'
+
+// A live fight's round played out in the middle of the screen, in step with the one over the fight
+// table (game/tableFightView.ts; timing in layout.ts CLASH_*): the player's card and the rival's
+// face-down one come up, the rival's turns over, they rush at each other, then the winner grows,
+// the loser goes dark and WIN / LOSE shows under each. When it ends, the round turns over in the
+// fight HUD at the top (FightHud). The hand (FightHand) steps aside while it plays.
+
+const POP_S = 0.25 // the cards coming up
+const WIN_SCALE = 1.2
+const LABEL_FONT_SIZE_PX = 30
+const NAME_FONT_SIZE_PX = 20
+const NAME_MAX_CHARS = 14
+const VS_WIDTH_PX = 90
+const GOLD = Color4.create(1, 0.78, 0.2, 1)
+const LIGHT_RED = Color4.create(1, 0.4, 0.35, 1)
+const LOSER_SHADE = Color4.create(0, 0, 0, 0.55)
+
+export function FightClash() {
+  const clash = getClash()
+  const fight = currentFight
+  if (clash === null || fight === null) return null
+  const { index, time } = clash
+  const attacker = fight.attackerTeam[index]
+  const defender = fight.defenderTeam[index]
+  const matchUp = fight.matchUps[index]
+  if (attacker === undefined || defender === undefined || matchUp === undefined) return null
+  const resulted = time >= CLASH_RESULT_S
+  const reason = matchUp.reason === 'type' ? 'by type' : matchUp.reason === 'level' ? 'by level' : matchUp.reason === 'captures' ? 'by captures' : 'same monster'
+  return (
+    <UiEntity
+      uiTransform={{
+        flexDirection: 'column',
+        alignItems: 'center',
+        padding: 20,
+        borderRadius: MATCH_POPUP_RADIUS_PX,
+        borderWidth: MATCH_POPUP_BORDER_PX,
+        borderColor: MATCH_POPUP_BORDER_COLOR
+      }}
+      uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
+    >
+      <GameText text={`Round ${index + 1}`} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { bottom: 8 } }} />
+      <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
+        {renderSide('attacker', fight.attackerName, attacker, time, matchUp.winner)}
+        <UiEntity uiTransform={{ width: VS_WIDTH_PX, flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
+          <GameText text="VS" fontSize={LABEL_FONT_SIZE_PX} />
+          {resulted && <GameText text={reason} fontSize={BATTLE_TEXT_FONT_SIZE_PX - 4} uiTransform={{ margin: { top: 6 } }} />}
+        </UiEntity>
+        {renderSide('defender', fight.defenderName, defender, time, matchUp.winner)}
+      </UiEntity>
+    </UiEntity>
+  )
+}
+
+// One side: its player's name, the card in a box of fixed size (so nothing moves the layout), and
+// WIN / LOSE / DRAW once the round is decided.
+function renderSide(side: 'attacker' | 'defender', name: string, monster: FightMonster, time: number, winner: string) {
+  const widthPx = FIGHT_CLASH_CARD_WIDTH_PX
+  const heightPx = widthPx * 1.25
+  const resultTime = time - CLASH_RESULT_S
+  const won = resultTime >= 0 && winner === side
+  const lost = resultTime >= 0 && winner !== side && winner !== 'draw'
+  const scale = won ? 1 + (WIN_SCALE - 1) * Math.min(1, resultTime / POP_S) : 1
+  // Coming up: squashed sideways to nothing and back. The rival's then turns over the same way.
+  let squash = Math.min(1, time / POP_S)
+  let faceUp = true
+  if (side === 'defender') {
+    const flip = time - CLASH_REVEAL_S
+    const half = BATTLE_FLIP_DURATION / 2
+    faceUp = flip >= half
+    if (flip >= 0 && flip < half) squash = 1 - flip / half
+    else if (flip >= half && flip < BATTLE_FLIP_DURATION) squash = (flip - half) / half
+  }
+  // The rush: towards the other card (easing in), then back (easing out).
+  const hit = time - CLASH_HIT_S
+  const rush = hit < 0 || hit >= 2 * CLASH_RUSH_S ? 0 : hit < CLASH_RUSH_S ? (hit / CLASH_RUSH_S) ** 2 : (1 - (hit - CLASH_RUSH_S) / CLASH_RUSH_S) ** 2
+  const offsetPx = FIGHT_CLASH_RUSH_PX * rush * (side === 'attacker' ? 1 : -1)
+  const label = winner === 'draw' ? 'DRAW' : won ? 'WIN' : 'LOSE'
+  const shown = name.length > NAME_MAX_CHARS ? `${name.slice(0, NAME_MAX_CHARS - 1)}.` : name
+  return (
+    <UiEntity key={side} uiTransform={{ flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
+      <GameText text={shown} fontSize={NAME_FONT_SIZE_PX} uiTransform={{ margin: { bottom: 4 } }} />
+      <UiEntity uiTransform={{ width: widthPx * WIN_SCALE, height: heightPx * WIN_SCALE, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
+        <UiEntity uiTransform={{ flexShrink: 0, position: { left: offsetPx } }}>
+          {faceUp ? renderMonsterCard(monster.slot, widthPx * scale, undefined, monster.captures, squash) : renderCardBack(`clash-${side}`, widthPx, squash)}
+          {lost && (
+            <UiEntity uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 }, width: '100%', height: '100%' }} uiBackground={{ color: LOSER_SHADE }} />
+          )}
+        </UiEntity>
+      </UiEntity>
+      <UiEntity uiTransform={{ height: LABEL_FONT_SIZE_PX * 1.4, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
+        {resultTime >= 0 && <GameText text={label} color={label === 'WIN' ? GOLD : label === 'LOSE' ? LIGHT_RED : Color4.White()} fontSize={LABEL_FONT_SIZE_PX} />}
+      </UiEntity>
+    </UiEntity>
+  )
+}

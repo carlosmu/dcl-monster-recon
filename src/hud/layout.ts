@@ -418,6 +418,20 @@ export const FIGHT_HUD_PLAYER_WIDTH_PX = 100
 export const FIGHT_HAND_ARROW_SIZE_PX = 90
 export const BATTLE_FIGHT_COLUMN_GAP_PX = 40
 export const BATTLE_RESULT_FONT_SIZE_PX = 32
+// A live fight's round is played out (the clash) over the fight table (game/tableFightView.ts) and
+// in the middle of the screen (FightClash.tsx) at once, in seconds from the server's answer: the
+// player's card and the rival's face-down one come up, the rival's turns over at REVEAL, they rush
+// at each other at HIT (RUSH each way), the winner grows and the loser dims at RESULT, and at
+// DURATION the clash clears and the round turns over in both fight HUDs (3D top row, FightHud).
+export const CLASH_REVEAL_S = 0.9
+export const CLASH_HIT_S = 1.7
+export const CLASH_RUSH_S = 0.18
+export const CLASH_RESULT_S = 2.2
+export const TABLE_CLASH_DURATION_S = 3.8
+// The UI clash's cards, and how far each one travels towards the other when they hit.
+export const FIGHT_CLASH_CARD_WIDTH_PX = 150
+export const FIGHT_CLASH_RUSH_PX = 40
+
 // Fight animations (BattleFight.tsx): each card turns over by squashing to nothing and back
 // (FLIP seconds), then the match-up's winner pops (grows to POP_SCALE and settles) while the loser
 // shakes sideways, and the final title pops in from RESULT_POP_SCALE.

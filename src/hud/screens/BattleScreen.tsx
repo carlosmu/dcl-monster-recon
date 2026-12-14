@@ -23,6 +23,7 @@ import {
 import { closeBattle } from '../../game/gameFlow'
 import { formatStars, renderHistoryView, renderRivalsView } from './BattleFight'
 import { FightResultPanel } from './FightResultPanel'
+import { FightClash } from './FightClash'
 import { battleStats, battleView, getUnseenDefenseCount, isFightResultShown, openHistory, openRivals } from '../../game/battle'
 import { getNextRank, getRankName } from '../../shared/stars'
 import {
@@ -73,9 +74,10 @@ export function BattleScreen() {
     )
   }
   // The fight has no window: its rounds play in the fight HUD at the top (FightHud), the hand of
-  // cards (FightHand) is at the bottom, and the result shows as a panel in the middle.
+  // cards (FightHand) is at the bottom, each round's clash (FightClash) and then the result show as
+  // a panel in the middle.
   if (battleView === 'fight') {
-    return isFightResultShown() ? <FightResultPanel /> : null
+    return isFightResultShown() ? <FightResultPanel /> : <FightClash />
   }
   return (
     <Window title="Battle" onClose={closeBattle} minHeight="80%">
