@@ -1,5 +1,6 @@
 import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
+import { isMobile } from '@dcl/sdk/platform'
 import { ATLAS_02_IMAGE, WEEKLY_REWARDS_CHECKBOX_OFF_UVS, WEEKLY_REWARDS_CHECKBOX_ON_UVS } from '../atlas'
 import { closeTutorial, debugShowWelcome } from '../../game/tutorial'
 import { screen } from '../../game/gameFlow'
@@ -17,8 +18,12 @@ import {
 // One checkbox per tool. "Unlock 3 monsters" (each collection's first three) and "Give all monsters"
 // only add monsters to what the game sees, never to the saved progress, so switching them off
 // brings it back. Settings that should survive a reload go through game/debugSettings.ts.
+// On mobile the client's own profile and minimap cover the top-left corner, so the panel moves
+// right of them and under the HUD bar.
 const DEBUG_PANEL_LEFT_PX = 65
 const DEBUG_PANEL_TOP_PX = 205
+const DEBUG_PANEL_LEFT_MOBILE_PX = 220
+const DEBUG_PANEL_TOP_MOBILE_PX = 130
 const DEBUG_PANEL_WIDTH_PX = 300
 const DEBUG_PANEL_PADDING_PX = 12
 const DEBUG_PANEL_TITLE_FONT_SIZE_PX = 16
@@ -32,7 +37,9 @@ export function DebugPanel() {
     <UiEntity
       uiTransform={{
         positionType: 'absolute',
-        position: { left: DEBUG_PANEL_LEFT_PX, top: DEBUG_PANEL_TOP_PX },
+        position: isMobile()
+          ? { left: DEBUG_PANEL_LEFT_MOBILE_PX, top: DEBUG_PANEL_TOP_MOBILE_PX }
+          : { left: DEBUG_PANEL_LEFT_PX, top: DEBUG_PANEL_TOP_PX },
         width: DEBUG_PANEL_WIDTH_PX,
         flexDirection: 'column',
         padding: DEBUG_PANEL_PADDING_PX,
