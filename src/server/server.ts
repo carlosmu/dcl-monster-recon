@@ -5,7 +5,7 @@ import checkpointsData from '../checkpoints.json'
 import { setupTeams } from './teams'
 import { weekIdFor } from '../shared/weeks'
 import { isCollectionPublished, seasonFor } from '../shared/seasons'
-import { getCollectionForCheckpoint } from '../game/collections'
+import { RESOLVED_COLLECTIONS, getCollectionForCheckpoint } from '../game/collections'
 import { PLAYTEST_STARTER_MONSTERS, PLAYTEST_STARTER_PACK } from '../debugFlags'
 // The SDK has no isPreview export; this deep path is the documented working one.
 import { isPreview } from '@dcl/asset-packs/dist/admin-toolkit-ui/fetch-utils'
@@ -61,17 +61,15 @@ interface PlayerProgress {
   collectionCounts: number[]
 }
 
-// A new player's progress: nothing caught - or, in the playtest build, the starter pack.
-function newPlayerProgress(): PlayerProgress {
-  const progress = defaultProgress()
-  if (PLAYTEST_STARTER_PACK) {
-    for (let slot = 0; slot < PLAYTEST_STARTER_MONSTERS && slot < TOTAL_CHECKPOINTS; slot++) {
+// PLAYTEST_STARTER_PACK: the first PLAYTEST_STARTER_MONSTERS monsters of each collection caught, at
+// least once, for every player.
+function addStarterPack(progress: PlayerProgress) {
+  for (const collection of RESOLVED_COLLECTIONS) {
+    for (let slot = collection.start; slot < collection.start + PLAYTEST_STARTER_MONSTERS && slot <= collection.end; slot++) {
       progress.collectedMonsters[slot] = true
-      progress.collectionCounts[slot] = 1
+      progress.collectionCounts[slot] = Math.max(1, progress.collectionCounts[slot] ?? 0)
     }
-    progress.highestUnlockedCheckpoint = Math.min(TOTAL_CHECKPOINTS, PLAYTEST_STARTER_MONSTERS + 1)
   }
-  return progress
 }
 
 function defaultProgress(): PlayerProgress {
@@ -98,6 +96,7 @@ const progressCache = new Map<string, Promise<PlayerProgress>>()
 function normalizeProgress(progress: PlayerProgress): PlayerProgress {
   for (let slot = progress.collectedMonsters.length; slot < TOTAL_CHECKPOINTS; slot++) progress.collectedMonsters[slot] = false
   for (let slot = progress.collectionCounts.length; slot < TOTAL_CHECKPOINTS; slot++) progress.collectionCounts[slot] = 0
+  if (PLAYTEST_STARTER_PACK) addStarterPack(progress)
   const highest = progress.highestUnlockedCheckpoint
   if (progress.collectedMonsters[highest - 1] === true && highest < TOTAL_CHECKPOINTS) {
     progress.highestUnlockedCheckpoint = highest + 1
@@ -108,7 +107,7 @@ function normalizeProgress(progress: PlayerProgress): PlayerProgress {
 function getPlayerProgress(address: string): Promise<PlayerProgress> {
   let progress = progressCache.get(address)
   if (!progress) {
-    progress = (async () => normalizeProgress((await Storage.player.get<PlayerProgress>(address, PROGRESS_KEY)) ?? newPlayerProgress()))()
+    progress = (async () => normalizeProgress((await Storage.player.get<PlayerProgress>(address, PROGRESS_KEY)) ?? defaultProgress()))()
     progressCache.set(address, progress)
   }
   return progress

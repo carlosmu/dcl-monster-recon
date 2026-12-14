@@ -104,12 +104,12 @@ export const DEBUG_FAKE_LEADERBOARD_ENTRIES: Array<{
   { playerName: 'zzz_lastplace_zzz', score: 640, address: '0x100000000000000000000000000000000000000a', level: 0 }
 ]
 
-// PLAYTEST ONLY: a player with no saved progress starts with the first PLAYTEST_STARTER_MONSTERS
-// monsters caught (level 1, two of each type for 6) and the level after them unlocked, so testers
-// reach team setup and fights right away. Read by the server. Turned on only in the playtest build
-// (its own World, own storage); must stay false for monsterrecon.dcl.eth.
-export const PLAYTEST_STARTER_PACK = false
-export const PLAYTEST_STARTER_MONSTERS = 6
+// PLAYTEST ONLY: every player, new or not, has the first PLAYTEST_STARTER_MONSTERS monsters of each
+// collection caught (one of each type for 3; at least one capture each), so the level after them is
+// open and testers reach team setup and fights right away. Read by the server. Must be false before
+// v2 is merged into master.
+export const PLAYTEST_STARTER_PACK = true
+export const PLAYTEST_STARTER_MONSTERS = 3
 
 // Adds the made-up rivals below to every player's rival selector, so fights against different
 // teams and levels can be tried with one account. Fought like the Training Scout: resolved with
