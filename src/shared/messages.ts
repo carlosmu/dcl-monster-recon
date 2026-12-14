@@ -46,6 +46,15 @@ export const Messages = {
       Schemas.Map({ playerName: Schemas.String, score: Schemas.Number, address: Schemas.String, level: Schemas.Number })
     )
   }),
+  // Server -> Client: the current season's Memory Match points (shared/seasons.ts), summed over the
+  // season like leaderboardUpdate's over the week. season is 0 (and entries empty) before Season 1.
+  // Sent alongside leaderboardUpdate.
+  leaderboardSeasonUpdate: Schemas.Map({
+    season: Schemas.Number,
+    entries: Schemas.Array(
+      Schemas.Map({ playerName: Schemas.String, score: Schemas.Number, address: Schemas.String, level: Schemas.Number })
+    )
+  }),
   // Client -> Server: ask for the caller's own running score for the current week. Unlike
   // leaderboardUpdate (which only ever carries the top N), this always answers with the caller's
   // real total - the server keeps every player's score, not just the top N, it just never

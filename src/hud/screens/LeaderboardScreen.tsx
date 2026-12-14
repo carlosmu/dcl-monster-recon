@@ -16,7 +16,8 @@ import {
 } from '../layout'
 import { DEBUG_BORDER_GREEN, DEBUG_BORDER_WHITE, DEBUG_LAYOUT_BORDERS } from '../../debugFlags'
 import { FALLBACK_PROFILE_PIC_IMAGE } from '../atlas'
-import { closeLeaderboard, leaderboard, leaderboardTab, setLeaderboardTab } from '../../game/gameFlow'
+import { type LeaderboardEntry, type LeaderboardTab, closeLeaderboard, leaderboard, leaderboardSeason, leaderboardTab, setLeaderboardTab } from '../../game/gameFlow'
+import { seasonFor, seasonStartMs } from '../../shared/seasons'
 import { battleRanking, battleStats, rankingRankIndex, stepRankingRank } from '../../game/battle'
 import { RANKS, getRankIndex } from '../../shared/stars'
 import { GameText, TEXT_BROWN } from '../GameText'
@@ -25,20 +26,32 @@ import { renderCollectionArrow } from '../components'
 import { Window } from '../Window'
 
 const TAB_FONT_SIZE_PX = 26
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-// Weekly rankings, in two tabs: Memory Match (points, as in V1) and Battle (stars gained since
-// Monday, one table per rank, opened on the player's own rank). Both reset every Monday 10:00 UTC.
+// Rankings, in tabs: Memory Match (weekly points, as in V1), Season (the same points over the
+// season, from Season 1 on) and Battle (stars gained since Monday, one table per rank, opened on the
+// player's own rank). The weekly ones reset every Monday 10:00 UTC; the season's when it ends.
 export function LeaderboardScreen() {
+  const season = seasonFor(Date.now())
+  const tab = leaderboardTab === 'season' && season === 0 ? 'memory' : leaderboardTab
+  let note = '*Resets every Monday at 10AM UTC.'
+  if (tab === 'season') {
+    const end = new Date(seasonStartMs(season + 1))
+    // Past its end with no next season prepared yet, the last one just goes on.
+    note = end.getTime() > Date.now() ? `*Season ${season} ends ${MONTHS[end.getUTCMonth()]} ${end.getUTCDate()} at 10AM UTC.` : `*Season ${season} goes on until the next one.`
+  }
   return (
-    <Window title="Weekly Leaderboard" onClose={closeLeaderboard} minHeight="80%">
+    <Window title="Leaderboard" onClose={closeLeaderboard} minHeight="80%">
       <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0, margin: { bottom: 12 } }}>
         {renderTab('Memory Match', 'memory')}
+        {season > 0 && <UiEntity uiTransform={{ width: 12, flexShrink: 0 }} />}
+        {season > 0 && renderTab(`Season ${season}`, 'season')}
         <UiEntity uiTransform={{ width: 12, flexShrink: 0 }} />
         {renderTab('Battle', 'battle')}
       </UiEntity>
-      {leaderboardTab === 'memory' ? renderMemoryMatchTable() : renderBattleTable()}
+      {tab === 'battle' ? renderBattleTable() : renderMemoryMatchTable(tab === 'season' ? leaderboardSeason : leaderboard)}
       <Label
-        value="*Resets every Monday at 10AM UTC."
+        value={note}
         fontSize={LEADERBOARD_RESET_NOTE_FONT_SIZE_PX}
         color={SCREEN_TEXT_COLOR}
         textAlign="middle-center"
@@ -49,7 +62,7 @@ export function LeaderboardScreen() {
 }
 
 // A tab: the selected one in the dark claim-bite style, the other one outlined.
-function renderTab(label: string, tab: 'memory' | 'battle') {
+function renderTab(label: string, tab: LeaderboardTab) {
   const selected = leaderboardTab === tab
   return (
     <UiEntity
@@ -69,7 +82,7 @@ function renderTab(label: string, tab: 'memory' | 'battle') {
   )
 }
 
-function renderMemoryMatchTable() {
+function renderMemoryMatchTable(entries: LeaderboardEntry[]) {
   return (
     <UiEntity
       uiTransform={{
@@ -79,10 +92,10 @@ function renderMemoryMatchTable() {
         borderColor: DEBUG_BORDER_WHITE
       }}
     >
-      {leaderboard.length === 0 ? (
+      {entries.length === 0 ? (
         <GameText text="No scores yet" color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} uiTransform={{ width: '100%' }} align="center" />
       ) : (
-        leaderboard.map((entry, index) =>
+        entries.map((entry, index) =>
           renderRow(index, index + 1, entry.playerName, `${entry.score}`, getLeaderboardFaceUrl(entry.address))
         )
       )}

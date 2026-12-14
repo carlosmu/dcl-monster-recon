@@ -142,6 +142,8 @@ export let leaderboard: LeaderboardEntry[] = DEBUG_FAKE_LEADERBOARD ? DEBUG_FAKE
 // All-time (never resets) counterpart to `leaderboard` above, feeding only the LBoard_All_Time 3D
 // panel - the 2D leaderboard screen stays weekly-only.
 export let leaderboardAllTime: LeaderboardEntry[] = DEBUG_FAKE_LEADERBOARD ? DEBUG_FAKE_LEADERBOARD_ENTRIES : []
+// The current season's Memory Match points (shared/seasons.ts), for the Rankings window's Season tab.
+export let leaderboardSeason: LeaderboardEntry[] = DEBUG_FAKE_LEADERBOARD ? DEBUG_FAKE_LEADERBOARD_ENTRIES : []
 // UTC date of the current week's Monday, as reported by the server. Only used to detect a rollover
 // while connected - see adoptLeaderboardScore.
 export let leaderboardWeekId: string | null = null
@@ -500,6 +502,10 @@ export function setupGame() {
     leaderboardAllTime = DEBUG_FAKE_LEADERBOARD ? DEBUG_FAKE_LEADERBOARD_ENTRIES : data.entries
     prefetchLeaderboardFaces(leaderboardAllTime.map((entry) => entry.address))
     updateLeaderboard3d(EntityNames.LBoard_All_Time, leaderboardAllTime)
+  }))
+  room.onMessage('leaderboardSeasonUpdate', (data) => guard('leaderboardSeasonUpdate', () => {
+    leaderboardSeason = DEBUG_FAKE_LEADERBOARD ? DEBUG_FAKE_LEADERBOARD_ENTRIES : data.entries
+    prefetchLeaderboardFaces(leaderboardSeason.map((entry) => entry.address))
   }))
   room.send('requestLeaderboard', {})
 
@@ -932,11 +938,12 @@ export function showLeaderboard() {
   leaderboardTab = 'memory'
 }
 
-// The Rankings window's tab: the weekly Memory Match leaderboard, or the weekly battle ranking (one
-// table per rank).
-export let leaderboardTab: 'memory' | 'battle' = 'memory'
+// The Rankings window's tab: the weekly Memory Match leaderboard, the season's Memory Match
+// leaderboard, or the weekly battle ranking (one table per rank).
+export type LeaderboardTab = 'memory' | 'season' | 'battle'
+export let leaderboardTab: LeaderboardTab = 'memory'
 
-export function setLeaderboardTab(tab: 'memory' | 'battle') {
+export function setLeaderboardTab(tab: LeaderboardTab) {
   leaderboardTab = tab
   if (tab === 'battle') openBattleRanking()
 }

@@ -4,7 +4,7 @@ import { room } from '../shared/messages'
 import checkpointsData from '../checkpoints.json'
 import { setupTeams } from './teams'
 import { weekIdFor } from '../shared/weeks'
-import { isCollectionPublished } from '../shared/seasons'
+import { isCollectionPublished, seasonFor } from '../shared/seasons'
 import { getCollectionForCheckpoint } from '../game/collections'
 import { PLAYTEST_STARTER_MONSTERS, PLAYTEST_STARTER_PACK } from '../debugFlags'
 // The SDK has no isPreview export; this deep path is the documented working one.
@@ -23,6 +23,8 @@ const LEADERBOARD_TOP_N = 10
 // LEADERBOARD_KEY_PREFIX namespace so it isn't picked up by the weekly prefix scans below
 // (backfillAllTime's own scan, requestBackup's).
 const ALL_TIME_KEY = 'alltime-leaderboard'
+// One leaderboard per season (shared/seasons.ts), keyed by its number; also outside that namespace.
+const SEASON_KEY_PREFIX = 'season-leaderboard-'
 const SERVER_TICK_INTERVAL = 1 // seconds between heartbeat broadcasts
 const NO_BEST_TIME = -1
 const TOTAL_CHECKPOINTS = checkpointsData.length
@@ -154,6 +156,8 @@ export async function startServer() {
   let currentWeekId = weekIdFor(Date.now())
   let leaderboard: LeaderboardMap = (await Storage.get<LeaderboardMap>(LEADERBOARD_KEY_PREFIX + currentWeekId)) ?? {}
   let allTime: LeaderboardMap = (await Storage.get<LeaderboardMap>(ALL_TIME_KEY)) ?? (await backfillAllTime())
+  let currentSeason = seasonFor(Date.now())
+  let seasonBoard: LeaderboardMap = (await Storage.get<LeaderboardMap>(SEASON_KEY_PREFIX + currentSeason)) ?? {}
   // Per-wallet highestWonLevel for everyone on the all-time board (which includes everyone on the
   // weekly one), shown as both boards' Level column and used to break score ties. Kept current by
   // reportMonsterCaught; a wallet not loaded yet just shows 0.
@@ -174,7 +178,7 @@ export async function startServer() {
   // 2 x LEADERBOARD_TOP_N reads - and requestLeaderboard waits on this, so a player joining right
   // after a restart sees real levels instead of a board full of 0s.
   const shownLevelsLoaded = Promise.all(
-    [...new Set([...topAddresses(leaderboard), ...topAddresses(allTime)])].map(loadLevel)
+    [...new Set([...topAddresses(leaderboard), ...topAddresses(allTime), ...topAddresses(seasonBoard)])].map(loadLevel)
   )
 
   // Then everyone else in the background, one wallet at a time, so the handlers below are registered
@@ -184,6 +188,7 @@ export async function startServer() {
     for (const address of Object.keys(allTime)) if (!levels.has(address)) await loadLevel(address)
     broadcastLeaderboard(leaderboard, currentWeekId, levels)
     broadcastAllTimeLeaderboard(allTime, levels)
+    broadcastSeasonLeaderboard(seasonBoard, currentSeason, levels)
     console.log(`[Server] Levels loaded for ${levels.size} player(s)`)
   })()
 
@@ -191,6 +196,13 @@ export async function startServer() {
   // crosses Monday 10:00 UTC. currentWeekId is updated before the await so a second call from the
   // next tick returns early instead of racing this one.
   async function rolloverIfNeeded(): Promise<void> {
+    const season = seasonFor(Date.now())
+    if (season !== currentSeason) {
+      currentSeason = season
+      seasonBoard = (await Storage.get<LeaderboardMap>(SEASON_KEY_PREFIX + season)) ?? {}
+      broadcastSeasonLeaderboard(seasonBoard, currentSeason, levels)
+      console.log(`[Server] Season leaderboard rolled over to season ${season}`)
+    }
     const weekId = weekIdFor(Date.now())
     if (weekId === currentWeekId) return
     currentWeekId = weekId
@@ -208,12 +220,15 @@ export async function startServer() {
     leaderboard[address] = { playerName: data.playerName, score: previousScore + data.points }
     const previousAllTimeScore = allTime[address]?.score ?? 0
     allTime[address] = { playerName: data.playerName, score: previousAllTimeScore + data.points }
+    if (currentSeason > 0) seasonBoard[address] = { playerName: data.playerName, score: (seasonBoard[address]?.score ?? 0) + data.points }
     if (!levels.has(address)) await loadLevel(address)
 
     await Storage.set(LEADERBOARD_KEY_PREFIX + currentWeekId, leaderboard)
     await Storage.set(ALL_TIME_KEY, allTime)
+    if (currentSeason > 0) await Storage.set(SEASON_KEY_PREFIX + currentSeason, seasonBoard)
     broadcastLeaderboard(leaderboard, currentWeekId, levels)
     broadcastAllTimeLeaderboard(allTime, levels)
+    broadcastSeasonLeaderboard(seasonBoard, currentSeason, levels)
     room.send('playerNotification', { playerName: data.playerName, address, kind: 'points', amount: data.points, checkpoint: 0 })
     console.log(`[Server] ${data.playerName} (${address}) +${data.points} pts -> ${leaderboard[address].score} (all-time ${allTime[address].score})`)
   })
@@ -221,6 +236,7 @@ export async function startServer() {
   void shownLevelsLoaded.then(() => {
     broadcastLeaderboard(leaderboard, currentWeekId, levels)
     broadcastAllTimeLeaderboard(allTime, levels)
+    broadcastSeasonLeaderboard(seasonBoard, currentSeason, levels)
   })
 
   room.onMessage('requestLeaderboard', async (_data, context) => {
@@ -229,6 +245,7 @@ export async function startServer() {
     await shownLevelsLoaded
     broadcastLeaderboard(leaderboard, currentWeekId, levels, [context.from])
     broadcastAllTimeLeaderboard(allTime, levels, [context.from])
+    broadcastSeasonLeaderboard(seasonBoard, currentSeason, levels, [context.from])
   })
 
   room.onMessage('requestMyScore', async (_data, context) => {
@@ -293,6 +310,7 @@ export async function startServer() {
       levels.set(context.from, level)
       if (leaderboard[context.from]) broadcastLeaderboard(leaderboard, currentWeekId, levels)
       if (allTime[context.from]) broadcastAllTimeLeaderboard(allTime, levels)
+      if (seasonBoard[context.from]) broadcastSeasonLeaderboard(seasonBoard, currentSeason, levels)
     }
     room.send('playerNotification', { playerName: data.playerName, address: context.from, kind: 'captured', amount: 0, checkpoint: data.checkpoint })
     // Catching the monster is what completes a level (same definition as highestWonLevel), so it's
@@ -442,4 +460,13 @@ function broadcastAllTimeLeaderboard(allTime: LeaderboardMap, levels: Map<string
     .sort((a, b) => b.score - a.score || b.level - a.level)
     .slice(0, LEADERBOARD_TOP_N)
   room.send('leaderboardAllTimeUpdate', { entries }, to ? { to } : undefined)
+}
+
+function broadcastSeasonLeaderboard(seasonBoard: LeaderboardMap, season: number, levels: Map<string, number>, to?: string[]) {
+  const entries = Object.entries(seasonBoard)
+    .map(([address, entry]) => ({ ...entry, address, level: levels.get(address) ?? 0 }))
+    // Score first; level only breaks ties.
+    .sort((a, b) => b.score - a.score || b.level - a.level)
+    .slice(0, LEADERBOARD_TOP_N)
+  room.send('leaderboardSeasonUpdate', { season, entries }, to ? { to } : undefined)
 }
