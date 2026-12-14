@@ -1129,6 +1129,27 @@
             "parent": 698
           }
         },
+        "835": {
+          "json": {
+            "position": {
+              "x": -12.75,
+              "y": 1,
+              "z": 2.25
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "w": 1
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "parent": 698
+          }
+        },
         "66072": {
           "json": {
             "position": {
@@ -1397,6 +1418,13 @@
           }
         },
         "699": {
+          "json": {
+            "src": "assets/models/table.gltf",
+            "visibleMeshesCollisionMask": 0,
+            "invisibleMeshesCollisionMask": 3
+          }
+        },
+        "835": {
           "json": {
             "src": "assets/models/table.gltf",
             "visibleMeshesCollisionMask": 0,
@@ -1678,6 +1706,11 @@
         "699": {
           "json": {
             "value": "table.gltf"
+          }
+        },
+        "835": {
+          "json": {
+            "value": "table.gltf_2"
           }
         },
         "66072": {
@@ -2059,11 +2092,16 @@
                 "entity": 698,
                 "open": true,
                 "children": [
-                  699
+                  699,
+                  835
                 ]
               },
               {
                 "entity": 699,
+                "children": []
+              },
+              {
+                "entity": 835,
                 "children": []
               }
             ]
@@ -2242,6 +2280,9 @@
           "json": {}
         },
         "699": {
+          "json": {}
+        },
+        "835": {
           "json": {}
         },
         "66072": {

@@ -57,4 +57,5 @@ export enum EntityNames {
   prize_8 = "prize_8",
   prize_9 = "prize_9",
   table_gltf = "table.gltf",
+  table_gltf_2 = "table.gltf_2",
 } 
