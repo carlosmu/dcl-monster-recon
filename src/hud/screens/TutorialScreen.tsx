@@ -127,7 +127,7 @@ function renderDone() {
           : 'These monsters were on loan.\nCatch your own in Memory Match: one of each type unlocks Battle.'
       )}
       {!fromBattle && !playerInPlayArea && renderParagraph('Walk into the camp and press COLLECT.')}
-      {fromBattle && renderButton('Back to Battle', closeTutorial, true, BATTLE_ROW_GAP_PX)}
+      {fromBattle && renderButton('Back to Defense', closeTutorial, true, BATTLE_ROW_GAP_PX)}
       {!fromBattle && playerInPlayArea && renderButton('Start collecting', startCollecting, true, BATTLE_ROW_GAP_PX)}
       {!fromBattle && !playerInPlayArea && renderButton('Got it', closeTutorial, true, BATTLE_ROW_GAP_PX)}
     </UiEntity>

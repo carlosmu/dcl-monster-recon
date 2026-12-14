@@ -123,17 +123,18 @@ function CornerButton(props: CornerButtonProps) {
   )
 }
 
-// Secondary navigation, in the screen's top-right corner: Codex, Battle, Rankings, Challenges, left to
-// right. The main action is the Collect button in the middle of the screen, not a corner button.
-// Battle unlocks with one caught monster of each type (provisional lightning / calendar icons for
-// Battle and Challenges).
+// Secondary navigation, in the screen's top-right corner: Codex, Defense, Rankings, Challenges, left
+// to right. The main action is the Collect button in the middle of the screen, not a corner button.
+// Defense (the battle screen's defence team, rank and history; fights start at the fight tables)
+// unlocks with one caught monster of each type (provisional lightning / calendar icons for Defense
+// and Challenges).
 export function CornerNav() {
   return (
     <UiEntity uiTransform={{ positionType: 'absolute', position: { top: 0, right: 0 }, width: '100%', height: '100%' }}>
       <CornerButton slot={3} label="Codex" iconImage={BACK_IMAGE} iconUvs={CODEX_BUTTON_UVS} onPress={showInventory} />
       <CornerButton
         slot={2}
-        label="Battle"
+        label="Defense"
         iconImage={ATLAS_02_IMAGE}
         iconUvs={BATTLE_ICON_UVS}
         onPress={showBattle}

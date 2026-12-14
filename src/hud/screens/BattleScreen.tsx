@@ -24,7 +24,7 @@ import { closeBattle } from '../../game/gameFlow'
 import { formatStars, renderHistoryView, renderRivalsView } from './BattleFight'
 import { FightResultPanel } from './FightResultPanel'
 import { FightClash } from './FightClash'
-import { battleStats, battleView, getUnseenDefenseCount, isFightResultShown, openHistory, openRivals } from '../../game/battle'
+import { battleStats, battleView, getUnseenDefenseCount, isFightResultShown, openHistory } from '../../game/battle'
 import { getNextRank, getRankName } from '../../shared/stars'
 import {
   TeamKind,
@@ -53,14 +53,16 @@ const NO_FRAME = Color4.create(0, 0, 0, 0)
 const DISABLED_TEXT = Color4.create(1, 1, 1, 0.4)
 
 const TEAM_INFO: Record<TeamKind, { title: string; blurb: string }> = {
-  defense: { title: 'Defence', blurb: 'Guards you while\nyou are away.' }
+  defense: { title: 'Defense', blurb: 'Guards you while\nyou are away.' }
 }
 
 // Battle screen: the defence team, which guards the player while they're away, three monsters (one
 // of each type) in fight order (attacks pick a card per round instead). Edit opens it: tap a
 // monster to add it (it takes the place of the one of its type), tap it again to take it out, tap
 // two of the team's positions to swap them, then Save. The server checks and saves.
-// The same window also holds the rival selector and the fight (RivalsView, FightView).
+// The same window also holds the rival selector and the fight (RivalsView, FightView), but fights
+// only start from a fight table's FIGHT button: opened from the corner (as "Defense") it's just the
+// defence team, the rank and the history.
 export function BattleScreen() {
   // The rival selector is opened from a fight table: a short window pinned to the bottom, so the
   // player's avatar stays in view above it.
@@ -80,7 +82,7 @@ export function BattleScreen() {
     return isFightResultShown() ? <FightResultPanel /> : <FightClash />
   }
   return (
-    <Window title="Battle" onClose={closeBattle} minHeight="80%">
+    <Window title="My Defense" onClose={closeBattle} minHeight="80%">
       {battleView === 'teams' && renderTeamsView()}
       {battleView === 'history' && renderHistoryView()}
     </Window>
@@ -99,8 +101,6 @@ function renderTeamsView() {
       {editingKind === null && (
         <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', margin: { top: BATTLE_ROW_GAP_PX } }}>
           <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0 }}>
-            {renderButton('Find a rival', openRivals, true)}
-            <UiEntity uiTransform={{ width: 16, flexShrink: 0 }} />
             {renderButton(getUnseenDefenseCount() > 0 ? `History (${getUnseenDefenseCount()} new)` : 'History', openHistory, true)}
             <UiEntity uiTransform={{ width: 16, flexShrink: 0 }} />
             {renderButton('How to battle', replayTutorial, true)}
