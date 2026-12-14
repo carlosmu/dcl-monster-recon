@@ -508,7 +508,7 @@ export function updateFightSounds() {
     if (celebrateResult) {
       if (fight.winner === 'attacker') triggerCelebrationCamera(isUpsetWin(fight) ? 'disco' : 'handsair', 0, true)
       else if (fight.winner === 'defender') triggerDefeatEmote()
-      else triggerDrawEmote()
+      else if (fight.winner === 'none') triggerDrawEmote()
     }
     soundedResult = true
   }
