@@ -5,8 +5,6 @@ import {
   BATTLE_ICON_UVS,
   CHALLENGES_ICON_UVS,
   CODEX_BUTTON_UVS,
-  HUD_BG_IMAGE,
-  HUD_BG_SLICES,
   LEADERBOARD_BUTTON_UVS,
   LOCK_ICON_UVS
 } from '../atlas'
@@ -19,7 +17,12 @@ import {
   CORNER_BUTTON_LOCK_SIZE_PX,
   CORNER_BUTTON_SLOT_WIDTH_PX,
   CORNER_BUTTON_TOP_PX,
-  CORNER_PLANK_PADDING_PX,
+  ACCENT_COLOR,
+  CORNER_PANEL_BACKGROUND,
+  CORNER_PANEL_BORDER_PX,
+  CORNER_PANEL_PADDING_PX,
+  CORNER_PANEL_RADIUS_PX,
+  HUD_PLATE_HEIGHT_PX,
   CORNER_BUTTON_BADGE_COLOR,
   CORNER_BUTTON_BADGE_SIZE_PX,
   MATCH_POPUP_BACKGROUND,
@@ -61,7 +64,7 @@ function CornerButton(props: CornerButtonProps) {
       uiTransform={{
         positionType: 'absolute',
         position: {
-          top: CORNER_BUTTON_TOP_PX,
+          top: CORNER_BUTTON_TOP_PX + (HUD_PLATE_HEIGHT_PX - CORNER_BUTTON_HEIGHT_PX) / 2,
           right: getScreenRightMarginPx() + props.slot * (CORNER_BUTTON_SLOT_WIDTH_PX + CORNER_BUTTON_GAP_PX)
         },
         width: CORNER_BUTTON_SLOT_WIDTH_PX,
@@ -138,7 +141,7 @@ function CornerButton(props: CornerButtonProps) {
 // to right. The main action is the Collect button in the middle of the screen, not a corner button.
 // Defense (the battle screen's defence team, rank and history; fights start at the fight tables)
 // unlocks with one caught monster of each type (provisional lightning / calendar icons for Defense
-// and Challenges). One wooden plank, the HUD bar's, sits behind the four.
+// and Challenges). One panel, as tall as the HUD bar, sits behind the four.
 const CORNER_BUTTON_COUNT = 4
 
 export function CornerNav() {
@@ -148,11 +151,14 @@ export function CornerNav() {
       <UiEntity
         uiTransform={{
           positionType: 'absolute',
-          position: { top: CORNER_BUTTON_TOP_PX - CORNER_PLANK_PADDING_PX, right: getScreenRightMarginPx() - CORNER_PLANK_PADDING_PX },
-          width: CORNER_BUTTON_COUNT * CORNER_BUTTON_SLOT_WIDTH_PX + (CORNER_BUTTON_COUNT - 1) * CORNER_BUTTON_GAP_PX + 2 * CORNER_PLANK_PADDING_PX,
-          height: CORNER_BUTTON_HEIGHT_PX + 2 * CORNER_PLANK_PADDING_PX
+          position: { top: CORNER_BUTTON_TOP_PX, right: getScreenRightMarginPx() - CORNER_PANEL_PADDING_PX },
+          width: CORNER_BUTTON_COUNT * CORNER_BUTTON_SLOT_WIDTH_PX + (CORNER_BUTTON_COUNT - 1) * CORNER_BUTTON_GAP_PX + 2 * CORNER_PANEL_PADDING_PX,
+          height: HUD_PLATE_HEIGHT_PX,
+          borderWidth: CORNER_PANEL_BORDER_PX,
+          borderColor: ACCENT_COLOR,
+          borderRadius: CORNER_PANEL_RADIUS_PX
         }}
-        uiBackground={{ textureMode: 'nine-slices', texture: { src: HUD_BG_IMAGE }, textureSlices: HUD_BG_SLICES }}
+        uiBackground={{ color: CORNER_PANEL_BACKGROUND }}
       />
       <CornerButton slot={3} label="Codex" iconImage={BACK_IMAGE} iconUvs={CODEX_BUTTON_UVS} onPress={showInventory} />
       <CornerButton

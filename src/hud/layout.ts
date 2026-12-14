@@ -59,21 +59,28 @@ export function getCanvasMainWidthPx(): number {
 export const CANVAS_MAIN_PADDING_PX = 11
 export const BODY_PADDING_PX = 22
 
-// Corner navigation (CornerNav.tsx): a row of icons with a label under each, no frame, in the
-// screen's top-right corner (V2 mockup), side by side with no gap. Each slot is a bit wider than its
-// icon so "Challenges" fits.
-export const CORNER_BUTTON_SLOT_WIDTH_PX = 104
-export const CORNER_BUTTON_ICON_SIZE_PX = 80
-export const CORNER_BUTTON_LABEL_FONT_SIZE_PX = 20
-export const CORNER_BUTTON_LABEL_GAP_PX = 4
+// The UI's accent colour, from the corner panel's border on: a warm amber that sits well on the
+// browns of the wood and the parchment.
+export const ACCENT_COLOR = Color4.fromHexString('#F2B33D')
+
+// Corner navigation (CornerNav.tsx): a row of icons with a label under each in the screen's
+// top-right corner, side by side with no gap, on one panel as tall as the HUD bar (half-black,
+// accent border). Each slot is a bit wider than its icon so "Challenges" fits.
+export const CORNER_BUTTON_SLOT_WIDTH_PX = 90
+export const CORNER_BUTTON_ICON_SIZE_PX = 54
+export const CORNER_BUTTON_LABEL_FONT_SIZE_PX = 16
+export const CORNER_BUTTON_LABEL_GAP_PX = 2
 export const CORNER_BUTTON_HEIGHT_PX = CORNER_BUTTON_ICON_SIZE_PX + CORNER_BUTTON_LABEL_GAP_PX + CORNER_BUTTON_LABEL_FONT_SIZE_PX
 export const CORNER_BUTTON_GAP_PX = 0
 // Between the corner row and the notification feed under it.
-export const NOTIFICATION_FEED_GAP_PX = 18
-// How far the corner row's wooden plank reaches past its buttons, each side.
-export const CORNER_PLANK_PADDING_PX = 10
+export const NOTIFICATION_FEED_GAP_PX = 8
+// The corner panel: its padding left and right of the buttons, border and corner radius.
+export const CORNER_PANEL_PADDING_PX = 8
+export const CORNER_PANEL_BORDER_PX = 3
+export const CORNER_PANEL_RADIUS_PX = 12
+export const CORNER_PANEL_BACKGROUND = Color4.create(0, 0, 0, 0.5)
 // The lock drawn over an icon whose screen isn't built yet.
-export const CORNER_BUTTON_LOCK_SIZE_PX = 36
+export const CORNER_BUTTON_LOCK_SIZE_PX = 26
 
 // Top HUD bar (Header.tsx): wooden plates joined side by side, centred at the top of the column.
 // Exploring: score | collection badge | collection progress. On a board: score | timer | boards.
@@ -175,8 +182,8 @@ export const HEADER_LEFT_BOX_PADDING_PX = 22
 
 // Corner row top: same top as the HUD bar (canvas_main's top padding).
 export const CORNER_BUTTON_TOP_PX = CANVAS_MAIN_PADDING_PX
-// The notification feed starts under the corner row, one gap below it.
-export const NOTIFICATION_FEED_TOP_PX = CORNER_BUTTON_TOP_PX + CORNER_BUTTON_HEIGHT_PX + NOTIFICATION_FEED_GAP_PX
+// The notification feed starts under the corner panel (as tall as the HUD bar), one gap below it.
+export const NOTIFICATION_FEED_TOP_PX = CORNER_BUTTON_TOP_PX + HUD_PLATE_HEIGHT_PX + NOTIFICATION_FEED_GAP_PX
 
 // Collect button (CollectButton.tsx): the game's main call to action, centred at the bottom of the
 // body while no window is open. Its art is the green claim plank (atlas_02 F7-H7), ~3:1; the context
@@ -374,7 +381,7 @@ export const BATTLE_ROW_GAP_PX = 16
 export const BATTLE_BUTTON_FONT_SIZE_PX = 26
 export const BATTLE_TEXT_FONT_SIZE_PX = 22
 // Count bubble on a corner button's icon (Battle: defences not seen yet).
-export const CORNER_BUTTON_BADGE_SIZE_PX = 32
+export const CORNER_BUTTON_BADGE_SIZE_PX = 26
 export const CORNER_BUTTON_BADGE_COLOR = Color4.fromHexString('#be1e1e')
 // Bar toward the next rank on the Battle screen.
 export const BATTLE_RANK_BAR_WIDTH_PX = 320
