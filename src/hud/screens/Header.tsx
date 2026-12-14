@@ -18,7 +18,6 @@ import {
   HUD_LEVEL_PILL_HEIGHT_PX,
   HUD_LEVEL_PILL_WIDTH_PX,
   HUD_PLATE_HEIGHT_PX,
-  HUD_PROGRESS_ICON_SIZE_PX,
   STAT_FONT_SIZE_PX,
   STAT_ICON_SIZE_PX,
   TIMER_BAR_FILL_COLOR,
@@ -35,25 +34,24 @@ import {
   COLLECT_BUTTON_UVS,
   HUD_BG_IMAGE,
   HUD_BG_SLICES,
-  LOCKED_PRIZE_TINT,
   MUSIC_OFF_UVS,
   MUSIC_ON_UVS,
   SCORE_ICON_UVS,
-  TIMER_ICON_UVS,
-  getUvsForPrizeQuadrant
+  TIMER_ICON_UVS
 } from '../atlas'
 import { GameText, TEXT_IVORY } from '../GameText'
-import { GAME_DURATION, collectedMonsters, getNextCheckpoint, previousScreen, screen, timeRemaining, toggleMusic, won } from '../../game/gameFlow'
+import { GAME_DURATION, getNextCheckpoint, previousScreen, screen, timeRemaining, toggleMusic, won } from '../../game/gameFlow'
 import { musicMuted } from '../../game/audio'
 import { ResolvedCollection, getFeaturedCollection, levelInCollection } from '../../game/collections'
 import { getPausedBlinkColor, getShownScore, getTimerColor, getTimerScale, isBoardReached, showingBoardProgress } from '../anim'
 import { getHudVisibility } from '../visibility'
 import { battleView, currentFight } from '../../game/battle'
 import { FightHud } from './FightHud'
+import { COLLECTION_STYLES } from '../codex/codexStyle'
 
 // Top HUD bar, centred at the top of the column: one wooden plank (hud_bg.png, nine-sliced) behind
 // its sections, side by side.
-// Exploring: score | collection badge | collection progress.
+// Exploring: score | collection badge.
 // On a board (or with a board paused behind a window): score | timer | boards 1-2-3.
 // The music toggle sits to the left of the bar in both modes.
 // During a fight the bar gives way to the fight HUD (FightHud): both players and their cards.
@@ -83,7 +81,7 @@ export function Header() {
           <MusicButton />
           <ScorePlate />
           {onBoard ? <TimerPlate /> : <CollectionBadge />}
-          {onBoard ? showingBoardProgress() && <BoardsPlate /> : <ProgressPlate />}
+          {onBoard && showingBoardProgress() && <BoardsPlate />}
         </UiEntity>
       )}
     </UiEntity>
@@ -226,54 +224,28 @@ function getCurrentCollection(): ResolvedCollection {
   return getFeaturedCollection()
 }
 
-// Collection badge: its icon, its name, and a green "Level N" pill for the level to play next.
-// PLACEHOLDER: the icon is the collection's first monster until there's a collection emblem.
+// Collection badge: its emblem (the Codex ribbon's ivory silhouette), its name, and a green
+// "Level N/total" pill - the level to play next out of the collection's levels.
 function CollectionBadge() {
   const collection = getCurrentCollection()
+  const emblem = COLLECTION_STYLES[collection.id]?.emblem
+  const total = collection.end - collection.start + 1
   return (
     <Plate width={HUD_COLLECTION_BADGE_WIDTH_PX}>
-      <UiEntity
-        uiTransform={{ width: HUD_COLLECTION_ICON_SIZE_PX, height: HUD_COLLECTION_ICON_SIZE_PX * (collection.prizeGridCols / collection.prizeGridRows), flexShrink: 0 }}
-        uiBackground={{ textureMode: 'stretch', texture: { src: collection.prizeImage }, uvs: getUvsForPrizeQuadrant(0, collection.prizeGridCols, collection.prizeGridRows) }}
-      />
+      {emblem && (
+        <UiEntity
+          uiTransform={{ width: HUD_COLLECTION_ICON_SIZE_PX, height: HUD_COLLECTION_ICON_SIZE_PX * (collection.prizeGridCols / collection.prizeGridRows), flexShrink: 0 }}
+          uiBackground={{ textureMode: 'stretch', texture: { src: emblem }, color: TEXT_IVORY }}
+        />
+      )}
       <UiEntity uiTransform={{ flexGrow: 1, height: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
         <GameText text={collection.name} fontSize={HUD_COLLECTION_NAME_FONT_SIZE_PX} />
         <UiEntity
           uiTransform={{ width: HUD_LEVEL_PILL_WIDTH_PX, height: HUD_LEVEL_PILL_HEIGHT_PX, margin: { top: 4 }, alignItems: 'center', justifyContent: 'center' }}
           uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: COLLECT_BUTTON_UVS }}
         >
-          <GameText text={`Level ${levelInCollection(getNextCheckpoint(collection) - 1)}`} fontSize={HUD_LEVEL_FONT_SIZE_PX} />
+          <GameText text={`Level ${levelInCollection(getNextCheckpoint(collection) - 1)}/${total}`} fontSize={HUD_LEVEL_FONT_SIZE_PX} />
         </UiEntity>
-      </UiEntity>
-    </Plate>
-  )
-}
-
-// Monsters caught in the current collection, out of its total. The icon is the next monster still
-// missing, as a silhouette (the Codex's "not collected" art); once the set is complete, its last one.
-function ProgressPlate() {
-  const collection = getCurrentCollection()
-  let caught = 0
-  let nextMissing: number | null = null
-  for (let slot = collection.start; slot <= collection.end; slot++) {
-    if (collectedMonsters[slot]) caught++
-    else if (nextMissing === null) nextMissing = slot
-  }
-  const total = collection.end - collection.start + 1
-  const iconSlot = nextMissing ?? collection.end
-  return (
-    <Plate width={HEADER_LEFT_BOX_WIDTH_PX}>
-      <UiEntity
-        uiTransform={{ width: HUD_PROGRESS_ICON_SIZE_PX, height: HUD_PROGRESS_ICON_SIZE_PX * (collection.prizeGridCols / collection.prizeGridRows), flexShrink: 0 }}
-        uiBackground={{
-          textureMode: 'stretch',
-          texture: { src: collection.prizeImage },
-          color: nextMissing === null ? undefined : LOCKED_PRIZE_TINT,
-          uvs: getUvsForPrizeQuadrant(iconSlot - collection.start, collection.prizeGridCols, collection.prizeGridRows)
-        }}
-      />
-      <UiEntity uiTransform={{ flexGrow: 1, height: '100%', justifyContent: 'flex-end', alignItems: 'center' }}>
-        <GameText text={`${caught}/${total}`} fontSize={STAT_FONT_SIZE_PX} />
       </UiEntity>
     </Plate>
   )

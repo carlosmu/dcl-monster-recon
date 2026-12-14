@@ -91,7 +91,6 @@ export const HUD_COLLECTION_NAME_FONT_SIZE_PX = 28
 export const HUD_LEVEL_PILL_WIDTH_PX = 140
 export const HUD_LEVEL_PILL_HEIGHT_PX = 34
 export const HUD_LEVEL_FONT_SIZE_PX = 22
-export const HUD_PROGRESS_ICON_SIZE_PX = 56
 export const HUD_BOARDS_PLATE_WIDTH_PX = 200
 export const HUD_BOARDS_LABEL_FONT_SIZE_PX = 20 // "Board", over the 1-2-3 pips
 // Gap between the music toggle and the bar's left edge.
