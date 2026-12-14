@@ -41,7 +41,7 @@ function getLevelState(checkpoint: number): LevelState {
 // its levels in a grid. A level is completed (its monster caught: the monster's portrait with the
 // level number), available (unlocked, monster still missing: the number in a green frame, thicker
 // for the next level to play) or locked (a padlock). Each collection's levels unlock in order, from
-// its level 1. The season's featured collection says so in the title ("Insects - Season 1").
+// its level 1. The season's featured collection says so in the title ("Insects - Season 2").
 export function CheckpointSelectScreen() {
   const collection = RESOLVED_COLLECTIONS[selectorCollectionIndex] ?? RESOLVED_COLLECTIONS[0]
   const total = collection.end - collection.start + 1
