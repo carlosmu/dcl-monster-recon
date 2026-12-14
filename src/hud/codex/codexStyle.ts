@@ -54,7 +54,7 @@ export const DEFAULT_COLLECTION_STYLE = { color: Color4.fromHexString('#5b3a1e')
 export const CODEX_TYPE_ORDER: MonsterType[] = ['Strength', 'Instinct', 'Focus']
 
 // Fonts
-export const CODEX_TITLE_FONT_PX = 22 // "Monster Codex", small over the banner
+export const CODEX_TITLE_FONT_PX = 30 // "Monster Codex", over the banner (the collection name stays bigger)
 export const CODEX_COLLECTION_NAME_FONT_PX = 36
 export const CODEX_COLLECTION_COUNT_FONT_PX = 26
 export const CODEX_ROW_FONT_PX = 22
