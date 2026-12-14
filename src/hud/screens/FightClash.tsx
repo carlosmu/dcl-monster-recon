@@ -153,7 +153,7 @@ function renderSide(side: 'attacker' | 'defender', name: string, monster: FightM
   const highlight: CornerHighlight | undefined = corner !== undefined && (won || lost) ? { corner, color: won ? GOLD : LIGHT_RED } : undefined
   const shown = name.length > NAME_MAX_CHARS ? `${name.slice(0, NAME_MAX_CHARS - 1)}.` : name
   return (
-    <UiEntity key={side} uiTransform={{ flexShrink: 0, flexDirection: 'column', alignItems: 'center', zIndex: winner === side ? 1 : 0 }}>
+    <UiEntity key={side} uiTransform={{ flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
       <GameText text={shown} fontSize={NAME_FONT_SIZE_PX} uiTransform={{ margin: { bottom: 4 } }} />
       <UiEntity uiTransform={{ width: widthPx * WIN_SCALE, height: heightPx * WIN_SCALE, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
         <UiEntity uiTransform={{ flexShrink: 0, position: { left: offsetPx, top: dropPx }, display: gone ? 'none' : 'flex' }}>
