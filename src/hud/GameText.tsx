@@ -35,11 +35,7 @@ interface GameTextProps {
 // slightly-off estimate doesn't show.
 export function GameText(props: GameTextProps) {
   const { text, fontSize, maxWidth } = props
-  const charWidth = fontSize * GAME_TEXT_CHAR_WIDTH_EM
-  const lines = text.split('\n')
-  const naturalWidth = Math.max(...lines.map((line) => line.length)) * charWidth
-  const width = maxWidth !== undefined ? Math.min(naturalWidth, maxWidth) : naturalWidth
-  const lineCount = lines.reduce((count, line) => count + Math.max(1, Math.ceil((line.length * charWidth) / Math.max(1, width))), 0)
+  const { width, height } = measureGameText(text, fontSize, maxWidth)
   const textAlign = props.align === 'left' ? 'middle-left' : props.align === 'right' ? 'middle-right' : 'middle-center'
   return (
     <Label
@@ -50,7 +46,17 @@ export function GameText(props: GameTextProps) {
       fontSrc={GAME_FONT_SRC}
       textAlign={textAlign}
       textWrap={maxWidth !== undefined ? 'wrap' : 'nowrap'}
-      uiTransform={{ width, height: lineCount * fontSize * GAME_TEXT_LINE_HEIGHT_EM, flexShrink: 0, ...props.uiTransform }}
+      uiTransform={{ width, height, flexShrink: 0, ...props.uiTransform }}
     />
   )
+}
+
+// The box GameText gives this text (see above), for callers that need a fixed box across texts.
+export function measureGameText(text: string, fontSize: number, maxWidth?: number): { width: number; height: number } {
+  const charWidth = fontSize * GAME_TEXT_CHAR_WIDTH_EM
+  const lines = text.split('\n')
+  const naturalWidth = Math.max(...lines.map((line) => line.length)) * charWidth
+  const width = maxWidth !== undefined ? Math.min(naturalWidth, maxWidth) : naturalWidth
+  const lineCount = lines.reduce((count, line) => count + Math.max(1, Math.ceil((line.length * charWidth) / Math.max(1, width))), 0)
+  return { width, height: lineCount * fontSize * GAME_TEXT_LINE_HEIGHT_EM }
 }

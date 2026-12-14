@@ -2,6 +2,7 @@ import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import {
   FIGHT_HAND_ARROW_SIZE_PX,
+  FIGHT_HAND_BADGE_FONT_PX,
   FIGHT_HAND_CARD_WIDTH_PX,
   FIGHT_HUD_CARD_WIDTH_PX,
   MATCH_POPUP_BACKGROUND,
@@ -13,7 +14,7 @@ import { currentFight, getHandCard, getHandNeighbor, getHandTypes, isPickingCard
 import type { MonsterType } from '../../shared/combat'
 import { MONSTER_NAMES } from '../../game/collections'
 import { renderMonsterCard } from '../MonsterCard'
-import { GameText } from '../GameText'
+import { GameText, measureGameText } from '../GameText'
 import { renderButton } from './BattleScreen'
 
 const ARROW_FONT_SIZE_PX = 48
@@ -22,6 +23,9 @@ const TYPE_BUTTON_SELECTED_COLOR = Color4.create(0.79, 0.58, 0.21, 1)
 const TYPE_BUTTON_FONT_SIZE_PX = 18
 const NAME_FONT_SIZE_PX = 22
 const HAND_CARD_FRAME_COLOR = Color4.create(0.18, 0.14, 0.11, 0.95)
+// The name box is as tall as the longest name needs, so the big card keeps one height whichever
+// monster it shows (a long name wraps to more lines).
+const NAME_HEIGHT_PX = Math.max(...MONSTER_NAMES.map((name) => measureGameText(name, NAME_FONT_SIZE_PX, FIGHT_HAND_CARD_WIDTH_PX).height))
 
 // A live fight's hand, where the Collect / FIGHT button goes: a button per type not played yet,
 // then one big card with big arrows either side to browse the player's monsters of that type
@@ -63,8 +67,8 @@ export function FightHand() {
             }}
             uiBackground={{ color: HAND_CARD_FRAME_COLOR }}
           >
-            <GameText text={MONSTER_NAMES[card.slot] ?? 'Monster'} fontSize={NAME_FONT_SIZE_PX} maxWidth={FIGHT_HAND_CARD_WIDTH_PX} uiTransform={{ margin: { bottom: 6 } }} />
-            {renderMonsterCard(card.slot, FIGHT_HAND_CARD_WIDTH_PX, canPlay ? () => playCard(card.slot) : undefined, card.captures, 1, false)}
+            <GameText text={MONSTER_NAMES[card.slot] ?? 'Monster'} fontSize={NAME_FONT_SIZE_PX} maxWidth={FIGHT_HAND_CARD_WIDTH_PX} uiTransform={{ height: NAME_HEIGHT_PX, margin: { bottom: 6 } }} />
+            {renderMonsterCard(card.slot, FIGHT_HAND_CARD_WIDTH_PX, canPlay ? () => playCard(card.slot) : undefined, card.captures, 1, false, true, FIGHT_HAND_BADGE_FONT_PX)}
           </UiEntity>
           {renderArrow('>', 1, card.count > 1, () => stepHandCard(1))}
         </UiEntity>

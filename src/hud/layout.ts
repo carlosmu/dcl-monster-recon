@@ -409,6 +409,8 @@ export const BATTLE_RIVALS_MAX_ROWS = 8
 export const BATTLE_FIGHT_CARD_WIDTH_PX = 90
 // The hand at the bottom during a live fight (FightHand): one big card with big arrows either side.
 export const FIGHT_HAND_CARD_WIDTH_PX = 170
+// Its Lv / xN corners; the width-based size (MONSTER_CARD_BADGE_FONT_RATIO) is too big on a card this size.
+export const FIGHT_HAND_BADGE_FONT_PX = 26
 // The fight HUD at the top (FightHud), in place of the score / collection bar.
 export const FIGHT_HUD_CARD_WIDTH_PX = 60
 export const FIGHT_HUD_FACE_SIZE_PX = 56

@@ -20,13 +20,14 @@ export function isMonsterCaught(slot: number): boolean {
 // widthScale squashes the card sideways only (its height stays), for the fight view's flip.
 // showType false leaves the type corner out (the fight hand's big card: its type buttons say it).
 // showBadges false leaves every corner out (the fight hand's arrow previews).
+// badgeFontPxOverride overrides the corners' font size, which otherwise follows the card's width.
 // PLACEHOLDER ART: the type is its initial (S / I / F) until there are type icons.
-export function renderMonsterCard(slot: number, widthPx: number, onPress?: () => void, fightCaptures?: number, widthScale: number = 1, showType: boolean = true, showBadges: boolean = true) {
+export function renderMonsterCard(slot: number, widthPx: number, onPress?: () => void, fightCaptures?: number, widthScale: number = 1, showType: boolean = true, showBadges: boolean = true, badgeFontPxOverride?: number) {
   const collection = getCollectionForSlot(slot)
   const heightPx = widthPx * (collection.prizeGridCols / collection.prizeGridRows)
   const caught = fightCaptures !== undefined || isMonsterCaught(slot)
   const captures = fightCaptures ?? getMonsterCaptures(slot)
-  const badgeFontPx = Math.max(MONSTER_CARD_MIN_BADGE_FONT_PX, Math.round(widthPx * MONSTER_CARD_BADGE_FONT_RATIO))
+  const badgeFontPx = badgeFontPxOverride ?? Math.max(MONSTER_CARD_MIN_BADGE_FONT_PX, Math.round(widthPx * MONSTER_CARD_BADGE_FONT_RATIO))
   return (
     <UiEntity
       key={slot}
