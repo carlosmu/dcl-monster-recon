@@ -23,6 +23,7 @@ import { Vector3, Vector2, Color3, Color4 } from '@dcl/sdk/math'
 import { getWorldPosition, timers } from '@dcl-sdk/utils'
 import { EntityNames } from '../assets/scene/entity-names'
 import { guard } from './errorTrap'
+import { levelInCollection } from './game/collections'
 import { equipCollector, unequipCollector } from './heldCollector'
 
 // One-shot sparkle burst at the exact spot a prize was caught. Adapted from a fireworks manager
@@ -127,8 +128,11 @@ const PRIZE_MARKER_NAMES: string[] = [
 ]
 
 // Seconds the prize stays at one spawn point before hopping to another. Starts generous (12s) on
-// the earliest levels and tightens by 1s every two levels down to 3s from level 19 onward.
-function hopDurationForLevel(level: number): number {
+// a collection's earliest levels and tightens by 1s every two levels down to 3s from its level 19
+// onward. checkpoint is global, so it's turned into the level within its collection first: every
+// collection starts easy again.
+function hopDurationForLevel(checkpoint: number): number {
+  const level = levelInCollection(checkpoint - 1)
   return Math.max(3, 13 - Math.ceil(level / 2))
 }
 let hopDuration = hopDurationForLevel(1)

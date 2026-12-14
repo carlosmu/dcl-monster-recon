@@ -10,7 +10,7 @@ import { TOTAL_CHECKPOINTS, getMonsterType } from './collections'
 import { RANKS, getRankIndex } from '../shared/stars'
 import { isAtFightTable } from './fightTables'
 import { prefetchLeaderboardFaces } from '../leaderboardProfileCache'
-import { triggerCelebrationCamera, triggerDefeatEmote } from '../celebration'
+import { triggerCelebrationCamera, triggerDefeatEmote, triggerDrawEmote } from '../celebration'
 
 // Async PvP on the client: the Battle screen's views (teams, rival selector, fight), the rivals the
 // server sent, and the fight being shown. The server resolves every fight; this only asks and shows.
@@ -487,7 +487,7 @@ export function isFightResultShown(): boolean {
 // sound, defeat: the time's-up sound, draw: none). Called every frame from the game loop.
 // A live fight's result also gets the memory match's board-end moment (celebration.ts): a win, the
 // orbiting camera with an emote (disco for an upset, hands in the air otherwise); a loss, the cry
-// emote. Not for replays or the tutorial's fight (celebrateResult false).
+// emote; a draw, the shrug emote. Not for replays or the tutorial's fight (celebrateResult false).
 let soundedMatchUps = 0
 let soundedResult = false
 let celebrateResult = false
@@ -508,6 +508,7 @@ export function updateFightSounds() {
     if (celebrateResult) {
       if (fight.winner === 'attacker') triggerCelebrationCamera(isUpsetWin(fight) ? 'disco' : 'handsair', 0, true)
       else if (fight.winner === 'defender') triggerDefeatEmote()
+      else triggerDrawEmote()
     }
     soundedResult = true
   }
