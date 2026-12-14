@@ -1,6 +1,5 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import type { ResolvedCollection } from '../../game/collections'
-import { getUvsForPrizeQuadrant } from '../atlas'
 import { renderCollectionArrow } from '../components'
 import { GameText } from '../GameText'
 import {
@@ -24,8 +23,8 @@ import {
 // Top of the Codex's grid column: "<  [ [icon] Insects     15/20 ]  >" - a ribbon in the
 // collection's colour, thin gold edge, the name centred in ivory, the count at its right end, the
 // arrows outside it at both ends - and right under it a bar of how much of the collection is caught.
-// PLACEHOLDER ART: the emblem is a monster's portrait (COLLECTION_STYLES iconIndex), the arrows the
-// level selector's.
+// PLACEHOLDER ART: the emblem is a monster's white silhouette (COLLECTION_STYLES emblem), the
+// arrows the level selector's.
 export function CollectionHeader(props: { collection: ResolvedCollection; collectionIndex: number; caught: number; onStep: (delta: number) => void }) {
   const { collection, collectionIndex, caught, onStep } = props
   const style = COLLECTION_STYLES[collection.id] ?? DEFAULT_COLLECTION_STYLE
@@ -56,14 +55,12 @@ export function CollectionHeader(props: { collection: ResolvedCollection; collec
           }}
           uiBackground={{ color: style.color }}
         >
-          <UiEntity
-            uiTransform={{ width: CODEX_BANNER_ICON_PX * PORTRAIT_ASPECT, height: CODEX_BANNER_ICON_PX, flexShrink: 0, margin: { right: 10 } }}
-            uiBackground={{
-              textureMode: 'stretch',
-              texture: { src: collection.prizeImage },
-              uvs: getUvsForPrizeQuadrant(style.iconIndex, collection.prizeGridCols, collection.prizeGridRows)
-            }}
-          />
+          {style.emblem && (
+            <UiEntity
+              uiTransform={{ width: CODEX_BANNER_ICON_PX * PORTRAIT_ASPECT, height: CODEX_BANNER_ICON_PX, flexShrink: 0, margin: { right: 10 } }}
+              uiBackground={{ textureMode: 'stretch', texture: { src: style.emblem } }}
+            />
+          )}
           <GameText text={collection.name} color={CODEX_IVORY} fontSize={getCodexCollectionNameFontPx()} />
           <GameText
             text={`${caught}/${total}`}

@@ -35,13 +35,13 @@ export const TYPE_COLORS: Record<MonsterType, Color4> = {
 
 export const CODEX_THUMB_BORDER = Color4.fromHexString('#938B80') // every thumbnail's inner frame
 
-// Each collection's banner colour, and the monster (its index in the collection) whose portrait
-// stands in for the collection's emblem until there is one. Keyed by CollectionConfig id.
-export const COLLECTION_STYLES: Record<string, { color: Color4; iconIndex: number }> = {
-  prizes_01: { color: Color4.fromHexString('#A84E16'), iconIndex: 0 }, // Vegetables: dark orange
-  prizes_02: { color: Color4.fromHexString('#2F6B33'), iconIndex: 0 } // Insects: dark green
+// Each collection's ribbon colour and emblem: a white silhouette of one of its monsters (cell 0 of
+// its prize sheet, alpha only, 96x120), until there is real emblem art. Keyed by CollectionConfig id.
+export const COLLECTION_STYLES: Record<string, { color: Color4; emblem?: string }> = {
+  prizes_01: { color: Color4.fromHexString('#A84E16'), emblem: 'assets/images/codex/emblem_prizes_01.png' }, // Vegetables: dark orange
+  prizes_02: { color: Color4.fromHexString('#2F6B33'), emblem: 'assets/images/codex/emblem_prizes_02.png' } // Insects: dark green
 }
-export const DEFAULT_COLLECTION_STYLE = { color: Color4.fromHexString('#5b3a1e'), iconIndex: 0 }
+export const DEFAULT_COLLECTION_STYLE: { color: Color4; emblem?: string } = { color: Color4.fromHexString('#5b3a1e') }
 
 // Rows, in this order; each holds its type's monsters in slot order.
 export const CODEX_TYPE_ORDER: MonsterType[] = ['Strength', 'Instinct', 'Focus']
