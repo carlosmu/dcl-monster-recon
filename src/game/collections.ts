@@ -41,6 +41,22 @@ export const COLLECTIONS: CollectionConfig[] = [
       { label: 'Exotic', count: 4 },
       { label: 'Epic', count: 2 }
     ]
+  },
+  {
+    id: 'prizes_02',
+    name: 'Insects',
+    cardImage: 'assets/images/cards_02.png',
+    cardGrid: 5,
+    prizeImage: 'assets/images/prizes_02.png',
+    prizeImageLocked: 'assets/images/prizes_02_not_collected.png',
+    prizeGridCols: 5,
+    prizeGridRows: 4,
+    rarities: [
+      { label: 'Common', count: 8 },
+      { label: 'Rare', count: 6 },
+      { label: 'Exotic', count: 4 },
+      { label: 'Epic', count: 2 }
+    ]
   }
 ]
 
@@ -134,5 +150,25 @@ export const MONSTER_NAMES = [
   'Demonic Chili',
   'Cyclops Artichoke',
   'Multi-Eyed Cauliflower',
-  'Halloween Pumpkin'
+  'Halloween Pumpkin',
+  'Grumpy Pill Bug',
+  'Blazing Woodlouse',
+  'Striped Roly-Poly',
+  'Golden Sowbug',
+  'Spiny Isopod',
+  'Raging Ant',
+  'Sinister Mantis',
+  'Wicked Ladybug',
+  'Venomous Wasp',
+  'Filthy Fly',
+  'Darting Dragonfly',
+  'Violet Pincer Beetle',
+  'Leaping Grasshopper',
+  'Fuzzy Caterpillar',
+  'Bloated Tick',
+  'Volcanic Rhino Beetle',
+  'Phantom Moth',
+  'All-Seeing Scarab',
+  'Crimson Claw Beetle',
+  'Hundred-Eyed Butterfly'
 ]

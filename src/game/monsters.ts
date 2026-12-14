@@ -44,7 +44,27 @@ export const MONSTER_DESCRIPTIONS = [
   "Small, red and hotter than a campfire. Don't touch it bare-handed.",
   'Armoured in spiky leaves, with a single eye that misses nothing.',
   'A brain-shaped head covered in eyes. It always knows where you are.',
-  'The oldest monster in the camp. Its carved grin glows in the dark.'
+  'The oldest monster in the camp. Its carved grin glows in the dark.',
+  'Curls into a ball and sulks under every log in camp.',
+  'Hot-tempered and armoured, it rolls straight through campfires.',
+  'Its stripes make scouts dizzy right before it bites.',
+  'Glows yellow in the dark tents and nibbles on the snacks.',
+  'Covered in spikes. Nobody has ever managed to pick it up.',
+  'Carries ten times its weight, mostly stolen sandwiches.',
+  "Prays before every fight. It's never a good sign.",
+  'Looks lucky. It is not.',
+  'Guards the berry bushes and stings first, asks later.',
+  'Lands on every plate and every face. Impossible to swat.',
+  'Zips over the lake faster than any scout can row.',
+  'Its giant pincers can snap a tent pole clean in half.',
+  'One jump and it is already on the other side of camp.',
+  'Fuzzy, pink and not nearly as harmless as it looks.',
+  "Latches onto hikers' socks and grows rounder every day.",
+  'Its horn smoulders like lava. The grass burns where it walks.',
+  'Drawn to the lanterns at night. The light dims when it passes.',
+  'An ancient beetle with a single eye that sees through lies.',
+  'Its claws glow red hot. Every pinch leaves a mark.',
+  'Every eye on its wings watches a different scout at once.'
 ]
 
 // Rows the Codex lays a collection out in: Common, Rare, then Exotic and Epic side by side.
