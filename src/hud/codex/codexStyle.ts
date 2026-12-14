@@ -4,8 +4,6 @@ import type { MonsterType } from '../../shared/combat'
 import {
   BODY_PADDING_PX,
   CANVAS_MAIN_PADDING_PX,
-  CLOSE_BUTTON_SIZE_PX,
-  WINDOW_CLOSE_INSET_PX,
   GAME_TEXT_LINE_HEIGHT_EM,
   HUD_PLATE_HEIGHT_PX,
   getFramePaddingPx,
@@ -54,7 +52,7 @@ export const DEFAULT_COLLECTION_STYLE = { color: Color4.fromHexString('#5b3a1e')
 export const CODEX_TYPE_ORDER: MonsterType[] = ['Strength', 'Instinct', 'Focus']
 
 // Fonts
-export const CODEX_TITLE_FONT_PX = 30 // "Monster Codex", over the banner (the collection name stays bigger)
+export const CODEX_TITLE_FONT_PX = 42 // "Monster Codex", centred over both columns
 export const CODEX_COLLECTION_NAME_FONT_PX = 36
 export const CODEX_COLLECTION_COUNT_FONT_PX = 26
 export const CODEX_ROW_FONT_PX = 22
@@ -63,7 +61,7 @@ export const CODEX_INFO_FONT_PX = 22
 export const CODEX_PLAY_FONT_PX = 24
 
 // Sizes and gaps
-export const CODEX_LEFT_SHARE = 0.62 // of the window's inner width; the details panel takes the rest
+export const CODEX_GRID_SHARE = 0.62 // of the window's inner width (right column); the details panel (left) takes the rest
 export const CODEX_COLUMN_GAP_PX = 28 // each side of the divider
 export const CODEX_DIVIDER_PX = 2
 export const CODEX_BANNER_HEIGHT_PX = 72 // fits the 64px collection arrows inside its border
@@ -106,38 +104,42 @@ function getInnerWidthPx(): number {
   return getCodexWidthPx() - 2 * getFramePaddingPx()
 }
 
-export function getCodexLeftWidthPx(): number {
-  return getInnerWidthPx() * CODEX_LEFT_SHARE - CODEX_COLUMN_GAP_PX - CODEX_DIVIDER_PX / 2
+// The collection grid, on the right (nearer the thumb that taps it on mobile).
+export function getCodexGridWidthPx(): number {
+  return getInnerWidthPx() * CODEX_GRID_SHARE - CODEX_COLUMN_GAP_PX - CODEX_DIVIDER_PX / 2
 }
 
-export function getCodexRightWidthPx(): number {
-  return getInnerWidthPx() * (1 - CODEX_LEFT_SHARE) - CODEX_COLUMN_GAP_PX - CODEX_DIVIDER_PX / 2
+// The selected monster's details, on the left.
+export function getCodexDetailsWidthPx(): number {
+  return getInnerWidthPx() * (1 - CODEX_GRID_SHARE) - CODEX_COLUMN_GAP_PX - CODEX_DIVIDER_PX / 2
+}
+
+// The "Monster Codex" row over both columns. Taller than the part of the close (X) button that
+// reaches into the content, so the X sits beside the title rather than over a column.
+export function getCodexTitleRowHeightPx(): number {
+  return CODEX_TITLE_FONT_PX * GAME_TEXT_LINE_HEIGHT_EM + 2 * CODEX_SPACING_PX
 }
 
 // Slack left under the window, so a header a few px taller than HUD_PLATE_HEIGHT_PX doesn't push it off.
 const CODEX_HEIGHT_SAFETY_PX = 8
 
-// The height the window's content can take without scrolling: the visible screen minus the HUD
-// bar, canvas_main's and the body's padding and the frame's - or, full screen, minus its margin.
+// The columns' height, without scrolling: the visible screen minus the HUD bar, canvas_main's and
+// the body's padding (or, full screen, its margin), the frame's padding and the title row.
 export function getCodexContentHeightPx(): number {
-  if (isFullScreenWindowOpen()) return getViewportHeightPx() - 2 * CODEX_FULL_SCREEN_MARGIN_PX - 2 * getFramePaddingPx() - CODEX_HEIGHT_SAFETY_PX
-  return getViewportHeightPx() - 2 * CANVAS_MAIN_PADDING_PX - HUD_PLATE_HEIGHT_PX - 2 * BODY_PADDING_PX - 2 * getFramePaddingPx() - CODEX_HEIGHT_SAFETY_PX
+  const outside = isFullScreenWindowOpen()
+    ? 2 * CODEX_FULL_SCREEN_MARGIN_PX
+    : 2 * CANVAS_MAIN_PADDING_PX + HUD_PLATE_HEIGHT_PX + 2 * BODY_PADDING_PX
+  return getViewportHeightPx() - outside - 2 * getFramePaddingPx() - getCodexTitleRowHeightPx() - CODEX_HEIGHT_SAFETY_PX
 }
 
 // One square thumbnail, outer border included: as big as lets the longest row (maxPerRow cards) fit
-// the left column, and the three rows fit under the header, up to CODEX_THUMB_MAX_PX.
+// the grid column, and the three rows fit under the banner, up to CODEX_THUMB_MAX_PX.
 export function getCodexThumbSizePx(maxPerRow: number): number {
-  const byWidth = (getCodexLeftWidthPx() - (maxPerRow - 1) * CODEX_THUMB_GAP_PX) / maxPerRow
-  const header =
-    CODEX_TITLE_FONT_PX * GAME_TEXT_LINE_HEIGHT_EM + CODEX_SPACING_PX + CODEX_BANNER_HEIGHT_PX + 2 * CODEX_SPACING_PX + CODEX_PROGRESS_HEIGHT_PX + 2 * CODEX_SPACING_PX
+  const byWidth = (getCodexGridWidthPx() - (maxPerRow - 1) * CODEX_THUMB_GAP_PX) / maxPerRow
+  const header = CODEX_BANNER_HEIGHT_PX + 2 * CODEX_SPACING_PX + CODEX_PROGRESS_HEIGHT_PX + 2 * CODEX_SPACING_PX
   const rows = CODEX_TYPE_ORDER.length
   const byHeight = (getCodexContentHeightPx() - header) / rows - CODEX_ROW_HEADER_HEIGHT_PX - CODEX_ROW_GAP_PX
   return Math.max(0, Math.min(byWidth, byHeight, CODEX_THUMB_MAX_PX))
-}
-
-// The details panel starts this far down, clear of the window's close (X) button over its corner.
-export function getCodexDetailsTopPx(): number {
-  return Math.max(0, CLOSE_BUTTON_SIZE_PX + WINDOW_CLOSE_INSET_PX - getFramePaddingPx())
 }
 
 // The details panel's big portrait height: what's left of the content height after the lines under
@@ -145,7 +147,6 @@ export function getCodexDetailsTopPx(): number {
 export function getCodexPortraitHeightPx(): number {
   const line = (fontPx: number) => fontPx * GAME_TEXT_LINE_HEIGHT_EM + CODEX_SPACING_PX
   const below =
-    getCodexDetailsTopPx() +
     2 * CODEX_DETAILS_PADDING_PX +
     line(CODEX_NAME_FONT_PX) +
     3 * line(CODEX_INFO_FONT_PX) + // type | rarity, level / captures (or the two "not collected" lines)
@@ -153,7 +154,7 @@ export function getCodexPortraitHeightPx(): number {
     2 * line(CODEX_INFO_FONT_PX) + // strong / weak against
     CODEX_SPACING_PX * 2 + CODEX_PLAY_HEIGHT_PX +
     CODEX_SPACING_PX
-  const byWidth = (getCodexRightWidthPx() - 2 * CODEX_DETAILS_PADDING_PX) / PORTRAIT_ASPECT
+  const byWidth = (getCodexDetailsWidthPx() - 2 * CODEX_DETAILS_PADDING_PX) / PORTRAIT_ASPECT
   return Math.max(0, Math.min(getCodexContentHeightPx() - below, byWidth, CODEX_PORTRAIT_MAX_HEIGHT_PX))
 }
 

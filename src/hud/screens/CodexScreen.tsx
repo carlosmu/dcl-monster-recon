@@ -5,6 +5,7 @@ import { RESOLVED_COLLECTIONS } from '../../game/collections'
 import { getMonsterType } from '../../game/monsters'
 import { isMonsterCaught } from '../MonsterCard'
 import { Window } from '../Window'
+import { GameText } from '../GameText'
 import { CollectionHeader } from '../codex/CollectionHeader'
 import { MonsterDetails } from '../codex/MonsterDetails'
 import { MonsterTypeRow } from '../codex/MonsterTypeRow'
@@ -13,19 +14,23 @@ import {
   CODEX_FULL_SCREEN_MARGIN_PX,
   CODEX_DIVIDER_PX,
   CODEX_LINE,
+  CODEX_TEXT,
+  CODEX_TITLE_FONT_PX,
   CODEX_TYPE_ORDER,
   getCodexContentHeightPx,
-  getCodexDetailsTopPx,
-  getCodexLeftWidthPx,
-  getCodexRightWidthPx,
+  getCodexDetailsWidthPx,
+  getCodexGridWidthPx,
+  getCodexTitleRowHeightPx,
   getCodexThumbSizePx,
   getCodexWidthPx
 } from '../codex/codexStyle'
 
-// Monster Codex (CodexWindow), one collection at a time, in two columns:
-// - left: the collection's banner (CollectionHeader), then its monsters in one row per combat type
-//   (MonsterTypeRow: Strength, Instinct, Focus), as same-size thumbnails (MonsterThumbnail);
-// - right: the selected monster's details (MonsterDetails), always open.
+// Monster Codex (CodexWindow), one collection at a time: "Monster Codex" centred on top, then two
+// columns:
+// - left: the selected monster's details (MonsterDetails), always open;
+// - right: the collection's banner (CollectionHeader), then its monsters in one row per combat type
+//   (MonsterTypeRow: Strength, Instinct, Focus), as same-size thumbnails (MonsterThumbnail). On the
+//   right because that's where the thumb taps on mobile.
 // Tapping a thumbnail selects it; opening the Codex or changing collection selects the
 // collection's first monster caught (gameFlow.ts getDefaultCodexSlot).
 // Wider than canvas_main, the column the other windows open in: it sits over the body, centred on
@@ -62,17 +67,20 @@ export function CodexScreen(props: { fullScreen?: boolean }) {
     >
       <UiEntity uiTransform={{ width: widthPx, flexShrink: 0 }}>
         <Window onClose={closeInventory} minHeight="0%">
+          <UiEntity uiTransform={{ width: '100%', height: getCodexTitleRowHeightPx(), flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
+            <GameText text="Monster Codex" color={CODEX_TEXT} fontSize={CODEX_TITLE_FONT_PX} />
+          </UiEntity>
           <UiEntity uiTransform={{ width: '100%', height: contentHeightPx, flexDirection: 'row', flexShrink: 0 }}>
-            <UiEntity uiTransform={{ width: getCodexLeftWidthPx(), height: '100%', flexDirection: 'column', flexShrink: 0 }}>
-              <CollectionHeader collection={collection} collectionIndex={codexCollectionIndex} caught={caught} onStep={stepCodexCollection} />
-              {slotsByType.map(({ type, slots }) => MonsterTypeRow({ type, slots, thumbSizePx, selectedSlot: selected, onSelect: selectCodexSlot }))}
+            <UiEntity uiTransform={{ width: getCodexDetailsWidthPx(), height: '100%', flexShrink: 0 }}>
+              <MonsterDetails slot={selected} />
             </UiEntity>
             <UiEntity
               uiTransform={{ width: CODEX_DIVIDER_PX, height: '100%', flexShrink: 0, margin: { left: CODEX_COLUMN_GAP_PX, right: CODEX_COLUMN_GAP_PX } }}
               uiBackground={{ color: CODEX_LINE }}
             />
-            <UiEntity uiTransform={{ width: getCodexRightWidthPx(), height: '100%', flexShrink: 0, padding: { top: getCodexDetailsTopPx() } }}>
-              <MonsterDetails slot={selected} />
+            <UiEntity uiTransform={{ width: getCodexGridWidthPx(), height: '100%', flexDirection: 'column', flexShrink: 0 }}>
+              <CollectionHeader collection={collection} collectionIndex={codexCollectionIndex} caught={caught} onStep={stepCodexCollection} />
+              {slotsByType.map(({ type, slots }) => MonsterTypeRow({ type, slots, thumbSizePx, selectedSlot: selected, onSelect: selectCodexSlot }))}
             </UiEntity>
           </UiEntity>
         </Window>

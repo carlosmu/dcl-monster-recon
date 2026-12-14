@@ -13,15 +13,13 @@ import {
   CODEX_PROGRESS_HEIGHT_PX,
   CODEX_PROGRESS_TRACK,
   CODEX_SPACING_PX,
-  CODEX_TEXT,
-  CODEX_TITLE_FONT_PX,
   COLLECTION_STYLES,
   DEFAULT_COLLECTION_STYLE,
   PORTRAIT_ASPECT,
   getCodexCollectionNameFontPx
 } from './codexStyle'
 
-// Top of the Codex's left column: "Monster Codex" small, then the collection's banner -
+// Top of the Codex's grid column: the collection's banner -
 // "<  [icon] Insects 15/20  >" on its colour, gold-edged - and a bar of how much of it is caught.
 // PLACEHOLDER ART: the banner is a plain rounded box, the emblem a monster's portrait
 // (COLLECTION_STYLES iconIndex), the arrows the level selector's.
@@ -31,7 +29,6 @@ export function CollectionHeader(props: { collection: ResolvedCollection; collec
   const total = collection.end - collection.start + 1
   return (
     <UiEntity uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
-      <GameText text="Monster Codex" color={CODEX_TEXT} fontSize={CODEX_TITLE_FONT_PX} uiTransform={{ margin: { bottom: CODEX_SPACING_PX } }} />
       <UiEntity
         uiTransform={{
           width: '100%',
