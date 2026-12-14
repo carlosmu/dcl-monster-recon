@@ -25,7 +25,8 @@ import {
   stepSelectorCollection
 } from '../../game/gameFlow'
 import { GameText, TEXT_BROWN } from '../GameText'
-import { RESOLVED_COLLECTIONS, ResolvedCollection, levelInCollection } from '../../game/collections'
+import { RESOLVED_COLLECTIONS, ResolvedCollection, getFeaturedCollection, levelInCollection } from '../../game/collections'
+import { seasonFor } from '../../shared/seasons'
 import { Window } from '../Window'
 
 // Levels are 1-based checkpoints; checkpoint N's monster is global slot N - 1.
@@ -39,15 +40,18 @@ function getLevelState(checkpoint: number): LevelState {
 // Level selector, one collection at a time: "<  8/20 caught  >" under the collection's name, then
 // its levels in a grid. A level is completed (its monster caught: the monster's portrait with the
 // level number), available (unlocked, monster still missing: the number in a green frame, thicker
-// for the next level to play) or locked (a padlock). Levels still unlock in order.
+// for the next level to play) or locked (a padlock). Each collection's levels unlock in order, from
+// its level 1. The season's featured collection says so in the title ("Insects - Season 1").
 export function CheckpointSelectScreen() {
   const collection = RESOLVED_COLLECTIONS[selectorCollectionIndex] ?? RESOLVED_COLLECTIONS[0]
   const total = collection.end - collection.start + 1
   let caught = 0
   for (let slot = collection.start; slot <= collection.end; slot++) if (collectedMonsters[slot]) caught++
   const rows = Math.ceil(total / CHECKPOINT_SELECT_COLS)
+  const season = seasonFor(Date.now())
+  const title = season > 0 && collection === getFeaturedCollection() ? `${collection.name} - Season ${season}` : collection.name
   return (
-    <Window title={collection.name} onClose={closeCheckpointSelect} minHeight="80%">
+    <Window title={title} onClose={closeCheckpointSelect} minHeight="80%">
       <UiEntity uiTransform={{ width: '90%', height: SELECTOR_PROGRESS_HEIGHT_PX, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         {renderCollectionArrow(-1, selectorCollectionIndex, stepSelectorCollection)}
         <GameText text={`${caught}/${total} caught`} color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
