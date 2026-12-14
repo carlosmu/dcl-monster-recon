@@ -23,6 +23,9 @@ src
 # Local storage backups (player wallets/progress) - never deploy
 backups
 
+# Assets nothing references, kept out of the deploy in case they're needed again
+unused
+
 # Marketing kit and design notes - never deploy
 promote
 design
