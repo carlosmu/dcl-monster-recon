@@ -69,7 +69,9 @@ export const CORNER_BUTTON_LABEL_GAP_PX = 4
 export const CORNER_BUTTON_HEIGHT_PX = CORNER_BUTTON_ICON_SIZE_PX + CORNER_BUTTON_LABEL_GAP_PX + CORNER_BUTTON_LABEL_FONT_SIZE_PX
 export const CORNER_BUTTON_GAP_PX = 0
 // Between the corner row and the notification feed under it.
-export const NOTIFICATION_FEED_GAP_PX = 8
+export const NOTIFICATION_FEED_GAP_PX = 18
+// How far the corner row's wooden plank reaches past its buttons, each side.
+export const CORNER_PLANK_PADDING_PX = 10
 // The lock drawn over an icon whose screen isn't built yet.
 export const CORNER_BUTTON_LOCK_SIZE_PX = 36
 

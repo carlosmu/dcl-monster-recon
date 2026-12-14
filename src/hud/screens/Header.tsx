@@ -34,6 +34,7 @@ import {
   BOARD_PROGRESS_PIP_UVS,
   COLLECT_BUTTON_UVS,
   HUD_BG_IMAGE,
+  HUD_BG_SLICES,
   LOCKED_PRIZE_TINT,
   MUSIC_OFF_UVS,
   MUSIC_ON_UVS,
@@ -88,10 +89,6 @@ export function Header() {
     </UiEntity>
   )
 }
-
-// The plank's frame and corners keep their shape; only the middle stretches to the bar's width.
-const HUD_BG_EDGE = 0.1 // of the image, each side
-const HUD_BG_SLICES = { top: HUD_BG_EDGE, bottom: HUD_BG_EDGE, left: HUD_BG_EDGE, right: HUD_BG_EDGE }
 
 // One section of the bar, over the shared plank (no background of its own).
 function Plate(props: { width: number; children?: ReactEcs.JSX.ReactNode }) {
