@@ -1,5 +1,6 @@
 import checkpointsData from '../checkpoints.json'
 import type { MonsterType } from '../shared/combat'
+import { featuredCollectionId, isCollectionPublished } from '../shared/seasons'
 
 // A "collection" is one full monster set: its own memory-match card art, its own prize sprite
 // sheet, and its own rarity breakdown. To add a future collection, append a new entry here (with
@@ -98,6 +99,18 @@ export function getCollectionForSlot(slot: number): ResolvedCollection {
 
 export function getCollectionForCheckpoint(checkpoint: number): ResolvedCollection {
   return getCollectionForSlot(checkpoint - 1)
+}
+
+// How many collections are out now (shared/seasons.ts): always the first ones of RESOLVED_COLLECTIONS.
+export function getPublishedCollectionCount(): number {
+  const now = Date.now()
+  return RESOLVED_COLLECTIONS.filter((c) => isCollectionPublished(c.id, now)).length
+}
+
+// The season's featured collection, or the last one out before Season 1.
+export function getFeaturedCollection(): ResolvedCollection {
+  const id = featuredCollectionId(Date.now())
+  return RESOLVED_COLLECTIONS.find((c) => c.id === id) ?? RESOLVED_COLLECTIONS[getPublishedCollectionCount() - 1] ?? RESOLVED_COLLECTIONS[0]
 }
 
 // A slot's number within its collection, 1-based: each collection's levels run from 1 (its 1st

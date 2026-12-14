@@ -2,7 +2,7 @@ import { AssetLoad, AudioSource, Entity, Transform, engine } from '@dcl/sdk/ecs'
 import { getPlayer } from '@dcl/sdk/players'
 import { timers } from '@dcl-sdk/utils'
 import { movePlayerTo } from '~system/RestrictedActions'
-import { CHECKPOINTS, COLLECTIONS, RESOLVED_COLLECTIONS, TOTAL_CHECKPOINTS, getCollectionForCheckpoint, getCollectionForSlot } from './collections'
+import { CHECKPOINTS, COLLECTIONS, RESOLVED_COLLECTIONS, TOTAL_CHECKPOINTS, type ResolvedCollection, getCollectionForCheckpoint, getCollectionForSlot, getFeaturedCollection, getPublishedCollectionCount } from './collections'
 import { DEBUG_DUMP_BEST_TIMES, DEBUG_FAKE_LEADERBOARD, DEBUG_FAKE_LEADERBOARD_ENTRIES, DEBUG_TRIGGER_BACKUP, DEBUG_TRIGGER_TUTORIAL_CHASE, DEBUG_UNLOCK_ALL_CHECKPOINTS } from '../debugFlags'
 import { playAmbientMusic, playBoardEndSound, playBoardMusic, playFightMusic, stopFightMusic, playCountdownSound, playFailSound, playLoseAChanceSound, playMatchSound, playPrizeSound, playTickingSound, playTimeoutSound, setupAudio, stopAmbientMusic, stopBoardMusic, stopTickingSound, musicMuted, toggleMusicMuted } from './audio'
 import { setupCelebrationCamera, triggerCelebrationCamera, triggerDefeatEmote, updateCelebrationCamera } from '../celebration'
@@ -181,20 +181,27 @@ export let screen: Screen = 'hidden'
 export let previousScreen: Screen | null = null
 export let currentCheckpoint = 1
 export let currentBoardIndex = 0 // 0-based index into the current checkpoint's boards array
-// Synced from the server on connect via 'requestProgress'/'progressUpdate', and updated locally
-// (then re-synced) whenever a checkpoint is completed - see reportBoardTime below.
-export let highestUnlockedCheckpoint = DEBUG_UNLOCK_ALL_CHECKPOINTS ? TOTAL_CHECKPOINTS : 1
-
-// Debug panel (preview only, see hud/screens/DebugPanel.tsx): unlocks every level for this session.
-// Saved progress is untouched - the server only advances it when the level caught is the real
-// highest one - so switching it off just asks the server for the real value again. Starts from
-// the DEBUG_UNLOCK_ALL_CHECKPOINTS flag, which still works on its own.
+// Debug panel (preview only, see hud/screens/DebugPanel.tsx): unlocks every level of the collections
+// out for this session. Saved progress is untouched. Starts from the DEBUG_UNLOCK_ALL_CHECKPOINTS
+// flag, which still works on its own.
 export let debugUnlockAllLevels = DEBUG_UNLOCK_ALL_CHECKPOINTS
 
 export function setDebugUnlockAllLevels(on: boolean) {
   debugUnlockAllLevels = on
-  if (on) highestUnlockedCheckpoint = TOTAL_CHECKPOINTS
-  else room.send('requestProgress', {})
+}
+
+// Each collection is played on its own: its first level is open as soon as the collection is out
+// (shared/seasons.ts), and each next one once the monster of the one before it is caught.
+export function isCheckpointUnlocked(checkpoint: number): boolean {
+  const collection = getCollectionForCheckpoint(checkpoint)
+  if (RESOLVED_COLLECTIONS.indexOf(collection) >= getPublishedCollectionCount()) return false
+  return debugUnlockAllLevels || checkpoint - 1 === collection.start || collectedMonsters[checkpoint - 2] === true
+}
+
+// The level to play next in a collection: its first one whose monster isn't caught, or its last.
+export function getNextCheckpoint(collection: ResolvedCollection): number {
+  for (let slot = collection.start; slot <= collection.end; slot++) if (!collectedMonsters[slot]) return slot + 1
+  return collection.end + 1
 }
 // One slot per checkpoint; true once that checkpoint's monster prize has been collected.
 export const collectedMonsters: boolean[] = new Array(TOTAL_CHECKPOINTS).fill(false)
@@ -533,7 +540,6 @@ export function setupGame() {
   }))
 
   room.onMessage('progressUpdate', (data) => guard('progressUpdate', () => {
-    if (!debugUnlockAllLevels) highestUnlockedCheckpoint = data.highestUnlockedCheckpoint
     for (let i = 0; i < TOTAL_CHECKPOINTS; i++) {
       collectedMonsters[i] = data.collectedMonsters[i] ?? false
       collectionCounts[i] = data.collectionCounts[i] ?? 0
@@ -751,24 +757,23 @@ export function startGameLoop() {
 export function showCheckpointSelect() {
   if (screen === 'board') previousScreen = 'board'
   screen = 'checkpointSelect'
-  // Open on the collection the player is working through (that of their highest unlocked level).
-  selectorCollectionIndex = RESOLVED_COLLECTIONS.indexOf(getCollectionForCheckpoint(highestUnlockedCheckpoint))
+  // Open on the season's featured collection.
+  selectorCollectionIndex = RESOLVED_COLLECTIONS.indexOf(getFeaturedCollection())
 }
 
 // Which collection the level selector shows (index into RESOLVED_COLLECTIONS); the arrows step it.
 export let selectorCollectionIndex = 0
 
 export function stepSelectorCollection(delta: number) {
-  selectorCollectionIndex = Math.max(0, Math.min(RESOLVED_COLLECTIONS.length - 1, selectorCollectionIndex + delta))
+  selectorCollectionIndex = Math.max(0, Math.min(getPublishedCollectionCount() - 1, selectorCollectionIndex + delta))
 }
 
-// Play is now the only way into the game (the header's checkpoint-select icon is gone), so it has
-// to cover both cases: with a single level unlocked there is nothing to choose and the selector
-// would just be an extra tap, so drop straight into level 1; from the second level onward, open the
-// selector so the player can pick which one to replay.
+// Play is now the only way into the game (the header's checkpoint-select icon is gone). A player
+// who hasn't caught anything yet drops straight into the featured collection's first level (the
+// selector would just be an extra tap); after that, the selector opens so they can pick.
 export function handlePlayPressed() {
-  if (highestUnlockedCheckpoint > 1) showCheckpointSelect()
-  else startCheckpoint(1)
+  if (collectedMonsters.some((caught) => caught)) showCheckpointSelect()
+  else startCheckpoint(getFeaturedCollection().start + 1)
 }
 
 // Chase succeeded: grant the collection (mirrors what reportBoardTime's checkpointComplete used
@@ -778,9 +783,6 @@ export function handlePlayPressed() {
 export function handlePrizeCaught() {
   collectedMonsters[currentCheckpoint - 1] = true
   collectionCounts[currentCheckpoint - 1]++
-  if (currentCheckpoint === highestUnlockedCheckpoint && highestUnlockedCheckpoint < TOTAL_CHECKPOINTS) {
-    highestUnlockedCheckpoint++
-  }
   room.send('reportMonsterCaught', { playerName: getPlayer()?.name ?? 'Unknown', checkpoint: currentCheckpoint })
   stopTickingSound()
   playPrizeSound()
@@ -897,8 +899,8 @@ export function showInventory() {
   closeWeeklyRewardsPanel()
   if (screen === 'board') previousScreen = 'board'
   screen = 'inventory'
-  // Open on the collection the player is working through, with no monster card open.
-  codexCollectionIndex = RESOLVED_COLLECTIONS.indexOf(getCollectionForCheckpoint(highestUnlockedCheckpoint))
+  // Open on the season's featured collection, with no monster card open.
+  codexCollectionIndex = RESOLVED_COLLECTIONS.indexOf(getFeaturedCollection())
   codexSelectedSlot = null
 }
 
@@ -914,7 +916,7 @@ export let codexCollectionIndex = 0
 export let codexSelectedSlot: number | null = null
 
 export function stepCodexCollection(delta: number) {
-  codexCollectionIndex = Math.max(0, Math.min(RESOLVED_COLLECTIONS.length - 1, codexCollectionIndex + delta))
+  codexCollectionIndex = Math.max(0, Math.min(getPublishedCollectionCount() - 1, codexCollectionIndex + delta))
   codexSelectedSlot = null
 }
 

@@ -18,7 +18,8 @@ import { renderCollectionArrow } from '../components'
 import {
   closeCheckpointSelect,
   collectedMonsters,
-  highestUnlockedCheckpoint,
+  getNextCheckpoint,
+  isCheckpointUnlocked,
   selectorCollectionIndex,
   startCheckpoint,
   stepSelectorCollection
@@ -32,7 +33,7 @@ type LevelState = 'completed' | 'available' | 'locked'
 
 function getLevelState(checkpoint: number): LevelState {
   if (collectedMonsters[checkpoint - 1]) return 'completed'
-  return checkpoint <= highestUnlockedCheckpoint ? 'available' : 'locked'
+  return isCheckpointUnlocked(checkpoint) ? 'available' : 'locked'
 }
 
 // Level selector, one collection at a time: "<  8/20 caught  >" under the collection's name, then
@@ -93,7 +94,7 @@ export function CheckpointSelectScreen() {
 // A plain render function rather than a component: component props here can't carry a `key`.
 function renderLevelCell(collection: ResolvedCollection, checkpoint: number) {
   const state = getLevelState(checkpoint)
-  const isNext = state === 'available' && checkpoint === highestUnlockedCheckpoint
+  const isNext = state === 'available' && checkpoint === getNextCheckpoint(collection)
   const lockSize = getCheckpointSelectLockIconSizePx()
   const portraitHeight = getCheckpointSelectRowHeightPx() * 0.9
   return (

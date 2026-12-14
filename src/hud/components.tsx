@@ -1,7 +1,7 @@
 import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { NotificationEvent, collectedMonsters } from '../game/gameFlow'
-import { MONSTER_NAMES, RESOLVED_COLLECTIONS, TOTAL_CHECKPOINTS, getCollectionForSlot } from '../game/collections'
+import { MONSTER_NAMES, TOTAL_CHECKPOINTS, getCollectionForSlot, getPublishedCollectionCount } from '../game/collections'
 import { ATLAS_02_IMAGE, PRELOAD_TEXTURES, SELECTOR_ARROW_UVS, SPINNER_IMAGE, getUvsForPrizeQuadrant } from './atlas'
 import { getSpinnerUvs } from './anim'
 import { SELECTOR_ARROW_FONT_SIZE_PX, SELECTOR_ARROW_SIZE_PX } from './layout'
@@ -61,7 +61,7 @@ export function renderMonsterIcon(slot: number, widthPx: number) {
 // collection that way.
 // PLACEHOLDER ART: "<" / ">" on atlas_02's plain purple disc.
 // wrap: the arrows go round (always shown while there's more than one page).
-export function renderCollectionArrow(direction: -1 | 1, currentIndex: number, onStep: (delta: number) => void, count: number = RESOLVED_COLLECTIONS.length, wrap: boolean = false) {
+export function renderCollectionArrow(direction: -1 | 1, currentIndex: number, onStep: (delta: number) => void, count: number = getPublishedCollectionCount(), wrap: boolean = false) {
   const target = currentIndex + direction
   if (wrap ? count < 2 : target < 0 || target >= count) {
     return <UiEntity key={direction} uiTransform={{ width: SELECTOR_ARROW_SIZE_PX, height: SELECTOR_ARROW_SIZE_PX, flexShrink: 0 }} />

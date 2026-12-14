@@ -4,6 +4,8 @@ import { room } from '../shared/messages'
 import checkpointsData from '../checkpoints.json'
 import { setupTeams } from './teams'
 import { weekIdFor } from '../shared/weeks'
+import { isCollectionPublished } from '../shared/seasons'
+import { getCollectionForCheckpoint } from '../game/collections'
 import { PLAYTEST_STARTER_MONSTERS, PLAYTEST_STARTER_PACK } from '../debugFlags'
 // The SDK has no isPreview export; this deep path is the documented working one.
 import { isPreview } from '@dcl/asset-packs/dist/admin-toolkit-ui/fetch-utils'
@@ -275,6 +277,8 @@ export async function startServer() {
   room.onMessage('reportMonsterCaught', async (data, context) => {
     if (!context) return
     trackPlayer(context.from)
+    // A collection whose season hasn't started can't be played yet (shared/seasons.ts).
+    if (!isCollectionPublished(getCollectionForCheckpoint(data.checkpoint).id, Date.now())) return
     await countChallenge(context.from, 'monstersCaught')
     const progress = await getPlayerProgress(context.from)
     progress.collectedMonsters[data.checkpoint - 1] = true
