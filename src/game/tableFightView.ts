@@ -326,8 +326,8 @@ function explain(round: Round): string {
   if (round.attacker === -1 || round.defender === -1) return ''
   const [best, worst] = round.winner === 'defender' ? [round.defender, round.attacker] : [round.attacker, round.defender]
   if (getMonsterType(best) !== getMonsterType(worst)) return `${getMonsterType(best)} beats ${getMonsterType(worst)}`
-  if (best !== worst) return `Same type: Lv${monsterLevel(best)} beats Lv${monsterLevel(worst)}`
-  return round.winner === 'draw' ? 'Same monster: draw' : 'Same monster: more captures'
+  if (monsterLevel(best) !== monsterLevel(worst)) return `Same type: Lv${monsterLevel(best)} beats Lv${monsterLevel(worst)}`
+  return round.winner === 'draw' ? 'Same level: draw' : 'Same level: more captures'
 }
 
 // The clash's loser knocked back, dropping and spinning, hidden once it's out of sight.

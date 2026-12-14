@@ -1,3 +1,5 @@
+import { levelInCollection } from '../game/collections'
+
 // Fight resolution (design/data-v2.md, section 4): one pure function for every fight, async and in
 // person. No randomness and no engine state, so the same two teams always give the same result, and
 // the server can compute it once and store it for replays. Shared so the client could preview it.
@@ -22,8 +24,9 @@ export interface MatchUp {
   attacker: FightMonster
   defender: FightMonster
   winner: Side | 'draw'
-  // 'type': the type triangle decided it; 'level': same type, higher level; 'captures': the same
-  // monster, more captures; 'draw': the same monster and captures.
+  // 'type': the type triangle decided it; 'level': same type, higher level; 'captures': same type
+  // and level (the same monster, or its peer in another collection), more captures; 'draw': same
+  // type, level and captures.
   reason: 'type' | 'level' | 'captures' | 'draw'
 }
 
@@ -35,10 +38,11 @@ export interface FightOutcome {
   decidedBy: 'matchUps' | 'levelSum' | 'none'
 }
 
-// A monster's level is its number: the Memory Match level that awards it (tomato 1, carrot 2, ...).
-// Decided 2026-12-13; how many times it was caught is its captures, a separate number.
+// A monster's level is its number within its collection: the Memory Match level that awards it
+// (tomato 1, carrot 2, ...), so every collection runs 1-20 on its own. Decided 2026-12-13; how many
+// times it was caught is its captures, a separate number.
 export function monsterLevel(slot: number): number {
-  return slot + 1
+  return levelInCollection(slot)
 }
 
 // The practice rival every player can attack, so the rival selector is never empty and a first

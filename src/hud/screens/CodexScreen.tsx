@@ -20,7 +20,7 @@ import {
 } from '../layout'
 import { DEBUG_BORDER_WHITE, DEBUG_LAYOUT_BORDERS } from '../../debugFlags'
 import { closeInventory, codexCollectionIndex, codexSelectedSlot, collectionCounts, selectCodexSlot, stepCodexCollection } from '../../game/gameFlow'
-import { MONSTER_NAMES, RESOLVED_COLLECTIONS, type ResolvedRarity } from '../../game/collections'
+import { MONSTER_NAMES, RESOLVED_COLLECTIONS, levelInCollection, type ResolvedRarity } from '../../game/collections'
 import { MONSTER_DESCRIPTIONS, getCodexRows, getMonsterLevel, getMonsterRarity, getMonsterType } from '../../game/monsters'
 import { getRarityProgress, renderCollectionArrow } from '../components'
 import { isMonsterCaught, renderMonsterCard } from '../MonsterCard'
@@ -135,7 +135,7 @@ function renderMonsterDetail(slot: number) {
           uiTransform={{ margin: { top: 4 } }}
         />
         <GameText
-          text={caught ? `Level ${level}  |  Captures x${collectionCounts[slot]}` : `Catch it on level ${slot + 1}`}
+          text={caught ? `Level ${level}  |  Captures x${collectionCounts[slot]}` : `Catch it on level ${levelInCollection(slot)}`}
           fontSize={CODEX_DETAIL_INFO_FONT_SIZE_PX}
           uiTransform={{ margin: { top: 4 } }}
         />

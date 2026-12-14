@@ -100,6 +100,12 @@ export function getCollectionForCheckpoint(checkpoint: number): ResolvedCollecti
   return getCollectionForSlot(checkpoint - 1)
 }
 
+// A slot's number within its collection, 1-based: each collection's levels run from 1 (its 1st
+// monster's level, and that monster's level in fights) to its size.
+export function levelInCollection(slot: number): number {
+  return slot - getCollectionForSlot(slot).start + 1
+}
+
 // A monster's fight type. Types cycle through each collection's monsters in this order (GDD: "fixed
 // type, cycling through each collection's monsters"): its 1st monster is Strength, 2nd Instinct,
 // 3rd Focus, 4th Strength...

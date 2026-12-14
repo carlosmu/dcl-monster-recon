@@ -6,7 +6,7 @@ import { BASE_POINTS_PER_PAIR, COLS, MATCH_ANIM_DURATION, NO_BEST_TIME, ROWS, be
 import { GameText } from '../GameText'
 import { Window } from '../Window'
 import { BOARD_STATS_PLATE_COLOR, BOARD_STATS_PLATE_GAP_PX, BOARD_STATS_PLATE_HEIGHT_PX, BOARD_STATS_PLATE_WIDTH_PX, MATCH_POPUP_BACKGROUND, MATCH_POPUP_BORDER_COLOR, MATCH_POPUP_BORDER_PX, MATCH_POPUP_GAP_PX, MATCH_POPUP_POINTS_FONT_SIZE_PX, MATCH_POPUP_RADIUS_PX, MATCH_POPUP_RISE_PX, MATCH_POPUP_STREAK_FONT_SIZE_PX, SCREEN_SUBTITLE_FONT_SIZE_PX, SCREEN_TEXT_COLOR, getBoardCellSizePx, getBoardGridWidthPx } from '../layout'
-import { getCollectionForCheckpoint } from '../../game/collections'
+import { getCollectionForCheckpoint, levelInCollection } from '../../game/collections'
 import { getCardFeedback } from '../anim'
 
 export function BoardScreen() {
@@ -16,7 +16,7 @@ export function BoardScreen() {
     <UiEntity uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
     {/* clipContent: backstop only. getBoardCellSizePx() already sizes the cards to the height left on
     screen; if that estimate is ever off, clip instead of letting cards spill past the parchment. */}
-    <Window title={`${getCollectionForCheckpoint(currentCheckpoint).name} - Level ${currentCheckpoint}`} onClose={closeBoard} minHeight="60%" clipContent>
+    <Window title={`${getCollectionForCheckpoint(currentCheckpoint).name} - Level ${levelInCollection(currentCheckpoint - 1)}`} onClose={closeBoard} minHeight="60%" clipContent>
       <UiEntity
         uiTransform={{
           width: getBoardGridWidthPx(COLS, ROWS),

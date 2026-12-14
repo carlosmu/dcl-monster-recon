@@ -175,8 +175,8 @@ export function explainMatchUp(attacker: FightMonster, defender: FightMonster, w
   const [best, worst] = winner === 'defender' ? [defender, attacker] : [attacker, defender]
   if (reason === 'type') return `${best.type} beats ${worst.type}`
   if (reason === 'level') return `Same type: Lv${best.level} beats Lv${worst.level}`
-  if (reason === 'captures') return `Same monster: x${best.captures} beats x${worst.captures} captures`
-  return 'Same monster, same captures: draw'
+  if (reason === 'captures') return `Same level: x${best.captures} beats x${worst.captures} captures`
+  return 'Same level, same captures: draw'
 }
 
 // The type triangle. Before the round is decided (no monsters given) it's all dim; then both

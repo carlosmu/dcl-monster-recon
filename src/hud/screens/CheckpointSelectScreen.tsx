@@ -24,7 +24,7 @@ import {
   stepSelectorCollection
 } from '../../game/gameFlow'
 import { GameText, TEXT_BROWN } from '../GameText'
-import { RESOLVED_COLLECTIONS, ResolvedCollection } from '../../game/collections'
+import { RESOLVED_COLLECTIONS, ResolvedCollection, levelInCollection } from '../../game/collections'
 import { Window } from '../Window'
 
 // Levels are 1-based checkpoints; checkpoint N's monster is global slot N - 1.
@@ -127,11 +127,11 @@ function renderLevelCell(collection: ResolvedCollection, checkpoint: number) {
           uiTransform={{ positionType: 'absolute', position: { bottom: 2, right: 2 }, padding: { left: 6, right: 6 }, borderRadius: 6 }}
           uiBackground={{ color: SELECTOR_BADGE_COLOR }}
         >
-          <GameText text={String(checkpoint).padStart(2, '0')} fontSize={SELECTOR_BADGE_FONT_SIZE_PX} />
+          <GameText text={String(levelInCollection(checkpoint - 1)).padStart(2, '0')} fontSize={SELECTOR_BADGE_FONT_SIZE_PX} />
         </UiEntity>
       )}
       {state === 'available' && (
-        <GameText text={String(checkpoint).padStart(2, '0')} color={TEXT_BROWN} fontSize={35} />
+        <GameText text={String(levelInCollection(checkpoint - 1)).padStart(2, '0')} color={TEXT_BROWN} fontSize={35} />
       )}
       {state === 'locked' && (
         <UiEntity

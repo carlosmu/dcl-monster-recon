@@ -18,7 +18,7 @@ import { currentCheckpoint, toastPhase, wonMonsterQuadrant } from '../../game/ga
 import { GameText } from '../GameText'
 import { renderMonsterIcon } from '../components'
 import { PRIZE_CHASE_MAX_ATTEMPTS, getPrizeChaseChancesRemaining, getPrizeChaseDistance, getPrizeChaseHopFraction } from '../../prizeChase'
-import { MONSTER_NAMES } from '../../game/collections'
+import { MONSTER_NAMES, levelInCollection } from '../../game/collections'
 
 // The hop bar turns red in its last quarter.
 const HOP_BAR_LOW_FRACTION = 0.25
@@ -75,7 +75,7 @@ export function WinToast() {
         {toastPhase === 'monsterNotCollected' && (
           <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center' }}>
             <GameText text="Monster Not Collected" fontSize={28} />
-            <GameText text={`Replay level ${currentCheckpoint} to try again`} fontSize={20} uiTransform={{ margin: { top: 6 } }} />
+            <GameText text={`Replay level ${levelInCollection(currentCheckpoint - 1)} to try again`} fontSize={20} uiTransform={{ margin: { top: 6 } }} />
           </UiEntity>
         )}
         {toastPhase === 'rewardClaimed' && (
