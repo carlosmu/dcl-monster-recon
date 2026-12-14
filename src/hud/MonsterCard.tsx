@@ -1,4 +1,5 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
+import { Color4 } from '@dcl/sdk/math'
 import { MATCH_POPUP_BACKGROUND, MATCH_POPUP_BORDER_COLOR, MONSTER_CARD_BADGE_FONT_RATIO, MONSTER_CARD_MIN_BADGE_FONT_PX, SELECTOR_BADGE_COLOR } from './layout'
 import { getUvsForPrizeQuadrant } from './atlas'
 import { GameText } from './GameText'
@@ -21,8 +22,9 @@ export function isMonsterCaught(slot: number): boolean {
 // showType false leaves the type corner out (the fight hand's big card: its type buttons say it).
 // showBadges false leaves every corner out (the fight hand's arrow previews).
 // badgeFontPxOverride overrides the corners' font size, which otherwise follows the card's width.
+// highlight paints one corner in a colour and makes it bigger (the fight clash: what decided the round).
 // PLACEHOLDER ART: the type is its initial (S / I / F) until there are type icons.
-export function renderMonsterCard(slot: number, widthPx: number, onPress?: () => void, fightCaptures?: number, widthScale: number = 1, showType: boolean = true, showBadges: boolean = true, badgeFontPxOverride?: number) {
+export function renderMonsterCard(slot: number, widthPx: number, onPress?: () => void, fightCaptures?: number, widthScale: number = 1, showType: boolean = true, showBadges: boolean = true, badgeFontPxOverride?: number, highlight?: CornerHighlight) {
   const collection = getCollectionForSlot(slot)
   const heightPx = widthPx * (collection.prizeGridCols / collection.prizeGridRows)
   const caught = fightCaptures !== undefined || isMonsterCaught(slot)
@@ -39,9 +41,9 @@ export function renderMonsterCard(slot: number, widthPx: number, onPress?: () =>
       }}
       onMouseDown={onPress}
     >
-      {caught && showBadges && showType && renderCorner('type', getMonsterType(slot).charAt(0), badgeFontPx, { top: 0, left: 0 })}
-      {caught && showBadges && renderCorner('level', `Lv${getMonsterLevel(slot)}`, badgeFontPx, { bottom: 0, left: 0 })}
-      {caught && showBadges && renderCorner('captures', `x${captures}`, badgeFontPx, { bottom: 0, right: 0 })}
+      {caught && showBadges && showType && renderCorner('type', getMonsterType(slot).charAt(0), badgeFontPx, { top: 0, left: 0 }, highlight)}
+      {caught && showBadges && renderCorner('level', `Lv${getMonsterLevel(slot)}`, badgeFontPx, { bottom: 0, left: 0 }, highlight)}
+      {caught && showBadges && renderCorner('captures', `x${captures}`, badgeFontPx, { bottom: 0, right: 0 }, highlight)}
     </UiEntity>
   )
 }
@@ -70,7 +72,16 @@ export function renderCardBack(key: string, widthPx: number, widthScale: number 
   )
 }
 
-function renderCorner(key: string, text: string, fontPx: number, position: { top?: number; bottom?: number; left?: number; right?: number }) {
+export interface CornerHighlight {
+  corner: 'type' | 'level' | 'captures'
+  color: Color4
+}
+
+const HIGHLIGHT_FONT_SCALE = 1.35
+
+function renderCorner(key: 'type' | 'level' | 'captures', text: string, baseFontPx: number, position: { top?: number; bottom?: number; left?: number; right?: number }, highlight?: CornerHighlight) {
+  const lit = highlight !== undefined && highlight.corner === key
+  const fontPx = lit ? Math.round(baseFontPx * HIGHLIGHT_FONT_SCALE) : baseFontPx
   return (
     <UiEntity
       key={key}
@@ -80,9 +91,9 @@ function renderCorner(key: string, text: string, fontPx: number, position: { top
         padding: { left: Math.round(fontPx * 0.3), right: Math.round(fontPx * 0.3) },
         borderRadius: 6
       }}
-      uiBackground={{ color: SELECTOR_BADGE_COLOR }}
+      uiBackground={{ color: lit ? highlight.color : SELECTOR_BADGE_COLOR }}
     >
-      <GameText text={text} fontSize={fontPx} />
+      <GameText text={text} fontSize={fontPx} color={lit ? Color4.Black() : undefined} />
     </UiEntity>
   )
 }

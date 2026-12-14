@@ -15,8 +15,8 @@ import {
   MATCH_POPUP_RADIUS_PX
 } from '../layout'
 import { currentFight, getClash } from '../../game/battle'
-import type { FightMonster } from '../../shared/combat'
-import { renderCardBack, renderMonsterCard } from '../MonsterCard'
+import type { FightMonster, MonsterType } from '../../shared/combat'
+import { type CornerHighlight, renderCardBack, renderMonsterCard } from '../MonsterCard'
 import { GameText } from '../GameText'
 
 // A live fight's round played out in the middle of the screen, in step with the one over the fight
@@ -24,6 +24,9 @@ import { GameText } from '../GameText'
 // face-down one come up, the rival's turns over, they rush at each other, then the winner grows,
 // the loser goes dark and WIN / LOSE shows under each. When it ends, the round turns over in the
 // fight HUD at the top (FightHud). The hand (FightHand) steps aside while it plays.
+// Why it went that way shows three ways once it's decided: a line under the cards ("Strength beats
+// Instinct", "Same type: Lv12 beats Lv5"...), the deciding corner of each card lit (gold on the
+// winner, red on the loser), and the type triangle under it all with the rule used lit.
 
 const POP_S = 0.25 // the cards coming up
 const WIN_SCALE = 1.2
@@ -34,6 +37,27 @@ const VS_WIDTH_PX = 90
 const GOLD = Color4.create(1, 0.78, 0.2, 1)
 const LIGHT_RED = Color4.create(1, 0.4, 0.35, 1)
 const LOSER_SHADE = Color4.create(0, 0, 0, 0.55)
+const WHY_FONT_SIZE_PX = 24
+const DIM = Color4.create(1, 1, 1, 0.35)
+// The type triangle: Strength on top, Instinct bottom right, Focus bottom left; each edge a line of
+// dots growing towards the type it beats.
+const TRIANGLE_WIDTH_PX = 220
+const TRIANGLE_HEIGHT_PX = 120
+const TRIANGLE_NODE_WIDTH_PX = 90
+const TRIANGLE_FONT_SIZE_PX = 16
+const TRIANGLE_DOTS = 6
+const TRIANGLE_DOT_MIN_PX = 3
+const TRIANGLE_DOT_MAX_PX = 9
+const TRIANGLE_NODES: Record<MonsterType, { x: number; y: number }> = {
+  Strength: { x: TRIANGLE_WIDTH_PX / 2, y: 10 },
+  Instinct: { x: TRIANGLE_WIDTH_PX - 40, y: TRIANGLE_HEIGHT_PX - 10 },
+  Focus: { x: 40, y: TRIANGLE_HEIGHT_PX - 10 }
+}
+const TRIANGLE_EDGES: [MonsterType, MonsterType][] = [
+  ['Strength', 'Instinct'],
+  ['Instinct', 'Focus'],
+  ['Focus', 'Strength']
+]
 
 export function FightClash() {
   const clash = getClash()
@@ -45,7 +69,7 @@ export function FightClash() {
   const matchUp = fight.matchUps[index]
   if (attacker === undefined || defender === undefined || matchUp === undefined) return null
   const resulted = time >= CLASH_RESULT_S
-  const reason = matchUp.reason === 'type' ? 'by type' : matchUp.reason === 'level' ? 'by level' : matchUp.reason === 'captures' ? 'by captures' : 'same monster'
+  const why = explain(attacker, defender, matchUp.winner, matchUp.reason)
   return (
     <UiEntity
       uiTransform={{
@@ -60,20 +84,23 @@ export function FightClash() {
     >
       <GameText text={`Round ${index + 1}`} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { bottom: 8 } }} />
       <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
-        {renderSide('attacker', fight.attackerName, attacker, time, matchUp.winner)}
+        {renderSide('attacker', fight.attackerName, attacker, time, matchUp.winner, matchUp.reason)}
         <UiEntity uiTransform={{ width: VS_WIDTH_PX, flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
           <GameText text="VS" fontSize={LABEL_FONT_SIZE_PX} />
-          {resulted && <GameText text={reason} fontSize={BATTLE_TEXT_FONT_SIZE_PX - 4} uiTransform={{ margin: { top: 6 } }} />}
         </UiEntity>
-        {renderSide('defender', fight.defenderName, defender, time, matchUp.winner)}
+        {renderSide('defender', fight.defenderName, defender, time, matchUp.winner, matchUp.reason)}
       </UiEntity>
+      <UiEntity uiTransform={{ height: WHY_FONT_SIZE_PX * 1.4, flexShrink: 0, alignItems: 'center', justifyContent: 'center', margin: { top: 4 } }}>
+        {resulted && <GameText text={why} color={GOLD} fontSize={WHY_FONT_SIZE_PX} />}
+      </UiEntity>
+      {renderTriangle(resulted ? attacker : undefined, resulted ? defender : undefined, matchUp.winner, matchUp.reason)}
     </UiEntity>
   )
 }
 
 // One side: its player's name, the card in a box of fixed size (so nothing moves the layout), and
 // WIN / LOSE / DRAW once the round is decided.
-function renderSide(side: 'attacker' | 'defender', name: string, monster: FightMonster, time: number, winner: string) {
+function renderSide(side: 'attacker' | 'defender', name: string, monster: FightMonster, time: number, winner: string, reason: string) {
   const widthPx = FIGHT_CLASH_CARD_WIDTH_PX
   const heightPx = widthPx * 1.25
   const resultTime = time - CLASH_RESULT_S
@@ -95,13 +122,15 @@ function renderSide(side: 'attacker' | 'defender', name: string, monster: FightM
   const rush = hit < 0 || hit >= 2 * CLASH_RUSH_S ? 0 : hit < CLASH_RUSH_S ? (hit / CLASH_RUSH_S) ** 2 : (1 - (hit - CLASH_RUSH_S) / CLASH_RUSH_S) ** 2
   const offsetPx = FIGHT_CLASH_RUSH_PX * rush * (side === 'attacker' ? 1 : -1)
   const label = winner === 'draw' ? 'DRAW' : won ? 'WIN' : 'LOSE'
+  const corner = reason === 'type' || reason === 'level' || reason === 'captures' ? reason : undefined
+  const highlight: CornerHighlight | undefined = corner !== undefined && (won || lost) ? { corner, color: won ? GOLD : LIGHT_RED } : undefined
   const shown = name.length > NAME_MAX_CHARS ? `${name.slice(0, NAME_MAX_CHARS - 1)}.` : name
   return (
     <UiEntity key={side} uiTransform={{ flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
       <GameText text={shown} fontSize={NAME_FONT_SIZE_PX} uiTransform={{ margin: { bottom: 4 } }} />
       <UiEntity uiTransform={{ width: widthPx * WIN_SCALE, height: heightPx * WIN_SCALE, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
         <UiEntity uiTransform={{ flexShrink: 0, position: { left: offsetPx } }}>
-          {faceUp ? renderMonsterCard(monster.slot, widthPx * scale, undefined, monster.captures, squash) : renderCardBack(`clash-${side}`, widthPx, squash)}
+          {faceUp ? renderMonsterCard(monster.slot, widthPx * scale, undefined, monster.captures, squash, true, true, undefined, highlight) : renderCardBack(`clash-${side}`, widthPx, squash)}
           {lost && (
             <UiEntity uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 }, width: '100%', height: '100%' }} uiBackground={{ color: LOSER_SHADE }} />
           )}
@@ -110,6 +139,53 @@ function renderSide(side: 'attacker' | 'defender', name: string, monster: FightM
       <UiEntity uiTransform={{ height: LABEL_FONT_SIZE_PX * 1.4, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
         {resultTime >= 0 && <GameText text={label} color={label === 'WIN' ? GOLD : label === 'LOSE' ? LIGHT_RED : Color4.White()} fontSize={LABEL_FONT_SIZE_PX} />}
       </UiEntity>
+    </UiEntity>
+  )
+}
+
+// The rule that decided the round, with the winner's value first.
+function explain(attacker: FightMonster, defender: FightMonster, winner: string, reason: string): string {
+  const [best, worst] = winner === 'defender' ? [defender, attacker] : [attacker, defender]
+  if (reason === 'type') return `${best.type} beats ${worst.type}`
+  if (reason === 'level') return `Same type: Lv${best.level} beats Lv${worst.level}`
+  if (reason === 'captures') return `Same monster: x${best.captures} beats x${worst.captures} captures`
+  return 'Same monster, same captures: draw'
+}
+
+// The type triangle. Before the round is decided (no monsters given) it's all dim; then both
+// types light up, and when type decided it the edge used lights gold from winner to loser.
+function renderTriangle(attacker: FightMonster | undefined, defender: FightMonster | undefined, winner: string, reason: string) {
+  const types = [attacker?.type, defender?.type]
+  const winnerType = winner === 'attacker' ? attacker?.type : winner === 'defender' ? defender?.type : undefined
+  const loserType = winner === 'attacker' ? defender?.type : winner === 'defender' ? attacker?.type : undefined
+  const nodeColor = (type: MonsterType) => (reason !== 'type' ? (types.includes(type) ? Color4.White() : DIM) : type === winnerType ? GOLD : type === loserType ? LIGHT_RED : DIM)
+  return (
+    <UiEntity uiTransform={{ width: TRIANGLE_WIDTH_PX, height: TRIANGLE_HEIGHT_PX, flexShrink: 0, margin: { top: 4 } }}>
+      {TRIANGLE_EDGES.map(([from, to]) => {
+        const lit = reason === 'type' && from === winnerType && to === loserType
+        const a = TRIANGLE_NODES[from]
+        const b = TRIANGLE_NODES[to]
+        return Array.from({ length: TRIANGLE_DOTS }, (_, i) => {
+          // Dots across the middle of the edge (clear of the names), growing towards the target.
+          const t = 0.3 + (0.4 * i) / (TRIANGLE_DOTS - 1)
+          const size = TRIANGLE_DOT_MIN_PX + ((TRIANGLE_DOT_MAX_PX - TRIANGLE_DOT_MIN_PX) * i) / (TRIANGLE_DOTS - 1)
+          return (
+            <UiEntity
+              key={`${from}-${i}`}
+              uiTransform={{ positionType: 'absolute', position: { left: a.x + (b.x - a.x) * t - size / 2, top: a.y + (b.y - a.y) * t - size / 2 }, width: size, height: size, borderRadius: size / 2 }}
+              uiBackground={{ color: lit ? GOLD : DIM }}
+            />
+          )
+        })
+      })}
+      {(Object.keys(TRIANGLE_NODES) as MonsterType[]).map((type) => (
+        <UiEntity
+          key={type}
+          uiTransform={{ positionType: 'absolute', position: { left: TRIANGLE_NODES[type].x - TRIANGLE_NODE_WIDTH_PX / 2, top: TRIANGLE_NODES[type].y - TRIANGLE_FONT_SIZE_PX / 2 - 2 }, width: TRIANGLE_NODE_WIDTH_PX, justifyContent: 'center' }}
+        >
+          <GameText text={type} color={nodeColor(type)} fontSize={TRIANGLE_FONT_SIZE_PX} />
+        </UiEntity>
+      ))}
     </UiEntity>
   )
 }
