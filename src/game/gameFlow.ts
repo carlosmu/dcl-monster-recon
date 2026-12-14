@@ -896,9 +896,9 @@ export function showInventory() {
   closeWeeklyRewardsPanel()
   if (screen === 'board') previousScreen = 'board'
   screen = 'inventory'
-  // Open on the season's featured collection, with no monster card open.
+  // Open on the season's featured collection, on its first monster caught.
   codexCollectionIndex = RESOLVED_COLLECTIONS.indexOf(getFeaturedCollection())
-  codexSelectedSlot = null
+  codexSelectedSlot = getDefaultCodexSlot(codexCollectionIndex)
 }
 
 export function closeInventory() {
@@ -908,17 +908,36 @@ export function closeInventory() {
 }
 
 // Which collection the Codex shows (index into RESOLVED_COLLECTIONS; the arrows step it) and which
-// monster's card is open over it (a global slot, or null).
+// of its monsters the details panel shows (a global slot; null while it's closed).
 export let codexCollectionIndex = 0
 export let codexSelectedSlot: number | null = null
 
 export function stepCodexCollection(delta: number) {
   codexCollectionIndex = Math.max(0, Math.min(getPublishedCollectionCount() - 1, codexCollectionIndex + delta))
-  codexSelectedSlot = null
+  codexSelectedSlot = getDefaultCodexSlot(codexCollectionIndex)
 }
 
 export function selectCodexSlot(slot: number | null) {
   codexSelectedSlot = slot
+}
+
+// A collection's first monster caught, or its first monster if none is.
+export function getDefaultCodexSlot(collectionIndex: number): number {
+  const collection = RESOLVED_COLLECTIONS[collectionIndex] ?? RESOLVED_COLLECTIONS[0]
+  for (let slot = collection.start; slot <= collection.end; slot++) if (collectedMonsters[slot]) return slot
+  return collection.start
+}
+
+// The Codex's PLAY LEVEL button: the level that awards the monster, as the level selector would
+// start it - only when it's unlocked and the player is in the camp (where Collect shows).
+export function canPlayCodexLevel(slot: number): boolean {
+  return playerInPlayArea && !isBoardSequenceRunning() && isCheckpointUnlocked(slot + 1)
+}
+
+export function playCodexLevel(slot: number) {
+  if (!canPlayCodexLevel(slot)) return
+  codexSelectedSlot = null
+  startCheckpoint(slot + 1)
 }
 
 export function showLeaderboard() {

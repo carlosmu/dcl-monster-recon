@@ -352,32 +352,10 @@ export function getCheckpointSelectLockIconSizePx(): number {
   return getCheckpointSelectCellWidthPx() * 0.6
 }
 
-// Width of a Codex monster card in a row of groupRowSize cards (raw px off the frame's content
-// width; the card's height follows its sprite cell, MonsterCard.tsx).
-// Hard cap on card width (so its height, at the 1.25 sprite cell ratio, never exceeds ~100px) - the 3 rows
-// (Common/Rare/Exotic+Epic) plus their labels and the screen's own title/padding add up to more
-// than the available body height on some aspect ratios (mobile in particular: canvas_main's
-// height stays real/unscaled while every icon size here is virtual-scaled off width, so the two
-// have no fixed relationship - width-based sizing alone can't guarantee it fits vertically).
-export const CODEX_MAX_ICON_SIZE_PX = 80
-export function getCodexIconSizePx(groupRowSize: number): number {
-  const availableWidth = getCanvasMainWidthPx() - 2 * getFramePaddingPx()
-  return Math.min((availableWidth * 0.95) / groupRowSize, CODEX_MAX_ICON_SIZE_PX)
-}
-// Codex (screens/CodexScreen.tsx): gap under each rarity row, and the monster card's corner badges
-// (MonsterCard.tsx) as a share of the card's width, with a floor so small cards stay readable.
-export const CODEX_ROW_GAP_PX = 20
+// The monster card's corner badges (MonsterCard.tsx) as a share of the card's width, with a floor so
+// small cards stay readable. The Codex's own sizes are in codex/codexStyle.ts.
 export const MONSTER_CARD_BADGE_FONT_RATIO = 0.24
 export const MONSTER_CARD_MIN_BADGE_FONT_PX = 16
-// The monster's own card, opened over the Codex by tapping a monster.
-export const CODEX_DETAIL_WIDTH_PX = 560
-export const CODEX_DETAIL_PADDING_PX = 28
-export const CODEX_DETAIL_PORTRAIT_WIDTH_PX = 180
-export const CODEX_DETAIL_NAME_FONT_SIZE_PX = 40
-export const CODEX_DETAIL_INFO_FONT_SIZE_PX = 26
-export const CODEX_DETAIL_TEXT_FONT_SIZE_PX = 24
-export const CODEX_DETAIL_HINT_FONT_SIZE_PX = 18
-export const CODEX_BACKDROP_COLOR = Color4.create(0, 0, 0, 0.45)
 // Battle screen (screens/BattleScreen.tsx): the two team rows, and the caught monsters to pick from
 // while a team is being edited. A card's frame keeps the same width whether or not it's lit (only
 // its colour changes), so lighting one doesn't move the others.

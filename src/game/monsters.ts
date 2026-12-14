@@ -1,4 +1,4 @@
-import { RESOLVED_COLLECTIONS, getCollectionForSlot, type ResolvedRarity } from './collections'
+import { getCollectionForSlot, type ResolvedRarity } from './collections'
 import { collectionCounts } from './gameFlow'
 import { monsterLevel } from '../shared/combat'
 
@@ -66,11 +66,3 @@ export const MONSTER_DESCRIPTIONS = [
   'Its claws glow red hot. Every pinch leaves a mark.',
   'Every eye on its wings watches a different scout at once.'
 ]
-
-// Rows the Codex lays a collection out in: Common, Rare, then Exotic and Epic side by side.
-// Assumes every collection declares exactly [Common, Rare, Exotic, Epic] in order.
-export function getCodexRows(collectionIndex: number): ResolvedRarity[][] {
-  const collection = RESOLVED_COLLECTIONS[collectionIndex] ?? RESOLVED_COLLECTIONS[0]
-  const [common, rare, exotic, epic] = collection.rarities
-  return [[common], [rare], [exotic, epic]]
-}

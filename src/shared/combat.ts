@@ -62,6 +62,15 @@ const BEATS: Record<MonsterType, MonsterType> = {
   Focus: 'Strength'
 }
 
+// The type a type beats, and the one that beats it (the Codex's "Strong against" / "Weak against").
+export function typeBeats(type: MonsterType): MonsterType {
+  return BEATS[type]
+}
+
+export function typeBeatenBy(type: MonsterType): MonsterType {
+  return (Object.keys(BEATS) as MonsterType[]).find((other) => BEATS[other] === type) ?? type
+}
+
 export function resolveMatchUp(attacker: FightMonster, defender: FightMonster): MatchUp {
   if (attacker.type !== defender.type) {
     return { attacker, defender, winner: BEATS[attacker.type] === defender.type ? 'attacker' : 'defender', reason: 'type' }

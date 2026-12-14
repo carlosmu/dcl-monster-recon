@@ -1,7 +1,7 @@
 import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
-import { NotificationEvent, collectedMonsters } from '../game/gameFlow'
-import { MONSTER_NAMES, TOTAL_CHECKPOINTS, getCollectionForSlot, getPublishedCollectionCount } from '../game/collections'
+import { NotificationEvent } from '../game/gameFlow'
+import { MONSTER_NAMES, getCollectionForSlot, getPublishedCollectionCount } from '../game/collections'
 import { ATLAS_02_IMAGE, PRELOAD_TEXTURES, SELECTOR_ARROW_UVS, SPINNER_IMAGE, getUvsForPrizeQuadrant } from './atlas'
 import { getSpinnerUvs } from './anim'
 import { SELECTOR_ARROW_FONT_SIZE_PX, SELECTOR_ARROW_SIZE_PX } from './layout'
@@ -27,14 +27,6 @@ export function renderSpinner(widthPx: number, heightPx: number = widthPx) {
       uiBackground={{ textureMode: 'stretch', texture: { src: SPINNER_IMAGE, wrapMode: 'clamp' }, uvs: getSpinnerUvs() }}
     />
   )
-}
-
-export function getRarityProgress(rarity: { start: number; end: number }): { collected: number; total: number } {
-  let collected = 0
-  for (let slot = rarity.start; slot <= rarity.end; slot++) {
-    if (slot < TOTAL_CHECKPOINTS && collectedMonsters[slot]) collected++
-  }
-  return { collected, total: rarity.end - rarity.start + 1 }
 }
 
 // A monster's prize-sheet icon at a given slot, sized by width - height is derived from the
