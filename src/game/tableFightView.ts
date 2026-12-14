@@ -14,7 +14,8 @@ import {
 import { Color3, Color4, Vector2, Vector3 } from '@dcl/sdk/math'
 import { timers } from '@dcl-sdk/utils'
 import { room } from '../shared/messages'
-import { getCollectionForSlot } from './collections'
+import { getCollectionForSlot, getMonsterType } from './collections'
+import { monsterLevel } from '../shared/combat'
 import { fightTables, setFightTableMarkerVisible } from './fightTables'
 import { getLeaderboardFaceUrl, prefetchLeaderboardFaces } from '../leaderboardProfileCache'
 import { CLASH_HIT_S, CLASH_RESULT_S, CLASH_REVEAL_S, CLASH_RUSH_S, TABLE_CLASH_DURATION_S } from '../hud/layout'
@@ -26,7 +27,8 @@ import { CLASH_HIT_S, CLASH_RESULT_S, CLASH_REVEAL_S, CLASH_RUSH_S, TABLE_CLASH_
 //   the monster; the round's winner grows and the loser dims.
 // - below, where the table's cone floats when it's free, each round is played out (the clash): the
 //   attacker's card and the defender's face-down one come up, the defender's turns over, they rush
-//   at each other, the winner grows, the loser dims, WIN / LOSE under them. Only then does the round
+//   at each other, the winner grows, the loser dims, WIN / LOSE under them and why under that
+//   ("Strength beats Instinct", "Same type: Lv12 beats Lv5"...). Only then does the round
 //   go up to the top row - and the player's own UI turns its cards over at the same moment
 //   (battle.ts waits TABLE_CLASH_DURATION_S).
 // At the end the result shows in the centre for a few seconds, then it all goes.
@@ -49,6 +51,7 @@ const CLASH_CARD_SCALE = 1.5 // x the top row's card size
 const CLASH_X = 0.55 // each card's centre, from the middle
 const CLASH_HIT_X = 0.36 // where they meet
 const CLASH_LABEL_Y = -(CARD_HEIGHT * CLASH_CARD_SCALE / 2 + 0.16)
+const CLASH_WHY_Y = CLASH_LABEL_Y - 0.3
 
 // One round's clash timing (CLASH_*_S, TABLE_CLASH_DURATION_S) is in hud/layout.ts, shared with the UI's.
 const CLASH_RUSH_MS = CLASH_RUSH_S * 1000
@@ -97,6 +100,7 @@ interface TableView {
   clashDefender: Entity
   clashAttackerLabel: Entity
   clashDefenderLabel: Entity
+  clashWhy: Entity
   result: Entity
   knownRounds: number // rounds heard of (in the top row, clashing or queued)
   queue: Round[] // rounds waiting for their clash
@@ -179,6 +183,7 @@ function createView(table: Entity): TableView {
     clashDefender,
     clashAttackerLabel: createText(clash, -CLASH_X, CLASH_LABEL_Y, LABEL_TEXT_SIZE),
     clashDefenderLabel: createText(clash, CLASH_X, CLASH_LABEL_Y, LABEL_TEXT_SIZE),
+    clashWhy: createText(clash, 0, CLASH_WHY_Y, TEXT_SIZE),
     result: createText(clash, 0, 0, RESULT_TEXT_SIZE),
     knownRounds: 0,
     queue: [],
@@ -264,11 +269,13 @@ function playNext(index: number, table: Entity, view: TableView) {
   after(view, CLASH_RESULT_S, () => {
     showClashSide(view.clashAttacker, view.clashAttackerLabel, round.attacker, round.winner, 'attacker')
     showClashSide(view.clashDefender, view.clashDefenderLabel, round.defender, round.winner, 'defender')
+    setText(view.clashWhy, explain(round), GOLD)
   })
   after(view, TABLE_CLASH_DURATION_S, () => {
     setClashCardsVisible(view, false)
     setText(view.clashAttackerLabel, '', GOLD)
     setText(view.clashDefenderLabel, '', GOLD)
+    setText(view.clashWhy, '', GOLD)
     showInRow(view, round)
     view.clashing = false
     playNext(index, table, view)
@@ -284,6 +291,16 @@ function showClashSide(card: Entity, label: Entity, slot: number, winner: string
     if (slot !== -1) setMonster(card, slot, LOSER_GLOW)
     setText(label, 'LOSE', RED)
   }
+}
+
+// Why the round went that way. The table only hears the slots and the winner, so the rule is worked
+// out again here (shared/combat.ts resolveMatchUp); captures aren't sent, so that case has no numbers.
+function explain(round: Round): string {
+  if (round.attacker === -1 || round.defender === -1) return ''
+  const [best, worst] = round.winner === 'defender' ? [round.defender, round.attacker] : [round.attacker, round.defender]
+  if (getMonsterType(best) !== getMonsterType(worst)) return `${getMonsterType(best)} beats ${getMonsterType(worst)}`
+  if (best !== worst) return `Same type: Lv${monsterLevel(best)} beats Lv${monsterLevel(worst)}`
+  return round.winner === 'draw' ? 'Same monster: draw' : 'Same monster: more captures'
 }
 
 function setClashCardsVisible(view: TableView, visible: boolean) {
