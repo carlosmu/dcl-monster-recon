@@ -4,7 +4,7 @@ import { timers } from '@dcl-sdk/utils'
 import { movePlayerTo } from '~system/RestrictedActions'
 import { CHECKPOINTS, COLLECTIONS, RESOLVED_COLLECTIONS, TOTAL_CHECKPOINTS, getCollectionForCheckpoint, getCollectionForSlot } from './collections'
 import { DEBUG_DUMP_BEST_TIMES, DEBUG_FAKE_LEADERBOARD, DEBUG_FAKE_LEADERBOARD_ENTRIES, DEBUG_TRIGGER_BACKUP, DEBUG_TRIGGER_TUTORIAL_CHASE, DEBUG_UNLOCK_ALL_CHECKPOINTS } from '../debugFlags'
-import { playAmbientMusic, playBoardEndSound, playBoardMusic, playCountdownSound, playFailSound, playLoseAChanceSound, playMatchSound, playPrizeSound, playTickingSound, playTimeoutSound, setupAudio, stopAmbientMusic, stopBoardMusic, stopTickingSound, musicMuted, toggleMusicMuted } from './audio'
+import { playAmbientMusic, playBoardEndSound, playBoardMusic, playFightMusic, stopFightMusic, playCountdownSound, playFailSound, playLoseAChanceSound, playMatchSound, playPrizeSound, playTickingSound, playTimeoutSound, setupAudio, stopAmbientMusic, stopBoardMusic, stopTickingSound, musicMuted, toggleMusicMuted } from './audio'
 import { setupCelebrationCamera, triggerCelebrationCamera, triggerDefeatEmote, updateCelebrationCamera } from '../celebration'
 import { hidePlayerFloorSpinner, showPlayerFloorSpinner, updatePlayerFloorSpinner } from '../floorSpinner'
 import { room } from '../shared/messages'
@@ -374,7 +374,34 @@ export function toggleMusic() {
   if (musicMuted) {
     stopBoardMusic()
     stopAmbientMusic()
-  } else if (screen === 'board' && !gameOver && !won && countdownStart === null) {
+    stopFightMusic()
+  } else if (fightMusicOn) {
+    playFightMusic()
+  } else {
+    resumeMusic()
+  }
+}
+
+// A live fight (from its FIGHT button until it's closed) has its own music, in place of the
+// ambient or board music, which comes back after.
+let fightMusicOn = false
+
+export function startFightMusic() {
+  fightMusicOn = true
+  stopBoardMusic()
+  stopAmbientMusic()
+  playFightMusic()
+}
+
+export function endFightMusic() {
+  if (!fightMusicOn) return
+  fightMusicOn = false
+  stopFightMusic()
+  resumeMusic()
+}
+
+function resumeMusic() {
+  if (screen === 'board' && !gameOver && !won && countdownStart === null) {
     playBoardMusic()
   } else {
     playAmbientMusic()
@@ -947,6 +974,7 @@ export function closeBattle() {
   resetBattleView()
   screen = previousScreen === 'board' ? 'board' : 'hidden'
   previousScreen = null
+  endFightMusic()
 }
 
 // The welcome panel and combat tutorial (game/tutorial.ts), in their own window. Opened over nothing

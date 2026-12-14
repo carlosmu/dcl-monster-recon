@@ -2,7 +2,7 @@ import { getPlayer } from '@dcl/sdk/players'
 import { room } from '../shared/messages'
 import { getFightTableIndex } from './fightTables'
 import { guard } from '../errorTrap'
-import { collectedMonsters, collectionCounts, elapsedTime } from './gameFlow'
+import { collectedMonsters, collectionCounts, elapsedTime, endFightMusic, startFightMusic } from './gameFlow'
 import { playBoardEndSound, playFailSound, playMatchSound, playPrizeSound, playTimeoutSound } from './audio'
 import { BATTLE_FLIP_DURATION, TABLE_CLASH_DURATION_S } from '../hud/layout'
 import type { FightMonster, MonsterType } from '../shared/combat'
@@ -317,6 +317,7 @@ function startLiveFight(rivalAddress: string, rivalName: string) {
   handType = null
   handIndex = 0
   prefetchFightFaces(rivalAddress)
+  startFightMusic()
 }
 
 // The fight HUD shows both players' faces.
@@ -563,6 +564,7 @@ export function replayFight(fight: ShownFight) {
 // Closing a fight goes back where it came from: the rival selector (refreshed: that rival is now
 // attacked today) or the history.
 export function leaveFight() {
+  endFightMusic()
   currentFight = null
   const override = fightLeaveOverride
   fightLeaveOverride = null

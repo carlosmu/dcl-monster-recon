@@ -4,6 +4,7 @@ export const AMBIENT_MUSIC_CLIP = 'assets/audio/ambient_01.mp3'
 // const AMBIENT_MUSIC_CLIP = 'assets/audio/ambient_02_halloween.mp3'
 export const BOARD_MUSIC_CLIP = 'assets/audio/ingame_01.mp3'
 // const BOARD_MUSIC_CLIP = 'assets/audio/ingame_02_halloween.mp3'
+export const FIGHT_MUSIC_CLIP = 'assets/audio/fight_bg.mp3'
 export const BOARD_END_CLIP = 'assets/audio/get_points.mp3'
 // const TIMEOUT_CLIP = 'assets/audio/timeout.mp3'
 export const TIMEOUT_CLIP = 'assets/audio/timeout_halloween.mp3'
@@ -18,6 +19,7 @@ export let musicMuted = false
 
 export let ambientMusicEntity: Entity
 export let boardMusicEntity: Entity
+export let fightMusicEntity: Entity
 export let boardEndEntity: Entity
 export let prizeEntity: Entity
 export let matchEntity: Entity
@@ -44,6 +46,15 @@ export function playBoardMusic() {
 
 export function stopBoardMusic() {
   AudioSource.getMutable(boardMusicEntity).playing = false
+}
+
+export function playFightMusic() {
+  if (musicMuted) return
+  AudioSource.getMutable(fightMusicEntity).playing = true
+}
+
+export function stopFightMusic() {
+  AudioSource.getMutable(fightMusicEntity).playing = false
 }
 
 export function playTickingSound() {
@@ -93,6 +104,10 @@ export function setupAudio() {
   boardMusicEntity = engine.addEntity()
   Transform.create(boardMusicEntity)
   AudioSource.create(boardMusicEntity, { audioClipUrl: BOARD_MUSIC_CLIP, playing: false, loop: true, volume: 1, global: true })
+
+  fightMusicEntity = engine.addEntity()
+  Transform.create(fightMusicEntity)
+  AudioSource.create(fightMusicEntity, { audioClipUrl: FIGHT_MUSIC_CLIP, playing: false, loop: true, volume: 1, global: true })
 
   boardEndEntity = engine.addEntity()
   Transform.create(boardEndEntity)
