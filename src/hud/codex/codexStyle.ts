@@ -36,7 +36,7 @@ export const TYPE_COLORS: Record<MonsterType, Color4> = {
 export const CODEX_THUMB_BORDER = Color4.fromHexString('#938B80') // every thumbnail's inner frame
 
 // Each collection's ribbon colour and emblem: a white silhouette of one of its monsters (its prize
-// sheet cell's alpha, 96x120; Vegetables #1, Insects #7), until there is real emblem art. Keyed by CollectionConfig id.
+// sheet cell's alpha, 96x120; Vegetables #16, Insects #7), until there is real emblem art. Keyed by CollectionConfig id.
 export const COLLECTION_STYLES: Record<string, { color: Color4; emblem?: string }> = {
   prizes_01: { color: Color4.fromHexString('#A84E16'), emblem: 'assets/images/codex/emblem_prizes_01.png' }, // Vegetables: dark orange
   prizes_02: { color: Color4.fromHexString('#2F6B33'), emblem: 'assets/images/codex/emblem_prizes_02.png' } // Insects: dark green
