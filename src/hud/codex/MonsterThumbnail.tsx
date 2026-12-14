@@ -2,7 +2,7 @@ import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { getCollectionForSlot } from '../../game/collections'
 import { getMonsterRarity } from '../../game/monsters'
-import { getUvsForPrizeQuadrant } from '../atlas'
+import { LOCKED_PRIZE_TINT, getUvsForPrizeQuadrant } from '../atlas'
 import { isMonsterCaught } from '../MonsterCard'
 import {
   CODEX_GOLD,
@@ -56,7 +56,8 @@ export function MonsterThumbnail(props: { slot: number; sizePx: number; selected
           uiTransform={{ width: portraitHeightPx * PORTRAIT_ASPECT, height: portraitHeightPx, flexShrink: 0 }}
           uiBackground={{
             textureMode: 'stretch',
-            texture: { src: caught ? collection.prizeImage : collection.prizeImageLocked },
+            texture: { src: collection.prizeImage },
+            color: caught ? undefined : LOCKED_PRIZE_TINT,
             uvs: getUvsForPrizeQuadrant(slot - collection.start, collection.prizeGridCols, collection.prizeGridRows)
           }}
           onMouseDown={onPress}

@@ -33,6 +33,7 @@ import {
   BACK_IMAGE,
   BOARD_PROGRESS_PIP_UVS,
   COLLECT_BUTTON_UVS,
+  LOCKED_PRIZE_TINT,
   MUSIC_OFF_UVS,
   MUSIC_ON_UVS,
   SCORE_BACKGROUND_UVS,
@@ -257,7 +258,8 @@ function ProgressPlate() {
         uiTransform={{ width: HUD_PROGRESS_ICON_SIZE_PX, height: HUD_PROGRESS_ICON_SIZE_PX * (collection.prizeGridCols / collection.prizeGridRows), flexShrink: 0 }}
         uiBackground={{
           textureMode: 'stretch',
-          texture: { src: nextMissing === null ? collection.prizeImage : collection.prizeImageLocked },
+          texture: { src: collection.prizeImage },
+          color: nextMissing === null ? undefined : LOCKED_PRIZE_TINT,
           uvs: getUvsForPrizeQuadrant(iconSlot - collection.start, collection.prizeGridCols, collection.prizeGridRows)
         }}
       />

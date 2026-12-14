@@ -11,7 +11,9 @@ os.makedirs(OUT, exist_ok=True)
 brand = json.load(open(os.path.join(P, 'posts.json'), encoding='utf-8'))['brand']
 
 SHEET = Image.open(os.path.join(ROOT, 'assets/images/prizes_01.png')).convert('RGBA')
-LOCKED = Image.open(os.path.join(ROOT, 'assets/images/prizes_01_not_collected.png')).convert('RGBA')
+# Locked silhouette, as the game tints it: black at 146/255 of the sprite's alpha.
+LOCKED = Image.new('RGBA', SHEET.size, (0, 0, 0, 0))
+LOCKED.putalpha(SHEET.getchannel('A').point(lambda a: a * 146 // 255))
 COLS, ROWS = 5, 4
 CW, CH = SHEET.width / COLS, SHEET.height / ROWS
 # Same order and rarity split as MONSTER_NAMES / COLLECTIONS in src/ui.tsx

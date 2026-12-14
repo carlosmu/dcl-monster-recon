@@ -4,7 +4,7 @@ import { MONSTER_NAMES, getCollectionForSlot, levelInCollection } from '../../ga
 import { canPlayCodexLevel, isCheckpointUnlocked, playCodexLevel, playerInPlayArea } from '../../game/gameFlow'
 import { getMonsterCaptures, getMonsterLevel, getMonsterRarity, getMonsterType } from '../../game/monsters'
 import { type MonsterType, typeBeatenBy, typeBeats } from '../../shared/combat'
-import { ATLAS_02_IMAGE, COLLECT_BUTTON_UVS, LOCK_ICON_UVS, getUvsForPrizeQuadrant } from '../atlas'
+import { ATLAS_02_IMAGE, COLLECT_BUTTON_UVS, LOCKED_PRIZE_TINT, LOCK_ICON_UVS, getUvsForPrizeQuadrant } from '../atlas'
 import { GameText } from '../GameText'
 import { isMonsterCaught } from '../MonsterCard'
 import { RarityIcon } from './RarityIcon'
@@ -62,7 +62,8 @@ export function MonsterDetails(props: { slot: number }) {
         uiTransform={{ width: portraitHeightPx * PORTRAIT_ASPECT, height: portraitHeightPx, flexShrink: 0 }}
         uiBackground={{
           textureMode: 'stretch',
-          texture: { src: caught ? collection.prizeImage : collection.prizeImageLocked },
+          texture: { src: collection.prizeImage },
+          color: caught ? undefined : LOCKED_PRIZE_TINT,
           uvs: getUvsForPrizeQuadrant(slot - collection.start, collection.prizeGridCols, collection.prizeGridRows)
         }}
       />

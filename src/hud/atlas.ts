@@ -1,3 +1,4 @@
+import { Color4 } from '@dcl/sdk/math'
 import { COLLECTIONS } from '../game/collections'
 
 export const BACK_IMAGE = 'assets/images/atlas_01.png'
@@ -24,13 +25,15 @@ export const PRELOAD_TEXTURES: string[] = [
   SPINNER_IMAGE,
   BOARD_FRAME_IMAGE,
   FALLBACK_PROFILE_PIC_IMAGE,
-  ...COLLECTIONS.flatMap((c) => [c.cardImage, c.prizeImage, c.prizeImageLocked])
+  ...COLLECTIONS.flatMap((c) => [c.cardImage, c.prizeImage])
 ]
 
-// How far a prize cell's UVs are pulled in on every side, in texture units. The silhouette sheets
-// (*_not_collected.png) are 1024px, so a 5x4 cell is 204.8 x 256px: its edges fall between pixels
-// and texture filtering picked up a sliver of the neighbouring monster. ~2px of a 1024 sheet (4px
-// of the 2000px colour ones) is cropped off each edge, all empty margin.
+// Tint over a prize sprite for a monster not caught yet: draws it as a dark silhouette.
+export const LOCKED_PRIZE_TINT = Color4.create(0, 0, 0, 146 / 255)
+
+// How far a prize cell's UVs are pulled in on every side, in texture units. A cell's edges can fall
+// between pixels, and texture filtering picked up a sliver of the neighbouring monster. ~4px of the
+// 2000px sheets is cropped off each edge, all empty margin.
 const PRIZE_CELL_INSET = 2 / 1024
 
 // index is LOCAL to the collection's own prize grid (i.e. global slot minus the collection's start).

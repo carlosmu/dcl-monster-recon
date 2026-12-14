@@ -1,7 +1,7 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { MATCH_POPUP_BACKGROUND, MATCH_POPUP_BORDER_COLOR, MONSTER_CARD_BADGE_FONT_RATIO, MONSTER_CARD_MIN_BADGE_FONT_PX, SELECTOR_BADGE_COLOR } from './layout'
-import { getUvsForPrizeQuadrant } from './atlas'
+import { LOCKED_PRIZE_TINT, getUvsForPrizeQuadrant } from './atlas'
 import { GameText } from './GameText'
 import { getCollectionForSlot } from '../game/collections'
 import { collectedMonsters } from '../game/gameFlow'
@@ -36,7 +36,8 @@ export function renderMonsterCard(slot: number, widthPx: number, onPress?: () =>
       uiTransform={{ width: widthPx * widthScale, height: heightPx, flexShrink: 0 }}
       uiBackground={{
         textureMode: 'stretch',
-        texture: { src: caught ? collection.prizeImage : collection.prizeImageLocked },
+        texture: { src: collection.prizeImage },
+        color: caught ? undefined : LOCKED_PRIZE_TINT,
         uvs: getUvsForPrizeQuadrant(slot - collection.start, collection.prizeGridCols, collection.prizeGridRows)
       }}
       onMouseDown={onPress}

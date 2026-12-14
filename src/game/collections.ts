@@ -17,10 +17,6 @@ export interface CollectionConfig {
   cardImage: string // memory-match card faces (square grid)
   cardGrid: number
   prizeImage: string // monster prize sprites
-  // Same grid/coordinates as prizeImage, pre-rendered black at low opacity - used instead of
-  // prizeImage + a runtime black tint for locked slots, since uiBackground.color tinting isn't
-  // honored on mobile.
-  prizeImageLocked: string
   prizeGridCols: number
   prizeGridRows: number
   rarities: RarityDef[] // Common, Rare, Exotic, Epic, in that order
@@ -33,7 +29,6 @@ export const COLLECTIONS: CollectionConfig[] = [
     cardImage: 'assets/images/cards_01.png',
     cardGrid: 5,
     prizeImage: 'assets/images/prizes_01.png',
-    prizeImageLocked: 'assets/images/prizes_01_not_collected.png',
     prizeGridCols: 5,
     prizeGridRows: 4,
     rarities: [
@@ -49,7 +44,6 @@ export const COLLECTIONS: CollectionConfig[] = [
     cardImage: 'assets/images/cards_02.png',
     cardGrid: 5,
     prizeImage: 'assets/images/prizes_02.png',
-    prizeImageLocked: 'assets/images/prizes_02_not_collected.png',
     prizeGridCols: 5,
     prizeGridRows: 4,
     rarities: [
