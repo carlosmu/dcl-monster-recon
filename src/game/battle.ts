@@ -10,6 +10,7 @@ import { TOTAL_CHECKPOINTS, getMonsterType } from './collections'
 import { RANKS, getRankIndex } from '../shared/stars'
 import { isAtFightTable } from './fightTables'
 import { prefetchLeaderboardFaces } from '../leaderboardProfileCache'
+import { triggerCelebrationCamera, triggerDefeatEmote } from '../celebration'
 
 // Async PvP on the client: the Battle screen's views (teams, rival selector, fight), the rivals the
 // server sent, and the fight being shown. The server resolves every fight; this only asks and shows.
@@ -317,6 +318,7 @@ function startLiveFight(rivalAddress: string, rivalName: string) {
   abandonedFight = false
   soundedMatchUps = 0
   soundedResult = false
+  celebrateResult = true
   fightReturnView = 'rivals'
   fightLeaveOverride = null
   battleView = 'fight'
@@ -483,8 +485,12 @@ export function isFightResultShown(): boolean {
 // Sounds for the fight on screen, once each: a match-up's when its cards finish turning over (won:
 // the match sound, lost: the fail sound, draw: none), then the result's (victory: the board-won
 // sound, defeat: the time's-up sound, draw: none). Called every frame from the game loop.
+// A live fight's result also gets the memory match's board-end moment (celebration.ts): a win, the
+// orbiting camera with an emote (disco for an upset, hands in the air otherwise); a loss, the cry
+// emote. Not for replays or the tutorial's fight (celebrateResult false).
 let soundedMatchUps = 0
 let soundedResult = false
+let celebrateResult = false
 
 export function updateFightSounds() {
   const fight = currentFight
@@ -499,6 +505,10 @@ export function updateFightSounds() {
     if (isUpsetWin(fight)) playPrizeSound()
     else if (fight.winner === 'attacker') playBoardEndSound()
     else if (fight.winner === 'defender') playTimeoutSound()
+    if (celebrateResult) {
+      if (fight.winner === 'attacker') triggerCelebrationCamera(isUpsetWin(fight) ? 'disco' : 'handsair', 0, true)
+      else if (fight.winner === 'defender') triggerDefeatEmote()
+    }
     soundedResult = true
   }
 }
@@ -513,6 +523,7 @@ function showFight(fight: ShownFight, returnTo: 'rivals' | 'history') {
   clashAt = []
   soundedMatchUps = 0
   soundedResult = false
+  celebrateResult = false
   fightReturnView = returnTo
   fightLeaveOverride = null
   battleView = 'fight'
