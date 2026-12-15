@@ -159,6 +159,48 @@ async function backfillAllTime(): Promise<LeaderboardMap> {
 }
 
 export async function startServer() {
+  // These handlers go first, before the Storage reads below: a message that arrives with no handler
+  // yet is dropped, and a client asks for its data only once, as soon as it joins.
+  room.onMessage('requestWeeklyRewards', async (_data, context) => {
+    if (!context) return
+    trackPlayer(context.from)
+    sendWeeklyRewards(context.from, await getWeeklyRecord(context.from, weekIdFor(Date.now())))
+  })
+
+  room.onMessage('claimWeeklyReward', async (data, context) => {
+    if (!context) return
+    trackPlayer(context.from)
+    const weekId = weekIdFor(Date.now())
+    room.send('weeklyRewardClaimResult', await claimWeeklyReward(context.from, data.playerName, weekId), { to: [context.from] })
+    sendWeeklyRewards(context.from, await getWeeklyRecord(context.from, weekId))
+  })
+
+  setupTeams(async (address) => (await getShownProgress(address)).collectedMonsters, trackPlayer)
+  setupChallenges(trackPlayer)
+  setupLanguage(trackPlayer)
+  setupTutorial(async (address) => ((await Storage.player.get<PlayerProgress>(address, PROGRESS_KEY)) ?? null) !== null, trackPlayer)
+  setupDebugSettings(async (address) => room.send('progressUpdate', await getShownProgress(address), { to: [address] }))
+  setupBattle({
+    trackPlayer,
+    getCollectionCounts: async (address) => (await getShownProgress(address)).collectionCounts,
+    getCollectedMonsters: async (address) => (await getShownProgress(address)).collectedMonsters,
+    losePower: async (address, slots) => {
+      const progress = await getPlayerProgress(address)
+      const weakened = slots.filter((slot) => capturesAfterLoss(progress.collectionCounts[slot]) < progress.collectionCounts[slot])
+      if (weakened.length === 0) return []
+      for (const slot of weakened) progress.collectionCounts[slot] = capturesAfterLoss(progress.collectionCounts[slot])
+      await Storage.player.set(address, PROGRESS_KEY, progress)
+      room.send('progressUpdate', await getShownProgress(address), { to: [address] })
+      return weakened
+    }
+  })
+
+  room.onMessage('requestProgress', async (_data, context) => {
+    if (!context) return
+    trackPlayer(context.from)
+    room.send('progressUpdate', await getShownProgress(context.from), { to: [context.from] })
+  })
+
   let currentWeekId = weekIdFor(Date.now())
   let leaderboard: LeaderboardMap = (await Storage.get<LeaderboardMap>(LEADERBOARD_KEY_PREFIX + currentWeekId)) ?? {}
   let allTime: LeaderboardMap = (await Storage.get<LeaderboardMap>(ALL_TIME_KEY)) ?? (await backfillAllTime())
@@ -337,46 +379,6 @@ export async function startServer() {
     // panel or starting a level without finishing it never reaches here.
     const now = Date.now()
     sendWeeklyRewards(context.from, await registerLevelComplete(context.from, weekIdFor(now), dayIdFor(now)))
-  })
-
-  room.onMessage('requestWeeklyRewards', async (_data, context) => {
-    if (!context) return
-    trackPlayer(context.from)
-    sendWeeklyRewards(context.from, await getWeeklyRecord(context.from, weekIdFor(Date.now())))
-  })
-
-  room.onMessage('claimWeeklyReward', async (data, context) => {
-    if (!context) return
-    trackPlayer(context.from)
-    const weekId = weekIdFor(Date.now())
-    room.send('weeklyRewardClaimResult', await claimWeeklyReward(context.from, data.playerName, weekId), { to: [context.from] })
-    sendWeeklyRewards(context.from, await getWeeklyRecord(context.from, weekId))
-  })
-
-  setupTeams(async (address) => (await getShownProgress(address)).collectedMonsters, trackPlayer)
-  setupChallenges(trackPlayer)
-  setupLanguage(trackPlayer)
-  setupTutorial(async (address) => ((await Storage.player.get<PlayerProgress>(address, PROGRESS_KEY)) ?? null) !== null, trackPlayer)
-  setupDebugSettings(async (address) => room.send('progressUpdate', await getShownProgress(address), { to: [address] }))
-  setupBattle({
-    trackPlayer,
-    getCollectionCounts: async (address) => (await getShownProgress(address)).collectionCounts,
-    getCollectedMonsters: async (address) => (await getShownProgress(address)).collectedMonsters,
-    losePower: async (address, slots) => {
-      const progress = await getPlayerProgress(address)
-      const weakened = slots.filter((slot) => capturesAfterLoss(progress.collectionCounts[slot]) < progress.collectionCounts[slot])
-      if (weakened.length === 0) return []
-      for (const slot of weakened) progress.collectionCounts[slot] = capturesAfterLoss(progress.collectionCounts[slot])
-      await Storage.player.set(address, PROGRESS_KEY, progress)
-      room.send('progressUpdate', await getShownProgress(address), { to: [address] })
-      return weakened
-    }
-  })
-
-  room.onMessage('requestProgress', async (_data, context) => {
-    if (!context) return
-    trackPlayer(context.from)
-    room.send('progressUpdate', await getShownProgress(context.from), { to: [context.from] })
   })
 
   // TEMP (duration calibration): dumps every bestTime-* key for the caller. Remove once

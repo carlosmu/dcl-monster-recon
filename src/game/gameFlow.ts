@@ -218,6 +218,13 @@ export function getNextCheckpoint(collection: ResolvedCollection): number {
   for (let slot = collection.start; slot <= collection.end; slot++) if (!collectedMonsters[slot]) return slot + 1
   return collection.end + 1
 }
+
+// The server's answer to requestProgress. The server can miss the request while it's still starting, so
+// it's asked again until it answers: without it no monster shows as caught, and FIGHT never appears.
+let progressLoaded = false
+let progressRequestedAt = 0
+const PROGRESS_RETRY_S = 3
+
 // One slot per checkpoint; true once that checkpoint's monster prize has been collected.
 export const collectedMonsters: boolean[] = new Array(TOTAL_CHECKPOINTS).fill(false)
 // One slot per checkpoint; how many times that checkpoint's monster prize has been collected.
@@ -570,6 +577,7 @@ export function setupGame() {
   }))
 
   room.onMessage('progressUpdate', (data) => guard('progressUpdate', () => {
+    progressLoaded = true
     for (let i = 0; i < TOTAL_CHECKPOINTS; i++) {
       collectedMonsters[i] = data.collectedMonsters[i] ?? false
       collectionCounts[i] = data.collectionCounts[i] ?? 0
@@ -628,6 +636,10 @@ export function startGameLoop() {
     updatePickTimer()
     updateFightMusic()
     setMaxCritters(getMaxCritters())
+    if (!progressLoaded && room.isReady() && elapsedTime - progressRequestedAt >= PROGRESS_RETRY_S) {
+      progressRequestedAt = elapsedTime
+      room.send('requestProgress', {})
+    }
     const wasInPlayArea = playerInPlayArea
     playerInPlayArea = isPlayerInPlayArea()
     const wasFightButton = mainButtonIsFight
