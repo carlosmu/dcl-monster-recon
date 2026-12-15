@@ -16,7 +16,7 @@ import { isBoardWindowVisible } from './anim'
 // | Celebration camera (3s orbit)           |   yes   |     no     |  no  |
 // | Board window up                         |   yes   |     no     |  no  |
 // | Combat tutorial window                  |   yes   |     no     |  yes |
-// | Fight                                   |   yes   |     no     |  yes |
+// | Fight                                   |   yes   |     no     |  no  |
 // | Win sequence, chase, "Time's up"        |   yes   |     no     |  yes |
 // | Anything else                           |   yes   |     yes    |  yes |
 //
@@ -46,9 +46,10 @@ export function getHudVisibility(): HudVisibility {
   }
   const celebrating = isCelebrationCameraActive()
   const onBoard = isBoardWindowVisible()
+  const fighting = screen === 'battle' && battleView === 'fight'
   return {
     hudBar: true,
-    cornerRow: !celebrating && !onBoard && !isBoardSequenceRunning() && screen !== 'tutorial' && !(screen === 'battle' && battleView === 'fight'),
-    notificationFeed: !celebrating && !onBoard
+    cornerRow: !celebrating && !onBoard && !isBoardSequenceRunning() && screen !== 'tutorial' && !fighting,
+    notificationFeed: !celebrating && !onBoard && !fighting
   }
 }
