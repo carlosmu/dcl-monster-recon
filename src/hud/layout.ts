@@ -269,13 +269,15 @@ export const TOAST_ENTER_DURATION = 0.4 // seconds - quick slide up
 export const TOAST_LIFT_PX = 100
 export const TOAST_SHAKE_MAGNITUDE_PX = 40
 export const TOAST_SHAKE_OSCILLATIONS = 4 // full left-right cycles over TOAST_SHAKE_DURATION
-// Match popup over the board (BoardScreen renderMatchPopup), in claim-bite's popup style: dark
-// translucent rounded badges with a thin gold edge and white text - one look for every badge, the
-// streak only changes the words. "+N" on top, DOUBLE! / COMBO! under it.
-export const MATCH_POPUP_POINTS_FONT_SIZE_PX = 44
-export const MATCH_POPUP_STREAK_FONT_SIZE_PX = 32
-export const MATCH_POPUP_GAP_PX = 6
+// Match popup over the board (BoardScreen renderMatchPopup): "+N", and DOUBLE! / COMBO! under it. Smaller
+// on mobile, where the board is. The gold ring spreads RING_PX out of it.
+export function getMatchPopupSizes() {
+  return isMobile() ? { pointsFontPx: 80, streakFontPx: 48 } : { pointsFontPx: 112, streakFontPx: 64 }
+}
+export const MATCH_POPUP_EDGE_PX = 5
+export const MATCH_POPUP_RING_PX = 60
 export const MATCH_POPUP_RISE_PX = 48
+// The small dark boxes with a thin gold edge (hints, toasts).
 export const MATCH_POPUP_RADIUS_PX = 8
 export const MATCH_POPUP_BORDER_PX = 1
 export const MATCH_POPUP_BACKGROUND = Color4.fromHexString('#1C1714D1') // claim-bite: #1C1714 at 82%

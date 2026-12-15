@@ -1,13 +1,14 @@
 import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { DEBUG_BORDER_BLUE, DEBUG_BORDER_GREEN, DEBUG_BORDER_WHITE, DEBUG_CELL_LABELS, DEBUG_LAYOUT_BORDERS } from '../../debugFlags'
-import { ATLAS_04_IMAGE, BACK_IMAGE, BACK_UVS, BOARD_STATS_UVS, BOARD_TITLE_UVS, getUvsForQuadrant } from '../atlas'
+import { ATLAS_03_IMAGE, ATLAS_04_IMAGE, BACK_IMAGE, BACK_UVS, BOARD_STATS_UVS, BOARD_TITLE_UVS, LAUREL_LEFT_UVS, LAUREL_RIGHT_UVS, getUvsForQuadrant } from '../atlas'
 import { BASE_POINTS_PER_PAIR, COLS, MATCH_ANIM_DURATION, NO_BEST_TIME, ROWS, bestTimeKey, cells, closeBoard, currentBoardIndex, currentCardGrid, currentCardImage, currentCheckpoint, elapsedTime, errors, flipCell, matchAnimStart, matchStreak, personalBests, SCORE_MULTIPLIER } from '../../game/gameFlow'
-import { GameText, TEXT_BROWN, TEXT_IVORY } from '../GameText'
+import { GameText, TEXT_BROWN, TEXT_IVORY, measureGameText } from '../GameText'
 import { Window } from '../Window'
-import { BOARD_CARD_GAP_FRACTION, BOARD_CLOSE_INSET_PX, MATCH_POPUP_BACKGROUND, MATCH_POPUP_BORDER_COLOR, MATCH_POPUP_BORDER_PX, MATCH_POPUP_GAP_PX, MATCH_POPUP_POINTS_FONT_SIZE_PX, MATCH_POPUP_RADIUS_PX, MATCH_POPUP_RISE_PX, MATCH_POPUP_STREAK_FONT_SIZE_PX, getBoardCellSizePx, getBoardGridWidthPx, getBoardPlates, getBoardTitleOverlapPx, getBoardTopMarginPx, getCanvasMainWidthPx } from '../layout'
+import { ACCENT_COLOR, BATTLE_RESULT_POP_DURATION, BATTLE_RESULT_POP_SCALE, BOARD_CARD_GAP_FRACTION, BOARD_CLOSE_INSET_PX, CTA_BORDER_COLOR, CTA_BORDER_PX, CTA_COLOR, MATCH_POPUP_BORDER_COLOR, MATCH_POPUP_EDGE_PX, MATCH_POPUP_RING_PX, MATCH_POPUP_RISE_PX, getMatchPopupSizes, getBoardCellSizePx, getBoardGridWidthPx, getBoardPlates, getBoardTitleOverlapPx, getBoardTopMarginPx, getCanvasMainWidthPx } from '../layout'
 import { getCollectionForCheckpoint, levelInCollection } from '../../game/collections'
 import { getCardFeedback, getCardFlip } from '../anim'
+import { PANEL_FILL, renderIcon } from './FightResultPanel'
 
 // The stats plate tucks this much over the window's bottom edge, so they read as one piece.
 const STATS_PLATE_TUCK_PX = 4
@@ -137,14 +138,22 @@ function renderMatchPops() {
   })
 }
 
-// The match popup (claim-bite style, see MATCH_POPUP_* in layout.ts), centred over the grid and
-// rising while it shows: "+N" (the pair's base points: BASE_POINTS_PER_PAIR x the board's
-// multiplier - the time bonus and error penalty land in the "Board complete!" total), and under it
-// DOUBLE! for a second pair in a row or COMBO! from the third (gameFlow.matchStreak).
-// No fade: tinting the bitmap text isn't applied on mobile, so it would stay while its badge faded.
+// The match popup, in the result panels' look (FightResultPanel, Countdown), centred over the grid and rising
+// while it shows: a dark pill with a gold edge and "+N" in gold (the pair's base points:
+// BASE_POINTS_PER_PAIR x the board's multiplier - the time bonus and error penalty land in the "Board
+// complete!" total). It pops in with a gold ring spreading out of it. DOUBLE! for a second pair in a row
+// or COMBO! from the third (gameFlow.matchStreak) adds laurels and an amber ribbon over its bottom edge.
 function renderMatchPopup(start: number) {
-  const progress = Math.min(1, (elapsedTime - start) / MATCH_ANIM_DURATION)
+  const elapsed = elapsedTime - start
+  const progress = Math.min(1, elapsed / MATCH_ANIM_DURATION)
+  const popScale = BATTLE_RESULT_POP_SCALE - (BATTLE_RESULT_POP_SCALE - 1) * Math.min(1, elapsed / BATTLE_RESULT_POP_DURATION)
   const streakText = matchStreak >= 3 ? 'COMBO!' : matchStreak === 2 ? 'DOUBLE!' : null
+  const { pointsFontPx, streakFontPx } = getMatchPopupSizes()
+  const points = `+${Math.round(BASE_POINTS_PER_PAIR * SCORE_MULTIPLIER)}`
+  const laurelPx = streakText !== null ? pointsFontPx : 0
+  const pillWidth = measureGameText(points, pointsFontPx).width + 2 * laurelPx + pointsFontPx
+  const pillHeight = pointsFontPx * 1.4
+  const ringGrow = MATCH_POPUP_RING_PX * progress
   return (
     <UiEntity
       uiTransform={{
@@ -157,40 +166,67 @@ function renderMatchPopup(start: number) {
         justifyContent: 'center'
       }}
     >
-      <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', position: { top: -Math.round(MATCH_POPUP_RISE_PX * progress) } }}>
-        {renderPopupBadge('points', `+${Math.round(BASE_POINTS_PER_PAIR * SCORE_MULTIPLIER)}`, MATCH_POPUP_POINTS_FONT_SIZE_PX)}
-        {streakText !== null && (
-          <UiEntity uiTransform={{ margin: { top: MATCH_POPUP_GAP_PX }, flexShrink: 0 }}>
-            {renderPopupBadge('streak', streakText, MATCH_POPUP_STREAK_FONT_SIZE_PX)}
+      <UiEntity uiTransform={{ width: pillWidth, height: pillHeight, flexShrink: 0, position: { top: -Math.round(MATCH_POPUP_RISE_PX * progress) } }}>
+        <UiEntity
+          key="ring"
+          uiTransform={{
+            positionType: 'absolute',
+            position: { top: -ringGrow, left: -ringGrow },
+            width: pillWidth + 2 * ringGrow,
+            height: pillHeight + 2 * ringGrow,
+            borderRadius: pillHeight / 2 + ringGrow,
+            borderWidth: MATCH_POPUP_EDGE_PX,
+            borderColor: Color4.create(ACCENT_COLOR.r, ACCENT_COLOR.g, ACCENT_COLOR.b, 0.8 * (1 - progress))
+          }}
+        />
+        <UiEntity
+          key="pill"
+          uiTransform={{
+            width: '100%',
+            height: '100%',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: pillHeight / 2,
+            borderWidth: MATCH_POPUP_EDGE_PX,
+            borderColor: MATCH_POPUP_BORDER_COLOR
+          }}
+          uiBackground={{ color: PANEL_FILL }}
+        >
+          {streakText !== null && renderIcon('laurel-left', ATLAS_03_IMAGE, LAUREL_LEFT_UVS, laurelPx)}
+          {/* A box of fixed size, so the pop doesn't move the laurels. */}
+          <UiEntity key="points" uiTransform={{ ...measureGameText(points, pointsFontPx), flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
+            <GameText text={points} color={ACCENT_COLOR} fontSize={pointsFontPx * popScale} />
           </UiEntity>
-        )}
+          {streakText !== null && renderIcon('laurel-right', ATLAS_03_IMAGE, LAUREL_RIGHT_UVS, laurelPx)}
+        </UiEntity>
+        {streakText !== null && renderStreakRibbon(streakText, streakFontPx * popScale, pillWidth, pillHeight)}
       </UiEntity>
     </UiEntity>
   )
 }
 
-// One popup badge: its padding scales with the text, as in claim-bite's popupBadge.
-function renderPopupBadge(key: string, text: string, fontSize: number) {
+// DOUBLE! / COMBO! in the main buttons' amber, centred on the pill's bottom edge.
+function renderStreakRibbon(text: string, fontPx: number, pillWidth: number, pillHeight: number) {
+  const width = measureGameText(text, fontPx).width + fontPx
+  const height = fontPx * 1.3
   return (
     <UiEntity
-      key={key}
+      key="streak"
       uiTransform={{
-        flexDirection: 'row',
+        positionType: 'absolute',
+        position: { top: pillHeight - height * 0.3, left: (pillWidth - width) / 2 },
+        width,
+        height,
         alignItems: 'center',
-        flexShrink: 0,
-        padding: {
-          left: Math.round(fontSize * 0.45),
-          right: Math.round(fontSize * 0.45),
-          top: Math.round(fontSize * 0.2),
-          bottom: Math.round(fontSize * 0.2)
-        },
-        borderRadius: MATCH_POPUP_RADIUS_PX,
-        borderWidth: MATCH_POPUP_BORDER_PX,
-        borderColor: MATCH_POPUP_BORDER_COLOR
+        justifyContent: 'center',
+        borderRadius: height / 4,
+        borderWidth: CTA_BORDER_PX,
+        borderColor: CTA_BORDER_COLOR
       }}
-      uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
+      uiBackground={{ color: CTA_COLOR }}
     >
-      <GameText text={text} fontSize={fontSize} />
+      <GameText text={text} color={TEXT_BROWN} fontSize={fontPx} />
     </UiEntity>
   )
 }
