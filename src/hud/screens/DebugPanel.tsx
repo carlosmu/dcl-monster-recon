@@ -27,7 +27,7 @@ const DEBUG_PANEL_LEFT_PX = 65
 const DEBUG_PANEL_TOP_PX = 205
 const DEBUG_PANEL_LEFT_MOBILE_PX = 120
 const DEBUG_PANEL_TOP_MOBILE_PX = 130
-const DEBUG_PANEL_WIDTH_PX = 300
+const DEBUG_PANEL_WIDTH_PX = 250
 const DEBUG_PANEL_PADDING_PX = 12
 const DEBUG_PANEL_TITLE_FONT_SIZE_PX = 24
 const DEBUG_ROW_HEIGHT_PX = 40
@@ -51,7 +51,7 @@ export function DebugPanel() {
       uiBackground={{ color: DEBUG_PANEL_COLOR }}
     >
       <Label
-        value="Playtest Debug Panel"
+        value="Playtest Panel"
         fontSize={DEBUG_PANEL_TITLE_FONT_SIZE_PX}
         color={Color4.Yellow()}
         textAlign="middle-left"
