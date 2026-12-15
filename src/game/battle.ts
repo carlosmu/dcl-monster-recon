@@ -3,7 +3,7 @@ import { room } from '../shared/messages'
 import { getFightTableIndex } from './fightTables'
 import { guard } from '../errorTrap'
 import { collectedMonsters, collectionCounts, elapsedTime } from './gameFlow'
-import { playBoardEndSound, playFailSound, playLoserFallSound, playMatchSound, playPrizeSound, playTimeoutSound } from './audio'
+import { playBoardEndSound, playLoserFallSound, playMatchSound, playPrizeSound, playRoundLostSound, playTimeoutSound } from './audio'
 import { BATTLE_FLIP_DURATION, CLASH_HIT_S, CLASH_RUSH_S, TABLE_CLASH_DURATION_S } from '../hud/layout'
 import { type FightMonster, type MonsterType, TRAINING_RIVAL } from '../shared/combat'
 import { TOTAL_CHECKPOINTS, getMonsterType } from './collections'
@@ -563,7 +563,7 @@ export function isFightResultShown(): boolean {
 
 // Sounds for the fight on screen, once each: in a live round's clash, the loser's fall from the crash on
 // (draw: none); a match-up's when its cards finish turning over (won:
-// the match sound, lost: the fail sound, draw: none), then the result's (victory: the board-won
+// the match sound, lost: the witch's cackle, draw: none), then the result's (victory: the board-won
 // sound, defeat: the time's-up sound, draw: none). Called every frame from the game loop.
 // A live fight's result also gets the memory match's board-end moment (celebration.ts): a win, the
 // orbiting camera with an emote (disco for an upset, hands in the air otherwise); a loss, the cry
@@ -584,7 +584,7 @@ export function updateFightSounds() {
   while (soundedMatchUps < fight.matchUps.length && getMatchUpRevealTime(soundedMatchUps) >= BATTLE_FLIP_DURATION) {
     const winner = fight.matchUps[soundedMatchUps].winner
     if (winner === 'attacker') playMatchSound()
-    else if (winner === 'defender') playFailSound()
+    else if (winner === 'defender') playRoundLostSound()
     soundedMatchUps++
   }
   if (!soundedResult && isFightResultShown()) {
