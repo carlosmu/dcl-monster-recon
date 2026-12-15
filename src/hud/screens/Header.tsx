@@ -115,6 +115,12 @@ export function Header() {
           {onBoard ? showingBoardProgress() && <BoardsPlate /> : <CollectionSection />}
         </UiEntity>
       )}
+      {/* No bar (the rival selector): the buttons alone, where they are in a fight. */}
+      {!getHudVisibility().hudBar && getHudVisibility().barButtons && (
+        <UiEntity uiTransform={{ width: FIGHT_HUD_WIDTH_PX, height: HUD_PLATE_HEIGHT_PX, positionType: 'relative', position: { top: -CANVAS_MAIN_PADDING_PX } }}>
+          {renderBarButtons()}
+        </UiEntity>
+      )}
     </UiEntity>
   )
 }
@@ -140,9 +146,9 @@ function renderBarButtons() {
 
 // The language button's open list, while the button is up. Its own piece so MemoryMatchUi draws it over the windows.
 export function HudLanguageList() {
-  if (!getHudVisibility().hudBar) return null
-  // The fight HUD has no border of its own to push the buttons in, so they sit one further out.
-  if (isFighting()) return <LanguageList place={LANGUAGE_PLACE} barWidthPx={FIGHT_HUD_WIDTH_PX + 2 * HUD_PANEL_BORDER_PX} />
+  if (!getHudVisibility().barButtons) return null
+  // In a fight and the rival selector the buttons' parent has no border to push them in, so they sit one further out.
+  if (isFighting() || !getHudVisibility().hudBar) return <LanguageList place={LANGUAGE_PLACE} barWidthPx={FIGHT_HUD_WIDTH_PX + 2 * HUD_PANEL_BORDER_PX} />
   // The bar's sections, as Header draws them.
   const widths = isOnBoard()
     ? [HUD_MEMORY_SECTION_WIDTH_PX, HEADER_LEFT_BOX_WIDTH_PX, ...(showingBoardProgress() ? [HUD_BOARDS_PLATE_WIDTH_PX] : [])]

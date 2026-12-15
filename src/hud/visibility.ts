@@ -20,10 +20,13 @@ import { isBoardWindowVisible } from './anim'
 // | Win sequence, chase, "Time's up"        |   yes   |     no     |  yes |
 // | Anything else                           |   yes   |     yes    |  yes |
 //
+// The bar's buttons (language, effects, music) go with the bar, but stay up in the rival selector.
+//
 // The corner row hides during the win sequence / "Time's up" because its buttons ignore taps then
 // (gameFlow.isBoardSequenceRunning) - a button that does nothing reads as broken.
 export interface HudVisibility {
   hudBar: boolean
+  barButtons: boolean
   cornerRow: boolean
   notificationFeed: boolean
 }
@@ -38,20 +41,22 @@ export function isFullScreenWindowOpen(): boolean {
   return screen === 'inventory' || screen === 'leaderboard' || screen === 'challenges'
 }
 
-// The rival selector (RivalsPanel.tsx) opens beside the player; the rest of the HUD hides.
+// The rival selector (RivalsPanel.tsx) opens beside the player; the rest of the HUD hides, except the bar's buttons.
 export function isRivalsPanelOpen(): boolean {
   return screen === 'battle' && battleView === 'rivals'
 }
 
 export function getHudVisibility(): HudVisibility {
-  if (isSplashActive() || isTutorialCinematicActive() || isFullScreenWindowOpen() || isRivalsPanelOpen()) {
-    return { hudBar: false, cornerRow: false, notificationFeed: false }
+  if (isSplashActive() || isTutorialCinematicActive() || isFullScreenWindowOpen()) {
+    return { hudBar: false, barButtons: false, cornerRow: false, notificationFeed: false }
   }
+  if (isRivalsPanelOpen()) return { hudBar: false, barButtons: true, cornerRow: false, notificationFeed: false }
   const celebrating = isCelebrationCameraActive()
   const onBoard = isBoardWindowVisible()
   const fighting = screen === 'battle' && battleView === 'fight'
   return {
     hudBar: true,
+    barButtons: true,
     cornerRow: !celebrating && !onBoard && !isBoardSequenceRunning() && screen !== 'tutorial' && !fighting,
     notificationFeed: !celebrating && !onBoard && !fighting
   }
