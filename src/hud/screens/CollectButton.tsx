@@ -14,7 +14,7 @@ import {
   getCollectButtonLeftPx,
   getPlayButtonBottomPercent
 } from '../layout'
-import { ATLAS_02_IMAGE } from '../atlas'
+import { ATLAS_02_IMAGE, ATLAS_03_IMAGE, SWORDS_ICON_UVS } from '../atlas'
 import { COLLECTION_STYLES } from '../codex/codexStyle'
 import { renderSpinner } from '../components'
 import { getFeaturedCollection } from '../../game/collections'
@@ -27,12 +27,13 @@ const SHADOW_OFFSET_PX = 4
 // The game's main call to action (was "Play"): one verb, COLLECT, beside the season's emblem. What it collects - the collection,
 // the level and how many monsters are still missing - is in the HUD bar above (Header.tsx). Tapping
 // it does what Play did: straight into level 1 for a new player, the level selector otherwise.
-// At a fight table the same button reads FIGHT and opens the rival selector (label/onPress).
+// At a fight table the same button reads FIGHT, with the fights' swords, and opens the rival selector (label/onPress).
 export function CollectButton(props: { label?: string; onPress?: () => void }) {
   const pulseScale = getPlayButtonPulseScale()
   const pulseWidth = COLLECT_BUTTON_WIDTH_PX * pulseScale
   const pulseHeight = COLLECT_BUTTON_HEIGHT_PX * pulseScale
-  const emblemUvs = props.label === undefined ? COLLECTION_STYLES[getFeaturedCollection().id]?.emblemUvs : undefined
+  const isFight = props.label !== undefined
+  const iconUvs = isFight ? SWORDS_ICON_UVS : COLLECTION_STYLES[getFeaturedCollection().id]?.emblemUvs
   return (
     <UiEntity
       uiTransform={{
@@ -90,12 +91,12 @@ export function CollectButton(props: { label?: string; onPress?: () => void }) {
           uiBackground={{ color: CTA_COLOR }}
           onMouseDown={props.onPress ?? (() => handlePlayPressed())}
         >
-          {emblemUvs && renderIcon(ATLAS_02_IMAGE, emblemUvs, COLLECT_BUTTON_ICON_SIZE_PX)}
+          {iconUvs && renderIcon(isFight ? ATLAS_03_IMAGE : ATLAS_02_IMAGE, iconUvs, COLLECT_BUTTON_ICON_SIZE_PX)}
           <GameText
             text={props.label ?? 'COLLECT'}
             color={TEXT_BROWN}
             fontSize={COLLECT_BUTTON_FONT_SIZE_PX}
-            uiTransform={{ margin: { left: emblemUvs ? 12 : 0 } }}
+            uiTransform={{ margin: { left: iconUvs ? 12 : 0 } }}
           />
         </UiEntity>
       </UiEntity>
