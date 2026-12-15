@@ -6,6 +6,7 @@ import {
   ACCENT_COLOR,
   BATTLE_RESULT_POP_DURATION,
   BATTLE_RESULT_POP_SCALE,
+  BODY_PADDING_PX,
   GAME_TEXT_LINE_HEIGHT_EM,
   HUD_PANEL_RADIUS_PX,
   MATCH_POPUP_BORDER_COLOR,
@@ -76,7 +77,8 @@ function getSizes() {
     : { paddingPx: 26, titleFontPx: 64, scoreFontPx: 104, facePx: 104, portraitWidthPx: 92 }
 }
 
-// The fight's result, in the middle of the screen over the world, to be read in two seconds: the
+// The fight's result, at the bottom of the screen so the player's face shows over it in the
+// celebration shot (celebration.ts), to be read in two seconds: the
 // title, the score between both players, the stars won or lost, and the three rounds as portraits
 // (the winner crowned, the loser greyed out). Why a round went that way only shows when it's
 // tapped. Every part keeps its space from the start, so the panel doesn't grow as they appear.
@@ -96,6 +98,10 @@ export function FightResultPanel() {
       uiTransform={{
         width: getCanvasMainWidthPx(),
         flexShrink: 0,
+        // At the bottom of the body, over its padding.
+        alignSelf: 'flex-end',
+        positionType: 'relative',
+        position: { top: BODY_PADDING_PX },
         flexDirection: 'column',
         alignItems: 'center',
         padding: { top: sizes.paddingPx, bottom: sizes.paddingPx, left: PANEL_SIDE_PADDING_PX, right: PANEL_SIDE_PADDING_PX },
