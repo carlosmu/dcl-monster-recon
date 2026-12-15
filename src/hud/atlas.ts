@@ -21,7 +21,7 @@ export const FALLBACK_PROFILE_PIC_IMAGE = 'assets/images/fallback_profile_pic.pn
 export const FIGHT_RESULT_ICONS_IMAGE = 'assets/images/fight_result_icons.png'
 
 // The fight HUD (FightHud.tsx): its bar, drawn for FIGHT_HUD_WIDTH_PX x FIGHT_HUD_BAR_HEIGHT_PX, and the
-// crossed swords between the scores (PLACEHOLDER ART).
+// crossed swords between the scores, also the HUD bar's Battle icon (PLACEHOLDER ART).
 export const FIGHT_HUD_BAR_IMAGE = 'assets/images/fight_hud_bar.png'
 export const FIGHT_HUD_SWORDS_IMAGE = 'assets/images/fight_hud_swords.png'
 
