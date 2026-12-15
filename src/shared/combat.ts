@@ -64,6 +64,7 @@ export function capturesAfterLoss(captures: number): number {
 export const TRAINING_RIVAL = {
   address: 'training-scout',
   playerName: 'Training Scout',
+  faceAddress: 'default2', // one of Decentraland's default avatar profiles (leaderboardProfileCache.ts)
   defense: [0, 1, 2],
   captures: 1
 }
