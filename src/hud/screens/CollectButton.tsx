@@ -3,6 +3,7 @@ import { getPlayButtonPulseScale, showingPlayButtonSpinner } from '../anim'
 import {
   COLLECT_BUTTON_FONT_SIZE_PX,
   COLLECT_BUTTON_HEIGHT_PX,
+  COLLECT_BUTTON_ICON_SIZE_PX,
   COLLECT_BUTTON_RADIUS_PX,
   COLLECT_BUTTON_SHADOW_COLOR,
   COLLECT_BUTTON_WIDTH_PX,
@@ -13,13 +14,17 @@ import {
   getCollectButtonLeftPx,
   getPlayButtonBottomPercent
 } from '../layout'
+import { ATLAS_02_IMAGE } from '../atlas'
+import { COLLECTION_STYLES } from '../codex/codexStyle'
 import { renderSpinner } from '../components'
+import { getFeaturedCollection } from '../../game/collections'
 import { handlePlayPressed } from '../../game/gameFlow'
 import { GameText, TEXT_BROWN } from '../GameText'
+import { renderIcon } from './CheckpointSelectScreen'
 
 const SHADOW_OFFSET_PX = 4
 
-// The game's main call to action (was "Play"): one verb, COLLECT. What it collects - the collection,
+// The game's main call to action (was "Play"): one verb, COLLECT, beside the season's emblem. What it collects - the collection,
 // the level and how many monsters are still missing - is in the HUD bar above (Header.tsx). Tapping
 // it does what Play did: straight into level 1 for a new player, the level selector otherwise.
 // At a fight table the same button reads FIGHT and opens the rival selector (label/onPress).
@@ -27,6 +32,7 @@ export function CollectButton(props: { label?: string; onPress?: () => void }) {
   const pulseScale = getPlayButtonPulseScale()
   const pulseWidth = COLLECT_BUTTON_WIDTH_PX * pulseScale
   const pulseHeight = COLLECT_BUTTON_HEIGHT_PX * pulseScale
+  const emblemUvs = props.label === undefined ? COLLECTION_STYLES[getFeaturedCollection().id]?.emblemUvs : undefined
   return (
     <UiEntity
       uiTransform={{
@@ -74,6 +80,7 @@ export function CollectButton(props: { label?: string; onPress?: () => void }) {
             position: { top: 0, left: 0 },
             width: '100%',
             height: '100%',
+            flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'center',
             borderRadius: COLLECT_BUTTON_RADIUS_PX,
@@ -83,7 +90,13 @@ export function CollectButton(props: { label?: string; onPress?: () => void }) {
           uiBackground={{ color: CTA_COLOR }}
           onMouseDown={props.onPress ?? (() => handlePlayPressed())}
         >
-          <GameText text={props.label ?? 'COLLECT'} color={TEXT_BROWN} fontSize={COLLECT_BUTTON_FONT_SIZE_PX} />
+          {emblemUvs && renderIcon(ATLAS_02_IMAGE, emblemUvs, COLLECT_BUTTON_ICON_SIZE_PX)}
+          <GameText
+            text={props.label ?? 'COLLECT'}
+            color={TEXT_BROWN}
+            fontSize={COLLECT_BUTTON_FONT_SIZE_PX}
+            uiTransform={{ margin: { left: emblemUvs ? 12 : 0 } }}
+          />
         </UiEntity>
       </UiEntity>
     </UiEntity>

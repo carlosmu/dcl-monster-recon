@@ -217,6 +217,7 @@ export const NOTIFICATION_FEED_TOP_PX = CORNER_BUTTON_TOP_PX + HUD_PLATE_HEIGHT_
 export const COLLECT_BUTTON_WIDTH_PX = 400
 export const COLLECT_BUTTON_HEIGHT_PX = 114
 export const COLLECT_BUTTON_FONT_SIZE_PX = 56
+export const COLLECT_BUTTON_ICON_SIZE_PX = 72
 // The call-to-action look, shared with the fight's own Fight! (FightHand.tsx) and
 // the Codex's play button (MonsterDetails.tsx): flat amber, a pale gold
 // edge, brown text; Collect also has round corners and a soft shadow.
