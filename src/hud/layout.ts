@@ -323,11 +323,12 @@ export const SCORE_COUNT_RATE = 4
 // select/codex/leaderboard): fades in and out via alpha, same ping-pong technique as the timer.
 export const PAUSED_BLINK_PERIOD = 0.8 // seconds for a full opaque -> faded -> opaque cycle
 
-// Pre-board countdown: "3, 2, 1", one second each, each number scaling up as it appears.
+// Pre-board countdown: "3, 2, 1", one second each. Each number pops in like the fight result's title,
+// and a gold ring spreads out of the circle up to COUNTDOWN_RING_SCALE times its size, fading.
 export const COUNTDOWN_STEP_DURATION = 1
-export const COUNTDOWN_BASE_FONT_SIZE = 60
-export const COUNTDOWN_SCALE_MAX = 1.5
-export const COUNTDOWN_CIRCLE_SIZE = 160
+export const COUNTDOWN_FONT_SIZE_PX = 120
+export const COUNTDOWN_CIRCLE_SIZE_PX = 190
+export const COUNTDOWN_RING_SCALE = 1.45
 // Notification slide-in: starts this far below its resting position and slides up over this long.
 // Raw px (was 10vh / 1.5vh, i.e. 108 / 16 px on desktop).
 export const NOTIFICATION_SLIDE_DURATION = 0.5
