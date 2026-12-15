@@ -9,7 +9,8 @@ import {
   LEADERBOARD_BUTTON_UVS,
   MEMORY_ICON_UVS,
   TIMER_ICON_UVS,
-  WEEKLY_REWARDS_CHECKBOX_ON_UVS
+  WEEKLY_REWARDS_CHECKBOX_ON_UVS,
+  WEEKLY_REWARDS_ICON_UVS
 } from '../atlas'
 import { CODEX_DETAILS_BACKGROUND, CODEX_LINE, CODEX_PROGRESS_TRACK, CODEX_TEXT_SOFT } from '../codex/codexStyle'
 import { ACCENT_COLOR, HUD_PANEL_BACKGROUND } from '../layout'
@@ -26,9 +27,12 @@ const CONTENT_WIDTH = '96%' // of the window's inside, clear of the parchment's 
 const SUMMARY_HEIGHT_PX = 34
 const SUMMARY_FONT_SIZE_PX = 22
 const HOURGLASS_SIZE_PX = 28
+const PRIZE_HEIGHT_PX = 32
+const PRIZE_FONT_SIZE_PX = 21
+const PRIZE_ICON_SIZE_PX = 28
 const SECTION_FONT_SIZE_PX = 22
 const SECTION_HEIGHT_PX = 30
-const CARD_HEIGHT_PX = 68
+const CARD_HEIGHT_PX = 64
 const CARD_GAP_PX = 6
 const CARD_PADDING_PX = 8
 const CARD_RADIUS_PX = 10
@@ -54,7 +58,8 @@ const METRIC_ICONS: Record<ChallengeMetric, { src: string; uvs: number[] }> = {
 type Scale = (size: number) => number
 
 // This week's challenges: how many are done and the time until the Monday reset, then the collection
-// ones (Memory Match) and the battle ones apart, a card each. Progress only, no reward yet.
+// ones (Memory Match) and the battle ones apart, a card each. Progress only: there's no reward yet, so
+// the strip under the top line says prizes are coming.
 export function ChallengesScreen() {
   const scale = isMobile() ? 1 : DESKTOP_SCALE
   const px = (size: number) => size * scale
@@ -67,6 +72,13 @@ export function ChallengesScreen() {
           <GameText text={`Resets in ${getTimeUntilResetText()}`} color={TEXT_BROWN} fontSize={px(SUMMARY_FONT_SIZE_PX)} align="right" uiTransform={{ margin: { right: px(4) } }} />
           {renderIcon(BACK_IMAGE, TIMER_ICON_UVS, px(HOURGLASS_SIZE_PX))}
         </UiEntity>
+      </UiEntity>
+      <UiEntity
+        uiTransform={{ width: CONTENT_WIDTH, height: px(PRIZE_HEIGHT_PX), flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', margin: { top: px(4) }, borderRadius: px(CARD_RADIUS_PX) }}
+        uiBackground={{ color: HUD_PANEL_BACKGROUND }}
+      >
+        {renderIcon(ATLAS_02_IMAGE, WEEKLY_REWARDS_ICON_UVS, px(PRIZE_ICON_SIZE_PX))}
+        <GameText text="Prizes coming soon!" color={ACCENT_COLOR} fontSize={px(PRIZE_FONT_SIZE_PX)} uiTransform={{ margin: { left: px(8) } }} />
       </UiEntity>
       {renderSection('Collection', 'collection', px)}
       {renderSection('Battle', 'battle', px)}
