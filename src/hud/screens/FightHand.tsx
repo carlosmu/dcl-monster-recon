@@ -48,14 +48,15 @@ const TIME_BAR_LOW_FRACTION = 1 / 3 // red from here: the last 10 seconds
 const FIGHT_WIDTH_PX = 120
 const FIGHT_HEIGHT_PX = 50
 const FIGHT_RIGHT_PX = 412
-// Mobile's Fight!: the native jump button's circle, in the mobile client's own layout (godot-explorer,
+// Mobile's Fight!: bigger than the native jump button but centred on it (then shifted left). The jump button's circle is in the mobile client's own layout (godot-explorer,
 // joypad.tscn and hud_margins.tres), which uses the same 1600x720 canvas.
 const JUMP_BUTTON_SIZE_PX = 156
 const JUMP_BUTTON_RIGHT_PX = 108
 const JUMP_BUTTON_BOTTOM_PX = 45
+const MOBILE_FIGHT_SIZE_PX = 200
 // How far left of the jump button's exact spot it sits.
 const MOBILE_FIGHT_SHIFT_LEFT_PX = 40
-const MOBILE_FIGHT_FONT_SIZE_PX = 42
+const MOBILE_FIGHT_FONT_SIZE_PX = 54
 
 const TYPE_FONT_SIZE_PX = 20
 const TYPE_BUTTON_HEIGHT_PX = 30
@@ -120,6 +121,7 @@ export function FightHand() {
 // Fight! on mobile: a gold circle in the native jump button's place, which touchControls.ts hides
 // during a fight. Outside canvas_main, against the screen's corner.
 export function MobileFightButton() {
+  const growPx = (MOBILE_FIGHT_SIZE_PX - JUMP_BUTTON_SIZE_PX) / 2 // past the jump button, on every side
   const round = currentFight?.matchUps.length ?? 0
   const card = getHandCard()
   if (!isMobile() || round >= 3 || card === null) return null
@@ -128,10 +130,10 @@ export function MobileFightButton() {
     <UiEntity
       uiTransform={{
         positionType: 'absolute',
-        position: { right: JUMP_BUTTON_RIGHT_PX + MOBILE_FIGHT_SHIFT_LEFT_PX, bottom: JUMP_BUTTON_BOTTOM_PX },
-        width: JUMP_BUTTON_SIZE_PX,
-        height: JUMP_BUTTON_SIZE_PX,
-        borderRadius: JUMP_BUTTON_SIZE_PX / 2,
+        position: { right: JUMP_BUTTON_RIGHT_PX + MOBILE_FIGHT_SHIFT_LEFT_PX - growPx, bottom: JUMP_BUTTON_BOTTOM_PX - growPx },
+        width: MOBILE_FIGHT_SIZE_PX,
+        height: MOBILE_FIGHT_SIZE_PX,
+        borderRadius: MOBILE_FIGHT_SIZE_PX / 2,
         alignItems: 'center',
         justifyContent: 'center'
       }}
