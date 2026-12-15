@@ -272,10 +272,10 @@ export const TOAST_SHAKE_OSCILLATIONS = 4 // full left-right cycles over TOAST_S
 // Match popup over the board (BoardScreen renderMatchPopup): "+N", and DOUBLE! / COMBO! under it. Smaller
 // on mobile, where the board is. The gold ring spreads RING_PX out of it.
 export function getMatchPopupSizes() {
-  return isMobile() ? { pointsFontPx: 32, streakFontPx: 19 } : { pointsFontPx: 45, streakFontPx: 26 }
+  return isMobile() ? { pointsFontPx: 44, streakFontPx: 26 } : { pointsFontPx: 62, streakFontPx: 35 }
 }
-export const MATCH_POPUP_EDGE_PX = 2
-export const MATCH_POPUP_RING_PX = 24
+export const MATCH_POPUP_EDGE_PX = 3
+export const MATCH_POPUP_RING_PX = 33
 export const MATCH_POPUP_RISE_PX = 48
 // The small dark boxes with a thin gold edge (hints, toasts).
 export const MATCH_POPUP_RADIUS_PX = 8
