@@ -171,7 +171,7 @@ export function CornerNav() {
         badge={getUnseenDefenseCount()}
         lockedHint="Catch one monster of each type"
       />
-      <CornerButton slot={1} label="Rankings" iconImage={BACK_IMAGE} iconUvs={LEADERBOARD_BUTTON_UVS} onPress={showLeaderboard} />
+      <CornerButton slot={1} label="Rank" iconImage={BACK_IMAGE} iconUvs={LEADERBOARD_BUTTON_UVS} onPress={showLeaderboard} />
       <CornerButton slot={0} label="Challenges" iconImage={BACK_IMAGE} iconUvs={CHALLENGES_ICON_UVS} onPress={showChallenges} />
     </UiEntity>
   )
