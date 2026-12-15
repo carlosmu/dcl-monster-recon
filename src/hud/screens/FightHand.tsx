@@ -21,14 +21,14 @@ import { GameText, ShadowText, TEXT_BROWN, TEXT_IVORY, textIvory } from '../Game
 
 const FULL_IMAGE_UVS = [0, 0, 0, 1, 1, 1, 1, 0]
 
-// Sizes on mobile, where the hand is 228 of the screen's 720 virtual px (32%). Desktop (1080 tall)
+// Sizes on mobile, where the hand is 223 of the screen's 720 virtual px (31%). Desktop (1080 tall)
 // draws it all DESKTOP_SCALE times bigger, 25% of the screen.
 const DESKTOP_SCALE = 1.2
 // Down: the types, the monsters, the pick's time bar, the picked one's line, and a margin to the screen's edge.
 const TYPES_HEIGHT_PX = 36
 const MONSTERS_HEIGHT_PX = 148 // the picked one sticks out 6px above and below: its sprite's margin
 const TIME_BAR_MARGIN_PX = 4
-const TIME_BAR_HEIGHT_PX = 10
+const TIME_BAR_HEIGHT_PX = 5
 const INFO_HEIGHT_PX = 26
 const BOTTOM_MARGIN_PX = 4
 const HAND_HEIGHT_PX = TYPES_HEIGHT_PX + MONSTERS_HEIGHT_PX + TIME_BAR_MARGIN_PX + TIME_BAR_HEIGHT_PX + INFO_HEIGHT_PX + BOTTOM_MARGIN_PX
