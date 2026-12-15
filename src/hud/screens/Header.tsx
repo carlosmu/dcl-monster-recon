@@ -1,6 +1,7 @@
 import ReactEcs, { UiEntity, type UiBackgroundProps } from '@dcl/sdk/react-ecs'
 import { DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS, DEBUG_SCORE_OVERRIDE } from '../../debugFlags'
 import {
+  ACCENT_COLOR,
   BOARD_PROGRESS_FONT_SIZE,
   BOARD_PROGRESS_PIP_EMPTY_COLOR,
   BOARD_PROGRESS_PIP_GAP_PX,
@@ -126,7 +127,7 @@ function Divider() {
   return <UiEntity uiTransform={{ width: HUD_DIVIDER_WIDTH_PX, height: HUD_DIVIDER_HEIGHT_PX, flexShrink: 0 }} uiBackground={{ color: HUD_DIVIDER_COLOR }} />
 }
 
-// One stat section: its icon, then its title over its value, both left-aligned after the icon. Every section
+// One stat section: its icon, then its title over its value (in the accent yellow), both left-aligned after the icon. Every section
 // uses the same two font sizes, so titles and values line up across the bar; the icon is centred
 // on the title + value column.
 function StatSection(props: { width: number; icon: ReactEcs.JSX.ReactNode; title: string; value: string }) {
@@ -135,7 +136,7 @@ function StatSection(props: { width: number; icon: ReactEcs.JSX.ReactNode; title
       {props.icon}
       <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', margin: { left: HUD_SECTION_ICON_GAP_PX } }}>
         <GameText text={props.title} fontSize={HUD_SECTION_TITLE_FONT_SIZE_PX} align="left" />
-        <GameText text={props.value} fontSize={STAT_FONT_SIZE_PX} align="left" />
+        <GameText text={props.value} fontSize={STAT_FONT_SIZE_PX} color={ACCENT_COLOR} align="left" />
       </UiEntity>
     </UiEntity>
   )
