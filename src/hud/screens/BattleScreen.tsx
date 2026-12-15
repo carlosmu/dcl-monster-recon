@@ -55,13 +55,13 @@ import { renderMonsterCard } from '../MonsterCard'
 import { GameText, TEXT_IVORY, textIvory, TEXT_BROWN, TEXT_RED } from '../GameText'
 import { Window, renderTitlePlank } from '../Window'
 
-// The overview (rank, team, buttons). On mobile it has to fit the 486px of height inside the frame.
-function getSizes() {
+// The overview (rank, team, buttons), and the tutorial. On mobile it has to fit the 486px of height inside the frame.
+export function getSizes() {
   return isMobile()
     ? { gap: 8, rank: 76, rankTile: 56, rankFont: 25, textFont: 17, bar: 10, record: 64, recordFont: 28, header: 28, headerFont: 20, cardGap: 10, card: 216, portrait: 118, typeIcon: 24, nameFont: 20, statsFont: 18, button: 54, buttonFont: 22, editFont: 28 }
     : { gap: 16, rank: 112, rankTile: 84, rankFont: 34, textFont: 22, bar: 14, record: 78, recordFont: 38, header: 36, headerFont: 26, cardGap: 14, card: 336, portrait: 208, typeIcon: 32, nameFont: 26, statsFont: 23, button: 76, buttonFont: 25, editFont: 36 }
 }
-type Sizes = ReturnType<typeof getSizes>
+export type Sizes = ReturnType<typeof getSizes>
 const WON_COLOR = Color4.fromHexString('#2F6B33') // a finished challenge's green
 
 // The defence team being edited and its picker, in mobile's px, where they fill the window; desktop draws them
@@ -95,7 +95,7 @@ interface ButtonColors {
   text: Color4
 }
 const DARK_BUTTON: ButtonColors = { background: MATCH_POPUP_BACKGROUND, border: MATCH_POPUP_BORDER_COLOR, text: TEXT_IVORY }
-const CONFIRM_BUTTON: ButtonColors = { background: CTA_COLOR, border: CTA_BORDER_COLOR, text: TEXT_BROWN }
+export const CONFIRM_BUTTON: ButtonColors = { background: CTA_COLOR, border: CTA_BORDER_COLOR, text: TEXT_BROWN }
 const CONFIRM_BUTTON_DISABLED: ButtonColors = { background: CODEX_PLAY_DISABLED, border: CODEX_PLAY_DISABLED, text: DISABLED_TEXT }
 const CANCEL_BUTTON: ButtonColors = { background: Color4.fromHexString('#9C2F22'), border: Color4.fromHexString('#D9745F'), text: TEXT_IVORY }
 
@@ -221,16 +221,23 @@ function renderTeamHeader(sizes: Sizes) {
   )
 }
 
-// One of the team's monsters on a wooden card like the level selector's, edged in its type's colour:
-// type and round, portrait, name plaque, level and power. No monster (slot -1): "?".
+// One of the team's monsters: its round, level and power.
 function renderTeamCard(position: number, slot: number, sizes: Sizes) {
   const width = (getCanvasMainWidthPx() - 2 * getFramePaddingPx() - 2 * sizes.cardGap) / 3
+  const stats = slot < 0 ? '' : `Lv ${getMonsterLevel(slot)}   Power x${monsterPower(getMonsterCaptures(slot))}`
+  return renderWoodCard(`card-${position}`, slot, width, `Round ${position + 1}`, stats, sizes)
+}
+
+// A monster on a wooden card like the level selector's, edged in its type's colour: its type and a note
+// in the corner, portrait, name plaque and a line under it. No monster (slot -1): "?". captures: as in
+// renderMonsterCard, for the tutorial's loaned monsters.
+export function renderWoodCard(key: string, slot: number, width: number, note: string, footer: string, sizes: Sizes, captures?: number) {
   const empty = slot < 0
   const name = MONSTER_NAMES[slot] ?? 'Monster'
   const nameFont = Math.min(sizes.nameFont, (width - 28) / (name.length * GAME_TEXT_CHAR_WIDTH_EM)) // the longest names shrink to fit
   return (
     <UiEntity
-      key={`card-${position}`}
+      key={key}
       uiTransform={{
         width,
         height: '100%',
@@ -251,10 +258,10 @@ function renderTeamCard(position: number, slot: number, sizes: Sizes) {
           <TypeIcon type={getMonsterType(slot)} sizePx={sizes.typeIcon} />
           <GameText text={getMonsterType(slot)} fontSize={sizes.statsFont} align="left" uiTransform={{ margin: { left: 6 } }} />
           <UiEntity uiTransform={{ width: 0, flexGrow: 1 }} />
-          <GameText text={`Round ${position + 1}`} color={ACCENT_COLOR} fontSize={sizes.statsFont} align="right" />
+          <GameText text={note} color={ACCENT_COLOR} fontSize={sizes.statsFont} align="right" />
         </UiEntity>
       )}
-      {!empty && renderMonsterCard(slot, sizes.portrait * PORTRAIT_ASPECT, undefined, undefined, 1, false, false)}
+      {!empty && renderMonsterCard(slot, sizes.portrait * PORTRAIT_ASPECT, undefined, captures, 1, false, false)}
       {!empty && (
         <UiEntity
           key="plaque"
@@ -264,7 +271,7 @@ function renderTeamCard(position: number, slot: number, sizes: Sizes) {
           <GameText text={name} color={TEXT_BROWN} fontSize={nameFont} />
         </UiEntity>
       )}
-      {!empty && <GameText text={`Lv ${getMonsterLevel(slot)}   Power x${monsterPower(getMonsterCaptures(slot))}`} fontSize={sizes.statsFont} />}
+      {!empty && <GameText text={footer} fontSize={sizes.statsFont} />}
     </UiEntity>
   )
 }
@@ -281,7 +288,7 @@ function renderActions(sizes: Sizes) {
   )
 }
 
-function renderAction(key: string, label: string, onPress: () => void, main: boolean, sizes: Sizes) {
+export function renderAction(key: string, label: string, onPress: () => void, main: boolean, sizes: Sizes) {
   return (
     <UiEntity
       key={key}

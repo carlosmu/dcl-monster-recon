@@ -37,7 +37,7 @@ import { type CornerHighlight, renderCardBack, renderMonsterCard } from '../Mons
 import { getCollectionForSlot } from '../../game/collections'
 import { RANKS, getRankName } from '../../shared/stars'
 import { GameText, TEXT_IVORY, TEXT_BROWN, TEXT_RED, measureGameText } from '../GameText'
-import { renderButton } from './BattleScreen'
+import { CONFIRM_BUTTON, renderButton } from './BattleScreen'
 import { explainMatchUp } from './FightClash'
 
 const NO_FRAME = Color4.create(0, 0, 0, 0)
@@ -361,7 +361,7 @@ function renderFightResult() {
       {fight.playerStars !== 0 && (
         <GameText text={`${formatStarChange(fight.playerStars)} ${Math.abs(fight.playerStars) === 1 ? 'star' : 'stars'}`} color={fight.playerStars < 0 ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_RESULT_FONT_SIZE_PX} />
       )}
-      {renderButton('Continue', leaveFight, true, 10)}
+      {renderButton('Continue', leaveFight, true, 10, 0, CONFIRM_BUTTON)}
     </UiEntity>
   )
 }

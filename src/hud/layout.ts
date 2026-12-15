@@ -358,12 +358,9 @@ export const SELECTOR_BADGE_COLOR = Color4.fromHexString('#2c180bd9')
 // small cards stay readable. The Codex's own sizes are in codex/codexStyle.ts.
 export const MONSTER_CARD_BADGE_FONT_RATIO = 0.24
 export const MONSTER_CARD_MIN_BADGE_FONT_PX = 16
-// Cards in the fights' history and the tutorial. A card's frame keeps the same width whether or not it's lit (only
+// A fight card's frame (the tutorial's fight): it keeps the same width whether or not it's lit (only
 // its colour changes), so lighting one doesn't move the others.
-export const BATTLE_TEAM_CARD_WIDTH_PX = 96
 export const BATTLE_CARD_FRAME_PX = 4
-export const BATTLE_CARD_GAP_PX = 6
-export const BATTLE_ROW_GAP_PX = 16
 export const BATTLE_BUTTON_FONT_SIZE_PX = 26
 export const BATTLE_TEXT_FONT_SIZE_PX = 22
 // Count bubble on a corner button's icon (Battle: defences not seen yet).
