@@ -4,24 +4,30 @@ import { WEEKLY_REWARDS_ENABLED, WeeklyRewardsPanel, WeeklyRewardsUi, WeeklyRewa
 import { ATLAS_02_IMAGE, BACK_IMAGE, BOARD_FRAME_IMAGE, CALENDAR_ICON_UVS, CLOSE_BUTTON_UVS, FRAME_SLICE, WEEKLY_REWARDS_BADGE_UVS, WEEKLY_REWARDS_BUTTON_UVS, WEEKLY_REWARDS_CHAMPION_ICON_UVS, WEEKLY_REWARDS_CHECKBOX_OFF_UVS, WEEKLY_REWARDS_CHECKBOX_ON_UVS, WEEKLY_REWARDS_CLAIM_UVS, WEEKLY_REWARDS_CREDITS_ICON_UVS, WEEKLY_REWARDS_EARLY_ICON_UVS, WEEKLY_REWARDS_GLOW_UVS, WEEKLY_REWARDS_ICON_UVS, WEEKLY_REWARDS_LUCKY_ICON_UVS } from './atlas'
 import { BODY_PADDING_PX, CANVAS_MAIN_PADDING_PX, CLOSE_BUTTON_SIZE_PX, CORNER_BUTTON_ICON_SIZE_PX, getCanvasMainWidthPx, getFramePaddingPx } from './layout'
 import { TexturePreloader, renderSpinner } from './components'
-import { closeCodexOrLeaderboard, countdownStart, gameOver, playerInPlayArea, preloadWarmupDone, screen, toastPhase, won } from '../game/gameFlow'
+import { closeCodexOrLeaderboard, countdownStart, gameOver, mainButtonIsFight, playerInPlayArea, preloadWarmupDone, screen, showBattleRivals, toastPhase, won } from '../game/gameFlow'
 import { getCapturedError } from '../errorTrap'
 import { ErrorOverlay } from './screens/ErrorOverlay'
-import { DEBUG_BORDER_GREEN, DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS, isPreviewRealm } from '../debugFlags'
+import { DEBUG_BORDER_GREEN, DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS, isDebugPanelEnabled } from '../debugFlags'
 import { DebugPanel } from './screens/DebugPanel'
-import { Header } from './screens/Header'
+import { Header, HudLanguageList } from './screens/Header'
 import { CollectButton } from './screens/CollectButton'
+import { WalkToCampHint } from './screens/WalkToCampHint'
 import { CornerNav } from './screens/CornerNav'
 import { isBoardWindowVisible } from './anim'
-import { getHudVisibility } from './visibility'
+import { FullScreenArea } from './Window'
+import { getHudVisibility, isFullScreenWindowOpen, isRivalsPanelOpen } from './visibility'
 import { Countdown } from './screens/Countdown'
 import { BoardScreen } from './screens/BoardScreen'
 import { CheckpointSelectScreen } from './screens/CheckpointSelectScreen'
 import { CodexScreen } from './screens/CodexScreen'
 import { LeaderboardScreen } from './screens/LeaderboardScreen'
 import { BattleScreen } from './screens/BattleScreen'
+import { FightHand, MobileFightButton } from './screens/FightHand'
+import { LeaveFightDialog } from './screens/FightExit'
+import { isHandShown, isLeaveAsked } from '../game/battle'
+import { RivalsPanel } from './screens/RivalsPanel'
 import { ChallengesScreen } from './screens/ChallengesScreen'
-import { DebugFooter } from './screens/DebugFooter'
+import { TutorialScreen } from './screens/TutorialScreen'
 import { NotificationFeed } from './screens/NotificationFeed'
 import { TimesUpOverlay } from './screens/TimesUpOverlay'
 import { RewardSpotlight } from './screens/RewardSpotlight'
@@ -31,7 +37,8 @@ import { isTutorialCinematicActive } from '../tutorialChase'
 import { TutorialLetterbox } from './screens/TutorialLetterbox'
 import { SpiderRain } from '../spider'
 import { BatRain } from '../bat'
-import { Splash } from '../splash'
+import { Splash, isSplashActive } from '../splash'
+import { t } from '../i18n'
 
 // Shared by the Weekly Rewards entry button (WeeklyRewardsUi) and its panel (WeeklyRewardsPanel),
 // which render in different places.
@@ -116,8 +123,11 @@ export const MemoryMatchUi = () => (
         }}
       >
         {/* Also hidden for the whole Weekly Rewards claim celebration (its toast's lifetime). */}
+        {/* At a fight table (once Battle is unlocked) the button reads FIGHT instead. */}
         {screen === 'hidden' && playerInPlayArea && !isWeeklyRewardsPanelOpen() && toastPhase !== 'rewardClaimed' &&
-          <CollectButton />}
+          (mainButtonIsFight ? <CollectButton label={t('main.fight')} onPress={showBattleRivals} /> : <CollectButton />)}
+        {screen === 'hidden' && !playerInPlayArea && !isWeeklyRewardsPanelOpen() && toastPhase !== 'rewardClaimed' && !isSplashActive() &&
+          <WalkToCampHint />}
 
         {screen === 'board' && !won && !gameOver && countdownStart !== null && (
           <Countdown />
@@ -131,20 +141,25 @@ export const MemoryMatchUi = () => (
           <CheckpointSelectScreen />
         )}
 
-        {screen === 'inventory' && (
+        {screen === 'inventory' && !isFullScreenWindowOpen() && (
           <CodexScreen />
         )}
 
-        {screen === 'leaderboard' && (
+        {screen === 'leaderboard' && !isFullScreenWindowOpen() && (
           <LeaderboardScreen />
         )}
 
-        {screen === 'battle' && (
+        {screen === 'battle' && !isRivalsPanelOpen() && !isFullScreenWindowOpen() && (
           <BattleScreen />
         )}
+        {screen === 'battle' && isHandShown() && <FightHand />}
 
-        {screen === 'challenges' && (
+        {screen === 'challenges' && !isFullScreenWindowOpen() && (
           <ChallengesScreen />
+        )}
+
+        {screen === 'tutorial' && (
+          <TutorialScreen />
         )}
         {/* Weekly Rewards panel: same slot and sizing as the Leaderboard/Monster Codex screens, but
         layered over the body (with the body's own padding) instead of replacing `screen`, since it
@@ -166,10 +181,11 @@ export const MemoryMatchUi = () => (
         )}
       </UiEntity>
 
-      {/* footer */}
-      <DebugFooter />
-
     </UiEntity>
+
+    {screen === 'battle' && isHandShown() && <MobileFightButton />}
+
+    {isRivalsPanelOpen() && <RivalsPanel />}
 
     {/* Secondary navigation, top-right corner of the screen (outside canvas_main), and the
     notification feed under it. When each one hides: see visibility.ts. */}
@@ -194,15 +210,28 @@ export const MemoryMatchUi = () => (
       <WinToast />
     )}
 
-    {WEEKLY_REWARDS_ENABLED && <WeeklyRewardsUi {...getWeeklyRewardsUiProps()} />}
+    {WEEKLY_REWARDS_ENABLED && !isFullScreenWindowOpen() && <WeeklyRewardsUi {...getWeeklyRewardsUiProps()} />}
 
-    {/* Cinema-style letterbox bars for the checkpoint-1 tutorial cinematic (see tutorialChase.ts) -
+    <HudLanguageList />
+
+    {/* Over the hand and Fight!, which it covers. */}
+    {screen === 'battle' && isLeaveAsked() && <LeaveFightDialog />}
+
+    {/* The corner row's windows on mobile: over the whole screen, everything else hidden (visibility.ts). */}
+    {isFullScreenWindowOpen() && screen === 'inventory' && <CodexScreen fullScreen />}
+    {isFullScreenWindowOpen() && screen !== 'inventory' && (
+      <FullScreenArea>
+        {screen === 'leaderboard' ? <LeaderboardScreen /> : screen === 'challenges' ? <ChallengesScreen /> : <BattleScreen />}
+      </FullScreenArea>
+    )}
+
+    {/* Cinema-style letterbox bars for the first-monster tutorial cinematic (see tutorialChase.ts) -
     last sibling so it draws over everything else, full-screen (not just canvas_main). */}
     {isTutorialCinematicActive() && (
       <TutorialLetterbox />
     )}
     {/* Testing tools, left edge of the screen; preview only. */}
-    {isPreviewRealm() && <DebugPanel />}
+    {isDebugPanelEnabled() && !isFullScreenWindowOpen() && <DebugPanel />}
     <SpiderRain />
     <BatRain />
     <Splash />

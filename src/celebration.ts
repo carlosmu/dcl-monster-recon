@@ -133,6 +133,11 @@ export function triggerDefeatEmote() {
   startEmote('cry')
 }
 
+// Plays when a fight ends in a draw. No camera involved.
+export function triggerDrawEmote() {
+  startEmote('shrug')
+}
+
 // There is no way to stop an emote from a scene, and that is fine - the client ends one on its own
 // as soon as the player moves or jumps. Every attempt to force an end here has made things worse:
 //

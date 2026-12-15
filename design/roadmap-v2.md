@@ -86,10 +86,10 @@ Debemos reutilizar los sistemas existentes siempre que sea posible y mantener un
 
 ### Progresión de monstruos
 
-- [ ] Implementar niveles individuales para cada monstruo.
-- [ ] Incrementar el nivel mediante capturas duplicadas.
-- [ ] Mantener los niveles permanentemente.
-- [ ] Asignar un tipo a cada monstruo:
+- [x] Implementar niveles individuales para cada monstruo.
+- [x] Incrementar el nivel mediante capturas duplicadas. (provisional: nivel = capturas, `levelFromCatches`)
+- [x] Mantener los niveles permanentemente.
+- [x] Asignar un tipo a cada monstruo:
   - Strength
   - Instinct
   - Focus
@@ -139,7 +139,7 @@ El jugador selecciona y ordena sus monstruos antes del combate. No realiza accio
 - [x] Resolver el combate sin que el defensor esté conectado.
 - [x] Registrar el resultado para ambos jugadores.
 - [x] Limitar los enfrentamientos contra un mismo rival a uno por día.
-- [ ] Evitar duplicación de resultados y recompensas.
+- [x] Evitar duplicación de resultados y recompensas. (el límite diario se reserva antes de resolver; las recompensas aún no existen)
 - [x] Preparar defensas iniciales para evitar un selector vacío. (Training Scout, rival de práctica fijo)
 
 ### Historial
@@ -150,6 +150,8 @@ El jugador selecciona y ordena sus monstruos antes del combate. No realiza accio
 - [x] Preparar la posibilidad de reproducir el combate.
 
 ### Playtest 1
+
+Guía y checklist: `design/playtest-1.md`. Build deployado en carlosmu.dcl.eth (rama `playtest-1`).
 
 - [ ] Evaluar claridad de las reglas.
 - [ ] Evaluar duración del combate.
@@ -162,13 +164,13 @@ El jugador selecciona y ordena sus monstruos antes del combate. No realiza accio
 
 ### First-session experience
 
-- [ ] Revisar la experiencia inicial desde el spawn.
-- [ ] Hacer evidente el primer objetivo.
-- [ ] Explicar la relación entre colección y combate.
-- [ ] Implementar un tutorial interactivo de combate.
-- [ ] Utilizar monstruos temporales durante el tutorial.
+- [x] Revisar la experiencia inicial desde el spawn. (fuera de la zona de juego, "Walk into the camp to start collecting" en lugar de COLLECT)
+- [x] Hacer evidente el primer objetivo.
+- [x] Explicar la relación entre colección y combate.
+- [x] Implementar un tutorial interactivo de combate. (panel de bienvenida una vez por cuenta nueva; "How to battle" en Battle)
+- [x] Utilizar monstruos temporales durante el tutorial.
 - [ ] Completar el tutorial dentro de los primeros dos minutos.
-- [ ] Guiar al jugador hacia la captura de sus propios monstruos.
+- [x] Guiar al jugador hacia la captura de sus propios monstruos.
 - [ ] Eliminar pasos innecesarios y tiempos de espera.
 
 ### Estrellas y rangos
@@ -244,8 +246,8 @@ La colección estará inspirada principalmente en isópodos, arañas saltarinas 
 ### Game feel
 
 - [ ] Mejorar animaciones de combate.
-- [ ] Generar anticipación antes de revelar resultados.
-- [ ] Destacar victorias inesperadas.
+- [x] Generar anticipación antes de revelar resultados. (las cartas tiemblan antes de darse vuelta; pausa con "Final match-up!" si el combate sigue abierto)
+- [x] Destacar victorias inesperadas. ("Upset!" en dorado y sonido de captura al ganar con menor nivel total)
 - [ ] Destacar enfrentamientos decisivos.
 - [ ] Mejorar efectos visuales y sonoros.
 - [ ] Incorporar varios temas musicales (ambiente y tablero) para que no suene siempre el mismo.
@@ -296,13 +298,36 @@ Identificar y demostrar al menos tres momentos promocionales repetibles.
 - [ ] Mantener oportunidades de conversión mobile.
 - [ ] Coordinar el experimento con Creator Success.
 
+## Mesas de combate
+
+Decidido el 2026-12-13: el combate pasa de a poco a las mesas de `fight_tables` (hijas del contenedor en el Creator Hub; objetivo ~10), para que los demás jugadores vean las peleas. La selección sigue en UI 2D (mobile).
+
+- [x] Pelear solo parado en una mesa (TriggerArea + indicador flotante; la pelea se sigue viendo en la UI).
+- [ ] El servidor reserva la mesa durante la pelea (libre / ocupada, visible para todos).
+- [ ] Mostrar la pelea en 3D sobre la mesa para los demás jugadores.
+
+### Pelea por rondas
+
+Decidido el 2026-12-13 (sale de "Fuera del scope: ataques manuales"):
+
+- Se elige la carta en cada una de las 3 rondas, sin equipo de ataque guardado. Cada pelea usa un monstruo de cada tipo, de cualquiera de los capturados (con varios Instinct se elige cuál).
+- La carta del rival se revela después de elegir; su orden queda solo en el servidor.
+- Mínimo para pelear y para defender: 3 monstruos, uno de cada tipo. Un monstruo puede estar en la defensa y también usarse para atacar.
+- Mano de cartas abajo (donde está FIGHT), rondas en la ventana de arriba. UI 2D.
+- Nivel = número del monstruo (tomate 1 … 20). Las veces que se capturó son sus **capturas**. Cada ronda: gana el mayor nivel, con +5 para el tipo fuerte (decidido el 2026-12-14; antes el tipo ganaba siempre); a igual nivel, más capturas. Pelea empatada en rondas: suma de niveles.
+
+- [x] Servidor: pelea por pasos (empezar, jugar ronda x3, cerrar) con orden del rival oculto.
+- [x] Cliente: mano de cartas abajo y rondas arriba.
+- [x] Quitar el equipo de ataque.
+- [ ] Adaptar el tutorial de combate.
+
 ## Decisiones pendientes
 
 Estas decisiones deben resolverse durante la primera semana:
 
-- Cantidad de monstruos necesarios para comenzar a combatir.
+- ~~Cantidad de monstruos necesarios para comenzar a combatir.~~ Decidido: 3, uno de cada tipo (ver "Pelea por rondas").
 - Restricciones de composición de equipos.
-- Posibilidad de reutilizar monstruos entre ataque y defensa.
+- ~~Posibilidad de reutilizar monstruos entre ataque y defensa.~~ Decidido: sí (ver "Pelea por rondas").
 - Fórmula de progresión mediante capturas duplicadas.
 - Reglas definitivas de desempate.
 - Profundidad estratégica del combate.
@@ -317,8 +342,8 @@ Estas decisiones deben resolverse durante la primera semana:
 Implementar únicamente si las funcionalidades obligatorias están completas y estables.
 
 - [ ] PvP presencial en tiempo real.
-- [ ] Mesas de combate interactivas.
-- [ ] Visualización de combates para espectadores.
+- [ ] Mesas de combate interactivas. (pasó al scope: ver "Mesas de combate")
+- [ ] Visualización de combates para espectadores. (pasó al scope: ver "Mesas de combate")
 - [ ] Replays animados del historial.
 - [ ] Efectos visuales adicionales.
 
@@ -328,7 +353,7 @@ Implementar únicamente si las funcionalidades obligatorias están completas y e
 - Equipamiento.
 - Cartas de acción coleccionables.
 - Sistemas complejos de deck-building.
-- Ataques manuales durante el combate.
+- Ataques manuales durante el combate. (excepto elegir la carta de cada ronda: ver "Pelea por rondas")
 - Sistemas independientes de entrenamiento.
 - Intercambio de monstruos entre jugadores.
 - Modelos y animaciones 3D exclusivos para combate.

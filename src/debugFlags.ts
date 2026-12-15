@@ -28,9 +28,9 @@ export const DEBUG_CELL_LABELS = false
 // nested boxes actually resolve.
 export const DEBUG_LAYOUT_BORDERS = false
 
-// Pins a readout of UiCanvasInformation (real screen size, device pixel ratio) to the bottom-left,
+// Adds a readout of UiCanvasInformation (real screen size, device pixel ratio) to the debug panel,
 // for checking how the 1920x1080 virtual canvas maps onto a real screen. Preview-only either way:
-// isPreviewRealm() hides it in a deployed build even with this left on.
+// the debug panel itself only renders in preview.
 export const DEBUG_CANVAS_INFO = true
 
 // TEMP (duration calibration): dumps every recorded board best-time to console on scene load, to
@@ -104,13 +104,50 @@ export const DEBUG_FAKE_LEADERBOARD_ENTRIES: Array<{
   { playerName: 'zzz_lastplace_zzz', score: 640, address: '0x100000000000000000000000000000000000000a', level: 0 }
 ]
 
-// PLAYTEST ONLY: a player with no saved progress starts with the first PLAYTEST_STARTER_MONSTERS
-// monsters caught (level 1, two of each type for 6) and the level after them unlocked, so testers
-// reach team setup and fights right away. Read by the server. Turned on only in the playtest build
-// (its own World, own storage); must stay false for monsterrecon.dcl.eth.
+// PLAYTEST ONLY: in a deployed build, every player is shown the first PLAYTEST_STARTER_MONSTERS
+// monsters of each collection as caught (one of each type for 3; at least one capture each), so the
+// level after them is open and testers reach team setup and fights right away. Never saved to their
+// progress. In a preview the debug panel's "Unlock 3 monsters" decides instead. Read by the server
+// (server/debugSettings.ts). Must be false before v2 is merged into master.
 export const PLAYTEST_STARTER_PACK = true
-export const PLAYTEST_STARTER_MONSTERS = 6
+export const PLAYTEST_STARTER_MONSTERS = 3
 
+// PLAYTEST ONLY: the debug panel (hud/screens/DebugPanel.tsx) also in a deployed build, for every
+// player, and its settings applied there (server/debugSettings.ts) instead of the starter pack
+// above. Its monster options only change what that player is shown, never their saved progress.
+// Must be false before v2 is merged into master.
+export const PLAYTEST_DEBUG_PANEL = true
+
+// Whether the debug panel shows and its settings apply: always in a preview, deployed only while
+// PLAYTEST_DEBUG_PANEL is on.
+export function isDebugPanelEnabled(): boolean {
+  return isPreviewRealm() || PLAYTEST_DEBUG_PANEL
+}
+
+// Adds the made-up rivals below to every player's rival selector (the debug panel's "Fake rivals" hides
+// them for one account), so fights against different
+// teams and levels can be tried with one account. Fought like the Training Scout: resolved with
+// their teams, but no stars, no history, no daily limit and no challenge progress. Their stars only
+// set the rank shown. Read by the server. Must be false before v2 is merged into master.
+export const DEBUG_FAKE_RIVALS = true
+// Three per rank (shared/stars.ts). Teams in fight order (slot % 3 gives Strength / Instinct / Focus in the
+// first collection, (slot - 20) % 3 in the second) and each
+// monster's captures (its level is its number, shared/combat.ts monsterLevel). faceAddress is a
+// real wallet (ClaimBite players) whose public profile face is shown, or one of Decentraland's default
+// avatar profiles ('default11').
+export const DEBUG_FAKE_RIVAL_ENTRIES: Array<{ playerName: string; stars: number; defense: number[]; captures: number[]; faceAddress: string }> = [
+  { playerName: 'Rookie Rita', stars: 3, defense: [3, 4, 5], captures: [1, 1, 1], faceAddress: '0x0ee2072a7c316f1cd12301352aa30a82882fa634' },
+  { playerName: 'Tomi', stars: 8, defense: [24, 23, 25], captures: [2, 1, 1], faceAddress: 'default11' },
+  { playerName: 'Bruno', stars: 14, defense: [7, 8, 6], captures: [2, 2, 3], faceAddress: '0x3ee508f75342315164301b2282f302df3d3bed47' },
+  { playerName: 'Mika', stars: 27, defense: [11, 9, 10], captures: [4, 2, 3], faceAddress: '0x4867d7698d3979ff5fd45685327d0dc7a962155c' },
+  { playerName: 'Lucky Lu', stars: 41, defense: [13, 12, 14], captures: [1, 9, 1], faceAddress: '0x8e7b361e603a858c5f2bf07f08b0190a8f9e9ede' },
+  { playerName: 'Vera', stars: 52, defense: [32, 34, 33], captures: [3, 5, 4], faceAddress: 'default23' },
+  { playerName: 'Captain Ruby', stars: 63, defense: [16, 15, 17], captures: [5, 5, 6], faceAddress: 'default13' },
+  { playerName: 'Grandmaster Zed', stars: 75, defense: [15, 19, 17], captures: [7, 6, 8], faceAddress: '0x9d31f029b4555af9d8bb003d200442c3b82e66ea' },
+  { playerName: 'Baron Moth', stars: 98, defense: [39, 38, 37], captures: [9, 10, 8], faceAddress: 'default10' }
+]
+// The debug rivals' addresses are this prefix plus their index in DEBUG_FAKE_RIVAL_ENTRIES.
+export const DEBUG_RIVAL_PREFIX = 'debug-rival-'
 // Debug layout border colors at 100% opacity, so they're clearly visible outlining containers.
 export const DEBUG_BORDER_RED = Color4.create(1, 0, 0, 1)
 export const DEBUG_BORDER_GREEN = Color4.create(0, 1, 0, 1)

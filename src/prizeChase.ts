@@ -23,6 +23,8 @@ import { Vector3, Vector2, Color3, Color4 } from '@dcl/sdk/math'
 import { getWorldPosition, timers } from '@dcl-sdk/utils'
 import { EntityNames } from '../assets/scene/entity-names'
 import { guard } from './errorTrap'
+import { sfxMuted } from './game/audio'
+import { levelInCollection } from './game/collections'
 import { equipCollector, unequipCollector } from './heldCollector'
 
 // One-shot sparkle burst at the exact spot a prize was caught. Adapted from a fireworks manager
@@ -127,9 +129,12 @@ const PRIZE_MARKER_NAMES: string[] = [
 ]
 
 // Seconds the prize stays at one spawn point before hopping to another. Starts generous (12s) on
-// the earliest levels and tightens by 1s every two levels down to 3s from level 19 onward.
-function hopDurationForLevel(level: number): number {
-  return Math.max(3, 13 - Math.ceil(level / 2))
+// a collection's earliest levels and tightens by 1s every two levels down to 4s from its level 17
+// onward. checkpoint is global, so it's turned into the level within its collection first: every
+// collection starts easy again.
+function hopDurationForLevel(checkpoint: number): number {
+  const level = levelInCollection(checkpoint - 1)
+  return Math.max(4, 13 - Math.ceil(level / 2))
 }
 let hopDuration = hopDurationForLevel(1)
 // Total hops the player gets to catch it before the chase counts as failed.
@@ -258,7 +263,7 @@ function spawnHop() {
   TweenSequence.createOrReplace(bobAnchor, { sequence: [], loop: TweenLoop.TL_YOYO })
   TriggerArea.setSphere(bobAnchor)
   triggerAreaEventsSystem.onTriggerEnter(bobAnchor, handleCatch)
-  AudioSource.create(bobAnchor, { audioClipUrl: MONSTER_CACKLE_CLIP, playing: true, loop: true })
+  AudioSource.create(bobAnchor, { audioClipUrl: MONSTER_CACKLE_CLIP, playing: !sfxMuted, loop: true })
 
   prizeModel = engine.addEntity()
   Transform.create(prizeModel, { parent: bobAnchor, scale: Vector3.create(PRIZE_PLANE_WIDTH, PRIZE_PLANE_HEIGHT, 1) })

@@ -44,11 +44,11 @@ Un monstruo se identifica por su **slot global** (`number`). Nada nuevo se guard
 |---|---|
 | Colección, rareza | `collections.ts` (rango de slots) |
 | Tipo | `monsters.ts`: rota Strength → Instinct → Focus dentro de cada colección |
-| Capturas | `progress.collectionCounts[slot]` |
+| Capturas (Power, hasta 10) | `progress.collectionCounts[slot]`. Suben al volver a atrapar al monstruo; bajan 1 al perder (sección 4) |
 | Nivel | `getMonsterLevel(slot)` a partir de las capturas. Hoy nivel = capturas. **[decidir]** fórmula (semana 3) |
 | Nombre, descripción | `collections.ts` / `monsters.ts` |
 
-El nivel nunca baja porque las capturas nunca bajan. Cambiar la fórmula no requiere migración.
+El nivel nunca baja: es el número del monstruo, no depende de las capturas.
 
 ## 3. Equipos
 
@@ -121,9 +121,13 @@ interface FightRecord {
 - **Una sola función pura** `resolveFight(attackerTeam, defenderTeam)` → `matchUps`, `winner`,
   `decidedBy`. Sin azar: el mismo par de equipos da siempre el mismo resultado. La usan el PvP
   asíncrono y el presencial.
-- Reglas (GDD): Strength > Instinct > Focus > Strength; mismo tipo → mayor nivel; mismo tipo y nivel
-  → empate; gana quien gana más enfrentamientos; empate del combate → mayor suma de niveles; sumas
+- Reglas: Strength > Instinct > Focus > Strength; el tipo fuerte pelea con **+5 niveles** (decidido el
+  2026-12-14, antes ganaba siempre; valor provisorio); gana el mayor nivel; a igual nivel, más Power
+  (capturas, hasta 10); a igual Power → empate; gana quien gana más enfrentamientos; empate del combate → mayor suma de niveles; sumas
   iguales → nadie gana. **[decidir]** desempates definitivos (semana 3).
+- Al perder un ataque, cada monstruo del atacante que perdió su ronda baja **1 de Power** (decidido el
+  2026-12-15), con mínimo 1. No baja en empates, ni en práctica, ni al que defiende. Se recupera
+  volviendo a atraparlo. Queda en `FightRecord.powerLost`.
 - Se calcula una vez y se guarda; el replay solo lee el `FightRecord`.
 
 ### Historial
@@ -145,6 +149,7 @@ interface DailyAttacks {
 
 - Clave `battle-daily` (jugador). Si `dayId` no es el de hoy, se toma como vacío. Corte 10:00 UTC.
 - El servidor rechaza un ataque a una wallet que ya está en `targets`. El presencial no cuenta.
+- Salir de una pelea (o de la escena) con alguna ronda jugada es una derrota (decidido 2026-12-15): estrellas, Power e historial como cualquier otra, con `decidedBy: 'forfeit'` y solo las rondas jugadas. No suma al desafío de peleas. Sin rondas jugadas, o en práctica, se cancela: no se guarda nada y el ataque del día vuelve.
 
 ## 5. Estrellas y rangos
 
@@ -189,6 +194,15 @@ Implementado en `src/shared/challenges.ts` (definiciones) y `src/server/challeng
   cada ataque a otro jugador (Training Scout y las defensas no cuentan).
 - Solo progreso por ahora: **[decidir]** recompensa.
 
+### Tutorial de combate
+
+Implementado en `src/server/tutorial.ts` y `src/game/tutorial.ts`.
+
+- Clave `tutorial-shown` (jugador): `true` desde la primera vez que el cliente pregunta. El panel de
+  bienvenida se abre solo si la cuenta no tenía progreso guardado (los jugadores de V1 no lo ven).
+- El combate del tutorial se resuelve en el cliente con `resolveFight` y no se envía al servidor:
+  no da estrellas, no queda en el historial y no cuenta para los desafíos.
+
 ## 7. Mensajes nuevos (resumen)
 
 | Mensaje | Dirección | Uso |
@@ -201,6 +215,7 @@ Implementado en `src/shared/challenges.ts` (definiciones) y `src/server/challeng
 | `requestBattleHistory` / `battleHistoryUpdate` | C ↔ S | Historial |
 | `requestBattleStats` / `battleStatsUpdate` | C ↔ S | Estrellas, rango, ranking semanal |
 | `requestChallenges` / `challengesUpdate` / `claimChallenge` | C ↔ S | Desafíos |
+| `requestTutorial` / `tutorialUpdate { show }` | C ↔ S | Abrir la bienvenida una vez |
 
 `Schemas.Map` no tiene campos opcionales: los `null` viajan como valores vacíos (`[]`, `-1`).
 

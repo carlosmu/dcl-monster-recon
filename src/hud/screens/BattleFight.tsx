@@ -1,160 +1,223 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
-import { Color4 } from '@dcl/sdk/math'
+import { isMobile } from '@dcl/sdk/platform'
 import {
-  BATTLE_CARD_FRAME_PX,
-  BATTLE_FIGHT_CARD_WIDTH_PX,
-  BATTLE_FIGHT_COLUMN_GAP_PX,
+  ACCENT_COLOR,
   BATTLE_FLIP_DURATION,
   BATTLE_POP_DURATION,
   BATTLE_POP_SCALE,
-  BATTLE_RESULT_POP_DURATION,
-  BATTLE_RESULT_POP_SCALE,
   BATTLE_SHAKE_DURATION,
   BATTLE_SHAKE_OSCILLATIONS,
   BATTLE_SHAKE_PX,
-  BATTLE_RESULT_FONT_SIZE_PX,
-  BATTLE_RIVALS_MAX_ROWS,
-  BATTLE_RIVAL_ROW_HEIGHT_PX,
-  BATTLE_TEXT_FONT_SIZE_PX,
-  MATCH_POPUP_BORDER_COLOR,
-  SCREEN_SUBTITLE_FONT_SIZE_PX,
-  SCREEN_TEXT_COLOR
+  BATTLE_TREMBLE_HZ,
+  BATTLE_TREMBLE_PX,
+  CTA_BORDER_COLOR,
+  CTA_COLOR
 } from '../layout'
 import {
-  type Rival,
+  ATLAS_03_IMAGE,
+  BACK_IMAGE,
+  CHECK_ICON_UVS,
+  CROSS_ICON_UVS,
+  DRAW_ICON_UVS,
+  FALLBACK_PROFILE_PIC_IMAGE,
+  SCORE_ICON_UVS,
+  SELECTOR_ARROW_LEFT_UVS,
+  SELECTOR_ARROW_RIGHT_UVS
+} from '../atlas'
+import {
   type ShownFight,
-  attackRival,
+  FIGHT_TABLE_HINT,
   battleHistory,
-  historyLoaded,
-  replayFight,
   battleMessage,
-  currentFight,
-  getFightResultTime,
-  getHeadToHead,
-  isNewDefense,
-  revenge,
-  getMatchUpRevealTime,
+  historyLoaded,
+  historyPage,
   isAttacking,
-  isFightResultShown,
-  leaveFight,
+  isNewDefense,
+  replayFight,
   resetBattleView,
-  rivals,
-  rivalsLoaded
+  revenge,
+  stepHistoryPage
 } from '../../game/battle'
-import type { FightMonster } from '../../shared/combat'
-import { renderCardBack, renderMonsterCard } from '../MonsterCard'
-import { getCollectionForSlot } from '../../game/collections'
-import { getRankName } from '../../shared/stars'
-import { GameText, TEXT_BROWN, TEXT_RED } from '../GameText'
-import { renderButton } from './BattleScreen'
+import { isAtFightTable } from '../../game/fightTables'
+import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
+import { CODEX_LINE, CODEX_TEXT_SOFT } from '../codex/codexStyle'
+import { GameText, TEXT_BROWN, TEXT_IVORY, TEXT_RED, textIvory } from '../GameText'
+import { WON_COLOR } from './BattleScreen'
+import { CELL_BACKGROUND, WOOD, WOOD_EDGE, renderIcon } from './CheckpointSelectScreen'
+import { t, messageText, playerLabel } from '../../i18n'
 
-const NO_FRAME = Color4.create(0, 0, 0, 0)
-const LOSER_SHADE = Color4.create(0, 0, 0, 0.55)
+// The history's sizes. On mobile, full screen, it has to fit the 533px of height under the title.
+function getHistorySizes() {
+  return isMobile()
+    ? { rows: 5, row: 80, gap: 7, face: 64, faceGap: 16, nameFont: 28, textFont: 21, mark: 36, result: 170, resultFont: 28, star: 28, buttonWidth: 140, buttonHeight: 60, buttonFont: 26, status: 28, footer: 62, arrow: 46 }
+    : { rows: 6, row: 94, gap: 8, face: 74, faceGap: 14, nameFont: 26, textFont: 20, mark: 30, result: 116, resultFont: 27, star: 28, buttonWidth: 104, buttonHeight: 52, buttonFont: 23, status: 30, footer: 56, arrow: 42 }
+}
+type HistorySizes = ReturnType<typeof getHistorySizes>
 
-// Rival selector: everyone with a defence team, by stars, each with their rank. One
-// attack per rival a day (the server enforces it; here it just shows). The practice rival always
-// comes first, marked "Practice" instead of a level. The list is capped at
-// BATTLE_RIVALS_MAX_ROWS, since the window doesn't scroll.
-export function renderRivalsView() {
-  const shown = rivals.slice(0, BATTLE_RIVALS_MAX_ROWS)
+const NAME_MAX_CHARS = 16
+const FACE_BORDER_PX = 3
+const BUTTON_GAP_PX = 8
+
+// Past fights, the NEW ones and then newest first (battle.ts), a page at a time: the rival's face and name over who attacked and when, each
+// round (won / lost / drawn), the result with its stars, all from the player's side; Replay plays it
+// again, and Revenge attacks back whoever attacked.
+export function renderHistoryView() {
+  const sizes = getHistorySizes()
+  const pages = Math.max(1, Math.ceil(battleHistory.length / sizes.rows))
+  const page = Math.min(historyPage, pages - 1)
+  const shown = historyLoaded ? battleHistory.slice(page * sizes.rows, (page + 1) * sizes.rows) : []
+  // The Revenge column is only there when a fight on the page can use it.
+  const canRevenge = shown.some((fight) => !fight.playerAttacked)
+  const status = battleMessage !== '' ? battleMessage : canRevenge && !isAtFightTable() ? FIGHT_TABLE_HINT : ''
   return (
-    <UiEntity key="rivals" uiTransform={{ width: '90%', flexDirection: 'column', alignItems: 'center' }}>
-      <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-        <GameText text="Find a rival" color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
-        {renderButton('Back', resetBattleView, true)}
+    <UiEntity key="history" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
+      <UiEntity key="rows" uiTransform={{ width: '100%', height: sizes.rows * (sizes.row + sizes.gap), flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
+        {shown.length === 0 && (
+          <GameText text={t(historyLoaded ? 'history.empty' : 'common.loading')} color={TEXT_BROWN} fontSize={sizes.nameFont} uiTransform={{ margin: { top: sizes.row } }} />
+        )}
+        {shown.map((fight) => renderHistoryRow(fight, canRevenge, sizes))}
       </UiEntity>
-      {!rivalsLoaded && <GameText text="Loading rivals..." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 20 } }} />}
-      {rivalsLoaded && shown.map(renderRivalRow)}
-      {battleMessage !== '' && <GameText text={battleMessage} color={TEXT_RED} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 10 } }} />}
+      <UiEntity key="status" uiTransform={{ width: '100%', height: sizes.status, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
+        {status !== '' && <GameText text={messageText(status)} color={battleMessage !== '' ? TEXT_RED : TEXT_BROWN} fontSize={sizes.textFont} />}
+      </UiEntity>
+      <UiEntity key="footer" uiTransform={{ width: '100%', height: sizes.footer, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        {renderRowButton(t('history.back'), resetBattleView, true, false, sizes)}
+        <UiEntity key="pager" uiTransform={{ height: '100%', flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
+          {pages > 1 && renderPagerArrow('left', -1, pages, sizes)}
+          {pages > 1 && <GameText text={`${page + 1} / ${pages}`} color={TEXT_BROWN} fontSize={sizes.nameFont} uiTransform={{ width: 90 }} />}
+          {pages > 1 && renderPagerArrow('right', 1, pages, sizes)}
+        </UiEntity>
+        {/* As wide as Back, so the pager stays in the middle. */}
+        <UiEntity key="space" uiTransform={{ width: sizes.buttonWidth, flexShrink: 0 }} />
+      </UiEntity>
     </UiEntity>
   )
 }
 
-function renderRivalRow(rival: Rival) {
+function renderHistoryRow(fight: ShownFight, canRevenge: boolean, sizes: HistorySizes) {
+  const won = fight.winner === 'attacker'
+  const lost = fight.winner === 'defender'
+  const color = won ? WON_COLOR : lost ? TEXT_RED : TEXT_BROWN
+  const rival = playerLabel(fight.defenderName)
+  const name = rival.length > NAME_MAX_CHARS ? `${rival.slice(0, NAME_MAX_CHARS - 1)}.` : rival
   return (
     <UiEntity
-      key={rival.address}
+      key={`${fight.at}-${fight.rivalAddress}`}
       uiTransform={{
         width: '100%',
-        height: BATTLE_RIVAL_ROW_HEIGHT_PX,
+        height: sizes.row,
         flexShrink: 0,
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: { bottom: 1, top: 0, left: 0, right: 0 },
-        borderColor: SCREEN_TEXT_COLOR
+        padding: { left: 8, right: 8 },
+        margin: { bottom: sizes.gap },
+        borderRadius: 12,
+        borderWidth: 2,
+        borderColor: CODEX_LINE
       }}
+      uiBackground={{ color: CELL_BACKGROUND }}
     >
-      <GameText text={rival.playerName} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX + 4} align="left" uiTransform={{ width: 0, flexGrow: 1 }} />
-      <GameText text={rival.practice ? 'Practice' : `${getRankName(rival.stars)}  ${formatStars(rival.stars)}${rival.weeklyPosition > 0 ? `  #${rival.weeklyPosition}` : ''}${formatHeadToHead(rival.address)}`} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ width: 400 }} />
-      <UiEntity uiTransform={{ width: 200, flexShrink: 0, alignItems: 'center', justifyContent: 'flex-end', flexDirection: 'row' }}>
-        {rival.attackedToday ? (
-          <GameText text="Attacked today" color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />
-        ) : (
-          renderButton('Attack', () => attackRival(rival.address), !isAttacking())
+      {renderFace(fight, sizes)}
+      <UiEntity key="info" uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', alignItems: 'flex-start', margin: { left: sizes.faceGap } }}>
+        <GameText text={name} color={TEXT_BROWN} fontSize={sizes.nameFont} align="left" />
+        <GameText text={`${getHistoryNote(fight)} · ${formatAgo(fight.at)}`} color={CODEX_TEXT_SOFT} fontSize={sizes.textFont} align="left" />
+      </UiEntity>
+      <UiEntity key="rounds" uiTransform={{ flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
+        {fight.matchUps.map((m, index) => (
+          <UiEntity key={index} uiTransform={{ flexShrink: 0 }}>
+            {renderIcon(ATLAS_03_IMAGE, m.winner === 'attacker' ? CHECK_ICON_UVS : m.winner === 'defender' ? CROSS_ICON_UVS : DRAW_ICON_UVS, sizes.mark)}
+          </UiEntity>
+        ))}
+      </UiEntity>
+      <UiEntity key="result" uiTransform={{ width: sizes.result, flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
+        <GameText text={t(won ? 'history.victory' : lost ? 'fight.defeat' : 'fight.draw')} color={color} fontSize={sizes.resultFont} />
+        {fight.playerStars !== 0 && (
+          <UiEntity key="stars" uiTransform={{ height: sizes.star, flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
+            {renderIcon(BACK_IMAGE, SCORE_ICON_UVS, sizes.star)}
+            <GameText text={formatStarChange(fight.playerStars)} color={color} fontSize={sizes.textFont} uiTransform={{ margin: { left: 4 } }} />
+          </UiEntity>
         )}
       </UiEntity>
-    </UiEntity>
-  )
-}
-
-// Past fights, newest first: when, who attacked whom (defences not seen before marked NEW), the
-// result and each match-up (W / L / D), all from the player's side; Replay plays it again, and
-// Revenge attacks back whoever attacked. Capped at BATTLE_RIVALS_MAX_ROWS like the rivals.
-export function renderHistoryView() {
-  return (
-    <UiEntity key="history" uiTransform={{ width: '90%', flexDirection: 'column', alignItems: 'center' }}>
-      <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-        <GameText text="History" color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
-        {renderButton('Back', resetBattleView, true)}
-      </UiEntity>
-      {!historyLoaded && <GameText text="Loading..." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 20 } }} />}
-      {historyLoaded && battleHistory.length === 0 && (
-        <GameText text="No fights yet." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 20 } }} />
+      {canRevenge && (
+        <UiEntity key="revenge" uiTransform={{ width: sizes.buttonWidth, flexShrink: 0, margin: { right: BUTTON_GAP_PX } }}>
+          {!fight.playerAttacked && renderRowButton(t('history.revenge'), () => revenge(fight), !isAttacking() && isAtFightTable(), true, sizes)}
+        </UiEntity>
       )}
-      {historyLoaded && battleHistory.slice(0, BATTLE_RIVALS_MAX_ROWS).map(renderHistoryRow)}
-      {battleMessage !== '' && <GameText text={battleMessage} color={TEXT_RED} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 10 } }} />}
+      {renderRowButton(t('history.replay'), () => replayFight(fight), true, false, sizes)}
     </UiEntity>
   )
 }
 
-function renderHistoryRow(fight: ShownFight, index: number) {
-  const who = fight.playerAttacked ? `You attacked ${fight.defenderName}` : `${isNewDefense(fight) ? 'NEW  ' : ''}${fight.defenderName} attacked you`
-  const marks = fight.matchUps.map((m) => (m.winner === 'attacker' ? 'W' : m.winner === 'defender' ? 'L' : 'D')).join(' ')
-  const outcome = fight.winner === 'attacker' ? 'Victory' : fight.winner === 'defender' ? 'Defeat' : 'Draw'
-  const result = fight.playerStars === 0 ? outcome : `${outcome} ${formatStarChange(fight.playerStars)}`
+function getHistoryNote(fight: ShownFight): string {
+  if (fight.decidedBy === 'forfeit') return t(fight.playerAttacked ? 'history.youLeft' : 'history.rivalLeft')
+  return t(fight.playerAttacked ? 'history.youAttacked' : 'history.attackedYou')
+}
+
+// The rival's round profile picture; a defence not seen before has a NEW tag on it.
+function renderFace(fight: ShownFight, sizes: HistorySizes) {
   return (
     <UiEntity
-      key={`${fight.at}-${index}`}
-      uiTransform={{
-        width: '100%',
-        height: BATTLE_RIVAL_ROW_HEIGHT_PX,
-        flexShrink: 0,
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderWidth: { bottom: 1, top: 0, left: 0, right: 0 },
-        borderColor: SCREEN_TEXT_COLOR
-      }}
+      key="face"
+      uiTransform={{ width: sizes.face, height: sizes.face, flexShrink: 0, borderRadius: sizes.face / 2, borderWidth: FACE_BORDER_PX, borderColor: WOOD_EDGE }}
+      uiBackground={{ color: WOOD }}
     >
-      <GameText text={formatAgo(fight.at)} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} align="left" uiTransform={{ width: 90 }} />
-      <GameText text={who} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} align="left" uiTransform={{ width: 0, flexGrow: 1 }} />
-      {/* The result over each match-up's W / L / D, in one column to leave room for the buttons. */}
-      <GameText text={`${result}
-${marks}`} color={fight.winner === 'defender' ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ width: 130 }} />
-      {renderButton('Replay', () => replayFight(fight), true)}
-      {!fight.playerAttacked && renderButton('Revenge', () => revenge(fight), !isAttacking(), 0, 8)}
+      {/* Its own entity over the fill: a face's background is see-through. */}
+      <UiEntity
+        key="picture"
+        uiTransform={{ width: '100%', height: '100%', borderRadius: sizes.face / 2 }}
+        uiBackground={{ textureMode: 'stretch', texture: { src: getLeaderboardFaceUrl(fight.rivalAddress) ?? FALLBACK_PROFILE_PIC_IMAGE }, uvs: [0, 0, 0, 1, 1, 1, 1, 0] }}
+      />
+      {isNewDefense(fight) && (
+        <UiEntity
+          key="new"
+          uiTransform={{
+            positionType: 'absolute',
+            position: { bottom: -FACE_BORDER_PX, left: 0 },
+            width: sizes.face - 2 * FACE_BORDER_PX,
+            height: sizes.textFont * 1.15,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 6
+          }}
+          uiBackground={{ color: ACCENT_COLOR }}
+        >
+          <GameText text={t('history.new')} color={TEXT_BROWN} fontSize={sizes.textFont * 0.9} />
+        </UiEntity>
+      )}
     </UiEntity>
   )
 }
 
-// "  You 2-1": the player's record against a rival, when they've fought before.
-function formatHeadToHead(address: string): string {
-  const { won, lost } = getHeadToHead(address)
-  return won + lost === 0 ? '' : `  You ${won}-${lost}`
+// Wood, or amber for the one that starts a fight.
+function renderRowButton(label: string, onPress: () => void, enabled: boolean, main: boolean, sizes: HistorySizes) {
+  const amber = main && enabled
+  return (
+    <UiEntity
+      key={label}
+      uiTransform={{
+        width: sizes.buttonWidth,
+        height: sizes.buttonHeight,
+        flexShrink: 0,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: 10,
+        borderWidth: 3,
+        borderColor: amber ? CTA_BORDER_COLOR : WOOD_EDGE
+      }}
+      uiBackground={{ color: amber ? CTA_COLOR : WOOD }}
+      onMouseDown={enabled ? onPress : undefined}
+    >
+      <GameText text={label} color={amber ? TEXT_BROWN : enabled ? TEXT_IVORY : textIvory(0.4)} fontSize={sizes.buttonFont} />
+    </UiEntity>
+  )
 }
 
-// "12 stars", "1 star".
-export function formatStars(stars: number): string {
-  return `${stars} ${stars === 1 ? 'star' : 'stars'}`
+function renderPagerArrow(key: string, delta: number, pages: number, sizes: HistorySizes) {
+  return (
+    <UiEntity key={key} uiTransform={{ width: 64, height: '100%', flexShrink: 0, alignItems: 'center', justifyContent: 'center' }} onMouseDown={() => stepHistoryPage(delta, pages)}>
+      {renderIcon(ATLAS_03_IMAGE, delta < 0 ? SELECTOR_ARROW_LEFT_UVS : SELECTOR_ARROW_RIGHT_UVS, sizes.arrow)}
+    </UiEntity>
+  )
 }
 
 // "+3", "-1".
@@ -165,65 +228,16 @@ function formatStarChange(change: number): string {
 // "just now", "5m ago", "3h ago", "2d ago".
 function formatAgo(at: number): string {
   const minutes = Math.floor((Date.now() - at) / 60000)
-  if (minutes < 1) return 'just now'
-  if (minutes < 60) return `${minutes}m ago`
+  if (minutes < 1) return t('history.justNow')
+  if (minutes < 60) return t('history.minutesAgo', { count: minutes })
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h ago`
-  return `${Math.floor(hours / 24)}d ago`
+  if (hours < 24) return t('history.hoursAgo', { count: hours })
+  return t('history.daysAgo', { count: Math.floor(hours / 24) })
 }
 
-// The fight, from the player's side (attacker or defender, see ShownFight): the rival's trio on top, the player's below,
-// match-up by match-up in columns. Both start face down and turn over one match-up at a time; the
-// winner of each is framed in gold, the loser shaded, with why it won between them. Then the result.
-export function renderFightView() {
-  const fight = currentFight
-  if (fight === null) return null
-  return (
-    <UiEntity key="fight" uiTransform={{ width: '90%', flexDirection: 'column', alignItems: 'center' }}>
-      <GameText text={fight.defenderName} color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
-      <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0, margin: { top: 6 } }}>
-        {[0, 1, 2].map((index) => renderMatchUpColumn(index))}
-      </UiEntity>
-      <GameText text="You" color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} uiTransform={{ margin: { top: 6 } }} />
-      {isFightResultShown() && renderFightResult()}
-    </UiEntity>
-  )
-}
-
-function renderMatchUpColumn(index: number) {
-  const fight = currentFight
-  if (fight === null) return null
-  const revealTime = getMatchUpRevealTime(index)
-  // The label shows once the cards have turned over.
-  const revealed = revealTime >= BATTLE_FLIP_DURATION
-  const matchUp = fight.matchUps[index]
-  const attackerWon = matchUp.winner === 'attacker'
-  const defenderWon = matchUp.winner === 'defender'
-  const label = matchUp.winner === 'draw' ? 'DRAW' : attackerWon ? 'WIN' : 'LOSE'
-  const reason = matchUp.reason === 'type' ? 'by type' : matchUp.reason === 'level' ? 'by level' : 'same type and level'
-  return (
-    <UiEntity
-      key={index}
-      uiTransform={{ flexDirection: 'column', alignItems: 'center', flexShrink: 0, margin: { left: index === 0 ? 0 : BATTLE_FIGHT_COLUMN_GAP_PX } }}
-    >
-      {renderFightCard(`d${index}`, fight.defenderTeam[index], revealTime, defenderWon, attackerWon)}
-      <UiEntity uiTransform={{ height: 64, flexShrink: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        {revealed && <GameText text={label} color={label === 'LOSE' ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_RESULT_FONT_SIZE_PX} />}
-        {revealed && <GameText text={reason} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX - 4} />}
-      </UiEntity>
-      {renderFightCard(`a${index}`, fight.attackerTeam[index], revealTime, attackerWon, defenderWon)}
-    </UiEntity>
-  )
-}
-
-// One card of a match-up, animated off revealTime (seconds since it started turning over): face
-// down, then the back squashes to nothing and the front grows back (the flip), then the winner pops
-// in a gold frame and the loser shakes under a shade. Drawn in a box of fixed size, so the
-// animation never moves the other cards.
-function renderFightCard(key: string, monster: FightMonster, revealTime: number, won: boolean, lost: boolean) {
-  const widthPx = BATTLE_FIGHT_CARD_WIDTH_PX
-  const collection = getCollectionForSlot(monster.slot)
-  const heightPx = widthPx * (collection.prizeGridCols / collection.prizeGridRows)
+// Where a fight card is in its animation (the fight HUD's and the tutorial's): face down, it turns over, then the winner pops and the loser shakes: which side is up, how squashed it is
+// by the flip, seconds since it settled (negative = not yet), its pop scale and its sideways offset.
+export function getFightCardMotion(revealTime: number, anticipation: number, won: boolean, lost: boolean) {
   const half = BATTLE_FLIP_DURATION / 2
   const faceUp = revealTime >= half
   const squash = revealTime <= 0 ? 1 : revealTime < half ? 1 - revealTime / half : Math.min(1, (revealTime - half) / half)
@@ -232,67 +246,7 @@ function renderFightCard(key: string, monster: FightMonster, revealTime: number,
   const scale = popProgress >= 0 ? 1 + (BATTLE_POP_SCALE - 1) * Math.sin(Math.PI * popProgress) : 1
   const shakeProgress = lost && settled >= 0 && settled < BATTLE_SHAKE_DURATION ? settled / BATTLE_SHAKE_DURATION : -1
   const shakePx = shakeProgress >= 0 ? BATTLE_SHAKE_PX * Math.sin(shakeProgress * BATTLE_SHAKE_OSCILLATIONS * 2 * Math.PI) * (1 - shakeProgress) : 0
-  return (
-    <UiEntity
-      key={key}
-      uiTransform={{
-        width: widthPx * BATTLE_POP_SCALE + 2 * BATTLE_CARD_FRAME_PX,
-        height: heightPx * BATTLE_POP_SCALE + 2 * BATTLE_CARD_FRAME_PX,
-        flexShrink: 0,
-        alignItems: 'center',
-        justifyContent: 'center'
-      }}
-    >
-      <UiEntity
-        uiTransform={{
-          flexShrink: 0,
-          position: { left: shakePx },
-          borderWidth: BATTLE_CARD_FRAME_PX,
-          borderColor: settled >= 0 && won ? MATCH_POPUP_BORDER_COLOR : NO_FRAME,
-          borderRadius: 8
-        }}
-      >
-        {faceUp
-          ? renderMonsterCard(monster.slot, widthPx * scale, undefined, monster.level, squash)
-          : renderCardBack(key, widthPx, squash)}
-        {settled >= 0 && lost && (
-          <UiEntity
-            uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 }, width: '100%', height: '100%' }}
-            uiBackground={{ color: LOSER_SHADE }}
-          />
-        )}
-      </UiEntity>
-    </UiEntity>
-  )
-}
-
-function renderFightResult() {
-  const fight = currentFight
-  if (fight === null) return null
-  const title = fight.winner === 'attacker' ? 'Victory!' : fight.winner === 'defender' ? 'Defeat' : 'Draw'
-  const wins = fight.matchUps.filter((m) => m.winner === 'attacker').length
-  const losses = fight.matchUps.filter((m) => m.winner === 'defender').length
-  const levelSum = (team: FightMonster[]) => team.reduce((sum, m) => sum + m.level, 0)
-  const detail =
-    fight.decidedBy === 'matchUps'
-      ? `${wins} - ${losses} in match-ups`
-      : fight.decidedBy === 'levelSum'
-        ? `Tied match-ups. Level sum ${levelSum(fight.attackerTeam)} vs ${levelSum(fight.defenderTeam)}`
-        : 'Everything tied'
-  // The title pops in: starts RESULT_POP_SCALE times bigger and settles.
-  const popProgress = Math.min(1, getFightResultTime() / BATTLE_RESULT_POP_DURATION)
-  const titleScale = BATTLE_RESULT_POP_SCALE - (BATTLE_RESULT_POP_SCALE - 1) * popProgress
-  const titleFontPx = BATTLE_RESULT_FONT_SIZE_PX + 16
-  return (
-    <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', flexShrink: 0, margin: { top: 10 } }}>
-      <UiEntity uiTransform={{ height: titleFontPx * BATTLE_RESULT_POP_SCALE * 1.2, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
-        <GameText text={title} color={fight.winner === 'defender' ? TEXT_RED : TEXT_BROWN} fontSize={titleFontPx * titleScale} />
-      </UiEntity>
-      <GameText text={detail} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />
-      {fight.playerStars !== 0 && (
-        <GameText text={`${formatStarChange(fight.playerStars)} ${Math.abs(fight.playerStars) === 1 ? 'star' : 'stars'}`} color={fight.playerStars < 0 ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_RESULT_FONT_SIZE_PX} />
-      )}
-      {renderButton('Continue', leaveFight, true, 10)}
-    </UiEntity>
-  )
+  // Before turning over, the face-down card trembles harder and harder (anticipation).
+  const tremblePx = anticipation > 0 ? BATTLE_TREMBLE_PX * anticipation * Math.sin(revealTime * BATTLE_TREMBLE_HZ * 2 * Math.PI) : 0
+  return { faceUp, squash, settled, scale, offsetPx: shakePx + tremblePx }
 }

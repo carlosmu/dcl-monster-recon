@@ -1,6 +1,7 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { GameText } from '../GameText'
+import { t } from '../../i18n'
 
 export function TimesUpOverlay() {
   return (
@@ -20,7 +21,7 @@ export function TimesUpOverlay() {
         // below) - solid black at 85% opacity, until there's dedicated frame art.
         uiBackground={{ color: Color4.create(0, 0, 0, 0.85) }}
       >
-        <GameText text="Time's up" fontSize={36} />
+        <GameText text={t('board.timesUp')} fontSize={36} />
       </UiEntity>
     </UiEntity>
   )

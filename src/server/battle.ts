@@ -1,11 +1,15 @@
+import { PlayerIdentityData, engine } from '@dcl/sdk/ecs'
 import { Storage } from '@dcl/sdk/server'
 import { room } from '../shared/messages'
 import { getMonsterType } from '../game/collections'
-import { type FightMonster, type FightTeam, TRAINING_RIVAL, levelFromCatches, resolveFight } from '../shared/combat'
+import { type FightMonster, type FightTeam, type MonsterType, TRAINING_RIVAL, monsterLevel, resolveFight, resolveMatchUp } from '../shared/combat'
 import { getDefenders, getPlayerTeams, isTeamComplete } from './teams'
 import { getRankName, starsFor } from '../shared/stars'
 import { resetDayIdFor, weekIdFor } from '../shared/weeks'
 import { countChallenge } from './challenges'
+import { showsFakeRivals } from './debugSettings'
+import { DEBUG_FAKE_RIVALS, DEBUG_FAKE_RIVAL_ENTRIES, DEBUG_RIVAL_PREFIX } from '../debugFlags'
+import type { StringKey } from '../i18n/en'
 
 // Async PvP (design/data-v2.md, section 4): the rival selector, the attack against a saved defence,
 // the one-attack-per-rival-a-day limit and both players' fight history.
@@ -23,10 +27,17 @@ type BattleWeek = Record<string, { playerName: string; starsGained: number; rank
 const DAILY_KEY = 'battle-daily'
 const HISTORY_SIZE = 20
 
+// Fights stored before 2026-12-13 have no captures: their level was the catch count then.
 interface StoredFightMonster {
   slot: number
   type: string
   level: number
+  captures?: number
+}
+
+function toMessageMonster(monster: StoredFightMonster) {
+  if (monster.captures === undefined) return { slot: monster.slot, type: monster.type, level: monsterLevel(monster.slot), captures: monster.level }
+  return { slot: monster.slot, type: monster.type, level: monster.level, captures: monster.captures }
 }
 
 // What both players' history keeps for a fight. Replays only read it; the winner is never
@@ -39,8 +50,12 @@ export interface FightRecord {
   defender: { address: string; playerName: string; team: StoredFightMonster[] }
   matchUps: { winner: string; reason: string }[]
   winner: string
+  // As FightOutcome's, or 'forfeit': the attacker left after a round. The teams and match-ups then stop
+  // at the last round played.
   decidedBy: string
   stars: { attacker: number; defender: number }
+  // The attacker's monsters (slots) that lost 1 power; missing in fights stored before 2026-12-15.
+  powerLost?: number[]
 }
 
 interface BattleStats {
@@ -59,6 +74,10 @@ export interface BattleDeps {
   trackPlayer: (address: string) => void
   // The player's catches per monster slot, and the highest level they've won (0 = none).
   getCollectionCounts: (address: string) => Promise<number[]>
+  // The player's caught monsters per slot.
+  getCollectedMonsters: (address: string) => Promise<boolean[]>
+  // Takes 1 power from each of the player's monsters (slots); returns the ones that had any to lose.
+  losePower: (address: string, slots: number[]) => Promise<number[]>
 }
 
 // Cached by promise per player, so two writes in a row mutate the same object (see teams.ts).
@@ -161,57 +180,78 @@ async function addToHistory(address: string, record: FightRecord) {
 }
 
 function toFightTeam(slots: number[], collectionCounts: number[]): FightTeam {
-  const monster = (slot: number): FightMonster => ({ slot, type: getMonsterType(slot), level: levelFromCatches(collectionCounts[slot] ?? 0) })
+  const monster = (slot: number): FightMonster => ({ slot, type: getMonsterType(slot), level: monsterLevel(slot), captures: collectionCounts[slot] ?? 0 })
   return [monster(slots[0]), monster(slots[1]), monster(slots[2])]
 }
 
-const EMPTY_RESULT = {
-  id: '',
-  at: 0,
-  attackerAddress: '',
-  attackerName: '',
-  attackerTeam: [],
-  defenderAddress: '',
-  defenderName: '',
-  defenderTeam: [],
-  matchUps: [],
-  winner: '',
-  decidedBy: '',
-  attackerStars: 0,
-  defenderStars: 0
+// Rivals fought without storing anything: the Training Scout, plus the debug rivals when
+// DEBUG_FAKE_RIVALS is on. Each has a fixed defence (slots in fight order, with captures).
+interface PracticeRival {
+  address: string
+  playerName: string
+  stars: number
+  defense: number[]
+  captures: number[]
 }
 
-function sendFightError(address: string, error: string) {
-  room.send('fightResult', { ...EMPTY_RESULT, error }, { to: [address] })
+function getPracticeRivals(): PracticeRival[] {
+  const training: PracticeRival = { ...TRAINING_RIVAL, stars: 0, captures: TRAINING_RIVAL.defense.map(() => TRAINING_RIVAL.captures) }
+  if (!DEBUG_FAKE_RIVALS) return [training]
+  return [training, ...DEBUG_FAKE_RIVAL_ENTRIES.map((entry, index) => ({ ...entry, address: `${DEBUG_RIVAL_PREFIX}${index}` }))]
 }
 
-// A fight against the practice rival: resolved like any other, but not stored, and no daily limit.
-function sendPracticeFight(attacker: string, playerName: string, attackerTeam: FightTeam) {
-  const monster = (slot: number): FightMonster => ({ slot, type: getMonsterType(slot), level: TRAINING_RIVAL.level })
-  const [first, second, third] = TRAINING_RIVAL.defense
-  const defenderTeam: FightTeam = [monster(first), monster(second), monster(third)]
-  const outcome = resolveFight(attackerTeam, defenderTeam)
-  const at = Date.now()
-  room.send(
-    'fightResult',
-    {
-      error: '',
-      id: `${at}-${attacker}`,
-      at,
-      attackerAddress: attacker,
-      attackerName: playerName,
-      attackerTeam,
-      defenderAddress: TRAINING_RIVAL.address,
-      defenderName: TRAINING_RIVAL.playerName,
-      defenderTeam,
-      matchUps: outcome.matchUps.map((m) => ({ winner: m.winner, reason: m.reason })),
-      winner: outcome.winner,
-      decidedBy: outcome.decidedBy,
-      attackerStars: 0,
-      defenderStars: 0
-    },
-    { to: [attacker] }
-  )
+// A practice rival's defence, in fight order with its fixed captures.
+function practiceDefense(rival: PracticeRival): FightTeam {
+  const monster = (index: number): FightMonster => ({ slot: rival.defense[index], type: getMonsterType(rival.defense[index]), level: monsterLevel(rival.defense[index]), captures: rival.captures[index] })
+  return [monster(0), monster(1), monster(2)]
+}
+
+// A fight being played round by round. The defence (and its order) never leaves the server until
+// each round reveals one monster. Practice fights (the Training Scout, debug rivals) aren't stored
+// and have no daily limit.
+interface OpenFight {
+  attackerAddress: string
+  playerName: string
+  defenderAddress: string
+  defenderName: string
+  defenderTeam: FightTeam
+  picks: FightMonster[]
+  practice: boolean
+  table: number
+  winners: string[]
+}
+
+const openFights = new Map<string, OpenFight>()
+// Upper bound on a table index from a client (the scene has about 10).
+const MAX_FIGHT_TABLES = 32
+// How often the server looks for fights whose player left the scene.
+const LEAVE_CHECK_INTERVAL_S = 2
+
+// What's on the fight's table, for its 3D cards (tableFight).
+function toTableFight(fight: OpenFight, result: string) {
+  return {
+    table: fight.table,
+    attackerAddress: fight.attackerAddress,
+    attackerName: fight.playerName,
+    defenderAddress: fight.defenderAddress,
+    defenderName: fight.defenderName,
+    attacker: fight.picks.map((pick) => pick.slot),
+    defender: fight.defenderTeam.slice(0, fight.picks.length).map((monster) => monster.slot),
+    winners: fight.winners,
+    result
+  }
+}
+
+// Tells every client what's on the fight's table.
+function broadcastTableFight(fight: OpenFight, result: string) {
+  if (fight.table >= 0) room.send('tableFight', toTableFight(fight, result))
+}
+
+const MONSTER_TYPES: MonsterType[] = ['Strength', 'Instinct', 'Focus']
+const NO_MONSTER = { slot: -1, type: '', level: 0, captures: 0 }
+
+function hasOneOfEachType(collected: boolean[]): boolean {
+  return MONSTER_TYPES.every((type) => collected.some((caught, slot) => caught === true && getMonsterType(slot) === type))
 }
 
 function toMessageFight(record: FightRecord) {
@@ -220,15 +260,16 @@ function toMessageFight(record: FightRecord) {
     at: record.at,
     attackerAddress: record.attacker.address,
     attackerName: record.attacker.playerName,
-    attackerTeam: record.attacker.team,
+    attackerTeam: record.attacker.team.map(toMessageMonster),
     defenderAddress: record.defender.address,
     defenderName: record.defender.playerName,
-    defenderTeam: record.defender.team,
+    defenderTeam: record.defender.team.map(toMessageMonster),
     matchUps: record.matchUps,
     winner: record.winner,
     decidedBy: record.decidedBy,
     attackerStars: record.stars.attacker,
-    defenderStars: record.stars.defender
+    defenderStars: record.stars.defender,
+    powerLost: record.powerLost ?? []
   }
 }
 
@@ -290,59 +331,180 @@ export function setupBattle(deps: BattleDeps) {
       }))
     )
     rivals.sort((a, b) => b.stars - a.stars)
-    const training = { address: TRAINING_RIVAL.address, playerName: TRAINING_RIVAL.playerName, stars: 0, weeklyPosition: 0, attackedToday: false, practice: true }
-    room.send('rivalsUpdate', { rivals: [training, ...rivals] }, { to: [context.from] })
+    // The Training Scout shows as "Practice"; debug rivals look like real ones (rank from stars).
+    const fakeRivals = await showsFakeRivals(context.from)
+    const practice = getPracticeRivals().filter((rival) => fakeRivals || rival.address === TRAINING_RIVAL.address).map((rival) => ({
+      address: rival.address,
+      playerName: rival.playerName,
+      stars: rival.stars,
+      weeklyPosition: 0,
+      attackedToday: false,
+      practice: rival.address === TRAINING_RIVAL.address
+    }))
+    room.send('rivalsUpdate', { rivals: [...practice, ...rivals] }, { to: [context.from] })
   })
 
-  room.onMessage('attackRival', async (data, context) => {
+  room.onMessage('startFight', async (data, context) => {
     if (!context) return
     const attacker = context.from
     const defender = data.defender
     deps.trackPlayer(attacker)
-    if (defender === attacker) return sendFightError(attacker, "You can't attack yourself.")
-    const attackerTeams = await getPlayerTeams(attacker)
-    if (!isTeamComplete(attackerTeams.attack)) return sendFightError(attacker, 'Complete your attack team first.')
-    if (defender === TRAINING_RIVAL.address) {
-      return sendPracticeFight(attacker, data.playerName, toFightTeam(attackerTeams.attack, await deps.getCollectionCounts(attacker)))
+    const refuse = (error: StringKey) => room.send('fightStarted', { error, defenderAddress: '', defenderName: '' }, { to: [attacker] })
+    if (defender === attacker) return refuse('error.fight.self')
+    const table = Number.isInteger(data.table) && data.table >= 0 && data.table < MAX_FIGHT_TABLES ? data.table : -1
+    // A fight left open (the scene reloaded mid-fight) is cancelled first.
+    if (openFights.has(attacker)) await cancelFight(attacker)
+    // One fight per table, so its 3D cards show one fight.
+    for (const [other, fight] of openFights) {
+      if (other !== attacker && table >= 0 && fight.table === table) return refuse('error.fight.tableBusy')
+    }
+    if (!hasOneOfEachType(await deps.getCollectedMonsters(attacker))) return refuse('error.fight.needTypes')
+    const practiceRival = getPracticeRivals().find((rival) => rival.address === defender)
+    if (practiceRival !== undefined) {
+      openFights.set(attacker, { attackerAddress: attacker, playerName: data.playerName, defenderAddress: defender, defenderName: practiceRival.playerName, defenderTeam: practiceDefense(practiceRival), picks: [], practice: true, table, winners: [] })
+      broadcastTableFight(openFights.get(attacker)!, '')
+      room.send('fightStarted', { error: '', defenderAddress: defender, defenderName: practiceRival.playerName }, { to: [attacker] })
+      return
     }
     const defenderTeams = await getPlayerTeams(defender)
     const defenders = await getDefenders()
-    if (!isTeamComplete(defenderTeams.defense) || defenders[defender] === undefined) return sendFightError(attacker, 'This rival has no defence team.')
+    if (!isTeamComplete(defenderTeams.defense) || defenders[defender] === undefined) return refuse('error.fight.noDefense')
     const daily = await getDailyAttacks(attacker)
-    if (daily.targets.includes(defender)) return sendFightError(attacker, 'You already attacked this rival today.')
-    // Claimed before any await below, so a second attack sent at once is refused too.
+    if (daily.targets.includes(defender)) return refuse('error.fight.attackedToday')
+    // Claimed before any await below, so a second start sent at once is refused too.
     daily.targets.push(defender)
+    await Storage.player.set(attacker, DAILY_KEY, daily)
+    openFights.set(attacker, {
+      attackerAddress: attacker,
+      playerName: data.playerName,
+      defenderAddress: defender,
+      defenderName: defenders[defender].playerName,
+      defenderTeam: toFightTeam(defenderTeams.defense, await deps.getCollectionCounts(defender)),
+      picks: [],
+      practice: false,
+      table,
+      winners: []
+    })
+    broadcastTableFight(openFights.get(attacker)!, '')
+    room.send('fightStarted', { error: '', defenderAddress: defender, defenderName: defenders[defender].playerName }, { to: [attacker] })
+  })
 
-    const attackerTeam = toFightTeam(attackerTeams.attack, await deps.getCollectionCounts(attacker))
-    const defenderTeam = toFightTeam(defenderTeams.defense, await deps.getCollectionCounts(defender))
-    const outcome = resolveFight(attackerTeam, defenderTeam)
+  room.onMessage('playRound', async (data, context) => {
+    if (!context) return
+    const attacker = context.from
+    const fight = openFights.get(attacker)
+    const refuse = (error: StringKey) => room.send('roundResult', { error, round: -1, attacker: NO_MONSTER, defender: NO_MONSTER, winner: '', reason: '' }, { to: [attacker] })
+    if (fight === undefined) return refuse('error.fight.none')
+    const slot = data.slot
+    const collected = await deps.getCollectedMonsters(attacker)
+    if (!Number.isInteger(slot) || collected[slot] !== true) return refuse('error.fight.notCaught')
+    if (fight.picks.some((pick) => pick.type === getMonsterType(slot))) return refuse('error.fight.typePlayed')
+    if (fight.picks.length >= 3) return
+    const pick: FightMonster = { slot, type: getMonsterType(slot), level: monsterLevel(slot), captures: (await deps.getCollectionCounts(attacker))[slot] ?? 0 }
+    if (openFights.get(attacker) !== fight) return // left while this was loading
+    playPick(attacker, fight, pick)
+    if (fight.picks.length === 3) await finishFight(attacker)
+  })
+
+  // A fight whose player left the scene is cancelled, so its table frees up.
+  let leaveCheckTimer = 0
+  engine.addSystem((dt) => {
+    leaveCheckTimer += dt
+    if (leaveCheckTimer < LEAVE_CHECK_INTERVAL_S || openFights.size === 0) return
+    leaveCheckTimer = 0
+    const present = new Set<string>()
+    for (const [, identity] of engine.getEntitiesWith(PlayerIdentityData)) present.add(identity.address.toLowerCase())
+    for (const attacker of [...openFights.keys()]) {
+      if (!present.has(attacker.toLowerCase())) void cancelFight(attacker)
+    }
+  })
+
+  room.onMessage('requestTableFights', (_data, context) => {
+    if (!context) return
+    for (const fight of openFights.values()) {
+      if (fight.table < 0) continue
+      room.send('tableFight', toTableFight(fight, ''), { to: [context.from] })
+    }
+  })
+
+  room.onMessage('cancelFight', async (_data, context) => {
+    if (!context) return
+    await cancelFight(context.from)
+  })
+
+  // Sends one round's result: the pick against the defence monster in the same position.
+  function playPick(attacker: string, fight: OpenFight, pick: FightMonster) {
+    const round = fight.picks.length
+    fight.picks.push(pick)
+    const matchUp = resolveMatchUp(pick, fight.defenderTeam[round])
+    fight.winners.push(matchUp.winner)
+    if (fight.picks.length < 3) broadcastTableFight(fight, '')
+    room.send('roundResult', { error: '', round, attacker: pick, defender: fight.defenderTeam[round], winner: matchUp.winner, reason: matchUp.reason }, { to: [attacker] })
+  }
+
+  // The attacker left their open fight (or the scene). With a round played it's a defeat (decided
+  // 2026-12-15), or leaving would dodge losing. Before that, or in practice, nobody wins or loses
+  // anything, it isn't kept, and the daily attack comes back.
+  async function cancelFight(attacker: string) {
+    const fight = openFights.get(attacker)
+    if (fight === undefined) return
+    if (!fight.practice && fight.picks.length > 0) return finishFight(attacker, true)
+    openFights.delete(attacker)
+    broadcastTableFight(fight, 'cancel')
+    if (fight.practice) return
+    const daily = await getDailyAttacks(attacker)
+    daily.targets = daily.targets.filter((target) => target !== fight.defenderAddress)
+    await Storage.player.set(attacker, DAILY_KEY, daily)
+  }
+
+  // Ends the attacker's open fight, its three rounds played: stores it and sends fightResult as a whole.
+  // forfeit: they left it after one or two rounds; the defender wins, and no fightResult is sent.
+  async function finishFight(attacker: string, forfeit: boolean = false) {
+    const fight = openFights.get(attacker)
+    if (fight === undefined) return
+    openFights.delete(attacker)
+    const outcome = forfeit
+      ? { matchUps: fight.picks.map((pick, round) => resolveMatchUp(pick, fight.defenderTeam[round])), winner: 'defender' as const, decidedBy: 'forfeit' }
+      : resolveFight([fight.picks[0], fight.picks[1], fight.picks[2]], fight.defenderTeam)
+    broadcastTableFight(fight, forfeit ? 'cancel' : outcome.winner)
     const at = Date.now()
+    const defender = fight.defenderAddress
     const record: FightRecord = {
       id: `${at}-${attacker}`,
       at,
       mode: 'async',
-      attacker: { address: attacker, playerName: data.playerName, team: attackerTeam },
-      defender: { address: defender, playerName: defenders[defender].playerName, team: defenderTeam },
+      attacker: { address: attacker, playerName: fight.playerName, team: fight.picks },
+      defender: { address: defender, playerName: fight.defenderName, team: fight.defenderTeam.slice(0, fight.picks.length) },
       matchUps: outcome.matchUps.map((m) => ({ winner: m.winner, reason: m.reason })),
       winner: outcome.winner,
       decidedBy: outcome.decidedBy,
-      stars: {
-        attacker: await applyFight(attacker, outcome.winner, 'attacker'),
-        defender: await applyFight(defender, outcome.winner, 'defender')
-      }
+      stars: { attacker: 0, defender: 0 }
     }
-    await Storage.player.set(attacker, DAILY_KEY, daily)
+    if (fight.practice) {
+      room.send('fightResult', { error: '', ...toMessageFight(record) }, { to: [attacker] })
+      return
+    }
+    record.stars = {
+      attacker: await applyFight(attacker, outcome.winner, 'attacker'),
+      defender: await applyFight(defender, outcome.winner, 'defender')
+    }
+    // A lost attack weakens the attacker's monsters that lost their round. Not a draw, and not the
+    // defender's: their defence is attacked while they're away.
+    if (outcome.winner === 'defender') {
+      const losers = fight.picks.filter((_, round) => outcome.matchUps[round].winner === 'defender').map((pick) => pick.slot)
+      record.powerLost = await deps.losePower(attacker, losers)
+    }
     await addToBattleWeek(attacker, record.attacker.playerName, record.stars.attacker)
     await addToBattleWeek(defender, record.defender.playerName, record.stars.defender)
     const weekId = weekIdFor(at)
     await Storage.set(WEEK_KEY_PREFIX + weekId, await getBattleWeek(weekId))
     await addToHistory(attacker, record)
     await addToHistory(defender, record)
-    room.send('fightResult', { error: '', ...toMessageFight(record) }, { to: [attacker] })
+    if (!forfeit) room.send('fightResult', { error: '', ...toMessageFight(record) }, { to: [attacker] })
     await sendBattleStats(attacker)
     await sendBattleStats(defender)
-    await countChallenge(attacker, 'fightsPlayed')
+    if (!forfeit) await countChallenge(attacker, 'fightsPlayed')
     if (record.winner === 'attacker') await countChallenge(attacker, 'fightsWon')
-    console.log(`[Server] fight ${data.playerName} vs ${record.defender.playerName}: ${record.winner} (${record.decidedBy})`)
-  })
+    console.log(`[Server] fight ${record.attacker.playerName} vs ${record.defender.playerName}: ${record.winner} (${record.decidedBy})`)
+  }
 }

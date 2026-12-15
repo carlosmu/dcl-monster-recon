@@ -3,7 +3,7 @@ import { registerMessages } from '@dcl/sdk/network'
 
 // A fight as it travels to the client (design/data-v2.md, FightRecord): each team is 3 monsters in
 // fight order, and matchUps[i] is attacker team[i] vs defender team[i].
-const FightMonsterSchema = Schemas.Map({ slot: Schemas.Number, type: Schemas.String, level: Schemas.Number })
+const FightMonsterSchema = Schemas.Map({ slot: Schemas.Number, type: Schemas.String, level: Schemas.Number, captures: Schemas.Number })
 const FightFields = {
   id: Schemas.String,
   at: Schemas.Number,
@@ -18,7 +18,9 @@ const FightFields = {
   decidedBy: Schemas.String,
   // Star change each side got (0 for practice fights).
   attackerStars: Schemas.Number,
-  defenderStars: Schemas.Number
+  defenderStars: Schemas.Number,
+  // The attacker's monsters (slots) that lost 1 power with this fight.
+  powerLost: Schemas.Array(Schemas.Number)
 }
 
 export const Messages = {
@@ -46,6 +48,20 @@ export const Messages = {
       Schemas.Map({ playerName: Schemas.String, score: Schemas.Number, address: Schemas.String, level: Schemas.Number })
     )
   }),
+  // Server -> Client: the current season's Memory Match points (shared/seasons.ts), summed over the
+  // season like leaderboardUpdate's over the week. season is 0 (and entries empty) before Season 1.
+  // Sent alongside leaderboardUpdate.
+  leaderboardSeasonUpdate: Schemas.Map({
+    season: Schemas.Number,
+    entries: Schemas.Array(
+      Schemas.Map({ playerName: Schemas.String, score: Schemas.Number, address: Schemas.String, level: Schemas.Number })
+    )
+  }),
+  // Client -> Server: ask for the caller's own place on the season's board (the leaderboard's bottom
+  // row), which leaderboardSeasonUpdate only carries for the top N. Sent when that window opens.
+  requestMySeasonRank: Schemas.Map({}),
+  // Server -> Client: position is 1-based, 0 without points this season.
+  mySeasonRankUpdate: Schemas.Map({ position: Schemas.Number, score: Schemas.Number, level: Schemas.Number }),
   // Client -> Server: ask for the caller's own running score for the current week. Unlike
   // leaderboardUpdate (which only ever carries the top N), this always answers with the caller's
   // real total - the server keeps every player's score, not just the top N, it just never
@@ -75,7 +91,7 @@ export const Messages = {
   reportMonsterCaught: Schemas.Map({ playerName: Schemas.String, checkpoint: Schemas.Number }),
   // Server -> Client (broadcast to everyone): a notable event just happened, for the "activity feed"
   // sidebar. amount is only meaningful for kind 'points' (points earned); checkpoint is only
-  // meaningful for kind 'captured' (1-based, indexes MONSTER_NAMES client-side) - unused fields are
+  // meaningful for kind 'captured' (1-based, the monster's number) - unused fields are
   // sent as 0 since Schemas.Map has no optional fields. kind is 'points' | 'captured' | 'bestTime'.
   playerNotification: Schemas.Map({
     playerName: Schemas.String,
@@ -114,7 +130,7 @@ export const Messages = {
   }),
   // Client -> Server: try to claim this week's reward. The server validates progress/claimed.
   claimWeeklyReward: Schemas.Map({ playerName: Schemas.String }),
-  // Server -> Client: outcome of claimWeeklyReward, message is shown as-is.
+  // Server -> Client: outcome of claimWeeklyReward, message is the key of the text to show (src/i18n).
   weeklyRewardClaimResult: Schemas.Map({ success: Schemas.Boolean, claimed: Schemas.Boolean, message: Schemas.String }),
   // TEMP (duration calibration): Client -> Server, ask for every bestTime-* entry the caller has
   // recorded, so they can be dumped to console after a full playthrough and used to recalibrate
@@ -127,13 +143,13 @@ export const Messages = {
   }),
   // Client -> Server: ask for the caller's saved teams (scene load).
   requestTeams: Schemas.Map({}),
-  // Client -> Server: save the defence or the attack team. kind is 'defense' | 'attack'; slots are
-  // the 3 monsters in fight order. The server checks each is caught and one of each type; any taken
-  // from the other team moves, leaving a -1 hole there (design/data-v2.md, section 3).
+  // Client -> Server: save the defence team (kind 'defense', the only team since attacks pick a
+  // card per round). slots are the 3 monsters in fight order; the server checks each is caught and
+  // one of each type.
   saveTeam: Schemas.Map({ playerName: Schemas.String, kind: Schemas.String, slots: Schemas.Array(Schemas.Number) }),
-  // Server -> Client: the caller's teams ([] = not set, -1 = a hole). error is '' unless the last saveTeam was
-  // rejected, then it's shown as-is and the teams are unchanged.
-  teamsUpdate: Schemas.Map({ defense: Schemas.Array(Schemas.Number), attack: Schemas.Array(Schemas.Number), error: Schemas.String }),
+  // Server -> Client: the caller's defence ([] = not set, -1 = a hole left by the old attack team).
+  // error is '' unless the last saveTeam was rejected, then it's the key of the text to show (src/i18n) and nothing changed.
+  teamsUpdate: Schemas.Map({ defense: Schemas.Array(Schemas.Number), error: Schemas.String }),
   // Client -> Server: ask for the players the caller can attack (everyone with a defence team but
   // the caller). Server -> Client: them, by stars (the client derives the rank, shared/stars.ts);
   // attackedToday = already attacked since the last 10:00 UTC (one attack per rival a day).
@@ -152,10 +168,45 @@ export const Messages = {
       })
     )
   }),
-  // Client -> Server: attack a rival with the caller's saved attack team. The server resolves the
-  // fight against the rival's saved defence (src/shared/combat.ts), stores it in both players'
-  // history and answers with fightResult.
-  attackRival: Schemas.Map({ playerName: Schemas.String, defender: Schemas.String }),
+  // Round-by-round attack (design/roadmap-v2.md, "Pelea por rondas"). Client -> Server: start a
+  // fight against a rival's saved defence; the server claims the daily attack and keeps the
+  // defence order to itself. table is the fight table the attacker stands at (its index in
+  // fight_tables, by entity number). Server -> Client: fightStarted (error '' unless refused).
+  startFight: Schemas.Map({ playerName: Schemas.String, defender: Schemas.String, table: Schemas.Number }),
+  fightStarted: Schemas.Map({ error: Schemas.String, defenderAddress: Schemas.String, defenderName: Schemas.String }),
+  // Client -> Server: play one caught monster in the next round (a type not played yet this
+  // fight). Server -> Client: that round, with the rival's monster revealed. After the third, the
+  // whole fight comes in fightResult as before.
+  playRound: Schemas.Map({ slot: Schemas.Number }),
+  roundResult: Schemas.Map({
+    error: Schemas.String,
+    round: Schemas.Number,
+    attacker: FightMonsterSchema,
+    defender: FightMonsterSchema,
+    winner: Schemas.String,
+    reason: Schemas.String
+  }),
+  // Client -> Server: the player left the open fight. With a round played it's a defeat (no
+  // fightResult, it just goes to the history); before that it's cancelled and the daily attack comes back.
+  cancelFight: Schemas.Map({}),
+  // Server -> every client: what's on a fight table, for its 3D cards (game/tableFightView.ts) - at
+  // the start, after each round and at the end. attacker / defender are the slots played so far
+  // (the defence only as far as revealed), winners each round's winner. result is '' while it's
+  // playing, the fight's winner once it's over, or 'cancel' when the player left it.
+  // The addresses are for the players' faces.
+  // Client -> Server: requestTableFights, for the fights already on when the scene loads.
+  tableFight: Schemas.Map({
+    table: Schemas.Number,
+    attackerAddress: Schemas.String,
+    attackerName: Schemas.String,
+    defenderAddress: Schemas.String,
+    defenderName: Schemas.String,
+    attacker: Schemas.Array(Schemas.Number),
+    defender: Schemas.Array(Schemas.Number),
+    winners: Schemas.Array(Schemas.String),
+    result: Schemas.String
+  }),
+  requestTableFights: Schemas.Map({}),
   // Server -> Client: a fight just resolved. error is '' unless the attack was refused, then the
   // rest is empty and error is shown as-is.
   fightResult: Schemas.Map({ error: Schemas.String, ...FightFields }),
@@ -170,6 +221,22 @@ export const Messages = {
   // its target.
   requestChallenges: Schemas.Map({}),
   challengesUpdate: Schemas.Map({ weekId: Schemas.String, progress: Schemas.Array(Schemas.Number) }),
+  // Client -> Server: should the welcome panel (and its combat tutorial) open? Server -> Client: yes
+  // only the first time for an account with no saved progress; asking marks it shown.
+  requestTutorial: Schemas.Map({}),
+  tutorialUpdate: Schemas.Map({ show: Schemas.Boolean }),
+  // The language picked in the HUD, kept per account. Client -> Server: ask for it / save it.
+  // Server -> Client: the saved one ('' = never picked).
+  requestLanguage: Schemas.Map({}),
+  setLanguage: Schemas.Map({ language: Schemas.String }),
+  languageUpdate: Schemas.Map({ language: Schemas.String }),
+  // Preview debug panel options, kept per account so they survive a scene reload. Client -> Server:
+  // ask for them / save them. Server -> Client: the saved ones (server/debugSettings.ts DEFAULTS when
+  // never saved). starterMonsters / allMonsters add monsters to the progress the game sees, unsaved.
+  // fakeRivals lists the made-up rivals (debugFlags DEBUG_FAKE_RIVALS).
+  requestDebugSettings: Schemas.Map({}),
+  saveDebugSettings: Schemas.Map({ skipSplash: Schemas.Boolean, starterMonsters: Schemas.Boolean, allMonsters: Schemas.Boolean, fakeRivals: Schemas.Boolean }),
+  debugSettingsUpdate: Schemas.Map({ skipSplash: Schemas.Boolean, starterMonsters: Schemas.Boolean, allMonsters: Schemas.Boolean, fakeRivals: Schemas.Boolean }),
   // Client -> Server: ask for this week's battle ranking of one rank (shared/stars.ts RANKS name).
   // Server -> Client: its top entries by stars gained since Monday 10:00 UTC, and the caller's own
   // position in it (0 = not in it).

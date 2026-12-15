@@ -12,6 +12,7 @@ export enum EntityNames {
   PINES = "PINES",
   Prizes = "Prizes",
   camp_gltf = "camp.gltf",
+  fight_tables = "fight_tables",
   loc = "loc",
   pine_gltf = "pine.gltf",
   pine_gltf_10 = "pine.gltf_10",
@@ -55,4 +56,10 @@ export enum EntityNames {
   prize_7 = "prize_7",
   prize_8 = "prize_8",
   prize_9 = "prize_9",
+  table_gltf = "table.gltf",
+  table_gltf_2 = "table.gltf_2",
+  table_gltf_3 = "table.gltf_3",
+  table_gltf_4 = "table.gltf_4",
+  table_gltf_5 = "table.gltf_5",
+  table_gltf_6 = "table.gltf_6",
 } 

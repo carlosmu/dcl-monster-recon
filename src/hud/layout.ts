@@ -2,8 +2,6 @@ import { Color4 } from '@dcl/sdk/math'
 import { isMobile } from '@dcl/sdk/platform'
 import { UiCanvasInformation, engine } from '@dcl/sdk/ecs'
 
-// Body text color for the memory board, checkpoint select, codex, and leaderboard screens.
-export const SCREEN_TEXT_COLOR = Color4.fromHexString('#2c180b')
 // Game text (GameText.tsx, Germania One): a line's box height and an average character width, both
 // as a share of the font size. Used to size each text's box, which a Label needs explicitly.
 export const GAME_TEXT_LINE_HEIGHT_EM = 1.2
@@ -15,19 +13,10 @@ export const GAME_TEXT_CHAR_WIDTH_EM = 0.5
 export const SCREEN_TITLE_FONT_SIZE_PX = 28 * 1.2
 // Screen subtitle ("Best Time", "No scores yet"): 60% of the screen title size.
 export const SCREEN_SUBTITLE_FONT_SIZE_PX = SCREEN_TITLE_FONT_SIZE_PX * 0.6
-// Leaderboard list: raw px at the 1920x1080 virtual reference, same approach as the constants above.
-export const LEADERBOARD_ROW_NAME_FONT_SIZE_PX = 24
-export const LEADERBOARD_ROW_SCORE_FONT_SIZE_PX = 24
-// Fixed width for the "1." / "10." rank column - wide enough for 2 digits + the dot, so every
-// row's rank is the same width and right-aligned (name column starts at the same x regardless of
-// rank digit count).
-export const LEADERBOARD_RANK_WIDTH_PX = 40
 // Profile picture (face256/face128 from the Decentraland lambdas profile, see
 // leaderboardProfileCache.ts) - falls back to a solid gray circle while it's loading or if the
-// fetch failed.
+// fetch failed. The notification feed's is twice this.
 export const LEADERBOARD_AVATAR_SIZE_PX = 42
-// Footnote under the list explaining the weekly reset - deliberately smaller than a row's name.
-export const LEADERBOARD_RESET_NOTE_FONT_SIZE_PX = 18
 // Frame padding for board/checkpointSelect/inventory/leaderboard's nine-slice frame. Raw px at
 // the 1920x1080 virtual reference (matches the old 48px/1080px desktop look), scaled by
 // virtualWidth/virtualHeight - replaces the old runtime UiCanvasInformation.height read, which
@@ -59,47 +48,79 @@ export function getCanvasMainWidthPx(): number {
 export const CANVAS_MAIN_PADDING_PX = 11
 export const BODY_PADDING_PX = 22
 
-// Corner navigation (CornerNav.tsx): a row of icons with a label under each, no frame, in the
-// screen's top-right corner (V2 mockup). Each slot is wider than its icon so "Challenges" fits.
-export const CORNER_BUTTON_SLOT_WIDTH_PX = 120
-export const CORNER_BUTTON_ICON_SIZE_PX = 80
-export const CORNER_BUTTON_LABEL_FONT_SIZE_PX = 20
-export const CORNER_BUTTON_LABEL_GAP_PX = 4
-export const CORNER_BUTTON_HEIGHT_PX = CORNER_BUTTON_ICON_SIZE_PX + CORNER_BUTTON_LABEL_GAP_PX + CORNER_BUTTON_LABEL_FONT_SIZE_PX
-export const CORNER_BUTTON_GAP_PX = 8
-// The lock drawn over an icon whose screen isn't built yet.
-export const CORNER_BUTTON_LOCK_SIZE_PX = 36
+// The UI's accent colour, from the corner panel's border on: a warm amber that sits well on the
+// browns of the wood and the parchment.
+export const ACCENT_COLOR = Color4.fromHexString('#F2B33D')
 
-// Top HUD bar (Header.tsx): wooden plates joined side by side, centred at the top of the column.
-// Exploring: score | collection badge | collection progress. On a board: score | timer | boards.
-export const HUD_PLATE_HEIGHT_PX = 90
-export const HUD_COLLECTION_BADGE_WIDTH_PX = 280
-export const HUD_COLLECTION_ICON_SIZE_PX = 64
-export const HUD_COLLECTION_NAME_FONT_SIZE_PX = 28
-export const HUD_LEVEL_PILL_WIDTH_PX = 140
-export const HUD_LEVEL_PILL_HEIGHT_PX = 34
-export const HUD_LEVEL_FONT_SIZE_PX = 22
-export const HUD_PROGRESS_ICON_SIZE_PX = 56
+// Corner navigation (CornerNav.tsx): a row of icons with a label under each in the screen's
+// top-right corner, side by side with no gap, on one panel as tall as the HUD bar (90% black,
+// accent border). Each slot is a bit wider than its label so "Challenges" fits.
+export const CORNER_BUTTON_SLOT_WIDTH_PX = 104
+export const CORNER_BUTTON_ICON_SIZE_PX = 46
+// The HUD bar's section title size (HUD_SECTION_TITLE_FONT_SIZE_PX).
+export const CORNER_BUTTON_LABEL_FONT_SIZE_PX = 20
+export const CORNER_BUTTON_LABEL_GAP_PX = 0
+// The label's box is 1.2 lines tall (GameText): 46 + 0 + 24 = 70, inside the 78px panel.
+export const CORNER_BUTTON_HEIGHT_PX = CORNER_BUTTON_ICON_SIZE_PX + CORNER_BUTTON_LABEL_GAP_PX + CORNER_BUTTON_LABEL_FONT_SIZE_PX * 1.2
+export const CORNER_BUTTON_GAP_PX = 0
+// Between the corner row and the notification feed under it.
+export const NOTIFICATION_FEED_GAP_PX = 8
+// The corner panel's padding left and right of the buttons.
+export const CORNER_PANEL_PADDING_PX = 8
+// The look the HUD bar and the corner panel share: dark brown, a cream edge, the same corners. Both
+// hang from the screen's top edge (CORNER_BUTTON_TOP_PX 0), so only their bottom corners are round,
+// and share a height (HUD_PLATE_HEIGHT_PX).
+export const HUD_PANEL_BACKGROUND = Color4.fromHexString('#2A1A0F')
+export const HUD_PANEL_BORDER_COLOR = Color4.fromHexString('#F5BE80')
+export const HUD_PANEL_BORDER_PX = 3
+export const HUD_PANEL_RADIUS_PX = 24
+// No edge along the screen's top edge.
+export const HUD_PANEL_BORDERS = { top: 0, left: HUD_PANEL_BORDER_PX, right: HUD_PANEL_BORDER_PX, bottom: HUD_PANEL_BORDER_PX }
+export const HUD_PANEL_CORNERS = { topLeft: 0, topRight: 0, bottomLeft: HUD_PANEL_RADIUS_PX, bottomRight: HUD_PANEL_RADIUS_PX }
+// The lock drawn over an icon whose screen isn't built yet.
+export const CORNER_BUTTON_LOCK_SIZE_PX = 26
+
+// Top HUD bar (Header.tsx): one wooden plank, centred at the top of the column, split into sections
+// by thin gold lines. Exploring: Memory | Battle | collection. On a board: Memory | timer | boards.
+export const HUD_PLATE_HEIGHT_PX = 84 // the bar, the corner panel and the music circle
+// Stat sections: icon, then a title over a value (the value at STAT_FONT_SIZE_PX). Widths fit the
+// longest value each shows ("99.999", "Lv 20/20" under "Vegetables") with some air.
+export const HUD_MEMORY_SECTION_WIDTH_PX = 220
+export const HUD_BATTLE_SECTION_WIDTH_PX = 180
+export const HUD_COLLECTION_SECTION_WIDTH_PX = 260
+export const HUD_SECTION_TITLE_FONT_SIZE_PX = 20
+export const HUD_SECTION_ICON_GAP_PX = 12
+// The hourglass is drawn taller than the Memory cards: under STAT_ICON_SIZE_PX to look as big.
+export const HUD_TIMER_ICON_SIZE_PX = 42
+export const HUD_DIVIDER_WIDTH_PX = 2
+export const HUD_DIVIDER_HEIGHT_PX = 48
+export const HUD_DIVIDER_COLOR = Color4.fromHexString('#C99535') // the Codex's gold
 export const HUD_BOARDS_PLATE_WIDTH_PX = 200
 // Gap between the music toggle and the bar's left edge.
 export const HUD_MUSIC_BUTTON_GAP_PX = 12
+export const HUD_MUSIC_BUTTON_SIZE_PX = HUD_PLATE_HEIGHT_PX * 0.85 // the circle, 15% shorter than the bar
+export const HUD_MUSIC_ICON_SIZE_PX = 51 // the note inside the music circle
 // Distance from the screen's right edge to the corner row and the notification feed; more on mobile.
 export function getScreenRightMarginPx(): number {
-  return isMobile() ? 48 : 32
+  return isMobile() ? 32 : 16
 }
 
 // Board 1/2/3 pips in the HUD bar's boards plate (Header.tsx), while playing a level's 3 boards.
-export const BOARD_PROGRESS_PIP_GAP_PX = 14
-// Fully transparent, so an unreached pip shows the plate behind it. Exists because the background
-// has to be overwritten rather than omitted - see the pip's uiBackground for why.
-export const BOARD_PROGRESS_PIP_EMPTY_COLOR = Color4.create(0, 0, 0, 0)
+export const BOARD_PROGRESS_PIP_GAP_PX = 12
+// A dark circle for a board not reached yet, so the three read as slots before they fill green.
+// Also needed because the background has to be overwritten rather than omitted - see the pip's
+// uiBackground for why.
+export const BOARD_PROGRESS_PIP_EMPTY_COLOR = Color4.create(0, 0, 0, 0.35)
+// Their edge: the filled circle's green.
+export const BOARD_PROGRESS_PIP_EMPTY_BORDER_COLOR = Color4.fromHexString('#2A9600')
+export const BOARD_PROGRESS_PIP_EMPTY_BORDER_PX = 3
 // Raw px on the 1920x1080 virtual canvas, deliberately NOT vh: the pip number uses
 // BOARD_PROGRESS_FONT_SIZE, which is virtual-canvas px, so a vh-sized circle drifted out of
 // proportion with the digit inside it on any screen whose height ratio differs from desktop's -
 // on mobile the circle shrank while the number kept its size. Same unit for both now.
-export const BOARD_PROGRESS_PIP_SIZE_PX = 44
+export const BOARD_PROGRESS_PIP_SIZE_PX = 37
 // Shared by the "Board progression:" label and the pip numbers, which used to be 20 and 31.5.
-export const BOARD_PROGRESS_FONT_SIZE = 26
+export const BOARD_PROGRESS_FONT_SIZE = 22
 // Height of the visible screen in virtual px. The renderer scales the virtual canvas to fit inside
 // the real one (scale = min(canvasW / virtualW, canvasH / virtualH), see @dcl/react-ecs
 // system.js), so a screen taller than the virtual aspect shows more than getVirtualHeightPx().
@@ -114,29 +135,43 @@ export function getViewportHeightPx(): number {
   return canvas.height / scale
 }
 
-// The "Mismatches | Best Time" plate under the board window (BoardScreen.tsx).
-export const BOARD_STATS_PLATE_WIDTH_PX = 520
-export const BOARD_STATS_PLATE_HEIGHT_PX = 56
-export const BOARD_STATS_PLATE_GAP_PX = 10
-// Placeholder fill until the plate sprite exists: the dark wood of the HUD plates' insides.
-export const BOARD_STATS_PLATE_COLOR = Color4.fromHexString('#3a2210f2')
+// The board's two plates (BoardScreen.tsx): the title hanging over the window's top edge, sticking out
+// titleRise above it, and "Mismatches | Best Time" right under the window. Heights follow the images.
+// On mobile the title stays within the body's padding, to leave the height to the cards.
+export function getBoardPlates() {
+  return isMobile()
+    ? { titleWidth: 500, titleHeight: 67, titleRise: 18, titleFont: 34, statsWidth: 600, statsHeight: 64, statsFont: 24 }
+    : { titleWidth: 550, titleHeight: 73, titleRise: 44, titleFont: 38, statsWidth: 690, statsHeight: 73, statsFont: 27 }
+}
+// Room over the window for the part of the title the body's padding doesn't hold.
+export function getBoardTopMarginPx(): number {
+  return Math.max(0, getBoardPlates().titleRise - BODY_PADDING_PX)
+}
+// How far the title reaches into the window's content: the grid's top margin.
+export function getBoardTitleOverlapPx(): number {
+  const { titleHeight, titleRise } = getBoardPlates()
+  return Math.max(0, titleHeight - titleRise - getFramePaddingPx())
+}
 
 // Share of the board window's inner width the grid may take.
-export const BOARD_GRID_WIDTH_FRACTION = 0.85
+export const BOARD_GRID_WIDTH_FRACTION = 0.965
+// Space between cards, as a share of a grid cell.
+export const BOARD_CARD_GAP_FRACTION = 0.04
+// The board's X sticks out of the window's corner, so it doesn't cover the last card.
+export const BOARD_CLOSE_INSET_PX = -16
 
 // Everything stacked above and below the grid on the board screen, top to bottom: canvas_main's
-// padding, the HUD bar, body padding, then the window's frame padding and title, and the stats
-// plate under the window. A line of game text is GAME_TEXT_LINE_HEIGHT_EM x its font size tall.
+// padding, the HUD bar, body padding, the title plate, the window's frame padding, and the stats
+// plate under the window.
 function getBoardChromeHeightPx(): number {
   return (
     2 * CANVAS_MAIN_PADDING_PX +
     HUD_PLATE_HEIGHT_PX +
     2 * BODY_PADDING_PX +
     2 * getFramePaddingPx() +
-    SCREEN_TITLE_FONT_SIZE_PX * GAME_TEXT_LINE_HEIGHT_EM +
-    WINDOW_TITLE_MARGIN_BOTTOM_PX +
-    BOARD_STATS_PLATE_GAP_PX +
-    BOARD_STATS_PLATE_HEIGHT_PX
+    getBoardTopMarginPx() +
+    getBoardTitleOverlapPx() +
+    getBoardPlates().statsHeight
   )
 }
 
@@ -158,46 +193,67 @@ export const CLOSE_BUTTON_SIZE_PX = 76.8
 // Gap between a window's top-right corner and its close (X) button, on both axes. Every window
 // uses this one value (see Window.tsx); the board used to sit its X at 10.8/7.68 and the rest at 8/8.
 export const WINDOW_CLOSE_INSET_PX = 8
-// Space between a window's title and the content below it.
-export const WINDOW_TITLE_MARGIN_BOTTOM_PX = 12
+// Where the content starts in a window headed by a title plank (Window.tsx renderTitlePlank): under the
+// part of the close (X) button that reaches into it, which clears the plank too.
+export function getPlankContentTopPx(): number {
+  return WINDOW_CLOSE_INSET_PX + CLOSE_BUTTON_SIZE_PX - getFramePaddingPx() + 4
+}
+// A window over the whole screen (mobile, hud/visibility.ts isFullScreenWindowOpen): a thin margin top
+// and bottom and a wider one on each side, kept clear for the client's own buttons (profile, emotes),
+// which no scene can hide: 1188 wide.
+export const FULL_SCREEN_MARGIN_PX = 24
+const FULL_SCREEN_SIDE_MARGIN_PX = 206
+export function getFullScreenWidthPx(): number {
+  return getVirtualWidthPx() - 2 * FULL_SCREEN_SIDE_MARGIN_PX
+}
+// Slack left under the content, so it never pushes the window off the screen.
+export const WINDOW_HEIGHT_SAFETY_PX = 8
+// The height left for its content under the title plank: 533 on a 720 screen, more on a taller one.
+export function getFullScreenContentHeightPx(): number {
+  return getViewportHeightPx() - 2 * FULL_SCREEN_MARGIN_PX - 2 * getFramePaddingPx() - getPlankContentTopPx() - WINDOW_HEIGHT_SAFETY_PX
+}
 // HUD bar stat plates (score, timer, progress): width, icon and number size, raw px.
-export const HEADER_LEFT_BOX_WIDTH_PX = 180
-export const STAT_ICON_SIZE_PX = 60
-// Score and timer/"Paused" text share this one size now (bitmap font, header stat boxes) - the
-// midpoint of the old separate score (30px) and timer (45px) sizes.
-export const STAT_FONT_SIZE_PX = 37.5
+export const HEADER_LEFT_BOX_WIDTH_PX = 221
+export const STAT_ICON_SIZE_PX = 51
+// The HUD bar's values and the timer/"Paused" text. Title (HUD_SECTION_TITLE_FONT_SIZE_PX) over value
+// fits the bar inside its border.
+export const STAT_FONT_SIZE_PX = 32
 export const HEADER_LEFT_BOX_PADDING_PX = 22
 
-// Corner row top: same top as the HUD bar (canvas_main's top padding).
-export const CORNER_BUTTON_TOP_PX = CANVAS_MAIN_PADDING_PX
-// The notification feed starts under the corner row, one gap below it.
-export const NOTIFICATION_FEED_TOP_PX = CORNER_BUTTON_TOP_PX + CORNER_BUTTON_HEIGHT_PX + CORNER_BUTTON_GAP_PX
+// Corner row top: flush with the screen's top edge, like the HUD bar.
+export const CORNER_BUTTON_TOP_PX = 0
+// The notification feed starts under the corner panel (as tall as the HUD bar), one gap below it.
+export const NOTIFICATION_FEED_TOP_PX = CORNER_BUTTON_TOP_PX + HUD_PLATE_HEIGHT_PX + NOTIFICATION_FEED_GAP_PX
 
 // Collect button (CollectButton.tsx): the game's main call to action, centred at the bottom of the
-// body while no window is open. Its art is the green claim plank (atlas_02 F7-H7), ~3:1; the context
-// (collection, level, progress) is in the HUD bar above, so the button only says COLLECT.
+// body while no window is open. The context (collection, level, progress) is in the HUD bar above, so
+// the button only says COLLECT.
 export const COLLECT_BUTTON_WIDTH_PX = 400
-export const COLLECT_BUTTON_HEIGHT_PX = 130
+export const COLLECT_BUTTON_HEIGHT_PX = 114
 export const COLLECT_BUTTON_FONT_SIZE_PX = 56
-
-// Glow behind the Collect button: a dedicated glow sprite (PLAY_GLOW_UVS, atlas_01.png A7-D8),
-// stretched to the button's size and scaled up so it visibly sticks out around it.
-// color stays white (no tint), only alpha pulses - same triangle-wave technique as other pulses.
-export const PLAY_GLOW_SCALE = 1.4
-export const PLAY_GLOW_MIN_OPACITY = 0.1
-export const PLAY_GLOW_MAX_OPACITY = 1
+export const COLLECT_BUTTON_ICON_SIZE_PX = 72
+// The call-to-action look, shared with the fight's own Fight! (FightHand.tsx) and
+// the Codex's play button (MonsterDetails.tsx): flat amber, a pale gold
+// edge, brown text; Collect also has round corners and a soft shadow.
+export const CTA_COLOR = Color4.fromHexString('#FDAC28')
+export const CTA_BORDER_COLOR = Color4.fromHexString('#FEDB8F')
+export const CTA_BORDER_PX = 4
+// The main button when it reads FIGHT: red-orange with ivory text, so the change from COLLECT stands out.
+export const FIGHT_BUTTON_COLOR = Color4.fromHexString('#EB4F14')
+export const FIGHT_BUTTON_BORDER_COLOR = Color4.fromHexString('#FFB083')
+export const FIGHT_SPINNER_COLOR = Color4.fromHexString('#FF6B2C') // its spinner, instead of the yellow one
+export const COLLECT_BUTTON_RADIUS_PX = 26
+export const COLLECT_BUTTON_SHADOW_COLOR = Color4.create(0, 0, 0, 0.16) // three layers deep
 
 // Loading-style spinner behind the Play button (see showingPlayButtonSpinner) - same renderSpinner
-// used by the Monster Collected toast, scaled off the button's own size like the glow above.
+// used by the Monster Collected toast, scaled off the button's own size.
 export const PLAY_SPINNER_SCALE = 2
 
-// Button+glow group scale (1x -> 1.1x -> 1x) and glow opacity (0.1 -> 1 -> 0.1) share the SAME
-// period below, so max scale always lands exactly on max opacity in time - they just use different
-// curve shapes (confirmed by ear: easeOutBack/easeInBack reads better for the scale pop, plain
-// cosine reads better for the opacity fade). UiTransform has no scale prop, so scale is faked by
-// animating the group's own box width/height - the outer anchor stays fixed at the button's base
-// position/size, and the pulse is applied to a nested wrapper centered on that same point (top/left
-// 50% + negative margin), so it grows/shrinks symmetrically in place rather than drifting.
+// Button group scale (1x -> 1.1x -> 1x), easeOutBack / easeInBack. UiTransform has no scale prop, so
+// scale is faked by animating the group's own box width/height - the outer anchor stays fixed at the
+// button's base position/size, and the pulse is applied to a nested wrapper centered on that same
+// point (top/left 50% + negative margin), so it grows/shrinks symmetrically in place rather than
+// drifting.
 export const PLAY_PULSE_PERIOD = 4 // 2s growing + 2s shrinking
 // Half the pre-V2 pulse (1.2): the larger Collect button read as too jumpy. The easeOutBack /
 // easeInBack overshoot carries the peak ~27% past this, to about 1.13x.
@@ -227,27 +283,21 @@ export const TOAST_ENTER_DURATION = 0.4 // seconds - quick slide up
 export const TOAST_LIFT_PX = 100
 export const TOAST_SHAKE_MAGNITUDE_PX = 40
 export const TOAST_SHAKE_OSCILLATIONS = 4 // full left-right cycles over TOAST_SHAKE_DURATION
-// Match popup over the board (BoardScreen renderMatchPopup), in claim-bite's popup style: dark
-// translucent rounded badges with a thin gold edge and white text - one look for every badge, the
-// streak only changes the words. "+N" on top, DOUBLE! / COMBO! under it.
-export const MATCH_POPUP_POINTS_FONT_SIZE_PX = 44
-export const MATCH_POPUP_STREAK_FONT_SIZE_PX = 32
-export const MATCH_POPUP_GAP_PX = 6
+// Match popup over the board (BoardScreen renderMatchPopup): "+N", and DOUBLE! / COMBO! under it. Smaller
+// on mobile, where the board is. The gold ring spreads RING_PX out of it.
+export function getMatchPopupSizes() {
+  return isMobile() ? { pointsFontPx: 44, streakFontPx: 26 } : { pointsFontPx: 62, streakFontPx: 35 }
+}
+export const MATCH_POPUP_EDGE_PX = 3
+export const MATCH_POPUP_RING_PX = 33
 export const MATCH_POPUP_RISE_PX = 48
+// The small dark boxes with a thin gold edge (hints, toasts).
 export const MATCH_POPUP_RADIUS_PX = 8
 export const MATCH_POPUP_BORDER_PX = 1
 export const MATCH_POPUP_BACKGROUND = Color4.fromHexString('#1C1714D1') // claim-bite: #1C1714 at 82%
 export const MATCH_POPUP_BORDER_COLOR = Color4.fromHexString('#C99535')
-// Level complete panel (screens/LevelCompletePanel.tsx), same claim-bite look as the match popup.
-// It waits for the board's last match flash, then reveals one score line every STEP seconds, each
-// counting up over COUNT seconds.
-export const LEVEL_COMPLETE_WIDTH_PX = 560
-export const LEVEL_COMPLETE_PADDING_PX = 32
-export const LEVEL_COMPLETE_TITLE_FONT_SIZE_PX = 52
-export const LEVEL_COMPLETE_ROW_FONT_SIZE_PX = 34
-export const LEVEL_COMPLETE_TOTAL_FONT_SIZE_PX = 48
-export const LEVEL_COMPLETE_BADGE_FONT_SIZE_PX = 28
-export const LEVEL_COMPLETE_ROW_GAP_PX = 10
+// Level complete panel (screens/LevelCompletePanel.tsx): it waits for the board's last match flash,
+// then reveals one part of the score every STEP seconds, each counting up over COUNT seconds.
 export const LEVEL_COMPLETE_STEP = 0.35
 // Mission toast during the monster chase (WinToast): one pip per chance (lit = still left) and a
 // bar emptying with the current hop's time.
@@ -263,8 +313,10 @@ export const LEVEL_COMPLETE_COUNT = 0.4
 // width/colour and a relative offset, which all work on mobile (unlike tinting a texture with
 // uiBackground.color).
 export const CARD_FEEDBACK_BORDER_PX = 6
+// Seconds a board card takes to turn over, either way. The match / mismatch effects wait for it.
+export const CARD_FLIP_DURATION = 0.25
 export const CARD_MATCH_BORDER_PX = 12
-export const CARD_MATCH_FLASH_DURATION = 0.9 // seconds, whole match effect
+export const CARD_MATCH_FLASH_DURATION = 0.9 // seconds from the pair's second tap: its flip, then the match effect
 export const CARD_MATCH_BORDER_HOLD = 0.35 // seconds the green frame stays at full width
 export const CARD_MATCH_POP_DURATION = 0.45 // seconds to grow and settle back
 export const CARD_MATCH_POP_SCALE = 1.22 // peak size, as a multiple of the card
@@ -281,9 +333,9 @@ export const TIMER_BLINK_PERIOD = 0.5 // seconds for a full white -> red -> whit
 // In those last seconds the number also beats once per second: it jumps to this size the moment it
 // ticks down and shrinks back over the second (anim.ts getTimerScale).
 export const TIMER_BEAT_MAX_SCALE = 1.4
-// Time-left bar under the timer number (Header.tsx TimerBar).
+// Time-left bar over the timer number (Header.tsx TimerBar).
+export const TIMER_BAR_WIDTH_PX = 110
 export const TIMER_BAR_HEIGHT_PX = 8
-export const TIMER_BAR_GAP_PX = 2
 export const TIMER_BAR_TRACK_COLOR = Color4.create(0, 0, 0, 0.6)
 export const TIMER_BAR_FILL_COLOR = Color4.fromHexString('#66ff33')
 export const TIMER_BAR_LOW_COLOR = Color4.fromHexString('#e53935')
@@ -296,111 +348,74 @@ export const SCORE_COUNT_RATE = 4
 // select/codex/leaderboard): fades in and out via alpha, same ping-pong technique as the timer.
 export const PAUSED_BLINK_PERIOD = 0.8 // seconds for a full opaque -> faded -> opaque cycle
 
-// Pre-board countdown: "3, 2, 1", one second each, each number scaling up as it appears.
+// Pre-board countdown: "3, 2, 1", one second each. Each number pops in like the fight result's title,
+// and a gold ring spreads out of the circle up to COUNTDOWN_RING_SCALE times its size, fading.
 export const COUNTDOWN_STEP_DURATION = 1
-export const COUNTDOWN_BASE_FONT_SIZE = 60
-export const COUNTDOWN_SCALE_MAX = 1.5
-export const COUNTDOWN_CIRCLE_SIZE = 160
+export const COUNTDOWN_FONT_SIZE_PX = 120
+export const COUNTDOWN_CIRCLE_SIZE_PX = 190
+export const COUNTDOWN_RING_SCALE = 1.45
 // Notification slide-in: starts this far below its resting position and slides up over this long.
 // Raw px (was 10vh / 1.5vh, i.e. 108 / 16 px on desktop).
 export const NOTIFICATION_SLIDE_DURATION = 0.5
 export const NOTIFICATION_SLIDE_DISTANCE_PX = 108
 // Vertical gap between stacked notifications (all but the topmost/oldest one).
-export const NOTIFICATION_STACK_GAP_PX = 16
-// Profile pic is double the size used in the leaderboard (see LEADERBOARD_AVATAR_SIZE_PX).
-export const NOTIFICATION_AVATAR_SIZE_PX = LEADERBOARD_AVATAR_SIZE_PX * 2
-export const NOTIFICATION_NAME_FONT_SIZE_PX = 22
-export const NOTIFICATION_ACTION_FONT_SIZE_PX = 18
-export const NOTIFICATION_AVATAR_MARGIN_RIGHT_PX = 10
+export const NOTIFICATION_STACK_GAP_PX = 8
+export const NOTIFICATION_HEIGHT_PX = 76
+export const NOTIFICATION_PADDING_PX = 12 // left and right
+export const NOTIFICATION_AVATAR_SIZE_PX = 56
+export const NOTIFICATION_ICON_SIZE_PX = 32 // the event's, at the right end
+export const NOTIFICATION_NAME_FONT_SIZE_PX = 21
+export const NOTIFICATION_ACTION_FONT_SIZE_PX = 16
+export const NOTIFICATION_GAP_PX = 9 // between the avatar, the texts and the icon
 // The feed's width: claim-bite's right-edge card column (five 64px corner buttons + four gaps).
 export const NOTIFICATION_SIDEBAR_WIDTH_PX = 352
-// The box's own left/right padding (12+20px) and the avatar column (its size + right margin) eat
-// into the sidebar's width before text wrapping should kick in.
-export const NOTIFICATION_TEXT_MAX_WIDTH_PX = NOTIFICATION_SIDEBAR_WIDTH_PX - 32 - (NOTIFICATION_AVATAR_SIZE_PX + NOTIFICATION_AVATAR_MARGIN_RIGHT_PX)
+// What's left for the texts: longer ones are cut (fitGameText).
+export const NOTIFICATION_TEXT_WIDTH_PX = NOTIFICATION_SIDEBAR_WIDTH_PX - 2 * (NOTIFICATION_PADDING_PX + NOTIFICATION_GAP_PX) - NOTIFICATION_AVATAR_SIZE_PX - NOTIFICATION_ICON_SIZE_PX
 // Base unit for the spinner behind the Monster Collected toast's icon - box is 3x this, spinner
 // itself is rendered at 4.5x (bigger than its box, so it overflows symmetrically behind the icon).
 export const SPINNER_SIZE_PX = 80
-// Checkpoint-select grid is just a UI layout choice, independent of any collection's texture grids.
-export const CHECKPOINT_SELECT_COLS = 5
-// Level selector header: arrows to step between collections, either side of the progress line.
+// The arrows (components.tsx renderArrow).
 export const SELECTOR_ARROW_SIZE_PX = 64
-export const SELECTOR_ARROW_FONT_SIZE_PX = 40
-export const SELECTOR_PROGRESS_HEIGHT_PX = 64
-// Gap between the selector header and the level grid.
-export const SELECTOR_GRID_MARGIN_TOP_PX = 12
-// "Available" levels (unlocked, monster not caught yet) are framed in green; the next one thicker.
-export const SELECTOR_AVAILABLE_BORDER_COLOR = Color4.fromHexString('#2e7d32')
-export const SELECTOR_NEXT_BORDER_PX = 5
-// Level number on a completed level, in a small dark badge over the monster's portrait.
-export const SELECTOR_BADGE_FONT_SIZE_PX = 20
+export const SELECTOR_ARROW_FONT_SIZE_PX = 72
+// The dark badges over a monster card's portrait (MonsterCard.tsx).
 export const SELECTOR_BADGE_COLOR = Color4.fromHexString('#2c180bd9')
-// Each level button's aspect ratio (height:width), 5:4 buttons.
-export const CHECKPOINT_SELECT_BUTTON_ASPECT = 4 / 5
-// Cell width in raw px: 90% of the window's inner width (canvas_main minus the frame padding on
-// both sides) split into CHECKPOINT_SELECT_COLS. The lock icon is sized off this same width so the
-// square art isn't stretched to the button's 5:4 shape.
-export function getCheckpointSelectCellWidthPx(): number {
-  const availableWidth = getCanvasMainWidthPx() - 2 * getFramePaddingPx()
-  return (availableWidth * 0.9) / CHECKPOINT_SELECT_COLS
-}
 
-export function getCheckpointSelectRowHeightPx(): number {
-  return getCheckpointSelectCellWidthPx() * CHECKPOINT_SELECT_BUTTON_ASPECT
-}
-
-export function getCheckpointSelectLockIconSizePx(): number {
-  return getCheckpointSelectCellWidthPx() * 0.6
-}
-
-// Width of a Codex monster card in a row of groupRowSize cards (raw px off the frame's content
-// width; the card's height follows its sprite cell, MonsterCard.tsx).
-// Hard cap on card width (so its height, at the 1.25 sprite cell ratio, never exceeds ~100px) - the 3 rows
-// (Common/Rare/Exotic+Epic) plus their labels and the screen's own title/padding add up to more
-// than the available body height on some aspect ratios (mobile in particular: canvas_main's
-// height stays real/unscaled while every icon size here is virtual-scaled off width, so the two
-// have no fixed relationship - width-based sizing alone can't guarantee it fits vertically).
-export const CODEX_MAX_ICON_SIZE_PX = 80
-export function getCodexIconSizePx(groupRowSize: number): number {
-  const availableWidth = getCanvasMainWidthPx() - 2 * getFramePaddingPx()
-  return Math.min((availableWidth * 0.95) / groupRowSize, CODEX_MAX_ICON_SIZE_PX)
-}
-// Codex (screens/CodexScreen.tsx): gap under each rarity row, and the monster card's corner badges
-// (MonsterCard.tsx) as a share of the card's width, with a floor so small cards stay readable.
-export const CODEX_ROW_GAP_PX = 20
+// The monster card's corner badges (MonsterCard.tsx) as a share of the card's width, with a floor so
+// small cards stay readable. The Codex's own sizes are in codex/codexStyle.ts.
 export const MONSTER_CARD_BADGE_FONT_RATIO = 0.24
 export const MONSTER_CARD_MIN_BADGE_FONT_PX = 16
-// The monster's own card, opened over the Codex by tapping a monster.
-export const CODEX_DETAIL_WIDTH_PX = 560
-export const CODEX_DETAIL_PADDING_PX = 28
-export const CODEX_DETAIL_PORTRAIT_WIDTH_PX = 180
-export const CODEX_DETAIL_NAME_FONT_SIZE_PX = 40
-export const CODEX_DETAIL_INFO_FONT_SIZE_PX = 26
-export const CODEX_DETAIL_TEXT_FONT_SIZE_PX = 24
-export const CODEX_DETAIL_HINT_FONT_SIZE_PX = 18
-export const CODEX_BACKDROP_COLOR = Color4.create(0, 0, 0, 0.45)
-// Battle screen (screens/BattleScreen.tsx): the two team rows, and the caught monsters to pick from
-// while a team is being edited. A card's frame keeps the same width whether or not it's lit (only
-// its colour changes), so lighting one doesn't move the others.
-export const BATTLE_TEAM_CARD_WIDTH_PX = 96
-export const BATTLE_PICK_CARD_WIDTH_PX = 72
-export const BATTLE_PICK_COLS = 10
-export const BATTLE_CARD_FRAME_PX = 4
-export const BATTLE_CARD_GAP_PX = 6
-export const BATTLE_LABEL_WIDTH_PX = 220
-export const BATTLE_ROW_GAP_PX = 16
 export const BATTLE_BUTTON_FONT_SIZE_PX = 26
-export const BATTLE_TEXT_FONT_SIZE_PX = 22
 // Count bubble on a corner button's icon (Battle: defences not seen yet).
-export const CORNER_BUTTON_BADGE_SIZE_PX = 32
+export const CORNER_BUTTON_BADGE_SIZE_PX = 26
 export const CORNER_BUTTON_BADGE_COLOR = Color4.fromHexString('#be1e1e')
-// Bar toward the next rank on the Battle screen.
-export const BATTLE_RANK_BAR_WIDTH_PX = 320
-// Rival selector rows (capped: the window doesn't scroll) and the fight view's cards and labels.
-export const BATTLE_RIVAL_ROW_HEIGHT_PX = 56
-export const BATTLE_RIVALS_MAX_ROWS = 8
-export const BATTLE_FIGHT_CARD_WIDTH_PX = 120
-export const BATTLE_FIGHT_COLUMN_GAP_PX = 40
-export const BATTLE_RESULT_FONT_SIZE_PX = 32
+// The fight HUD at the top (FightHud), in place of the score / collection bar.
+export const FIGHT_HUD_CARD_WIDTH_PX = 60
+// 672 is the widest that clears the corner panel on mobile (it starts 344px right of the centre).
+export const FIGHT_HUD_WIDTH_PX = 672
+export const FIGHT_HUD_BAR_HEIGHT_PX = 60
+export const FIGHT_HUD_FACE_SIZE_PX = 68
+// A live fight's round is played out (the clash) over the fight table (game/tableFightView.ts) and
+// right of the player (FightClash.tsx) at once, in seconds from the server's answer: the
+// player's card and the rival's face-down one come up, the rival's turns over at REVEAL, they rush
+// at each other at HIT and crash RUSH later: the winner slides to the middle (SETTLE) while the loser
+// is knocked off, falling and spinning out of sight (FALL; on a draw both bounce back), the winner
+// grows at RESULT, and at DURATION the clash clears and the round turns over in both fight HUDs
+// (3D top row, FightHud).
+export const CLASH_REVEAL_S = 0.9
+export const CLASH_HIT_S = 1.7
+export const CLASH_RUSH_S = 0.18
+export const CLASH_SETTLE_S = 0.25
+export const CLASH_FALL_S = 1
+export const CLASH_RESULT_S = 2.2
+export const TABLE_CLASH_DURATION_S = 3.8
+// From the screen's centre, where the player stands, to the left edge of the panels that open on its right
+// (RivalsPanel, FightClash, FightResultPanel): half the avatar's width and some air.
+export function getPlayerClearancePx(): number {
+  return isMobile() ? 110 : 140
+}
+// The UI clash's cards.
+export const FIGHT_CLASH_CARD_WIDTH_PX = 150
+
 // Fight animations (BattleFight.tsx): each card turns over by squashing to nothing and back
 // (FLIP seconds), then the match-up's winner pops (grows to POP_SCALE and settles) while the loser
 // shakes sideways, and the final title pops in from RESULT_POP_SCALE.
@@ -410,6 +425,10 @@ export const BATTLE_POP_SCALE = 1.15
 export const BATTLE_SHAKE_DURATION = 0.4
 export const BATTLE_SHAKE_PX = 10
 export const BATTLE_SHAKE_OSCILLATIONS = 3
+// Anticipation: a face-down card trembles before it turns over, growing up to this many px, at this
+// many shakes per second.
+export const BATTLE_TREMBLE_PX = 5
+export const BATTLE_TREMBLE_HZ = 14
 export const BATTLE_RESULT_POP_DURATION = 0.35
 export const BATTLE_RESULT_POP_SCALE = 1.5
 
@@ -421,5 +440,5 @@ export const MONSTER_PULSE_PERIOD = 2
 export const MONSTER_PULSE_MAX_SCALE = 1.15
 
 // Height (raw px, 1920x1080 virtual reference) of each cinema-style letterbox bar shown during the
-// checkpoint-1 tutorial cinematic - see isTutorialCinematicActive() below.
+// first-monster tutorial cinematic - see isTutorialCinematicActive() below.
 export const TUTORIAL_BAR_HEIGHT_PX = 135 // 90 + 50%

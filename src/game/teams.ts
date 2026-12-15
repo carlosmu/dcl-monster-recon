@@ -3,30 +3,28 @@ import { room } from '../shared/messages'
 import { guard } from '../errorTrap'
 import { TOTAL_CHECKPOINTS, getMonsterType } from './collections'
 import { collectedMonsters } from './gameFlow'
+import { getMonsterCaptures, getMonsterLevel } from './monsters'
 import type { MonsterType } from '../shared/combat'
-import { MONSTER_NAMES } from './collections'
 
-// Defence and attack teams on the client (design/data-v2.md, section 3): what the server has saved,
-// and the team being edited on the Battle screen. The server validates and saves; this only keeps
-// the draft and sends it.
+// The defence team on the client (design/data-v2.md, section 3): what the server has saved, and
+// the draft being edited on the Battle screen. The server validates and saves; this only keeps the
+// draft and sends it. There's no attack team: attacks pick a card per round (battle.ts).
 
-export type TeamKind = 'defense' | 'attack'
+export type TeamKind = 'defense'
 const TEAM_SIZE = 3
 const EMPTY = -1
-const ALL_TYPES: MonsterType[] = ['Strength', 'Instinct', 'Focus']
+export const ALL_TYPES: MonsterType[] = ['Strength', 'Instinct', 'Focus']
 
-// Saved teams, 3 slots in fight order each ([] = not set; EMPTY = a hole left by a monster that moved
-// to the other team).
-export const savedTeams: Record<TeamKind, number[]> = { defense: [], attack: [] }
-// The team being edited (null = none), its draft (EMPTY where no monster yet), the position picked
-// as the first half of a swap, and the last message to show (server rejection or local check).
+// The saved defence, 3 slots in fight order ([] = not set; EMPTY = a hole left by a monster that
+// moved to the old attack team).
+export const savedTeams: Record<TeamKind, number[]> = { defense: [] }
+// The team being edited (null = none), its draft (EMPTY where no monster yet), and the last
+// message to show (server rejection or local check).
 export let editingKind: TeamKind | null = null
 export let draft: number[] = [EMPTY, EMPTY, EMPTY]
-export let selectedPosition: number | null = null
 export let teamMessage = ''
-// After a save that moved monsters out of the other team, says so ("Rogue Tomato moved from Attack.").
-export let teamNotice = ''
-let pendingNotice = ''
+// The type whose monsters the picker shows.
+export let pickerType: MonsterType = 'Strength'
 let saving = false
 
 export function isTeamComplete(kind: TeamKind): boolean {
@@ -36,12 +34,8 @@ export function isTeamComplete(kind: TeamKind): boolean {
 export function setupTeams() {
   room.onMessage('teamsUpdate', (data) => guard('teamsUpdate', () => {
     savedTeams.defense = [...data.defense]
-    savedTeams.attack = [...data.attack]
     teamMessage = data.error
-    if (saving && data.error === '') {
-      editingKind = null
-      teamNotice = pendingNotice
-    }
+    if (saving && data.error === '') editingKind = null
     saving = false
   }))
   room.send('requestTeams', {})
@@ -53,49 +47,61 @@ export function getCaughtSlots(): number[] {
   return slots
 }
 
+// The picker's monsters: the caught ones of its type, strongest first (level, then captures).
+export function getPickerSlots(): number[] {
+  return getCaughtSlots()
+    .filter((slot) => getMonsterType(slot) === pickerType)
+    .sort((a, b) => getMonsterLevel(b) - getMonsterLevel(a) || getMonsterCaptures(b) - getMonsterCaptures(a))
+}
+
+export function setPickerType(type: MonsterType) {
+  pickerType = type
+}
+
+export function isTypeInDraft(type: MonsterType): boolean {
+  return draft.some((slot) => slot !== EMPTY && getMonsterType(slot) === type)
+}
+
+// Moves the picker on to the first type the draft still needs; stays put when it has all three.
+function showNextMissingType() {
+  pickerType = ALL_TYPES.find((type) => !isTypeInDraft(type)) ?? pickerType
+}
+
 // Battle unlocks with one caught monster of each type: enough for a defence team.
 export function hasOneOfEachType(): boolean {
   const types = new Set(getCaughtSlots().map(getMonsterType))
   return ALL_TYPES.every((type) => types.has(type))
 }
 
-// The attack team comes after the defence (GDD), and the two can't share monsters, so it needs two
-// caught monsters of each type. Returns why it can't be set yet, or null.
-export function getAttackBlocker(): string | null {
-  if (savedTeams.defense.length === 0) return 'Set your defence team first.'
-  const caughtTypes = getCaughtSlots().map(getMonsterType)
-  return ALL_TYPES.every((type) => caughtTypes.filter((t) => t === type).length >= 2) ? null : 'Catch 2 monsters of each type.'
-}
-
-// The team a monster is saved in other than the one being edited, or null. Picking it moves it here
-// when the draft is saved.
-export function getOtherTeamOf(slot: number): TeamKind | null {
-  if (editingKind === null) return null
-  const other: TeamKind = editingKind === 'defense' ? 'attack' : 'defense'
-  return savedTeams[other].includes(slot) ? other : null
+// The strongest caught monster that outlevels the saved defence's one of its type (its slot), or null
+// when none does or there's no full defence yet. The Defense button and window point it out.
+export function getDefenseUpgrade(): number | null {
+  if (!isTeamComplete('defense')) return null
+  const upgrades = getCaughtSlots().filter((slot) => {
+    const current = savedTeams.defense.find((s) => getMonsterType(s) === getMonsterType(slot))
+    return current !== undefined && getMonsterLevel(slot) > getMonsterLevel(current)
+  })
+  return upgrades.length === 0 ? null : upgrades.reduce((best, slot) => (getMonsterLevel(slot) > getMonsterLevel(best) ? slot : best))
 }
 
 export function startEditTeam(kind: TeamKind) {
-  if (kind === 'attack' && getAttackBlocker() !== null) return
   editingKind = kind
   draft = savedTeams[kind].length === TEAM_SIZE ? [...savedTeams[kind]] : [EMPTY, EMPTY, EMPTY]
-  selectedPosition = null
   teamMessage = ''
-  teamNotice = ''
+  pickerType = ALL_TYPES[0]
+  showNextMissingType()
 }
 
 export function cancelEditTeam() {
   editingKind = null
-  selectedPosition = null
   teamMessage = ''
 }
 
 // Tapping a monster: out of the draft if it's already in; otherwise it takes the place of the
 // draft's monster of the same type, or the first empty position - so the team never holds two of a
-// type.
+// type. The picker then moves on to the next type missing.
 export function pickMonster(slot: number) {
   if (editingKind === null) return
-  selectedPosition = null
   teamMessage = ''
   const current = draft.indexOf(slot)
   if (current !== EMPTY) {
@@ -106,32 +112,28 @@ export function pickMonster(slot: number) {
   const sameType = draft.findIndex((s) => s !== EMPTY && getMonsterType(s) === type)
   const position = sameType !== EMPTY ? sameType : draft.indexOf(EMPTY)
   if (position !== EMPTY) draft[position] = slot
+  showNextMissingType()
 }
 
-// Tapping two positions swaps them (the fight order); tapping the same one again lets it go.
-export function tapTeamPosition(position: number) {
+// Swaps a position with the next one: the rounds those two monsters fight in.
+export function swapWithNext(position: number) {
   if (editingKind === null) return
-  if (selectedPosition === null) {
-    selectedPosition = position
-  } else {
-    if (selectedPosition !== position) {
-      const swapped = draft[selectedPosition]
-      draft[selectedPosition] = draft[position]
-      draft[position] = swapped
-    }
-    selectedPosition = null
-  }
+  const swapped = draft[position]
+  draft[position] = draft[position + 1]
+  draft[position + 1] = swapped
+}
+
+// Tapping a position shows its monster's type in the picker, to change it.
+export function tapTeamPosition(position: number) {
+  if (draft[position] !== EMPTY) pickerType = getMonsterType(draft[position])
 }
 
 export function saveDraft() {
   if (editingKind === null || saving) return
   if (draft.includes(EMPTY)) {
-    teamMessage = 'Pick one Strength, one Instinct and one Focus.'
+    teamMessage = 'error.team.pick'
     return
   }
-  const moved = draft.filter((slot) => getOtherTeamOf(slot) !== null)
-  const from = editingKind === 'defense' ? 'Attack' : 'Defence'
-  pendingNotice = moved.length === 0 ? '' : `${moved.map((slot) => MONSTER_NAMES[slot] ?? 'Monster').join(', ')} moved from ${from}.`
   saving = true
   room.send('saveTeam', { playerName: getPlayer()?.name ?? 'Unknown', kind: editingKind, slots: [...draft] })
 }

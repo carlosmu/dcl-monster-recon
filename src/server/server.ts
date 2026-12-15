@@ -4,9 +4,15 @@ import { room } from '../shared/messages'
 import checkpointsData from '../checkpoints.json'
 import { setupTeams } from './teams'
 import { weekIdFor } from '../shared/weeks'
-import { PLAYTEST_STARTER_MONSTERS, PLAYTEST_STARTER_PACK } from '../debugFlags'
+import { isCollectionPublished, seasonFor } from '../shared/seasons'
+import { RESOLVED_COLLECTIONS, getCollectionForCheckpoint } from '../game/collections'
+import { capturesAfterLoss } from '../shared/combat'
+import { PLAYTEST_STARTER_MONSTERS } from '../debugFlags'
 import { setupBattle } from './battle'
+import { setupLanguage } from './language'
 import { countChallenge, setupChallenges } from './challenges'
+import { setupTutorial } from './tutorial'
+import { getDebugMonsters, setupDebugSettings } from './debugSettings'
 import { WEEKLY_EARLY_SLOTS, WEEKLY_REQUIRED_DAYS, WeeklyRewardsRecord, claimWeeklyReward, dayIdFor, getWeeklyRecord, registerLevelComplete } from './weeklyRewards'
 
 // One leaderboard per week, each under its own key. Past weeks are simply never read again - they
@@ -17,6 +23,8 @@ const LEADERBOARD_TOP_N = 10
 // LEADERBOARD_KEY_PREFIX namespace so it isn't picked up by the weekly prefix scans below
 // (backfillAllTime's own scan, requestBackup's).
 const ALL_TIME_KEY = 'alltime-leaderboard'
+// One leaderboard per season (shared/seasons.ts), keyed by its number; also outside that namespace.
+const SEASON_KEY_PREFIX = 'season-leaderboard-'
 const SERVER_TICK_INTERVAL = 1 // seconds between heartbeat broadcasts
 const NO_BEST_TIME = -1
 const TOTAL_CHECKPOINTS = checkpointsData.length
@@ -53,17 +61,23 @@ interface PlayerProgress {
   collectionCounts: number[]
 }
 
-// A new player's progress: nothing caught - or, in the playtest build, the starter pack.
-function newPlayerProgress(): PlayerProgress {
-  const progress = defaultProgress()
-  if (PLAYTEST_STARTER_PACK) {
-    for (let slot = 0; slot < PLAYTEST_STARTER_MONSTERS && slot < TOTAL_CHECKPOINTS; slot++) {
-      progress.collectedMonsters[slot] = true
-      progress.collectionCounts[slot] = 1
+// The progress the game sees: the saved one plus the debug panel's monsters in a preview, or the
+// playtest starter pack (server/debugSettings.ts getDebugMonsters) - the first
+// PLAYTEST_STARTER_MONSTERS of each collection, or all of them; each caught at least once. A copy:
+// never saved.
+async function getShownProgress(address: string): Promise<PlayerProgress> {
+  const progress = await getPlayerProgress(address)
+  const extra = await getDebugMonsters(address)
+  if (extra === 'none') return progress
+  const shown: PlayerProgress = { ...progress, collectedMonsters: [...progress.collectedMonsters], collectionCounts: [...progress.collectionCounts] }
+  for (const collection of RESOLVED_COLLECTIONS) {
+    const last = extra === 'all' ? collection.end : Math.min(collection.end, collection.start + PLAYTEST_STARTER_MONSTERS - 1)
+    for (let slot = collection.start; slot <= last; slot++) {
+      shown.collectedMonsters[slot] = true
+      shown.collectionCounts[slot] = Math.max(1, shown.collectionCounts[slot] ?? 0)
     }
-    progress.highestUnlockedCheckpoint = Math.min(TOTAL_CHECKPOINTS, PLAYTEST_STARTER_MONSTERS + 1)
   }
-  return progress
+  return shown
 }
 
 function defaultProgress(): PlayerProgress {
@@ -100,7 +114,7 @@ function normalizeProgress(progress: PlayerProgress): PlayerProgress {
 function getPlayerProgress(address: string): Promise<PlayerProgress> {
   let progress = progressCache.get(address)
   if (!progress) {
-    progress = (async () => normalizeProgress((await Storage.player.get<PlayerProgress>(address, PROGRESS_KEY)) ?? newPlayerProgress()))()
+    progress = (async () => normalizeProgress((await Storage.player.get<PlayerProgress>(address, PROGRESS_KEY)) ?? defaultProgress()))()
     progressCache.set(address, progress)
   }
   return progress
@@ -145,9 +159,53 @@ async function backfillAllTime(): Promise<LeaderboardMap> {
 }
 
 export async function startServer() {
+  // These handlers go first, before the Storage reads below: a message that arrives with no handler
+  // yet is dropped, and a client asks for its data only once, as soon as it joins.
+  room.onMessage('requestWeeklyRewards', async (_data, context) => {
+    if (!context) return
+    trackPlayer(context.from)
+    sendWeeklyRewards(context.from, await getWeeklyRecord(context.from, weekIdFor(Date.now())))
+  })
+
+  room.onMessage('claimWeeklyReward', async (data, context) => {
+    if (!context) return
+    trackPlayer(context.from)
+    const weekId = weekIdFor(Date.now())
+    room.send('weeklyRewardClaimResult', await claimWeeklyReward(context.from, data.playerName, weekId), { to: [context.from] })
+    sendWeeklyRewards(context.from, await getWeeklyRecord(context.from, weekId))
+  })
+
+  setupTeams(async (address) => (await getShownProgress(address)).collectedMonsters, trackPlayer)
+  setupChallenges(trackPlayer)
+  setupLanguage(trackPlayer)
+  setupTutorial(async (address) => ((await Storage.player.get<PlayerProgress>(address, PROGRESS_KEY)) ?? null) !== null, trackPlayer)
+  setupDebugSettings(async (address) => room.send('progressUpdate', await getShownProgress(address), { to: [address] }))
+  setupBattle({
+    trackPlayer,
+    getCollectionCounts: async (address) => (await getShownProgress(address)).collectionCounts,
+    getCollectedMonsters: async (address) => (await getShownProgress(address)).collectedMonsters,
+    losePower: async (address, slots) => {
+      const progress = await getPlayerProgress(address)
+      const weakened = slots.filter((slot) => capturesAfterLoss(progress.collectionCounts[slot]) < progress.collectionCounts[slot])
+      if (weakened.length === 0) return []
+      for (const slot of weakened) progress.collectionCounts[slot] = capturesAfterLoss(progress.collectionCounts[slot])
+      await Storage.player.set(address, PROGRESS_KEY, progress)
+      room.send('progressUpdate', await getShownProgress(address), { to: [address] })
+      return weakened
+    }
+  })
+
+  room.onMessage('requestProgress', async (_data, context) => {
+    if (!context) return
+    trackPlayer(context.from)
+    room.send('progressUpdate', await getShownProgress(context.from), { to: [context.from] })
+  })
+
   let currentWeekId = weekIdFor(Date.now())
   let leaderboard: LeaderboardMap = (await Storage.get<LeaderboardMap>(LEADERBOARD_KEY_PREFIX + currentWeekId)) ?? {}
   let allTime: LeaderboardMap = (await Storage.get<LeaderboardMap>(ALL_TIME_KEY)) ?? (await backfillAllTime())
+  let currentSeason = seasonFor(Date.now())
+  let seasonBoard: LeaderboardMap = (await Storage.get<LeaderboardMap>(SEASON_KEY_PREFIX + currentSeason)) ?? {}
   // Per-wallet highestWonLevel for everyone on the all-time board (which includes everyone on the
   // weekly one), shown as both boards' Level column and used to break score ties. Kept current by
   // reportMonsterCaught; a wallet not loaded yet just shows 0.
@@ -168,7 +226,7 @@ export async function startServer() {
   // 2 x LEADERBOARD_TOP_N reads - and requestLeaderboard waits on this, so a player joining right
   // after a restart sees real levels instead of a board full of 0s.
   const shownLevelsLoaded = Promise.all(
-    [...new Set([...topAddresses(leaderboard), ...topAddresses(allTime)])].map(loadLevel)
+    [...new Set([...topAddresses(leaderboard), ...topAddresses(allTime), ...topAddresses(seasonBoard)])].map(loadLevel)
   )
 
   // Then everyone else in the background, one wallet at a time, so the handlers below are registered
@@ -178,6 +236,7 @@ export async function startServer() {
     for (const address of Object.keys(allTime)) if (!levels.has(address)) await loadLevel(address)
     broadcastLeaderboard(leaderboard, currentWeekId, levels)
     broadcastAllTimeLeaderboard(allTime, levels)
+    broadcastSeasonLeaderboard(seasonBoard, currentSeason, levels)
     console.log(`[Server] Levels loaded for ${levels.size} player(s)`)
   })()
 
@@ -185,6 +244,13 @@ export async function startServer() {
   // crosses Monday 10:00 UTC. currentWeekId is updated before the await so a second call from the
   // next tick returns early instead of racing this one.
   async function rolloverIfNeeded(): Promise<void> {
+    const season = seasonFor(Date.now())
+    if (season !== currentSeason) {
+      currentSeason = season
+      seasonBoard = (await Storage.get<LeaderboardMap>(SEASON_KEY_PREFIX + season)) ?? {}
+      broadcastSeasonLeaderboard(seasonBoard, currentSeason, levels)
+      console.log(`[Server] Season leaderboard rolled over to season ${season}`)
+    }
     const weekId = weekIdFor(Date.now())
     if (weekId === currentWeekId) return
     currentWeekId = weekId
@@ -202,12 +268,15 @@ export async function startServer() {
     leaderboard[address] = { playerName: data.playerName, score: previousScore + data.points }
     const previousAllTimeScore = allTime[address]?.score ?? 0
     allTime[address] = { playerName: data.playerName, score: previousAllTimeScore + data.points }
+    if (currentSeason > 0) seasonBoard[address] = { playerName: data.playerName, score: (seasonBoard[address]?.score ?? 0) + data.points }
     if (!levels.has(address)) await loadLevel(address)
 
     await Storage.set(LEADERBOARD_KEY_PREFIX + currentWeekId, leaderboard)
     await Storage.set(ALL_TIME_KEY, allTime)
+    if (currentSeason > 0) await Storage.set(SEASON_KEY_PREFIX + currentSeason, seasonBoard)
     broadcastLeaderboard(leaderboard, currentWeekId, levels)
     broadcastAllTimeLeaderboard(allTime, levels)
+    broadcastSeasonLeaderboard(seasonBoard, currentSeason, levels)
     room.send('playerNotification', { playerName: data.playerName, address, kind: 'points', amount: data.points, checkpoint: 0 })
     console.log(`[Server] ${data.playerName} (${address}) +${data.points} pts -> ${leaderboard[address].score} (all-time ${allTime[address].score})`)
   })
@@ -215,6 +284,7 @@ export async function startServer() {
   void shownLevelsLoaded.then(() => {
     broadcastLeaderboard(leaderboard, currentWeekId, levels)
     broadcastAllTimeLeaderboard(allTime, levels)
+    broadcastSeasonLeaderboard(seasonBoard, currentSeason, levels)
   })
 
   room.onMessage('requestLeaderboard', async (_data, context) => {
@@ -223,6 +293,20 @@ export async function startServer() {
     await shownLevelsLoaded
     broadcastLeaderboard(leaderboard, currentWeekId, levels, [context.from])
     broadcastAllTimeLeaderboard(allTime, levels, [context.from])
+    broadcastSeasonLeaderboard(seasonBoard, currentSeason, levels, [context.from])
+  })
+
+  room.onMessage('requestMySeasonRank', async (_data, context) => {
+    if (!context) return
+    trackPlayer(context.from)
+    await rolloverIfNeeded()
+    if (!levels.has(context.from)) await loadLevel(context.from)
+    const position = sortedEntries(seasonBoard, levels).findIndex((entry) => entry.address === context.from) + 1
+    room.send(
+      'mySeasonRankUpdate',
+      { position, score: seasonBoard[context.from]?.score ?? 0, level: levels.get(context.from) ?? 0 },
+      { to: [context.from] }
+    )
   })
 
   room.onMessage('requestMyScore', async (_data, context) => {
@@ -271,6 +355,8 @@ export async function startServer() {
   room.onMessage('reportMonsterCaught', async (data, context) => {
     if (!context) return
     trackPlayer(context.from)
+    // A collection whose season hasn't started can't be played yet (shared/seasons.ts).
+    if (!isCollectionPublished(getCollectionForCheckpoint(data.checkpoint).id, Date.now())) return
     await countChallenge(context.from, 'monstersCaught')
     const progress = await getPlayerProgress(context.from)
     progress.collectedMonsters[data.checkpoint - 1] = true
@@ -279,12 +365,13 @@ export async function startServer() {
       progress.highestUnlockedCheckpoint++
     }
     await Storage.player.set(context.from, PROGRESS_KEY, progress)
-    room.send('progressUpdate', progress, { to: [context.from] })
+    room.send('progressUpdate', await getShownProgress(context.from), { to: [context.from] })
     const level = highestWonLevel(progress)
     if (level !== (levels.get(context.from) ?? 0)) {
       levels.set(context.from, level)
       if (leaderboard[context.from]) broadcastLeaderboard(leaderboard, currentWeekId, levels)
       if (allTime[context.from]) broadcastAllTimeLeaderboard(allTime, levels)
+      if (seasonBoard[context.from]) broadcastSeasonLeaderboard(seasonBoard, currentSeason, levels)
     }
     room.send('playerNotification', { playerName: data.playerName, address: context.from, kind: 'captured', amount: 0, checkpoint: data.checkpoint })
     // Catching the monster is what completes a level (same definition as highestWonLevel), so it's
@@ -292,34 +379,6 @@ export async function startServer() {
     // panel or starting a level without finishing it never reaches here.
     const now = Date.now()
     sendWeeklyRewards(context.from, await registerLevelComplete(context.from, weekIdFor(now), dayIdFor(now)))
-  })
-
-  room.onMessage('requestWeeklyRewards', async (_data, context) => {
-    if (!context) return
-    trackPlayer(context.from)
-    sendWeeklyRewards(context.from, await getWeeklyRecord(context.from, weekIdFor(Date.now())))
-  })
-
-  room.onMessage('claimWeeklyReward', async (data, context) => {
-    if (!context) return
-    trackPlayer(context.from)
-    const weekId = weekIdFor(Date.now())
-    room.send('weeklyRewardClaimResult', await claimWeeklyReward(context.from, data.playerName, weekId), { to: [context.from] })
-    sendWeeklyRewards(context.from, await getWeeklyRecord(context.from, weekId))
-  })
-
-  setupTeams(async (address) => (await getPlayerProgress(address)).collectedMonsters, trackPlayer)
-  setupChallenges(trackPlayer)
-  setupBattle({
-    trackPlayer,
-    getCollectionCounts: async (address) => (await getPlayerProgress(address)).collectionCounts
-  })
-
-  room.onMessage('requestProgress', async (_data, context) => {
-    if (!context) return
-    trackPlayer(context.from)
-    const progress = await getPlayerProgress(context.from)
-    room.send('progressUpdate', progress, { to: [context.from] })
   })
 
   // TEMP (duration calibration): dumps every bestTime-* key for the caller. Remove once
@@ -412,4 +471,16 @@ function broadcastAllTimeLeaderboard(allTime: LeaderboardMap, levels: Map<string
     .sort((a, b) => b.score - a.score || b.level - a.level)
     .slice(0, LEADERBOARD_TOP_N)
   room.send('leaderboardAllTimeUpdate', { entries }, to ? { to } : undefined)
+}
+
+function sortedEntries(board: LeaderboardMap, levels: Map<string, number>) {
+  return Object.entries(board)
+    .map(([address, entry]) => ({ ...entry, address, level: levels.get(address) ?? 0 }))
+    // Score first; level only breaks ties.
+    .sort((a, b) => b.score - a.score || b.level - a.level)
+}
+
+function broadcastSeasonLeaderboard(seasonBoard: LeaderboardMap, season: number, levels: Map<string, number>, to?: string[]) {
+  const entries = sortedEntries(seasonBoard, levels).slice(0, LEADERBOARD_TOP_N)
+  room.send('leaderboardSeasonUpdate', { season, entries }, to ? { to } : undefined)
 }

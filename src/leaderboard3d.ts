@@ -12,6 +12,8 @@ import {
 import { Color4, Vector3 } from '@dcl/sdk/math'
 import { EntityNames } from '../assets/scene/entity-names'
 import { getLeaderboardFaceUrl } from './leaderboardProfileCache'
+import { RESOLVED_COLLECTIONS, getCollectionForSlot, levelInCollection } from './game/collections'
+import { t, getLanguage } from './i18n'
 
 // In-world copy of the leaderboard's rows only - no title, no frame. Everything hangs off an
 // anchor entity placed in the Creator Hub (LBoard_Weekly, LBoard_All_Time), so moving/rotating/
@@ -25,13 +27,13 @@ const ROWS = 10
 // step, so every column keeps its desktop proportion no matter how wide the board is made.
 const ROW_WIDTH_PX = 604.8 // canvas_main (0.4 * 1920) minus 2x FRAME_PADDING_PX, times the list's 90%
 const ROW_HEIGHT_PX = 50 // LEADERBOARD_AVATAR_SIZE_PX + the row's 4px top/bottom padding
-const RANK_WIDTH_PX = 40 // LEADERBOARD_RANK_WIDTH_PX
+const RANK_WIDTH_PX = 40
 const AVATAR_SIZE_PX = 42 // LEADERBOARD_AVATAR_SIZE_PX
 // Breathing room on both sides of the profile pic. Wider than the desktop list's 6px right margin
 // (and unlike it, there's now a gap on the rank side too): at in-world reading distance the columns
 // need more separation than they do on a flat screen to stop reading as one run-on line.
 const AVATAR_GAP_PX = 14
-const FONT_SIZE_PX = 16 // LEADERBOARD_ROW_NAME/SCORE_FONT_SIZE_PX
+const FONT_SIZE_PX = 16
 // Width added past the desktop row (~4 characters at FONT_SIZE_PX), so a name cut at
 // NAME_MAX_CHARS no longer runs into the level column. Only the panel grows - PX_TO_M stays tied to the desktop row, so text and the
 // other columns keep their size and the level/score columns simply sit further right.
@@ -106,6 +108,8 @@ interface Row3d {
 interface Panel {
   anchorName: EntityNames
   rows: Row3d[] | null
+  headers: Entity[] // the level and score columns' titles
+  entries: Leaderboard3dEntry[] // the last ones shown, to write them again in another language
 }
 
 const panels = new Map<EntityNames, Panel>()
@@ -113,7 +117,7 @@ const panels = new Map<EntityNames, Panel>()
 function getPanel(anchorName: EntityNames): Panel {
   let panel = panels.get(anchorName)
   if (panel === undefined) {
-    panel = { anchorName, rows: null }
+    panel = { anchorName, rows: null, headers: [], entries: [] }
     panels.set(anchorName, panel)
   }
   return panel
@@ -182,15 +186,21 @@ function createRow(parent: Entity, index: number): Row3d {
   }
 }
 
+// The highest level won (global, 1-based; 0 = none) as its collection and its level in it: "C2 L5".
+function formatLevel(level: number): string {
+  if (level <= 0) return '0'
+  const slot = level - 1
+  return t('board3d.levelOf', { collection: RESOLVED_COLLECTIONS.indexOf(getCollectionForSlot(slot)) + 1, level: levelInCollection(slot) })
+}
+
 // Column titles, only over the two numeric columns - rank, face and name read fine without one.
 // Sits one row above row 1 (see createRow).
-function createHeader(parent: Entity) {
+function createHeader(parent: Entity): Entity[] {
   const y = 0.5 * ROW_HEIGHT_M - TOP_OFFSET_M
-  TextShape.getMutable(
-    createText(parent, LEFT + LEVEL_CENTER_PX * PX_TO_M, y, TextAlignMode.TAM_MIDDLE_CENTER, TEXT_COLOR)
-  ).text = 'LvL'
-  TextShape.getMutable(createText(parent, LEFT + PANEL_WIDTH_M, y, TextAlignMode.TAM_MIDDLE_RIGHT, TEXT_COLOR)).text =
-    'Score'
+  return [
+    createText(parent, LEFT + LEVEL_CENTER_PX * PX_TO_M, y, TextAlignMode.TAM_MIDDLE_CENTER, TEXT_COLOR),
+    createText(parent, LEFT + PANEL_WIDTH_M, y, TextAlignMode.TAM_MIDDLE_RIGHT, TEXT_COLOR)
+  ]
 }
 
 // Built on the first update rather than at setup: the anchor comes from the scene composite, so
@@ -199,7 +209,7 @@ function ensureRows(panel: Panel): Row3d[] | null {
   if (panel.rows !== null) return panel.rows
   const anchor = engine.getEntityOrNullByName(panel.anchorName)
   if (anchor === null) return null
-  createHeader(anchor)
+  panel.headers = createHeader(anchor)
   panel.rows = Array.from({ length: ROWS }, (_, index) => createRow(anchor, index))
   return panel.rows
 }
@@ -221,21 +231,30 @@ function truncateName(name: string): string {
 }
 
 export function updateLeaderboard3d(anchorName: EntityNames, entries: Leaderboard3dEntry[]) {
-  const built = ensureRows(getPanel(anchorName))
+  const panel = getPanel(anchorName)
+  const built = ensureRows(panel)
   if (built === null) return
+  panel.entries = entries
+  TextShape.getMutable(panel.headers[0]).text = t('board3d.level')
+  TextShape.getMutable(panel.headers[1]).text = t('board3d.score')
   built.forEach((row, index) => {
     const entry = entries[index]
     row.address = entry?.address ?? ''
     TextShape.getMutable(row.rank).text = entry ? `${index + 1}.` : ''
     TextShape.getMutable(row.name).text = entry ? truncateName(entry.playerName) : ''
-    TextShape.getMutable(row.level).text = entry?.level !== undefined ? `${entry.level}` : ''
+    TextShape.getMutable(row.level).text = entry?.level !== undefined ? formatLevel(entry.level) : ''
     TextShape.getMutable(row.score).text = entry ? `${entry.score}` : ''
     applyFace(row)
   })
 }
 
 export function setupLeaderboard3d() {
+  let language = getLanguage()
   engine.addSystem((dt: number) => {
+    if (language !== getLanguage()) {
+      language = getLanguage()
+      for (const panel of panels.values()) if (panel.rows !== null) updateLeaderboard3d(panel.anchorName, panel.entries)
+    }
     sinceFaceRefresh += dt
     if (sinceFaceRefresh < FACE_REFRESH_INTERVAL) return
     sinceFaceRefresh = 0

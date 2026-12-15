@@ -2,13 +2,14 @@ import { AssetLoad, AudioSource, Entity, Transform, engine } from '@dcl/sdk/ecs'
 import { getPlayer } from '@dcl/sdk/players'
 import { timers } from '@dcl-sdk/utils'
 import { movePlayerTo } from '~system/RestrictedActions'
-import { CHECKPOINTS, COLLECTIONS, RESOLVED_COLLECTIONS, TOTAL_CHECKPOINTS, getCollectionForCheckpoint, getCollectionForSlot } from './collections'
-import { DEBUG_DUMP_BEST_TIMES, DEBUG_FAKE_LEADERBOARD, DEBUG_FAKE_LEADERBOARD_ENTRIES, DEBUG_TRIGGER_BACKUP, DEBUG_TRIGGER_TUTORIAL_CHASE, DEBUG_UNLOCK_ALL_CHECKPOINTS } from '../debugFlags'
-import { playAmbientMusic, playBoardEndSound, playBoardMusic, playCountdownSound, playFailSound, playLoseAChanceSound, playMatchSound, playPrizeSound, playTickingSound, playTimeoutSound, setupAudio, stopAmbientMusic, stopBoardMusic, stopTickingSound, musicMuted, toggleMusicMuted } from './audio'
+import { CHECKPOINTS, COLLECTIONS, RESOLVED_COLLECTIONS, TOTAL_CHECKPOINTS, type ResolvedCollection, getCollectionForCheckpoint, getCollectionForSlot, getFeaturedCollection, getPublishedCollectionCount } from './collections'
+import { DEBUG_DUMP_BEST_TIMES, DEBUG_FAKE_LEADERBOARD, DEBUG_FAKE_LEADERBOARD_ENTRIES, DEBUG_FAKE_RIVAL_ENTRIES, DEBUG_TRIGGER_BACKUP, DEBUG_TRIGGER_TUTORIAL_CHASE, DEBUG_UNLOCK_ALL_CHECKPOINTS } from '../debugFlags'
+import { playAmbientMusic, playBoardEndSound, playBoardMusic, playFightMusic, stopFightMusic, playCountdownSound, playFailSound, playLoseAChanceSound, playMatchSound, playPointsCountSound, playPrizeSound, playTickingSound, playTimeoutSound, setupAudio, stopAmbientMusic, stopBoardMusic, stopTickingSound, musicMuted, sfxMuted, toggleMusicMuted, toggleSfxMuted } from './audio'
 import { setupCelebrationCamera, triggerCelebrationCamera, triggerDefeatEmote, updateCelebrationCamera } from '../celebration'
 import { hidePlayerFloorSpinner, showPlayerFloorSpinner, updatePlayerFloorSpinner } from '../floorSpinner'
 import { room } from '../shared/messages'
 import { PRELOAD_TEXTURES } from '../hud/atlas'
+import { CARD_MATCH_FLASH_DURATION, LEVEL_COMPLETE_STEP } from '../hud/layout'
 import { attachMonsterDialog, setupTutorialChase, startTutorialCinematic, updateTutorialChase } from '../tutorialChase'
 import { getCurrentBobAnchor, getPrizeChaseSecondsRemaining, startPrizeChase, stopPrizeChase, updatePrizeChase } from '../prizeChase'
 import { setupLeaderboard3d, updateLeaderboard3d } from '../leaderboard3d'
@@ -18,8 +19,13 @@ import { prefetchLeaderboardFaces } from '../leaderboardProfileCache'
 import { closePanel as closeWeeklyRewardsPanel, openPanel as openWeeklyRewardsPanel, setupWeeklyRewards } from '../weeklyRewards'
 import { setMaxCritters } from '../critterRain'
 import { cancelEditTeam, hasOneOfEachType, setupTeams } from './teams'
-import { openBattleRanking, resetBattleView, setupBattle, updateFightSounds } from './battle'
+import { abandonLiveFight, isFightMusicView, openBattleRanking, openRivalsAtOwnRank, resetBattleView, setupBattle, updateFightSounds, updatePickTimer } from './battle'
+import { setupLanguage } from '../i18n'
 import { setupChallenges } from './challenges'
+import { setupTutorial } from './tutorial'
+import { setupDebugSettings } from './debugSettings'
+import { setupTableFightView } from './tableFightView'
+import { isAtFightTable, setupFightTables } from './fightTables'
 
 export let COLS = CHECKPOINTS[0].boards[0].cols
 export let ROWS = CHECKPOINTS[0].boards[0].rows
@@ -33,10 +39,23 @@ export function isPlayerInPlayArea(): boolean {
 }
 export const TOAST_EXIT_DURATION = 0.25 // seconds - quick slide down
 
+// The ticks while the "Board complete!" points count up (LevelCompletePanel.tsx): a run per part of the
+// score (pairs, time bonus, errors), back to back; none for a score of 0. Called every frame from the game loop.
+let soundedScoreParts = 0
+
+function updateScoreCountSounds() {
+  if (toastPhase !== 'boardComplete' || toastPhaseStartedAt === null || soundedScoreParts >= 3) return
+  const partStart = CARD_MATCH_FLASH_DURATION + (soundedScoreParts + 1) * LEVEL_COMPLETE_STEP
+  if (elapsedTime - toastPhaseStartedAt < partStart) return
+  if (score > 0) playPointsCountSound()
+  soundedScoreParts++
+}
+
 // Swaps in a new toast phase and (re)starts its entrance animation.
 export function showToast(phase: 'boardComplete' | 'findMonster' | 'monsterCollected' | 'monsterNotCollected' | 'rewardClaimed') {
   toastPhase = phase
   toastPhaseStartedAt = elapsedTime
+  soundedScoreParts = 0
   toastExitStartedAt = null
   toastExitCallback = null
 }
@@ -83,7 +102,7 @@ export const MATCH_ANIM_DURATION = 0.9
 export const COUNTDOWN_TOTAL_DURATION = 3
 
 // Mirrors the server's playerNotification message (see shared/messages.ts) - amount only means
-// something for 'points', checkpoint only for 'captured' (1-based, indexes MONSTER_NAMES above).
+// something for 'points', checkpoint only for 'captured' (1-based, the monster's number).
 export type NotificationKind = 'points' | 'captured' | 'bestTime'
 export interface NotificationEvent {
   playerName: string
@@ -97,7 +116,7 @@ export interface NotificationEvent {
 // bottom. A new arrival past the cap pushes the oldest one out immediately (see the
 // 'playerNotification' handler) - that alone keeps a busy feed moving fast, so the auto-dismiss
 // timer below only needs to handle the idle case (stack not full, nothing pushing it along).
-export const NOTIFICATION_MAX_VISIBLE = 4
+export const NOTIFICATION_MAX_VISIBLE = 3
 // How long the oldest (front) notification stays before auto-dismissing on its own.
 export const NOTIFICATION_DURATION_SEC = 10
 
@@ -112,6 +131,8 @@ export interface CellState {
   revealed: boolean
   matched: boolean
   flippedAt: number | null
+  // When this card was last turned back face-down, for the flip animation (anim.ts).
+  hiddenAt: number | null
   // How many times this card has been turned face-up, counting the flip in progress. A card's first
   // reveal is information the player couldn't have had, so picking one as the second card of a pair
   // doesn't count as a mismatch (see flipCell) - picking a card already seen does.
@@ -123,7 +144,7 @@ export interface CellState {
 }
 
 // 'hidden' until the Play button (rendered in the body) opens the checkpoint select screen.
-export type Screen = 'hidden' | 'checkpointSelect' | 'board' | 'inventory' | 'leaderboard' | 'battle' | 'challenges'
+export type Screen = 'hidden' | 'checkpointSelect' | 'board' | 'inventory' | 'leaderboard' | 'battle' | 'challenges' | 'tutorial'
 
 export interface LeaderboardEntry {
   playerName: string
@@ -138,6 +159,10 @@ export let leaderboard: LeaderboardEntry[] = DEBUG_FAKE_LEADERBOARD ? DEBUG_FAKE
 // All-time (never resets) counterpart to `leaderboard` above, feeding only the LBoard_All_Time 3D
 // panel - the 2D leaderboard screen stays weekly-only.
 export let leaderboardAllTime: LeaderboardEntry[] = DEBUG_FAKE_LEADERBOARD ? DEBUG_FAKE_LEADERBOARD_ENTRIES : []
+// The current season's Memory Match points (shared/seasons.ts), for the Rankings window's Memory tab.
+export let leaderboardSeason: LeaderboardEntry[] = DEBUG_FAKE_LEADERBOARD ? DEBUG_FAKE_LEADERBOARD_ENTRIES : []
+// The player's own place on it (position 0: no points this season), or null until the server answers.
+export let mySeasonRank: { position: number; score: number; level: number } | null = null
 // UTC date of the current week's Monday, as reported by the server. Only used to detect a rollover
 // while connected - see adoptLeaderboardScore.
 export let leaderboardWeekId: string | null = null
@@ -153,6 +178,9 @@ export let playerInPlayArea = false
 // the play area (not for the whole time they stand in it) - set in tick() on the false->true edge.
 export const PLAY_BUTTON_SPINNER_DURATION = 5
 export let playButtonSpinnerUntil: number | null = null
+
+// Whether the main button reads FIGHT instead of COLLECT: at a fight table, once Battle is unlocked.
+export let mainButtonIsFight = false
 
 // The scene is a floating island: camp.gltf spans world y 7.8-38.4 (its walkable surface is at
 // y=11), and below it there is only the scene's invisible base plane at y=0, which a player who
@@ -177,21 +205,26 @@ export let screen: Screen = 'hidden'
 export let previousScreen: Screen | null = null
 export let currentCheckpoint = 1
 export let currentBoardIndex = 0 // 0-based index into the current checkpoint's boards array
-// Synced from the server on connect via 'requestProgress'/'progressUpdate', and updated locally
-// (then re-synced) whenever a checkpoint is completed - see reportBoardTime below.
-export let highestUnlockedCheckpoint = DEBUG_UNLOCK_ALL_CHECKPOINTS ? TOTAL_CHECKPOINTS : 1
-
-// Debug panel (preview only, see hud/screens/DebugPanel.tsx): unlocks every level for this session.
-// Saved progress is untouched - the server only advances it when the level caught is the real
-// highest one - so switching it off just asks the server for the real value again. Starts from
-// the DEBUG_UNLOCK_ALL_CHECKPOINTS flag, which still works on its own.
-export let debugUnlockAllLevels = DEBUG_UNLOCK_ALL_CHECKPOINTS
-
-export function setDebugUnlockAllLevels(on: boolean) {
-  debugUnlockAllLevels = on
-  if (on) highestUnlockedCheckpoint = TOTAL_CHECKPOINTS
-  else room.send('requestProgress', {})
+// Each collection is played on its own: its first level is open as soon as the collection is out
+// (shared/seasons.ts), and each next one once the monster of the one before it is caught.
+export function isCheckpointUnlocked(checkpoint: number): boolean {
+  const collection = getCollectionForCheckpoint(checkpoint)
+  if (RESOLVED_COLLECTIONS.indexOf(collection) >= getPublishedCollectionCount()) return false
+  return DEBUG_UNLOCK_ALL_CHECKPOINTS || checkpoint - 1 === collection.start || collectedMonsters[checkpoint - 2] === true
 }
+
+// The level to play next in a collection: its first one whose monster isn't caught, or its last.
+export function getNextCheckpoint(collection: ResolvedCollection): number {
+  for (let slot = collection.start; slot <= collection.end; slot++) if (!collectedMonsters[slot]) return slot + 1
+  return collection.end + 1
+}
+
+// The server's answer to requestProgress. The server can miss the request while it's still starting, so
+// it's asked again until it answers: without it no monster shows as caught, and FIGHT never appears.
+let progressLoaded = false
+let progressRequestedAt = 0
+const PROGRESS_RETRY_S = 3
+
 // One slot per checkpoint; true once that checkpoint's monster prize has been collected.
 export const collectedMonsters: boolean[] = new Array(TOTAL_CHECKPOINTS).fill(false)
 // One slot per checkpoint; how many times that checkpoint's monster prize has been collected.
@@ -284,12 +317,13 @@ export function buildCells(): CellState[] {
   shuffle(pool)
   const values = [...pool.slice(0, pairCount), ...pool.slice(0, pairCount)]
   shuffle(values)
-  return values.map((frontQuadrant) => ({ frontQuadrant, revealed: false, matched: false, flippedAt: null, timesFlipped: 0, matchedAt: null, mismatchedAt: null }))
+  return values.map((frontQuadrant) => ({ frontQuadrant, revealed: false, matched: false, flippedAt: null, hiddenAt: null, timesFlipped: 0, matchedAt: null, mismatchedAt: null }))
 }
 
 export function hideCell(cell: CellState) {
   cell.revealed = false
   cell.flippedAt = null
+  cell.hiddenAt = elapsedTime
   cell.mismatchedAt = null
 }
 
@@ -365,12 +399,51 @@ export function flipCell(cell: CellState) {
   }
 }
 
+export function toggleSfx() {
+  toggleSfxMuted()
+  // The monster's cackle, if one is out.
+  const monster = getCurrentBobAnchor()
+  if (monster !== null) AudioSource.getMutable(monster).playing = !sfxMuted
+}
+
 export function toggleMusic() {
   toggleMusicMuted()
   if (musicMuted) {
     stopBoardMusic()
     stopAmbientMusic()
-  } else if (screen === 'board' && !gameOver && !won && countdownStart === null) {
+    stopFightMusic()
+  } else if (fightMusicOn) {
+    playFightMusic()
+  } else {
+    resumeMusic()
+  }
+}
+
+// Fighting has its own music, in place of the ambient or board music, which comes back after: from
+// the rival selector, through the live fight, until the player leaves them (battle.ts isFightMusicView).
+let fightMusicOn = false
+
+function updateFightMusic() {
+  const wanted = screen === 'battle' && isFightMusicView()
+  if (wanted && !fightMusicOn) startFightMusic()
+  else if (!wanted && fightMusicOn) endFightMusic()
+}
+
+function startFightMusic() {
+  fightMusicOn = true
+  stopBoardMusic()
+  stopAmbientMusic()
+  playFightMusic()
+}
+
+function endFightMusic() {
+  fightMusicOn = false
+  stopFightMusic()
+  resumeMusic()
+}
+
+function resumeMusic() {
+  if (screen === 'board' && !gameOver && !won && countdownStart === null) {
     playBoardMusic()
   } else {
     playAmbientMusic()
@@ -458,6 +531,13 @@ export function setupGame() {
     prefetchLeaderboardFaces(leaderboardAllTime.map((entry) => entry.address))
     updateLeaderboard3d(EntityNames.LBoard_All_Time, leaderboardAllTime)
   }))
+  room.onMessage('leaderboardSeasonUpdate', (data) => guard('leaderboardSeasonUpdate', () => {
+    leaderboardSeason = DEBUG_FAKE_LEADERBOARD ? DEBUG_FAKE_LEADERBOARD_ENTRIES : data.entries
+    prefetchLeaderboardFaces(leaderboardSeason.map((entry) => entry.address))
+  }))
+  room.onMessage('mySeasonRankUpdate', (data) => guard('mySeasonRankUpdate', () => {
+    mySeasonRank = { position: data.position, score: data.score, level: data.level }
+  }))
   room.send('requestLeaderboard', {})
 
   // Fills in totalScore with the caller's real score even when it's outside the top N (see
@@ -481,23 +561,17 @@ export function setupGame() {
     // events, this feed is meant to show what other players are doing.
     const myAddress = getPlayer()?.userId
     if (myAddress && data.address.toLowerCase() === myAddress.toLowerCase()) return
-    prefetchLeaderboardFaces([data.address])
-    notificationStack.push({
-      id: notificationIdCounter++,
-      event: {
-        playerName: data.playerName,
-        address: data.address,
-        kind: data.kind as NotificationKind,
-        amount: data.amount,
-        checkpoint: data.checkpoint
-      },
-      enteredAt: elapsedTime
+    pushNotification({
+      playerName: data.playerName,
+      address: data.address,
+      kind: data.kind as NotificationKind,
+      amount: data.amount,
+      checkpoint: data.checkpoint
     })
-    if (notificationStack.length > NOTIFICATION_MAX_VISIBLE) notificationStack.shift()
   }))
 
   room.onMessage('progressUpdate', (data) => guard('progressUpdate', () => {
-    if (!debugUnlockAllLevels) highestUnlockedCheckpoint = data.highestUnlockedCheckpoint
+    progressLoaded = true
     for (let i = 0; i < TOTAL_CHECKPOINTS; i++) {
       collectedMonsters[i] = data.collectedMonsters[i] ?? false
       collectionCounts[i] = data.collectionCounts[i] ?? 0
@@ -506,7 +580,12 @@ export function setupGame() {
   room.send('requestProgress', {})
   setupTeams()
   setupBattle()
+  setupFightTables()
+  setupTableFightView()
   setupChallenges()
+  setupLanguage()
+  setupTutorial()
+  setupDebugSettings()
 
   setupWeeklyRewards(() => {
     // Same celebration moment as catching a monster (see handlePrizeCaught), with the money emote
@@ -547,10 +626,20 @@ export function startGameLoop() {
   const tick = (dt: number) => {
     elapsedTime += dt
     updateFightSounds()
+    updateScoreCountSounds()
+    updatePickTimer()
+    updateFightMusic()
     setMaxCritters(getMaxCritters())
+    if (!progressLoaded && room.isReady() && elapsedTime - progressRequestedAt >= PROGRESS_RETRY_S) {
+      progressRequestedAt = elapsedTime
+      room.send('requestProgress', {})
+    }
     const wasInPlayArea = playerInPlayArea
     playerInPlayArea = isPlayerInPlayArea()
-    if (playerInPlayArea && !wasInPlayArea) {
+    const wasFightButton = mainButtonIsFight
+    mainButtonIsFight = isAtFightTable() && hasOneOfEachType()
+    // The spinner calls attention to the button when it shows up and when it changes.
+    if (playerInPlayArea && (!wasInPlayArea || mainButtonIsFight !== wasFightButton)) {
       playButtonSpinnerUntil = elapsedTime + PLAY_BUTTON_SPINNER_DURATION
     }
     if (Transform.get(engine.PlayerEntity).position.y < FALL_RESPAWN_Y) {
@@ -572,14 +661,13 @@ export function startGameLoop() {
       countdownStart = null
       playBoardMusic()
     }
-    if (revealedUnmatched.length > 0) {
-      revealedUnmatched = revealedUnmatched.filter((cell) => {
-        if (cell.flippedAt !== null && elapsedTime - cell.flippedAt >= FLIP_TIMEOUT) {
-          hideCell(cell)
-          return false
-        }
-        return true
-      })
+    // A wrong pair hides together, timed from its second card; a first card waits open for its second.
+    if (revealedUnmatched.length === 2) {
+      const secondFlippedAt = revealedUnmatched[1].flippedAt
+      if (secondFlippedAt !== null && elapsedTime - secondFlippedAt >= FLIP_TIMEOUT) {
+        for (const cell of revealedUnmatched) hideCell(cell)
+        revealedUnmatched = []
+      }
     }
 
     updateCelebrationCamera(dt)
@@ -633,12 +721,12 @@ export function startGameLoop() {
           stopBoardMusic()
           playTickingSound()
           const wonCollection = getCollectionForSlot(wonMonsterQuadrant)
-          // Checkpoint 1 is every player's first encounter with the catch mechanic, so it gets a
+          // Each collection's first monster may be a player's first encounter with the catch mechanic, so it gets a
           // one-shot tutorial cinematic (rotate to face camp.gltf, fixed monster spot, over-the-
           // shoulder camera + letterbox bars + monster_dialog) alongside the normal chase start -
-          // see tutorialChase.ts. Runs every time checkpoint 1 is completed, not just the player's
-          // first ever run of it.
-          const tutorialMonsterSpawnPos = currentCheckpoint === 1 ? startTutorialCinematic() : null
+          // see tutorialChase.ts. Only until the player has caught that monster once.
+          const needsTutorial = wonMonsterQuadrant === wonCollection.start && !collectedMonsters[wonMonsterQuadrant]
+          const tutorialMonsterSpawnPos = needsTutorial ? startTutorialCinematic() : null
           startPrizeChase(
             currentCheckpoint,
             {
@@ -707,27 +795,54 @@ export function startGameLoop() {
   engine.addSystem((dt: number) => guard('uiSystem', () => tick(dt)))
 }
 
+function pushNotification(event: NotificationEvent) {
+  prefetchLeaderboardFaces([event.address])
+  notificationStack.push({ id: notificationIdCounter++, event, enteredAt: elapsedTime })
+  if (notificationStack.length > NOTIFICATION_MAX_VISIBLE) notificationStack.shift()
+}
+
+// Debug panel: fills the activity feed with made-up events, on this client only (or empties it): one
+// of each kind, with the longest monster's name and a player's name too long for its line.
+export function debugToggleNotifications() {
+  if (notificationStack.length > 0) {
+    notificationStack.length = 0
+    return
+  }
+  const [first, second, third] = DEBUG_FAKE_RIVAL_ENTRIES.filter((rival) => rival.faceAddress.startsWith('0x')).map((rival) => rival.faceAddress)
+  pushNotification({ playerName: 'Ryumi', address: first, kind: 'points', amount: 23, checkpoint: 0 })
+  pushNotification({ playerName: 'Entenium', address: second, kind: 'captured', amount: 0, checkpoint: 40 })
+  pushNotification({ playerName: 'MonsterHuntersWorld#a1b2', address: third, kind: 'bestTime', amount: 0, checkpoint: 0 })
+}
+
 export function showCheckpointSelect() {
   if (screen === 'board') previousScreen = 'board'
   screen = 'checkpointSelect'
-  // Open on the collection the player is working through (that of their highest unlocked level).
-  selectorCollectionIndex = RESOLVED_COLLECTIONS.indexOf(getCollectionForCheckpoint(highestUnlockedCheckpoint))
+  // Open on the season's featured collection.
+  selectorCollectionIndex = RESOLVED_COLLECTIONS.indexOf(getFeaturedCollection())
+  selectorCheckpoint = null
 }
 
 // Which collection the level selector shows (index into RESOLVED_COLLECTIONS); the arrows step it.
 export let selectorCollectionIndex = 0
+// The level picked in it, for its play button; null = the collection's next one (getNextCheckpoint).
+export let selectorCheckpoint: number | null = null
 
-export function stepSelectorCollection(delta: number) {
-  selectorCollectionIndex = Math.max(0, Math.min(RESOLVED_COLLECTIONS.length - 1, selectorCollectionIndex + delta))
+export function selectCheckpoint(checkpoint: number) {
+  selectorCheckpoint = checkpoint
 }
 
-// Play is now the only way into the game (the header's checkpoint-select icon is gone), so it has
-// to cover both cases: with a single level unlocked there is nothing to choose and the selector
-// would just be an extra tap, so drop straight into level 1; from the second level onward, open the
-// selector so the player can pick which one to replay.
+export function stepSelectorCollection(delta: number) {
+  const count = getPublishedCollectionCount()
+  selectorCollectionIndex = (selectorCollectionIndex + delta + count) % count
+  selectorCheckpoint = null
+}
+
+// Play is now the only way into the game (the header's checkpoint-select icon is gone). A player
+// who hasn't caught anything yet drops straight into the featured collection's first level (the
+// selector would just be an extra tap); after that, the selector opens so they can pick.
 export function handlePlayPressed() {
-  if (highestUnlockedCheckpoint > 1) showCheckpointSelect()
-  else startCheckpoint(1)
+  if (collectedMonsters.some((caught) => caught)) showCheckpointSelect()
+  else startCheckpoint(getFeaturedCollection().start + 1)
 }
 
 // Chase succeeded: grant the collection (mirrors what reportBoardTime's checkpointComplete used
@@ -737,9 +852,6 @@ export function handlePlayPressed() {
 export function handlePrizeCaught() {
   collectedMonsters[currentCheckpoint - 1] = true
   collectionCounts[currentCheckpoint - 1]++
-  if (currentCheckpoint === highestUnlockedCheckpoint && highestUnlockedCheckpoint < TOTAL_CHECKPOINTS) {
-    highestUnlockedCheckpoint++
-  }
   room.send('reportMonsterCaught', { playerName: getPlayer()?.name ?? 'Unknown', checkpoint: currentCheckpoint })
   stopTickingSound()
   playPrizeSound()
@@ -811,6 +923,9 @@ export function startBoard(checkpoint: number, boardIndex: number) {
 }
 
 export function startCheckpoint(checkpoint: number) {
+  // The selector opens by itself when the level is lost or left: on that level, to try again.
+  selectorCollectionIndex = RESOLVED_COLLECTIONS.indexOf(getCollectionForCheckpoint(checkpoint))
+  selectorCheckpoint = checkpoint
   showPlayerFloorSpinner()
   startBoard(checkpoint, 0)
 }
@@ -856,9 +971,9 @@ export function showInventory() {
   closeWeeklyRewardsPanel()
   if (screen === 'board') previousScreen = 'board'
   screen = 'inventory'
-  // Open on the collection the player is working through, with no monster card open.
-  codexCollectionIndex = RESOLVED_COLLECTIONS.indexOf(getCollectionForCheckpoint(highestUnlockedCheckpoint))
-  codexSelectedSlot = null
+  // Open on the season's featured collection, on its first monster caught.
+  codexCollectionIndex = RESOLVED_COLLECTIONS.indexOf(getFeaturedCollection())
+  codexSelectedSlot = getDefaultCodexSlot(codexCollectionIndex)
 }
 
 export function closeInventory() {
@@ -868,17 +983,37 @@ export function closeInventory() {
 }
 
 // Which collection the Codex shows (index into RESOLVED_COLLECTIONS; the arrows step it) and which
-// monster's card is open over it (a global slot, or null).
+// of its monsters the details panel shows (a global slot; null while it's closed).
 export let codexCollectionIndex = 0
 export let codexSelectedSlot: number | null = null
 
 export function stepCodexCollection(delta: number) {
-  codexCollectionIndex = Math.max(0, Math.min(RESOLVED_COLLECTIONS.length - 1, codexCollectionIndex + delta))
-  codexSelectedSlot = null
+  const count = getPublishedCollectionCount()
+  codexCollectionIndex = (codexCollectionIndex + delta + count) % count
+  codexSelectedSlot = getDefaultCodexSlot(codexCollectionIndex)
 }
 
 export function selectCodexSlot(slot: number | null) {
   codexSelectedSlot = slot
+}
+
+// A collection's first monster caught, or its first monster if none is.
+export function getDefaultCodexSlot(collectionIndex: number): number {
+  const collection = RESOLVED_COLLECTIONS[collectionIndex] ?? RESOLVED_COLLECTIONS[0]
+  for (let slot = collection.start; slot <= collection.end; slot++) if (collectedMonsters[slot]) return slot
+  return collection.start
+}
+
+// The Codex's PLAY LEVEL button: the level that awards the monster, as the level selector would
+// start it - only when it's unlocked and the player is in the camp (where Collect shows).
+export function canPlayCodexLevel(slot: number): boolean {
+  return playerInPlayArea && !isBoardSequenceRunning() && isCheckpointUnlocked(slot + 1)
+}
+
+export function playCodexLevel(slot: number) {
+  if (!canPlayCodexLevel(slot)) return
+  codexSelectedSlot = null
+  startCheckpoint(slot + 1)
 }
 
 export function showLeaderboard() {
@@ -887,13 +1022,16 @@ export function showLeaderboard() {
   if (screen === 'board') previousScreen = 'board'
   screen = 'leaderboard'
   leaderboardTab = 'memory'
+  prefetchLeaderboardFaces([getPlayer()?.userId ?? ''])
+  room.send('requestMySeasonRank', {})
 }
 
-// The Rankings window's tab: the weekly Memory Match leaderboard, or the weekly battle ranking (one
+// The Rankings window's tab: the season's Memory Match leaderboard, or the weekly battle ranking (one
 // table per rank).
-export let leaderboardTab: 'memory' | 'battle' = 'memory'
+export type LeaderboardTab = 'memory' | 'battle'
+export let leaderboardTab: LeaderboardTab = 'memory'
 
-export function setLeaderboardTab(tab: 'memory' | 'battle') {
+export function setLeaderboardTab(tab: LeaderboardTab) {
   leaderboardTab = tab
   if (tab === 'battle') openBattleRanking()
 }
@@ -903,7 +1041,7 @@ export function closeLeaderboard() {
   previousScreen = null
 }
 
-// Battle screen: the defence and attack teams for now; the rival selector and history come later.
+// Battle screen: the defence team, the rival selector, the fight and the history.
 // Locked (the corner button shows a padlock) until one monster of each type is caught.
 export function showBattle() {
   if (isBoardSequenceRunning() || !hasOneOfEachType()) return
@@ -912,6 +1050,12 @@ export function showBattle() {
   screen = 'battle'
   cancelEditTeam()
   resetBattleView()
+}
+
+// FIGHT button shown at a fight table (in place of COLLECT): straight to the rival selector.
+export function showBattleRivals() {
+  showBattle()
+  if (screen === 'battle') openRivalsAtOwnRank()
 }
 
 // Weekly challenges (shared/challenges.ts): progress only for now.
@@ -928,8 +1072,33 @@ export function closeChallenges() {
 }
 
 export function closeBattle() {
+  abandonLiveFight()
   cancelEditTeam()
   resetBattleView()
   screen = previousScreen === 'board' ? 'board' : 'hidden'
   previousScreen = null
+}
+
+// The fight result's X: out of the fight, to the battle ranking on the player's own rank.
+export function closeFightToRanking() {
+  closeBattle()
+  showLeaderboard()
+  setLeaderboardTab('battle')
+}
+
+// The welcome panel and combat tutorial (game/tutorial.ts), in their own window. Opened over nothing
+// (first visit) or from the Battle screen's "How to battle"; closing returns there.
+export function showTutorialScreen() {
+  closeWeeklyRewardsPanel()
+  cancelEditTeam()
+  resetBattleView()
+  screen = 'tutorial'
+  previousScreen = null
+}
+
+export function closeTutorialScreen(returnToBattle: boolean) {
+  resetBattleView()
+  screen = 'hidden'
+  previousScreen = null
+  if (returnToBattle) showBattle()
 }

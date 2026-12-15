@@ -1,40 +1,41 @@
-import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
-import { Color4 } from '@dcl/sdk/math'
-import { NotificationEvent, collectedMonsters } from '../game/gameFlow'
-import { MONSTER_NAMES, RESOLVED_COLLECTIONS, TOTAL_CHECKPOINTS, getCollectionForSlot } from '../game/collections'
-import { ATLAS_02_IMAGE, PRELOAD_TEXTURES, SELECTOR_ARROW_UVS, SPINNER_IMAGE, getUvsForPrizeQuadrant } from './atlas'
+import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
+import { NotificationEvent } from '../game/gameFlow'
+import { getCollectionForSlot } from '../game/collections'
+import { ATLAS_02_IMAGE, PRELOAD_TEXTURES, SPINNER_IMAGE, getUvsForPrizeQuadrant } from './atlas'
 import { getSpinnerUvs } from './anim'
+import { Color4 } from '@dcl/sdk/math'
 import { SELECTOR_ARROW_FONT_SIZE_PX, SELECTOR_ARROW_SIZE_PX } from './layout'
+import { GameText, TEXT_BROWN } from './GameText'
+import { t, monsterName } from '../i18n'
 
-// Second line of the notification - the action registered for the player named on the first line.
-export function getNotificationActionText(event: NotificationEvent): string {
+// Second line of the notification - the action registered for the player named on the first line: its
+// plain start and the highlighted rest (split at the texts' |).
+export function getNotificationActionText(event: NotificationEvent): string[] {
+  return getActionText(event).split('|')
+}
+
+function getActionText(event: NotificationEvent): string {
   switch (event.kind) {
     case 'points':
-      return `Earned ${event.amount} points`
+      return t('feed.points', { points: event.amount })
     case 'captured':
-      return `Caught the ${MONSTER_NAMES[event.checkpoint - 1] ?? 'monster'}`
+      return t('feed.caught', { monster: monsterName(event.checkpoint - 1) })
     case 'bestTime':
-      return 'Achieved a new Best Time'
+      return t('feed.bestTime')
   }
 }
+
+const SPINNER_COLOR = Color4.fromHexString('#FFD23F') // over the sprite's near-white rays
 
 // heightPx defaults to widthPx (square/circular); pass a smaller value to squash it - the UV
 // rotation math doesn't care about the element's own aspect ratio, it just spins elliptically.
-export function renderSpinner(widthPx: number, heightPx: number = widthPx) {
+export function renderSpinner(widthPx: number, heightPx: number = widthPx, color: Color4 = SPINNER_COLOR) {
   return (
     <UiEntity
       uiTransform={{ width: widthPx, height: heightPx, flexShrink: 0 }}
-      uiBackground={{ textureMode: 'stretch', texture: { src: SPINNER_IMAGE, wrapMode: 'clamp' }, uvs: getSpinnerUvs() }}
+      uiBackground={{ textureMode: 'stretch', texture: { src: SPINNER_IMAGE, wrapMode: 'clamp' }, uvs: getSpinnerUvs(), color }}
     />
   )
-}
-
-export function getRarityProgress(rarity: { start: number; end: number }): { collected: number; total: number } {
-  let collected = 0
-  for (let slot = rarity.start; slot <= rarity.end; slot++) {
-    if (slot < TOTAL_CHECKPOINTS && collectedMonsters[slot]) collected++
-  }
-  return { collected, total: rarity.end - rarity.start + 1 }
 }
 
 // A monster's prize-sheet icon at a given slot, sized by width - height is derived from the
@@ -55,30 +56,17 @@ export function renderMonsterIcon(slot: number, widthPx: number) {
   )
 }
 
-// Steps to the previous/next collection (the level selector's and the Codex's arrows) - or, with
-// count, any list of that length (the battle ranking's ranks). Absent (an
-// empty box of the same size, so the line between the arrows stays centred) when there is no
-// collection that way.
-// PLACEHOLDER ART: "<" / ">" on atlas_02's plain purple disc.
-export function renderCollectionArrow(direction: -1 | 1, currentIndex: number, onStep: (delta: number) => void, count: number = RESOLVED_COLLECTIONS.length) {
-  const target = currentIndex + direction
-  if (target < 0 || target >= count) {
-    return <UiEntity key={direction} uiTransform={{ width: SELECTOR_ARROW_SIZE_PX, height: SELECTOR_ARROW_SIZE_PX, flexShrink: 0 }} />
-  }
+// A plain "<" / ">" either side of what it steps through (the Codex's
+// collections, the rival selector's pages), like the fight hand's. They go round, so both always
+// show; show false leaves an empty box of the same size, when there's nothing to step to.
+export function renderArrow(direction: -1 | 1, onStep: (delta: number) => void, show: boolean = true) {
   return (
     <UiEntity
       key={direction}
       uiTransform={{ width: SELECTOR_ARROW_SIZE_PX, height: SELECTOR_ARROW_SIZE_PX, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}
-      uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: SELECTOR_ARROW_UVS }}
-      onMouseDown={() => onStep(direction)}
+      onMouseDown={show ? () => onStep(direction) : undefined}
     >
-      <Label
-        value={direction < 0 ? '<' : '>'}
-        fontSize={SELECTOR_ARROW_FONT_SIZE_PX}
-        color={Color4.White()}
-        textAlign="middle-center"
-        uiTransform={{ width: '100%', height: '100%' }}
-      />
+      {show && <GameText text={direction < 0 ? '<' : '>'} color={TEXT_BROWN} fontSize={SELECTOR_ARROW_FONT_SIZE_PX} />}
     </UiEntity>
   )
 }

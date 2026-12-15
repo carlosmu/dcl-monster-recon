@@ -12,13 +12,16 @@ import {
   TIMER_BAR_FILL_COLOR,
   TIMER_BAR_LOW_COLOR,
   TIMER_BAR_TRACK_COLOR,
-  TOAST_LIFT_PX
+  TOAST_LIFT_PX,
+  ACCENT_COLOR
 } from '../layout'
-import { currentCheckpoint, toastPhase, wonMonsterQuadrant } from '../../game/gameFlow'
+import { MAX_POWER, monsterPower } from '../../shared/combat'
+import { collectionCounts, currentCheckpoint, toastPhase, wonMonsterQuadrant } from '../../game/gameFlow'
 import { GameText } from '../GameText'
 import { renderMonsterIcon } from '../components'
 import { PRIZE_CHASE_MAX_ATTEMPTS, getPrizeChaseChancesRemaining, getPrizeChaseDistance, getPrizeChaseHopFraction } from '../../prizeChase'
-import { MONSTER_NAMES } from '../../game/collections'
+import { levelInCollection } from '../../game/collections'
+import { t, monsterName } from '../../i18n'
 
 // The hop bar turns red in its last quarter.
 const HOP_BAR_LOW_FRACTION = 0.25
@@ -58,7 +61,7 @@ export function WinToast() {
         {toastPhase === 'findMonster' && renderMonsterIcon(wonMonsterQuadrant, 64)}
         {toastPhase === 'findMonster' && (
           <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'flex-start', margin: { left: 16 } }}>
-            <GameText text="Collect the monster!" fontSize={28} align="left" />
+            <GameText text={t('chase.collect')} fontSize={28} align="left" />
             <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0, margin: { top: 8 } }}>
               {renderChancePips()}
               {renderDistance()}
@@ -67,20 +70,46 @@ export function WinToast() {
           </UiEntity>
         )}
         {toastPhase === 'monsterCollected' && (
-          <GameText
-            text={`${MONSTER_NAMES[currentCheckpoint - 1] ?? 'Monster'} Collected!`}
-            fontSize={28}
-          />
+          <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center' }}>
+            <GameText text={t('chase.collected', { monster: monsterName(currentCheckpoint - 1) })} fontSize={28} />
+            {renderPowerGain()}
+          </UiEntity>
         )}
         {toastPhase === 'monsterNotCollected' && (
           <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center' }}>
-            <GameText text="Monster Not Collected" fontSize={28} />
-            <GameText text={`Replay level ${currentCheckpoint} to try again`} fontSize={20} uiTransform={{ margin: { top: 6 } }} />
+            <GameText text={t('chase.notCollected')} fontSize={28} />
+            <GameText text={t('chase.replay', { level: levelInCollection(currentCheckpoint - 1) })} fontSize={20} uiTransform={{ margin: { top: 6 } }} />
           </UiEntity>
         )}
         {toastPhase === 'rewardClaimed' && (
-          <GameText text="Reward Claimed" fontSize={28} />
+          <GameText text={t('chase.rewardClaimed')} fontSize={28} />
         )}
+      </UiEntity>
+    </UiEntity>
+  )
+}
+
+// Under "Collected!": the monster's power with this catch counted (collectionCounts is already up
+// by one), as a line and a bar of MAX_POWER segments - "Power up!" when it grew, "Max power" once
+// it's full, plain "Power" on the first catch.
+const POWER_BAR_WIDTH_PX = 240
+const POWER_BAR_HEIGHT_PX = 14
+function renderPowerGain() {
+  const captures = collectionCounts[currentCheckpoint - 1] ?? 0
+  const power = monsterPower(captures)
+  const grew = captures > 1 && power > monsterPower(captures - 1)
+  const title = t(captures <= 1 ? 'common.power' : grew ? 'chase.powerUp' : 'chase.maxPower')
+  return (
+    <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', margin: { top: 6 } }}>
+      <GameText text={`${title}  ${power}/${MAX_POWER}`} fontSize={20} color={ACCENT_COLOR} />
+      <UiEntity uiTransform={{ width: POWER_BAR_WIDTH_PX, height: POWER_BAR_HEIGHT_PX, flexDirection: 'row', margin: { top: 4 } }}>
+        {Array.from({ length: MAX_POWER }, (_, i) => (
+          <UiEntity
+            key={`power-${i}`}
+            uiTransform={{ flexGrow: 1, height: '100%', margin: { left: i === 0 ? 0 : 3 }, borderRadius: 3 }}
+            uiBackground={{ color: i < power ? ACCENT_COLOR : TIMER_BAR_TRACK_COLOR }}
+          />
+        ))}
       </UiEntity>
     </UiEntity>
   )

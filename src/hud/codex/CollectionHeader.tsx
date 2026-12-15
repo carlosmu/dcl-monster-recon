@@ -1,0 +1,86 @@
+import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
+import type { ResolvedCollection } from '../../game/collections'
+import { renderArrow } from '../components'
+import { ATLAS_02_IMAGE } from '../atlas'
+import { GameText, TEXT_IVORY } from '../GameText'
+import {
+  CODEX_BANNER_HEIGHT_PX,
+  CODEX_BANNER_ICON_PX,
+  CODEX_COLLECTION_COUNT_FONT_PX,
+  CODEX_GOLD,
+  CODEX_PROGRESS_HEIGHT_PX,
+  CODEX_PROGRESS_TRACK,
+  CODEX_RIBBON_BORDER_PX,
+  CODEX_RIBBON_HEIGHT_PX,
+  CODEX_RIBBON_RADIUS_PX,
+  CODEX_SPACING_PX,
+  COLLECTION_STYLES,
+  DEFAULT_COLLECTION_STYLE,
+  getCodexCollectionNameFontPx
+} from './codexStyle'
+import { t, collectionName } from '../../i18n'
+
+// Top of the Codex's grid column: "<  [ [icon] Insects Season   15/20 ]  >" - a ribbon in the
+// collection's colour, thin gold edge, the name centred in ivory, the count at its right end, the
+// arrows outside it at both ends - and right under it a bar of how much of the collection is caught.
+// The emblem is the collection's atlas icon (COLLECTION_STYLES emblemUvs).
+export function CollectionHeader(props: { collection: ResolvedCollection; caught: number; onStep: (delta: number) => void }) {
+  const { collection, caught, onStep } = props
+  const style = COLLECTION_STYLES[collection.id] ?? DEFAULT_COLLECTION_STYLE
+  const total = collection.end - collection.start + 1
+  return (
+    <UiEntity uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
+      <UiEntity
+        uiTransform={{
+          width: '100%',
+          height: CODEX_BANNER_HEIGHT_PX,
+          flexShrink: 0,
+          flexDirection: 'row',
+          alignItems: 'center'
+        }}
+      >
+        {renderArrow(-1, onStep)}
+        <UiEntity
+          uiTransform={{
+            flexGrow: 1,
+            height: CODEX_RIBBON_HEIGHT_PX,
+            margin: { left: CODEX_SPACING_PX, right: CODEX_SPACING_PX },
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderWidth: CODEX_RIBBON_BORDER_PX,
+            borderColor: CODEX_GOLD,
+            borderRadius: CODEX_RIBBON_RADIUS_PX
+          }}
+          uiBackground={{ color: style.color }}
+        >
+          {style.emblemUvs && (
+            <UiEntity
+              uiTransform={{ width: CODEX_BANNER_ICON_PX, height: CODEX_BANNER_ICON_PX, flexShrink: 0, margin: { right: 10 } }}
+              uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: style.emblemUvs }}
+            />
+          )}
+          <GameText text={t('season.name', { collection: collectionName(collection) })} color={TEXT_IVORY} fontSize={getCodexCollectionNameFontPx()} />
+          <GameText
+            text={`${caught}/${total}`}
+            color={TEXT_IVORY}
+            fontSize={CODEX_COLLECTION_COUNT_FONT_PX}
+            uiTransform={{ positionType: 'absolute', position: { right: 14 } }}
+          />
+        </UiEntity>
+        {renderArrow(1, onStep)}
+      </UiEntity>
+      <UiEntity
+        uiTransform={{ width: '100%', height: CODEX_PROGRESS_HEIGHT_PX, flexShrink: 0, margin: { top: 2 * CODEX_SPACING_PX, bottom: 2 * CODEX_SPACING_PX }, borderRadius: CODEX_PROGRESS_HEIGHT_PX / 2 }}
+        uiBackground={{ color: CODEX_PROGRESS_TRACK }}
+      >
+        {caught > 0 && (
+          <UiEntity
+            uiTransform={{ width: `${(100 * caught) / total}%`, height: '100%', borderRadius: CODEX_PROGRESS_HEIGHT_PX / 2 }}
+            uiBackground={{ color: style.color }}
+          />
+        )}
+      </UiEntity>
+    </UiEntity>
+  )
+}

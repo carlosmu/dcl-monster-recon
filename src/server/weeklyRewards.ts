@@ -1,4 +1,5 @@
 import { Storage } from '@dcl/sdk/server'
+import type { StringKey } from '../i18n/en'
 
 // Weekly Rewards: visit the scene on WEEKLY_REQUIRED_DAYS different UTC calendar days of the same
 // week, completing at least one level each day, then claim once. The week is the same one the
@@ -95,9 +96,9 @@ export async function registerLevelComplete(address: string, weekId: string, day
 
 export async function claimWeeklyReward(address: string, playerName: string, weekId: string): Promise<ClaimResult> {
   const record = await getWeeklyRecord(address, weekId)
-  if (record.claimed) return { success: false, claimed: true, message: 'Reward already claimed this week.' }
+  if (record.claimed) return { success: false, claimed: true, message: 'error.weekly.claimed' }
   if (record.progress < WEEKLY_REQUIRED_DAYS) {
-    return { success: false, claimed: false, message: 'Complete the mission to claim your reward' }
+    return { success: false, claimed: false, message: 'error.weekly.mission' }
   }
   // Flipped before any await, so a second claim racing this one sees claimed === true and is rejected.
   const now = Date.now()
@@ -116,7 +117,7 @@ export async function claimWeeklyReward(address: string, playerName: string, wee
   } catch (error) {
     undo()
     console.error(`[Server] Weekly rewards report read failed for week ${weekId}`, error)
-    return { success: false, claimed: false, message: 'Could not save your claim. Please try again.' }
+    return { success: false, claimed: false, message: 'error.weekly.save' }
   }
   record.claimOrder = takeClaimOrder(report)
   // Storage.set reports failure by resolving false, not by throwing.
@@ -124,17 +125,14 @@ export async function claimWeeklyReward(address: string, playerName: string, wee
     // Not saved, so not claimed: undo it so the player can simply retry (the order it took is skipped).
     undo()
     console.error(`[Server] Weekly reward claim save failed for ${address} (week ${weekId})`)
-    return { success: false, claimed: false, message: 'Could not save your claim. Please try again.' }
+    return { success: false, claimed: false, message: 'error.weekly.save' }
   }
   await updateReport(record, playerName)
   console.log(`[Server] Weekly reward claimed by ${playerName} (${address}) for week ${weekId}, #${record.claimOrder}`)
   return {
     success: true,
     claimed: true,
-    message:
-      record.claimOrder <= WEEKLY_EARLY_SLOTS
-        ? `You're #${record.claimOrder}! You'll receive your credits over the course of next week, and you're in the Lucky Player raffle.`
-        : "You're in the Lucky Player raffle! Winners receive their credits over the course of next week."
+    message: '' // the panel says what the claim order earned
   }
 }
 
