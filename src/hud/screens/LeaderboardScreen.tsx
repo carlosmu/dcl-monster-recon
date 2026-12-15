@@ -2,7 +2,7 @@ import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { isMobile } from '@dcl/sdk/platform'
 import { getPlayer } from '@dcl/sdk/players'
-import { ACCENT_COLOR, HUD_PANEL_BACKGROUND, getCanvasMainWidthPx, getFramePaddingPx } from '../layout'
+import { ACCENT_COLOR, HUD_PANEL_BACKGROUND } from '../layout'
 import {
   BACK_IMAGE,
   ATLAS_02_IMAGE,
@@ -12,7 +12,6 @@ import {
   LEADERBOARD_MEDAL_UVS,
   LEADERBOARD_ROWS_IMAGE,
   LEADERBOARD_ROW_UVS,
-  LEADERBOARD_TITLE_IMAGE,
   MEMORY_ICON_UVS,
   SCORE_ICON_UVS
 } from '../atlas'
@@ -24,17 +23,10 @@ import { battleRanking, battleStats, rankingRankIndex, showRankingRank } from '.
 import { RANKS, getRankIndex } from '../../shared/stars'
 import { GameText, TEXT_BROWN, TEXT_IVORY, textIvory } from '../GameText'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
-import { Window } from '../Window'
+import { Window, getTitlePlankOverlapPx, renderTitlePlank } from '../Window'
 
 const FULL_IMAGE_UVS = [0, 0, 0, 1, 1, 1, 1, 0]
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-// The title plank (leaderboard_title.png) hangs over the window's top edge.
-const TITLE_WIDTH_PX = 600
-const TITLE_HEIGHT_PX = TITLE_WIDTH_PX * (160 / 1240)
-const TITLE_TOP_PX = -22
-const TITLE_FONT_SIZE_PX = 32
-const TITLE_DESKTOP_SCALE = 1.1
 
 // Sizes on mobile, where the ten rows and the player's own fill the window; desktop draws them
 // DESKTOP_SCALE times bigger.
@@ -79,23 +71,9 @@ interface Row {
 export function LeaderboardScreen() {
   const scale = isMobile() ? 1 : DESKTOP_SCALE
   const px = (size: number) => size * scale
-  const titleScale = isMobile() ? 1 : TITLE_DESKTOP_SCALE
   return (
     <Window onClose={closeLeaderboard} minHeight="80%">
-      <UiEntity
-        key="title"
-        uiTransform={{
-          positionType: 'absolute',
-          position: { top: TITLE_TOP_PX, left: (getCanvasMainWidthPx() - TITLE_WIDTH_PX * titleScale) / 2 },
-          width: TITLE_WIDTH_PX * titleScale,
-          height: TITLE_HEIGHT_PX * titleScale,
-          alignItems: 'center',
-          justifyContent: 'center'
-        }}
-        uiBackground={{ textureMode: 'stretch', texture: { src: LEADERBOARD_TITLE_IMAGE }, uvs: FULL_IMAGE_UVS }}
-      >
-        <GameText text={`${getFeaturedCollection().name} Season Leaderboard`} fontSize={TITLE_FONT_SIZE_PX * titleScale} />
-      </UiEntity>
+      {renderTitlePlank(`${getFeaturedCollection().name} Season Leaderboard`)}
       <UiEntity
         key="tabs"
         uiTransform={{
@@ -105,7 +83,7 @@ export function LeaderboardScreen() {
           flexDirection: 'row',
           justifyContent: 'space-between',
           // Under the part of the plank that hangs into the window.
-          margin: { top: TITLE_TOP_PX + TITLE_HEIGHT_PX * titleScale - getFramePaddingPx() }
+          margin: { top: getTitlePlankOverlapPx() }
         }}
       >
         {renderTab('Memory', 'memory', BACK_IMAGE, MEMORY_ICON_UVS, px)}

@@ -4,10 +4,11 @@ import { isMobile } from '@dcl/sdk/platform'
 import {
   ATLAS_02_IMAGE,
   BACK_IMAGE,
-  CODEX_BUTTON_UVS,
   FIGHT_HUD_SWORDS_IMAGE,
-  LEADERBOARD_BUTTON_UVS,
   MEMORY_ICON_UVS,
+  NAV_CODEX_ICON_UVS,
+  NAV_ICONS_IMAGE,
+  NAV_RANK_ICON_UVS,
   TIMER_ICON_UVS,
   WEEKLY_REWARDS_CHECKBOX_ON_UVS,
   WEEKLY_REWARDS_ICON_UVS
@@ -51,9 +52,9 @@ const DONE_BACKGROUND = Color4.fromHexString('#2F6B3333')
 
 const METRIC_ICONS: Record<ChallengeMetric, { src: string; uvs: number[] }> = {
   levelsCompleted: { src: BACK_IMAGE, uvs: MEMORY_ICON_UVS },
-  monstersCaught: { src: BACK_IMAGE, uvs: CODEX_BUTTON_UVS },
+  monstersCaught: { src: NAV_ICONS_IMAGE, uvs: NAV_CODEX_ICON_UVS },
   fightsPlayed: { src: FIGHT_HUD_SWORDS_IMAGE, uvs: [0, 0, 0, 1, 1, 1, 1, 0] },
-  fightsWon: { src: BACK_IMAGE, uvs: LEADERBOARD_BUTTON_UVS }
+  fightsWon: { src: NAV_ICONS_IMAGE, uvs: NAV_RANK_ICON_UVS }
 }
 
 type Scale = (size: number) => number

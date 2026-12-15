@@ -47,7 +47,7 @@ export function renderMonsterIcon(slot: number, widthPx: number) {
   )
 }
 
-// A plain "<" / ">" either side of what it steps through (the level selector's and the Codex's
+// A plain "<" / ">" either side of what it steps through (the Codex's
 // collections, the rival selector's pages), like the fight hand's. They go round, so both always
 // show; show false leaves an empty box of the same size, when there's nothing to step to.
 export function renderArrow(direction: -1 | 1, onStep: (delta: number) => void, show: boolean = true) {

@@ -1,146 +1,304 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
+import { Color4 } from '@dcl/sdk/math'
+import { isMobile } from '@dcl/sdk/platform'
+import { ACCENT_COLOR, CTA_BORDER_COLOR, CTA_BORDER_PX, CTA_COLOR, getCanvasMainWidthPx, getFramePaddingPx } from '../layout'
 import {
-  CHECKPOINT_SELECT_COLS,
-  SCREEN_SUBTITLE_FONT_SIZE_PX,
-  SCREEN_TEXT_COLOR,
-  SELECTOR_AVAILABLE_BORDER_COLOR,
-  SELECTOR_BADGE_COLOR,
-  SELECTOR_BADGE_FONT_SIZE_PX,
-  SELECTOR_GRID_MARGIN_TOP_PX,
-  SELECTOR_NEXT_BORDER_PX,
-  SELECTOR_PROGRESS_HEIGHT_PX,
-  getCheckpointSelectLockIconSizePx,
-  getCheckpointSelectRowHeightPx
-} from '../layout'
-import { DEBUG_BORDER_GREEN, DEBUG_BORDER_WHITE, DEBUG_LAYOUT_BORDERS } from '../../debugFlags'
-import { ATLAS_02_IMAGE, LOCK_ICON_UVS, getUvsForPrizeQuadrant } from '../atlas'
-import { renderArrow } from '../components'
+  ATLAS_02_IMAGE,
+  LOCKED_PRIZE_TINT,
+  LOCK_ICON_UVS,
+  SELECTOR_ARROW_LEFT_UVS,
+  SELECTOR_ARROW_RIGHT_UVS,
+  SELECTOR_CHECK_UVS,
+  SELECTOR_ICONS_IMAGE,
+  SELECTOR_PLAY_UVS,
+  WEEKLY_REWARDS_CHAMPION_ICON_UVS,
+  WEEKLY_REWARDS_EARLY_ICON_UVS,
+  getUvsForPrizeQuadrant
+} from '../atlas'
+import { CODEX_LINE, PORTRAIT_ASPECT } from '../codex/codexStyle'
 import {
   closeCheckpointSelect,
   collectedMonsters,
   getNextCheckpoint,
   isCheckpointUnlocked,
+  selectCheckpoint,
+  selectorCheckpoint,
   selectorCollectionIndex,
   startCheckpoint,
   stepSelectorCollection
 } from '../../game/gameFlow'
-import { GameText, TEXT_BROWN } from '../GameText'
-import { RESOLVED_COLLECTIONS, ResolvedCollection, levelInCollection } from '../../game/collections'
-import { Window } from '../Window'
+import { GameText, TEXT_BROWN, TEXT_IVORY } from '../GameText'
+import { RESOLVED_COLLECTIONS, ResolvedCollection, getPublishedCollectionCount, levelInCollection } from '../../game/collections'
+import { getMonsterCaptures } from '../../game/monsters'
+import { MAX_POWER, monsterPower } from '../../shared/combat'
+import { Window, getTitlePlankOverlapPx, renderTitlePlank } from '../Window'
 
-// Levels are 1-based checkpoints; checkpoint N's monster is global slot N - 1.
-type LevelState = 'completed' | 'available' | 'locked'
+const COLS = 5
 
-function getLevelState(checkpoint: number): LevelState {
-  if (collectedMonsters[checkpoint - 1]) return 'completed'
-  return isCheckpointUnlocked(checkpoint) ? 'available' : 'locked'
+const WOOD = Color4.fromHexString('#4A2810')
+const WOOD_EDGE = Color4.fromHexString('#8A5424')
+const PARCHMENT = Color4.fromHexString('#F0D3A0')
+const CELL_BACKGROUND = Color4.fromHexString('#fff6e080')
+const CELL_LOCKED_BACKGROUND = Color4.fromHexString('#2c180b66')
+const SIDE_CARD_SHADE = Color4.fromHexString('#2c180b80')
+
+// On mobile everything has to fit the 486px of height inside the frame.
+function getSizes() {
+  return isMobile()
+    ? { gap: 5, row: 98, card: 290, sideCard: 132, name: 26, sideName: 18, arrow: 44, stats: 32, statsFont: 20, cell: 61, cellGap: 5, number: 26, badge: 24, play: 62, playWidth: 390, playFont: 28, hintFont: 16 }
+    : { gap: 14, row: 152, card: 340, sideCard: 150, name: 32, sideName: 22, arrow: 52, stats: 44, statsFont: 25, cell: 96, cellGap: 8, number: 30, badge: 30, play: 88, playWidth: 460, playFont: 38, hintFont: 21 }
 }
+type Sizes = ReturnType<typeof getSizes>
 
-// Level selector, one collection at a time: "<  Insects: 8/20 caught  >", the arrows going round
-// them all, then its levels in a grid. A level is completed (its monster caught: the monster's portrait with the
-// level number), available (unlocked, monster still missing: the number in a green frame, thicker
-// for the next level to play) or locked (a padlock). Each collection's levels unlock in order, from
-// its level 1.
+// Level selector, one collection at a time: its card in the middle with the ones before and after it
+// dimmed at its sides, how far the player is in it, its levels, and the play button for the level
+// picked (tapping a level only picks it). It opens on the next level to play.
 export function CheckpointSelectScreen() {
+  const sizes = getSizes()
   const collection = RESOLVED_COLLECTIONS[selectorCollectionIndex] ?? RESOLVED_COLLECTIONS[0]
-  const total = collection.end - collection.start + 1
-  let caught = 0
-  for (let slot = collection.start; slot <= collection.end; slot++) if (collectedMonsters[slot]) caught++
-  const rows = Math.ceil(total / CHECKPOINT_SELECT_COLS)
+  const selected = selectorCheckpoint ?? getNextCheckpoint(collection)
+  const rows = Math.ceil(collection.size / COLS)
   return (
-    <Window title="Choose your level" onClose={closeCheckpointSelect} minHeight="80%">
-      <UiEntity uiTransform={{ width: '90%', height: SELECTOR_PROGRESS_HEIGHT_PX, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        {renderArrow(-1, stepSelectorCollection)}
-        <GameText text={`${collection.name}: ${caught}/${total} caught`} color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
-        {renderArrow(1, stepSelectorCollection)}
-      </UiEntity>
-      <UiEntity
-        uiTransform={{
-          width: '90%',
-          height: 'auto',
-          flexDirection: 'column',
-          margin: { top: SELECTOR_GRID_MARGIN_TOP_PX },
-          borderWidth: DEBUG_LAYOUT_BORDERS ? 2 : 0,
-          borderColor: DEBUG_BORDER_WHITE
-        }}
-      >
-        {Array.from({ length: rows }, (_, rowIndex) => (
-          <UiEntity
-            key={`${collection.id}-${rowIndex}`}
-            uiTransform={{
-              width: '100%',
-              height: getCheckpointSelectRowHeightPx(),
-              flexDirection: 'row',
-              margin: { top: rowIndex === 0 ? 0 : 6 },
-              borderWidth: DEBUG_LAYOUT_BORDERS ? 2 : 0,
-              borderColor: DEBUG_BORDER_GREEN
-            }}
-          >
-            {Array.from({ length: CHECKPOINT_SELECT_COLS }, (_, colIndex) => {
-              const indexInCollection = rowIndex * CHECKPOINT_SELECT_COLS + colIndex
-              const checkpoint = collection.start + indexInCollection + 1
-              return indexInCollection < total ? (
-                renderLevelCell(collection, checkpoint)
-              ) : (
-                <UiEntity key={checkpoint} uiTransform={{ width: `${100 / CHECKPOINT_SELECT_COLS}%`, height: '100%' }} />
-              )
-            })}
-          </UiEntity>
-        ))}
-      </UiEntity>
+    <Window onClose={closeCheckpointSelect} minHeight="80%">
+      {renderTitlePlank('Choose your level')}
+      {renderCollections(collection, sizes)}
+      {renderStats(collection, sizes)}
+      {Array.from({ length: rows }, (_, row) => (
+        <UiEntity
+          key={`${collection.id}-${row}`}
+          uiTransform={{ width: '100%', height: sizes.cell, flexShrink: 0, flexDirection: 'row', margin: { top: row === 0 ? sizes.gap : sizes.cellGap } }}
+        >
+          {Array.from({ length: Math.min(COLS, collection.size - row * COLS) }, (_, col) =>
+            renderLevel(collection, collection.start + row * COLS + col + 1, col, selected, sizes)
+          )}
+        </UiEntity>
+      ))}
+      {renderPlayButton(selected, sizes)}
     </Window>
   )
 }
 
+function renderIcon(src: string, uvs: number[], size: number) {
+  return <UiEntity uiTransform={{ width: size, height: size, flexShrink: 0 }} uiBackground={{ textureMode: 'stretch', texture: { src }, uvs }} />
+}
+
+// "<  [previous]  [ the one shown ]  [next]  >". They go round once there are three; with fewer, the
+// same one would show at both sides, so an end has nothing past it.
+function renderCollections(collection: ResolvedCollection, sizes: Sizes) {
+  const count = getPublishedCollectionCount()
+  const neighbour = (delta: -1 | 1): ResolvedCollection | undefined => {
+    const index = selectorCollectionIndex + delta
+    return count >= 3 ? RESOLVED_COLLECTIONS[(index + count) % count] : index < count ? RESOLVED_COLLECTIONS[index] : undefined
+  }
+  const previous = neighbour(-1)
+  const next = neighbour(1)
+  return (
+    <UiEntity
+      key="collections"
+      uiTransform={{ width: '100%', height: sizes.row, flexShrink: 0, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', margin: { top: getTitlePlankOverlapPx() } }}
+    >
+      {renderCollectionArrow(-1, previous !== undefined, sizes)}
+      {renderSideCard(-1, previous, sizes)}
+      {renderCollectionCard(collection, false, sizes)}
+      {renderSideCard(1, next, sizes)}
+      {renderCollectionArrow(1, next !== undefined, sizes)}
+    </UiEntity>
+  )
+}
+
+function renderCollectionArrow(direction: -1 | 1, show: boolean, sizes: Sizes) {
+  return (
+    <UiEntity
+      key={`arrow-${direction}`}
+      uiTransform={{ width: sizes.arrow, height: getSideCardHeight(sizes), flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}
+      onMouseDown={show ? () => stepSelectorCollection(direction) : undefined}
+    >
+      {show && renderIcon(SELECTOR_ICONS_IMAGE, direction < 0 ? SELECTOR_ARROW_LEFT_UVS : SELECTOR_ARROW_RIGHT_UVS, sizes.arrow)}
+    </UiEntity>
+  )
+}
+
+function getSideCardHeight(sizes: Sizes): number {
+  return sizes.row * 0.74
+}
+
+// A neighbouring collection, under a shade; tapping it goes to it. No collection: an empty space.
+function renderSideCard(direction: -1 | 1, collection: ResolvedCollection | undefined, sizes: Sizes) {
+  return (
+    <UiEntity
+      key={`side-${direction}`}
+      uiTransform={{ width: sizes.sideCard, height: getSideCardHeight(sizes), flexShrink: 0 }}
+      onMouseDown={collection && (() => stepSelectorCollection(direction))}
+    >
+      {collection && renderCollectionCard(collection, true, sizes)}
+    </UiEntity>
+  )
+}
+
+// A wooden card with the collection's first monsters (three, two on a side card) standing behind a
+// plaque with its name.
+function renderCollectionCard(collection: ResolvedCollection, side: boolean, sizes: Sizes) {
+  const width = side ? sizes.sideCard : sizes.card
+  const height = side ? getSideCardHeight(sizes) : sizes.row * 0.88
+  const fontSize = side ? sizes.sideName : sizes.name
+  const plaqueHeight = fontSize * 1.3
+  const monsterHeight = side ? height * 0.78 : sizes.row * 0.82
+  const monsterWidth = monsterHeight * PORTRAIT_ASPECT
+  // Slots from the collection's start and where each stands; the last one is drawn in front.
+  const monsters = side ? [{ index: 0, x: -0.46 }, { index: 1, x: 0.46 }] : [{ index: 0, x: -0.96 }, { index: 2, x: 0.96 }, { index: 1, x: 0 }]
+  const radius = side ? 10 : 14
+  return (
+    <UiEntity
+      key={`card-${collection.id}`}
+      uiTransform={{ width, height, flexShrink: 0, borderRadius: radius, borderWidth: side ? 3 : 4, borderColor: side ? WOOD_EDGE : ACCENT_COLOR }}
+      uiBackground={{ color: WOOD }}
+    >
+      {monsters.map(({ index, x }) => (
+        <UiEntity
+          key={`monster-${index}`}
+          uiTransform={{
+            positionType: 'absolute',
+            position: { bottom: plaqueHeight * 0.75, left: width / 2 + x * monsterWidth - monsterWidth / 2 },
+            width: monsterWidth,
+            height: monsterHeight
+          }}
+          uiBackground={{ textureMode: 'stretch', texture: { src: collection.prizeImage }, uvs: getUvsForPrizeQuadrant(index, collection.prizeGridCols, collection.prizeGridRows) }}
+        />
+      ))}
+      <UiEntity
+        key="plaque"
+        uiTransform={{
+          positionType: 'absolute',
+          position: { bottom: side ? 3 : 5, left: width * 0.08 },
+          width: width * 0.84,
+          height: plaqueHeight,
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 6,
+          borderWidth: 2,
+          borderColor: WOOD_EDGE
+        }}
+        uiBackground={{ color: PARCHMENT }}
+      >
+        <GameText text={collection.name} color={TEXT_BROWN} fontSize={fontSize} />
+      </UiEntity>
+      {side && (
+        <UiEntity
+          key="shade"
+          uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 }, width, height, borderRadius: radius }}
+          uiBackground={{ color: SIDE_CARD_SHADE }}
+        />
+      )}
+    </UiEntity>
+  )
+}
+
+// "Monsters caught 8/20 | Total power 23/200": what's left to catch, and to replay for.
+function renderStats(collection: ResolvedCollection, sizes: Sizes) {
+  let caught = 0
+  let power = 0
+  for (let slot = collection.start; slot <= collection.end; slot++) {
+    if (collectedMonsters[slot]) caught++
+    power += monsterPower(getMonsterCaptures(slot))
+  }
+  return (
+    <UiEntity
+      key="stats"
+      uiTransform={{ width: '100%', height: sizes.stats, flexShrink: 0, flexDirection: 'row', alignItems: 'center', margin: { top: sizes.gap }, borderRadius: 10, borderWidth: 2, borderColor: CODEX_LINE }}
+      uiBackground={{ color: CELL_BACKGROUND }}
+    >
+      {renderStat('Monsters caught', `${caught}/${collection.size}`, WEEKLY_REWARDS_CHAMPION_ICON_UVS, sizes)}
+      <UiEntity key="divider" uiTransform={{ width: 2, height: '60%', flexShrink: 0 }} uiBackground={{ color: CODEX_LINE }} />
+      {renderStat('Total power', `${power}/${collection.size * MAX_POWER}`, WEEKLY_REWARDS_EARLY_ICON_UVS, sizes)}
+    </UiEntity>
+  )
+}
+
+function renderStat(label: string, value: string, iconUvs: number[], sizes: Sizes) {
+  return (
+    <UiEntity key={label} uiTransform={{ width: 0, flexGrow: 1, height: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+      {renderIcon(ATLAS_02_IMAGE, iconUvs, sizes.statsFont * 1.3)}
+      <GameText text={label} color={TEXT_BROWN} fontSize={sizes.statsFont * 0.9} uiTransform={{ margin: { left: 8, right: 10 } }} />
+      <GameText text={value} color={TEXT_BROWN} fontSize={sizes.statsFont * 1.15} />
+    </UiEntity>
+  )
+}
+
+// A level: its number, its monster (a silhouette until it's caught) and, at the corner, a check once
+// it's caught or a padlock while it's locked. The one picked is amber, like the play button. Levels
+// unlock in order, from the collection's first.
 // A plain render function rather than a component: component props here can't carry a `key`.
-function renderLevelCell(collection: ResolvedCollection, checkpoint: number) {
-  const state = getLevelState(checkpoint)
-  const isNext = state === 'available' && checkpoint === getNextCheckpoint(collection)
-  const lockSize = getCheckpointSelectLockIconSizePx()
-  const portraitHeight = getCheckpointSelectRowHeightPx() * 0.9
+function renderLevel(collection: ResolvedCollection, checkpoint: number, col: number, selected: number, sizes: Sizes) {
+  const caught = collectedMonsters[checkpoint - 1]
+  const locked = !caught && !isCheckpointUnlocked(checkpoint)
+  const isSelected = checkpoint === selected
+  const width = (getCanvasMainWidthPx() - 2 * getFramePaddingPx() - (COLS - 1) * sizes.cellGap) / COLS
+  const portraitHeight = sizes.cell - 10
   return (
     <UiEntity
       key={checkpoint}
       uiTransform={{
-        width: `${100 / CHECKPOINT_SELECT_COLS}%`,
-        minWidth: `${100 / CHECKPOINT_SELECT_COLS}%`,
+        width,
         height: '100%',
+        flexShrink: 0,
+        flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center',
-        borderWidth: isNext ? SELECTOR_NEXT_BORDER_PX : 2,
-        borderColor: state === 'available' ? SELECTOR_AVAILABLE_BORDER_COLOR : SCREEN_TEXT_COLOR,
-        borderRadius: 10,
-        margin: 3
+        margin: { left: col === 0 ? 0 : sizes.cellGap },
+        padding: { left: 6 },
+        borderRadius: 12,
+        borderWidth: 3,
+        borderColor: isSelected ? CTA_BORDER_COLOR : CODEX_LINE
       }}
-      onMouseDown={state === 'locked' ? undefined : () => startCheckpoint(checkpoint)}
+      uiBackground={{ color: isSelected ? CTA_COLOR : locked ? CELL_LOCKED_BACKGROUND : CELL_BACKGROUND }}
+      onMouseDown={locked ? undefined : () => selectCheckpoint(checkpoint)}
     >
-      {state === 'completed' && (
-        <UiEntity
-          uiTransform={{ width: portraitHeight * (collection.prizeGridRows / collection.prizeGridCols), height: portraitHeight, flexShrink: 0 }}
-          uiBackground={{
-            textureMode: 'stretch',
-            texture: { src: collection.prizeImage },
-            uvs: getUvsForPrizeQuadrant(checkpoint - 1 - collection.start, collection.prizeGridCols, collection.prizeGridRows)
-          }}
-        />
-      )}
-      {state === 'completed' && (
-        <UiEntity
-          uiTransform={{ positionType: 'absolute', position: { bottom: 2, right: 2 }, padding: { left: 6, right: 6 }, borderRadius: 6 }}
-          uiBackground={{ color: SELECTOR_BADGE_COLOR }}
-        >
-          <GameText text={String(levelInCollection(checkpoint - 1)).padStart(2, '0')} fontSize={SELECTOR_BADGE_FONT_SIZE_PX} />
+      <GameText text={String(levelInCollection(checkpoint - 1)).padStart(2, '0')} color={locked ? TEXT_IVORY : TEXT_BROWN} fontSize={sizes.number} />
+      <UiEntity
+        key="portrait"
+        uiTransform={{ width: portraitHeight * PORTRAIT_ASPECT, height: portraitHeight, flexShrink: 0, margin: { left: 6 } }}
+        uiBackground={{
+          textureMode: 'stretch',
+          texture: { src: collection.prizeImage },
+          color: caught ? undefined : LOCKED_PRIZE_TINT,
+          uvs: getUvsForPrizeQuadrant(checkpoint - 1 - collection.start, collection.prizeGridCols, collection.prizeGridRows)
+        }}
+      />
+      {(caught || locked) && (
+        <UiEntity key="badge" uiTransform={{ positionType: 'absolute', position: { right: 3, bottom: 3 }, width: sizes.badge, height: sizes.badge }}>
+          {caught ? renderIcon(SELECTOR_ICONS_IMAGE, SELECTOR_CHECK_UVS, sizes.badge) : renderIcon(ATLAS_02_IMAGE, LOCK_ICON_UVS, sizes.badge)}
         </UiEntity>
       )}
-      {state === 'available' && (
-        <GameText text={String(levelInCollection(checkpoint - 1)).padStart(2, '0')} color={TEXT_BROWN} fontSize={35} />
-      )}
-      {state === 'locked' && (
-        <UiEntity
-          uiTransform={{ width: lockSize, height: lockSize }}
-          uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: LOCK_ICON_UVS }}
-        />
-      )}
+    </UiEntity>
+  )
+}
+
+// Plays the level picked, and says what for.
+function renderPlayButton(selected: number, sizes: Sizes) {
+  const power = monsterPower(getMonsterCaptures(selected - 1))
+  const hint = !collectedMonsters[selected - 1] ? 'Catch a new monster' : power < MAX_POWER ? `Replay to power up (${power}/${MAX_POWER})` : 'Replay for points'
+  return (
+    <UiEntity
+      key="play"
+      uiTransform={{
+        width: sizes.playWidth,
+        height: sizes.play,
+        flexShrink: 0,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        margin: { top: sizes.gap },
+        borderRadius: sizes.play / 4,
+        borderWidth: CTA_BORDER_PX,
+        borderColor: CTA_BORDER_COLOR
+      }}
+      uiBackground={{ color: CTA_COLOR }}
+      onMouseDown={() => startCheckpoint(selected)}
+    >
+      {renderIcon(SELECTOR_ICONS_IMAGE, SELECTOR_PLAY_UVS, sizes.playFont * 1.3)}
+      <UiEntity key="text" uiTransform={{ flexDirection: 'column', alignItems: 'center' }}>
+        <GameText text={`PLAY LEVEL ${levelInCollection(selected - 1)}`} color={TEXT_BROWN} fontSize={sizes.playFont} />
+        <GameText text={hint} color={TEXT_BROWN} fontSize={sizes.hintFont} />
+      </UiEntity>
     </UiEntity>
   )
 }

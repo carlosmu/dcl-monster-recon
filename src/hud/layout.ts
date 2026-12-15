@@ -330,37 +330,11 @@ export const NOTIFICATION_TEXT_MAX_WIDTH_PX = NOTIFICATION_SIDEBAR_WIDTH_PX - 32
 // Base unit for the spinner behind the Monster Collected toast's icon - box is 3x this, spinner
 // itself is rendered at 4.5x (bigger than its box, so it overflows symmetrically behind the icon).
 export const SPINNER_SIZE_PX = 80
-// Checkpoint-select grid is just a UI layout choice, independent of any collection's texture grids.
-export const CHECKPOINT_SELECT_COLS = 5
-// The arrows (components.tsx renderArrow), and the level selector header's height.
+// The arrows (components.tsx renderArrow).
 export const SELECTOR_ARROW_SIZE_PX = 64
 export const SELECTOR_ARROW_FONT_SIZE_PX = 72
-export const SELECTOR_PROGRESS_HEIGHT_PX = 64
-// Gap between the selector header and the level grid.
-export const SELECTOR_GRID_MARGIN_TOP_PX = 12
-// "Available" levels (unlocked, monster not caught yet) are framed in green; the next one thicker.
-export const SELECTOR_AVAILABLE_BORDER_COLOR = Color4.fromHexString('#2e7d32')
-export const SELECTOR_NEXT_BORDER_PX = 5
-// Level number on a completed level, in a small dark badge over the monster's portrait.
-export const SELECTOR_BADGE_FONT_SIZE_PX = 20
+// The dark badges over a monster card's portrait (MonsterCard.tsx).
 export const SELECTOR_BADGE_COLOR = Color4.fromHexString('#2c180bd9')
-// Each level button's aspect ratio (height:width), 5:4 buttons.
-export const CHECKPOINT_SELECT_BUTTON_ASPECT = 4 / 5
-// Cell width in raw px: 90% of the window's inner width (canvas_main minus the frame padding on
-// both sides) split into CHECKPOINT_SELECT_COLS. The lock icon is sized off this same width so the
-// square art isn't stretched to the button's 5:4 shape.
-export function getCheckpointSelectCellWidthPx(): number {
-  const availableWidth = getCanvasMainWidthPx() - 2 * getFramePaddingPx()
-  return (availableWidth * 0.9) / CHECKPOINT_SELECT_COLS
-}
-
-export function getCheckpointSelectRowHeightPx(): number {
-  return getCheckpointSelectCellWidthPx() * CHECKPOINT_SELECT_BUTTON_ASPECT
-}
-
-export function getCheckpointSelectLockIconSizePx(): number {
-  return getCheckpointSelectCellWidthPx() * 0.6
-}
 
 // The monster card's corner badges (MonsterCard.tsx) as a share of the card's width, with a floor so
 // small cards stay readable. The Codex's own sizes are in codex/codexStyle.ts.

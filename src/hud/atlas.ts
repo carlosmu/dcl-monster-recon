@@ -36,8 +36,11 @@ export const LEADERBOARD_TITLE_IMAGE = 'assets/images/leaderboard_title.png'
 export const LEADERBOARD_MEDALS_IMAGE = 'assets/images/leaderboard_medals.png'
 export const LEADERBOARD_ROWS_IMAGE = 'assets/images/leaderboard_rows.png'
 
-// The corner row's icons (CornerNav.tsx), a 2x2 sheet.
+// The corner row's icons (CornerNav.tsx), a 2x2 sheet. The challenge cards use two of them.
 export const NAV_ICONS_IMAGE = 'assets/images/nav_icons.png'
+
+// The level selector's icons (CheckpointSelectScreen.tsx), a 2x2 sheet.
+export const SELECTOR_ICONS_IMAGE = 'assets/images/selector_icons.png'
 
 // Every UI texture in the scene. The renderer only fetches a texture the first time something draws
 // it, so the big sheets (cards_01.png, prizes_01.png) render white for a beat when the board opens
@@ -57,6 +60,7 @@ export const PRELOAD_TEXTURES: string[] = [
   LEADERBOARD_MEDALS_IMAGE,
   LEADERBOARD_ROWS_IMAGE,
   NAV_ICONS_IMAGE,
+  SELECTOR_ICONS_IMAGE,
   ...COLLECTIONS.flatMap((c) => [c.cardImage, c.prizeImage])
 ]
 
@@ -122,9 +126,7 @@ export function rotateUvsAroundCenter(uvs: number[], angleDeg: number): number[]
 // Card back art now spans a 2x2 block of atlas_01.png: A1, A2, B1, B2
 export const BACK_UVS = getUvsForBlock(0, 0, 2, 2, BACK_ATLAS_GRID)
 
-// Header button icons are 2x2 blocks of atlas_01.png.
-export const LEADERBOARD_BUTTON_UVS = getUvsForBlock(0, 4, 2, 2, BACK_ATLAS_GRID) // A5-B6
-export const CODEX_BUTTON_UVS = getUvsForBlock(0, 2, 2, 2, BACK_ATLAS_GRID) // A3-B4
+// Icons, 2x2 blocks of atlas_01.png unless noted.
 export const SCORE_ICON_UVS = getUvsForBlock(6, 4, 2, 2, BACK_ATLAS_GRID) // G5-H6 - the Battle star
 export const MEMORY_ICON_UVS = getUvsForBlock(6, 0, 2, 2, BACK_ATLAS_GRID) // G1-H2
 export const INSECTS_EMBLEM_UVS = getUvsForBlock(2, 0, 2, 2, BACK_ATLAS_GRID) // atlas_02.png C1-D2
@@ -154,6 +156,11 @@ export const NAV_CODEX_ICON_UVS = getUvsForQuadrant(0, 2)
 export const NAV_DEFENSE_ICON_UVS = getUvsForQuadrant(1, 2)
 export const NAV_RANK_ICON_UVS = getUvsForQuadrant(2, 2)
 export const NAV_CHALLENGES_ICON_UVS = getUvsForQuadrant(3, 2)
+// selector_icons.png. The left arrow is the right one, mirrored.
+export const SELECTOR_ARROW_RIGHT_UVS = getUvsForQuadrant(0, 2)
+export const SELECTOR_ARROW_LEFT_UVS = [0.5, 0.5, 0.5, 1, 0, 1, 0, 0.5]
+export const SELECTOR_CHECK_UVS = getUvsForQuadrant(1, 2)
+export const SELECTOR_PLAY_UVS = getUvsForQuadrant(2, 2)
 // fight_result_icons.png. The laurel is the left branch; the right one is the same, mirrored.
 export const LAUREL_LEFT_UVS = getUvsForBlock(0, 0, 1, 1, 2)
 export const LAUREL_RIGHT_UVS = [0.5, 0.5, 0.5, 1, 0, 1, 0, 0.5]

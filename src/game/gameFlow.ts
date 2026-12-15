@@ -762,14 +762,22 @@ export function showCheckpointSelect() {
   screen = 'checkpointSelect'
   // Open on the season's featured collection.
   selectorCollectionIndex = RESOLVED_COLLECTIONS.indexOf(getFeaturedCollection())
+  selectorCheckpoint = null
 }
 
 // Which collection the level selector shows (index into RESOLVED_COLLECTIONS); the arrows step it.
 export let selectorCollectionIndex = 0
+// The level picked in it, for its play button; null = the collection's next one (getNextCheckpoint).
+export let selectorCheckpoint: number | null = null
+
+export function selectCheckpoint(checkpoint: number) {
+  selectorCheckpoint = checkpoint
+}
 
 export function stepSelectorCollection(delta: number) {
   const count = getPublishedCollectionCount()
   selectorCollectionIndex = (selectorCollectionIndex + delta + count) % count
+  selectorCheckpoint = null
 }
 
 // Play is now the only way into the game (the header's checkpoint-select icon is gone). A player
@@ -858,6 +866,9 @@ export function startBoard(checkpoint: number, boardIndex: number) {
 }
 
 export function startCheckpoint(checkpoint: number) {
+  // The selector opens by itself when the level is lost or left: on that level, to try again.
+  selectorCollectionIndex = RESOLVED_COLLECTIONS.indexOf(getCollectionForCheckpoint(checkpoint))
+  selectorCheckpoint = checkpoint
   showPlayerFloorSpinner()
   startBoard(checkpoint, 0)
 }
