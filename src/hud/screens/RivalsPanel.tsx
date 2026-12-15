@@ -23,17 +23,15 @@ import { RANKS, getRankName } from '../../shared/stars'
 import { ATLAS_03_IMAGE, BACK_IMAGE, FALLBACK_PROFILE_PIC_IMAGE, SCORE_ICON_UVS, SELECTOR_PLAY_UVS, SWORDS_ICON_UVS } from '../atlas'
 import { CODEX_LINE, CODEX_TEXT_SOFT } from '../codex/codexStyle'
 import { GameText, TEXT_BROWN, TEXT_IVORY, TEXT_RED, textIvory } from '../GameText'
-import { getFramePaddingPx, getViewportHeightPx } from '../layout'
+import { getFramePaddingPx, getPlayerClearancePx, getViewportHeightPx } from '../layout'
 import { Window, renderTitlePlank } from '../Window'
 import { renderIcon } from './CheckpointSelectScreen'
 import { t, messageText, playerLabel, rankName } from '../../i18n'
 
-// playerClearance: from the screen's centre, where the player stands, to the panel's left edge: half the
-// avatar's width and some air.
 function getSizes() {
   return isMobile()
-    ? { playerClearance: 110, width: 500, gap: 10, filter: 44, filterWidth: 280, filterFont: 21, row: 88, face: 68, nameFont: 23, rankFont: 19, star: 24, attackWidth: 104, attackHeight: 48, attackFont: 23, status: 22, statusFont: 17, pager: 46, pagerFont: 24, arrowFont: 42 }
-    : { playerClearance: 140, width: 580, gap: 12, filter: 50, filterWidth: 320, filterFont: 24, row: 108, face: 84, nameFont: 28, rankFont: 23, star: 30, attackWidth: 124, attackHeight: 52, attackFont: 27, status: 28, statusFont: 20, pager: 54, pagerFont: 28, arrowFont: 48 }
+    ? { width: 500, gap: 10, filter: 44, filterWidth: 280, filterFont: 21, row: 88, face: 68, nameFont: 23, rankFont: 19, star: 24, attackWidth: 104, attackHeight: 48, attackFont: 23, status: 22, statusFont: 17, pager: 46, pagerFont: 24, arrowFont: 42 }
+    : { width: 580, gap: 12, filter: 50, filterWidth: 320, filterFont: 24, row: 108, face: 84, nameFont: 28, rankFont: 23, star: 30, attackWidth: 124, attackHeight: 52, attackFont: 27, status: 28, statusFont: 20, pager: 54, pagerFont: 28, arrowFont: 48 }
 }
 type Sizes = ReturnType<typeof getSizes>
 
@@ -67,7 +65,7 @@ export function RivalsPanel() {
   const rowsHeight = RIVALS_PER_PAGE * sizes.row
   const height = 2 * getFramePaddingPx() + sizes.gap + sizes.filter + rowsHeight + sizes.status + sizes.pager
   return (
-    <UiEntity uiTransform={{ positionType: 'absolute', position: { top: getTopPx(height), left: '50%' }, margin: { left: sizes.playerClearance }, width: sizes.width, height }}>
+    <UiEntity uiTransform={{ positionType: 'absolute', position: { top: getTopPx(height), left: '50%' }, margin: { left: getPlayerClearancePx() }, width: sizes.width, height }}>
       <Window onClose={close} closeInsetPx={-8} minHeight="100%">
         {renderTitlePlank(t('rivals.title'), SWORDS_ICON_UVS, sizes.width, { width: sizes.width * TITLE_WIDTH_FRACTION, height: TITLE_HEIGHT_PX })}
         <UiEntity key="content" uiTransform={{ width: '100%', flexShrink: 0, flexDirection: 'column', alignItems: 'center', margin: { top: sizes.gap } }}>

@@ -9,7 +9,8 @@ import {
   CLASH_RUSH_S,
   CLASH_SETTLE_S,
   FIGHT_CLASH_CARD_WIDTH_PX,
-  HUD_PANEL_RADIUS_PX
+  HUD_PANEL_RADIUS_PX,
+  getPlayerClearancePx
 } from '../layout'
 import { ATLAS_03_IMAGE, LEAF_UVS, LEAF_MIRRORED_UVS } from '../atlas'
 import { currentFight, getClash } from '../../game/battle'
@@ -21,7 +22,7 @@ import { WOOD_EDGE } from './CheckpointSelectScreen'
 import { PANEL_FILL } from './FightResultPanel'
 import { t, playerLabel, typeName } from '../../i18n'
 
-// A live fight's round played out in the middle of the screen, in step with the one over the fight
+// A live fight's round played out right of the player, where the rival selector opens (RivalsPanel), in step with the one over the fight
 // table (game/tableFightView.ts; timing in layout.ts CLASH_*): the player's monster and the rival's
 // face-down card come up, the rival's turns over, they rush at each other and crash: the winner slides to
 // the middle and the loser is knocked off, falling and spinning off the screen (on a draw both bounce
@@ -36,8 +37,10 @@ const KNOCK_PX = 120
 const FALL_PX = 900
 const SPINS = 3
 const PADDING_PX = 20
+const BORDER_PX = 4
 const SIDE_WIDTH_PX = 230 // fits "Lv 20 · Instinct +5"
 const VS_WIDTH_PX = 60
+const PANEL_WIDTH_PX = 2 * SIDE_WIDTH_PX + VS_WIDTH_PX + 2 * (PADDING_PX + BORDER_PX)
 const TITLE_FONT_SIZE_PX = 36
 const LEAF_SIZE_PX = 40
 const NAME_FONT_SIZE_PX = 26
@@ -58,12 +61,16 @@ export function FightClash() {
   return (
     <UiEntity
       uiTransform={{
+        width: PANEL_WIDTH_PX,
+        // The body centres it; moved so its left edge is clear of the player.
+        positionType: 'relative',
+        position: { left: PANEL_WIDTH_PX / 2 + getPlayerClearancePx() },
         flexDirection: 'column',
         alignItems: 'center',
         flexShrink: 0,
         padding: PADDING_PX,
         borderRadius: HUD_PANEL_RADIUS_PX,
-        borderWidth: 4,
+        borderWidth: BORDER_PX,
         borderColor: WOOD_EDGE
       }}
       uiBackground={{ color: PANEL_FILL }}
