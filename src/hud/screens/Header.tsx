@@ -18,6 +18,7 @@ import {
   HUD_DIVIDER_WIDTH_PX,
   HUD_MEMORY_SECTION_WIDTH_PX,
   FIGHT_HUD_WIDTH_PX,
+  HUD_MUSIC_BUTTON_BAR_GAP_PX,
   HUD_MUSIC_BUTTON_GAP_PX,
   HUD_MUSIC_BUTTON_SIZE_PX,
   HUD_MUSIC_ICON_SIZE_PX,
@@ -321,7 +322,7 @@ function SoundButton(props: { key?: string; place: number; uvs: number[]; onPres
         positionType: 'absolute',
         // Centred on the bar's height (the bar has no top border, so its inside starts at its top).
         position: { right: '100%', top: (HUD_PLATE_HEIGHT_PX - HUD_MUSIC_BUTTON_SIZE_PX) / 2 },
-        margin: { right: HUD_PANEL_BORDER_PX + HUD_MUSIC_BUTTON_GAP_PX + props.place * (HUD_MUSIC_BUTTON_SIZE_PX + HUD_MUSIC_BUTTON_GAP_PX) },
+        margin: { right: HUD_PANEL_BORDER_PX + HUD_MUSIC_BUTTON_BAR_GAP_PX + props.place * (HUD_MUSIC_BUTTON_SIZE_PX + HUD_MUSIC_BUTTON_GAP_PX) },
         width: HUD_MUSIC_BUTTON_SIZE_PX,
         height: HUD_MUSIC_BUTTON_SIZE_PX,
         alignItems: 'center',

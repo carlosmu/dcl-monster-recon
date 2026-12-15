@@ -96,7 +96,8 @@ export const HUD_DIVIDER_WIDTH_PX = 2
 export const HUD_DIVIDER_HEIGHT_PX = 48
 export const HUD_DIVIDER_COLOR = Color4.fromHexString('#C99535') // the Codex's gold
 export const HUD_BOARDS_PLATE_WIDTH_PX = 200
-// Gap between the music toggle and the bar's left edge.
+// Gaps between the music toggle and the bar's left edge, and between the buttons there.
+export const HUD_MUSIC_BUTTON_BAR_GAP_PX = 30
 export const HUD_MUSIC_BUTTON_GAP_PX = 12
 export const HUD_MUSIC_BUTTON_SIZE_PX = HUD_PLATE_HEIGHT_PX * 0.85 // the circle, 15% shorter than the bar
 export const HUD_MUSIC_ICON_SIZE_PX = 51 // the note inside the music circle

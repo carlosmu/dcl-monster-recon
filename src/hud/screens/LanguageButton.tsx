@@ -1,6 +1,7 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import {
   CTA_COLOR,
+  HUD_MUSIC_BUTTON_BAR_GAP_PX,
   HUD_MUSIC_BUTTON_GAP_PX,
   HUD_MUSIC_BUTTON_SIZE_PX,
   HUD_MUSIC_ICON_SIZE_PX,
@@ -21,7 +22,7 @@ const ROW_FONT_SIZE_PX = 26
 
 // From the bar's outer edge to the button's right one (place: as in Header.tsx's SoundButton).
 function getOffsetPx(place: number): number {
-  return HUD_MUSIC_BUTTON_GAP_PX + place * (HUD_MUSIC_BUTTON_SIZE_PX + HUD_MUSIC_BUTTON_GAP_PX)
+  return HUD_MUSIC_BUTTON_BAR_GAP_PX + place * (HUD_MUSIC_BUTTON_SIZE_PX + HUD_MUSIC_BUTTON_GAP_PX)
 }
 
 let listOpen = false
