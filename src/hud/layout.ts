@@ -358,9 +358,6 @@ export const SELECTOR_BADGE_COLOR = Color4.fromHexString('#2c180bd9')
 // small cards stay readable. The Codex's own sizes are in codex/codexStyle.ts.
 export const MONSTER_CARD_BADGE_FONT_RATIO = 0.24
 export const MONSTER_CARD_MIN_BADGE_FONT_PX = 16
-// A fight card's frame (the tutorial's fight): it keeps the same width whether or not it's lit (only
-// its colour changes), so lighting one doesn't move the others.
-export const BATTLE_CARD_FRAME_PX = 4
 export const BATTLE_BUTTON_FONT_SIZE_PX = 26
 export const BATTLE_TEXT_FONT_SIZE_PX = 22
 // Count bubble on a corner button's icon (Battle: defences not seen yet).
@@ -376,16 +373,12 @@ export const BATTLE_RIVAL_CARD_GAP_PX = 12
 export const BATTLE_RIVAL_FACE_SIZE_PX = 80
 export const BATTLE_RIVAL_NAME_MAX_CHARS = 14
 export const BATTLE_RIVALS_MAX_ROWS = 8
-// Smaller since the fight window sits in the top half, over the hand of cards (FightHand).
-export const BATTLE_FIGHT_CARD_WIDTH_PX = 90
 // The fight HUD at the top (FightHud), in place of the score / collection bar.
 export const FIGHT_HUD_CARD_WIDTH_PX = 60
 // 672 is the widest that clears the corner panel on mobile (it starts 344px right of the centre).
 export const FIGHT_HUD_WIDTH_PX = 672
 export const FIGHT_HUD_BAR_HEIGHT_PX = 60
 export const FIGHT_HUD_FACE_SIZE_PX = 68
-export const BATTLE_FIGHT_COLUMN_GAP_PX = 40
-export const BATTLE_RESULT_FONT_SIZE_PX = 32
 // A live fight's round is played out (the clash) over the fight table (game/tableFightView.ts) and
 // in the middle of the screen (FightClash.tsx) at once, in seconds from the server's answer: the
 // player's card and the rival's face-down one come up, the rival's turns over at REVEAL, they rush

@@ -95,7 +95,7 @@ interface ButtonColors {
   text: Color4
 }
 const DARK_BUTTON: ButtonColors = { background: MATCH_POPUP_BACKGROUND, border: MATCH_POPUP_BORDER_COLOR, text: TEXT_IVORY }
-export const CONFIRM_BUTTON: ButtonColors = { background: CTA_COLOR, border: CTA_BORDER_COLOR, text: TEXT_BROWN }
+const CONFIRM_BUTTON: ButtonColors = { background: CTA_COLOR, border: CTA_BORDER_COLOR, text: TEXT_BROWN }
 const CONFIRM_BUTTON_DISABLED: ButtonColors = { background: CODEX_PLAY_DISABLED, border: CODEX_PLAY_DISABLED, text: DISABLED_TEXT }
 const CANCEL_BUTTON: ButtonColors = { background: Color4.fromHexString('#9C2F22'), border: Color4.fromHexString('#D9745F'), text: TEXT_IVORY }
 

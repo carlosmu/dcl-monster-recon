@@ -1,20 +1,14 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import {
-  BATTLE_CARD_FRAME_PX,
-  BATTLE_FIGHT_CARD_WIDTH_PX,
-  BATTLE_FIGHT_COLUMN_GAP_PX,
   BATTLE_FLIP_DURATION,
   BATTLE_POP_DURATION,
   BATTLE_POP_SCALE,
-  BATTLE_RESULT_POP_DURATION,
-  BATTLE_RESULT_POP_SCALE,
   BATTLE_SHAKE_DURATION,
   BATTLE_SHAKE_OSCILLATIONS,
   BATTLE_SHAKE_PX,
   BATTLE_TREMBLE_HZ,
   BATTLE_TREMBLE_PX,
-  BATTLE_RESULT_FONT_SIZE_PX,
   BATTLE_RIVALS_MAX_ROWS,
   BATTLE_RIVAL_ROW_HEIGHT_PX,
   BATTLE_RIVAL_CARD_GAP_PX,
@@ -23,38 +17,20 @@ import {
   BATTLE_RIVAL_FACE_SIZE_PX,
   BATTLE_RIVAL_NAME_MAX_CHARS,
   BATTLE_TEXT_FONT_SIZE_PX,
-  MATCH_POPUP_BORDER_COLOR,
-  SCREEN_SUBTITLE_FONT_SIZE_PX,
   SCREEN_TEXT_COLOR
 } from '../layout'
-import { type Rival, type ShownFight, FIGHT_TABLE_HINT, attackRival, battleHistory, historyLoaded, replayFight, battleMessage, currentFight, getFightResultTime, getHeadToHead, isNewDefense, revenge, getMatchUpAnticipation, getMatchUpRevealTime, isAwaitingFinalMatchUp, isUpsetWin, isAttacking, isFightResultShown, leaveFight, resetBattleView, RIVALS_PER_PAGE, getRivalsPageCount, rivalsLoaded, rivalsPage, stepRivalsPage, getShownRivals, rivalsRankFilter, setRivalsRankFilter } from '../../game/battle'
+import { type Rival, type ShownFight, FIGHT_TABLE_HINT, attackRival, battleHistory, historyLoaded, replayFight, battleMessage, getHeadToHead, isNewDefense, revenge, isAttacking, resetBattleView, RIVALS_PER_PAGE, getRivalsPageCount, rivalsLoaded, rivalsPage, stepRivalsPage, getShownRivals, rivalsRankFilter, setRivalsRankFilter } from '../../game/battle'
 import { isAtFightTable } from '../../game/fightTables'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { FALLBACK_PROFILE_PIC_IMAGE } from '../atlas'
 import { renderArrow } from '../components'
-import type { FightMonster } from '../../shared/combat'
-import { type CornerHighlight, renderCardBack, renderMonsterCard } from '../MonsterCard'
-import { getCollectionForSlot } from '../../game/collections'
 import { RANKS, getRankName } from '../../shared/stars'
-import { GameText, TEXT_IVORY, TEXT_BROWN, TEXT_RED, measureGameText } from '../GameText'
-import { CONFIRM_BUTTON, renderButton } from './BattleScreen'
-import { explainMatchUp } from './FightClash'
+import { GameText, TEXT_IVORY, TEXT_BROWN, TEXT_RED } from '../GameText'
+import { renderButton } from './BattleScreen'
 
-const NO_FRAME = Color4.create(0, 0, 0, 0)
-const LOSER_SHADE = Color4.create(0, 0, 0, 0.55)
 const RIVAL_CARD_BACKGROUND = Color4.create(1, 1, 1, 0.25)
 const RANK_FILTER_SELECTED_COLOR = Color4.create(0.79, 0.58, 0.21, 1)
 const RANK_FILTER_FONT_SIZE_PX = 18
-// Stands in for a round not played yet (only drawn face down; its slot sets the card's size).
-const UNPLAYED_CARD: FightMonster = { slot: 0, type: 'Strength', level: 0, captures: 0 }
-// Why a match-up went that way, under its WIN / LOSE: wrapped to the column (its card plus most of
-// the gap), in a box as tall as the longest line needs so the columns don't move.
-const WHY_FONT_SIZE_PX = BATTLE_TEXT_FONT_SIZE_PX - 4
-const WHY_MAX_WIDTH_PX = BATTLE_FIGHT_CARD_WIDTH_PX * BATTLE_POP_SCALE + BATTLE_FIGHT_COLUMN_GAP_PX
-const MATCH_UP_LABEL_HEIGHT_PX = 64 - WHY_FONT_SIZE_PX * 1.2 + measureGameText('Same monster: x99 beats x99 captures', WHY_FONT_SIZE_PX, WHY_MAX_WIDTH_PX).height
-// The corner that decided a match-up, lit on both cards: gold on the winner, red on the loser.
-const WIN_CORNER_COLOR = Color4.create(1, 0.78, 0.2, 1)
-const LOSE_CORNER_COLOR = Color4.create(1, 0.4, 0.35, 1)
 
 // The rival selector, in the top half of the screen so the fight table stays in view: three rival
 // cards at a time (face, name, rank and stars, Attack), the arrows page through the rest. The
@@ -222,99 +198,7 @@ function formatAgo(at: number): string {
   return `${Math.floor(hours / 24)}d ago`
 }
 
-// The fight, from the player's side (attacker or defender, see ShownFight): the rival's trio on top, the player's below,
-// match-up by match-up in columns. Both start face down and turn over one match-up at a time; the
-// winner of each is framed in gold, the loser shaded, with why it won between them. Then the result.
-export function renderFightView() {
-  const fight = currentFight
-  if (fight === null) return null
-  return (
-    <UiEntity key="fight" uiTransform={{ width: '90%', flexDirection: 'column', alignItems: 'center' }}>
-      <GameText text={fight.defenderName} color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
-      <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0, margin: { top: 6 } }}>
-        {[0, 1, 2].map((index) => renderMatchUpColumn(index))}
-      </UiEntity>
-      <GameText text="You" color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} uiTransform={{ margin: { top: 6 } }} />
-      {isFightResultShown() && renderFightResult()}
-    </UiEntity>
-  )
-}
-
-function renderMatchUpColumn(index: number) {
-  const fight = currentFight
-  if (fight === null) return null
-  const revealTime = getMatchUpRevealTime(index)
-  // The label shows once the cards have turned over.
-  const revealed = revealTime >= BATTLE_FLIP_DURATION
-  // A live fight's rounds not played yet: both cards face down.
-  const matchUp = fight.matchUps[index] ?? { winner: '', reason: '' }
-  const attackerWon = matchUp.winner === 'attacker'
-  const defenderWon = matchUp.winner === 'defender'
-  const label = matchUp.winner === 'draw' ? 'DRAW' : attackerWon ? 'WIN' : 'LOSE'
-  const attacker = fight.attackerTeam[index] ?? UNPLAYED_CARD
-  const defender = fight.defenderTeam[index] ?? UNPLAYED_CARD
-  const why = explainMatchUp(attacker, defender, matchUp.winner, matchUp.reason)
-  const corner = matchUp.reason === 'type' || matchUp.reason === 'level' || matchUp.reason === 'captures' ? matchUp.reason : undefined
-  return (
-    <UiEntity
-      key={index}
-      uiTransform={{ flexDirection: 'column', alignItems: 'center', flexShrink: 0, margin: { left: index === 0 ? 0 : BATTLE_FIGHT_COLUMN_GAP_PX } }}
-    >
-      {renderFightCard(`d${index}`, defender, revealTime, getMatchUpAnticipation(index), defenderWon, attackerWon, undefined, corner)}
-      <UiEntity uiTransform={{ height: MATCH_UP_LABEL_HEIGHT_PX, flexShrink: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        {index === 2 && isAwaitingFinalMatchUp() && <GameText text="Final match-up!" color={TEXT_RED} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />}
-        {revealed && <GameText text={label} color={label === 'LOSE' ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_RESULT_FONT_SIZE_PX} />}
-        {revealed && <GameText text={why} color={TEXT_BROWN} fontSize={WHY_FONT_SIZE_PX} maxWidth={WHY_MAX_WIDTH_PX} />}
-      </UiEntity>
-      {renderFightCard(`a${index}`, attacker, revealTime, getMatchUpAnticipation(index), attackerWon, defenderWon, undefined, corner)}
-    </UiEntity>
-  )
-}
-
-// One card of a match-up, animated off revealTime (seconds since it started turning over): face
-// down, then the back squashes to nothing and the front grows back (the flip), then the winner pops
-// in a gold frame and the loser shakes under a shade. Drawn in a box of fixed size, so the
-// animation never moves the other cards. corner: the one that decided the match-up, lit once it's settled.
-export function renderFightCard(key: string, monster: FightMonster, revealTime: number, anticipation: number, won: boolean, lost: boolean, widthPx: number = BATTLE_FIGHT_CARD_WIDTH_PX, corner?: CornerHighlight['corner']) {
-  const collection = getCollectionForSlot(monster.slot)
-  const heightPx = widthPx * (collection.prizeGridCols / collection.prizeGridRows)
-  const { faceUp, squash, settled, scale, offsetPx } = getFightCardMotion(revealTime, anticipation, won, lost)
-  const highlight: CornerHighlight | undefined = corner !== undefined && settled >= 0 && (won || lost) ? { corner, color: won ? WIN_CORNER_COLOR : LOSE_CORNER_COLOR } : undefined
-  return (
-    <UiEntity
-      key={key}
-      uiTransform={{
-        width: widthPx * BATTLE_POP_SCALE + 2 * BATTLE_CARD_FRAME_PX,
-        height: heightPx * BATTLE_POP_SCALE + 2 * BATTLE_CARD_FRAME_PX,
-        flexShrink: 0,
-        alignItems: 'center',
-        justifyContent: 'center'
-      }}
-    >
-      <UiEntity
-        uiTransform={{
-          flexShrink: 0,
-          position: { left: offsetPx },
-          borderWidth: BATTLE_CARD_FRAME_PX,
-          borderColor: settled >= 0 && won ? MATCH_POPUP_BORDER_COLOR : NO_FRAME,
-          borderRadius: 8
-        }}
-      >
-        {faceUp
-          ? renderMonsterCard(monster.slot, widthPx * scale, undefined, monster.captures, squash, true, true, undefined, highlight)
-          : renderCardBack(key, widthPx, squash)}
-        {settled >= 0 && lost && (
-          <UiEntity
-            uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 }, width: '100%', height: '100%' }}
-            uiBackground={{ color: LOSER_SHADE }}
-          />
-        )}
-      </UiEntity>
-    </UiEntity>
-  )
-}
-
-// Where a fight card is in its animation (see renderFightCard): which side is up, how squashed it is
+// Where a fight card is in its animation (the fight HUD's and the tutorial's): face down, it turns over, then the winner pops and the loser shakes: which side is up, how squashed it is
 // by the flip, seconds since it settled (negative = not yet), its pop scale and its sideways offset.
 export function getFightCardMotion(revealTime: number, anticipation: number, won: boolean, lost: boolean) {
   const half = BATTLE_FLIP_DURATION / 2
@@ -328,40 +212,4 @@ export function getFightCardMotion(revealTime: number, anticipation: number, won
   // Before turning over, the face-down card trembles harder and harder (anticipation).
   const tremblePx = anticipation > 0 ? BATTLE_TREMBLE_PX * anticipation * Math.sin(revealTime * BATTLE_TREMBLE_HZ * 2 * Math.PI) : 0
   return { faceUp, squash, settled, scale, offsetPx: shakePx + tremblePx }
-}
-
-function renderFightResult() {
-  const fight = currentFight
-  if (fight === null) return null
-  const title = fight.winner === 'attacker' ? 'Victory!' : fight.winner === 'defender' ? 'Defeat' : 'Draw'
-  const wins = fight.matchUps.filter((m) => m.winner === 'attacker').length
-  const losses = fight.matchUps.filter((m) => m.winner === 'defender').length
-  const levelSum = (team: FightMonster[]) => team.reduce((sum, m) => sum + m.level, 0)
-  const detail =
-    fight.decidedBy === 'matchUps'
-      ? `${wins} - ${losses} in match-ups`
-      : fight.decidedBy === 'levelSum'
-        ? `Tied match-ups. Level sum ${levelSum(fight.attackerTeam)} vs ${levelSum(fight.defenderTeam)}`
-        : 'Everything tied'
-  // The title pops in: starts RESULT_POP_SCALE times bigger and settles.
-  const popProgress = Math.min(1, getFightResultTime() / BATTLE_RESULT_POP_DURATION)
-  const titleScale = BATTLE_RESULT_POP_SCALE - (BATTLE_RESULT_POP_SCALE - 1) * popProgress
-  const titleFontPx = BATTLE_RESULT_FONT_SIZE_PX + 16
-  return (
-    <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', flexShrink: 0, margin: { top: 10 } }}>
-      <UiEntity uiTransform={{ height: titleFontPx * BATTLE_RESULT_POP_SCALE * 1.2, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
-        <GameText text={title} color={fight.winner === 'defender' ? TEXT_RED : TEXT_BROWN} fontSize={titleFontPx * titleScale} />
-      </UiEntity>
-      {isUpsetWin(fight) && (
-        <UiEntity uiTransform={{ height: BATTLE_RESULT_FONT_SIZE_PX * BATTLE_RESULT_POP_SCALE * 1.2, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
-          <GameText text="Upset! You beat a stronger team" color={MATCH_POPUP_BORDER_COLOR} fontSize={BATTLE_RESULT_FONT_SIZE_PX * titleScale} />
-        </UiEntity>
-      )}
-      <GameText text={detail} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />
-      {fight.playerStars !== 0 && (
-        <GameText text={`${formatStarChange(fight.playerStars)} ${Math.abs(fight.playerStars) === 1 ? 'star' : 'stars'}`} color={fight.playerStars < 0 ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_RESULT_FONT_SIZE_PX} />
-      )}
-      {renderButton('Continue', leaveFight, true, 10, 0, CONFIRM_BUTTON)}
-    </UiEntity>
-  )
 }
