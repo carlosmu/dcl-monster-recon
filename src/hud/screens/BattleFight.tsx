@@ -279,17 +279,8 @@ function renderMatchUpColumn(index: number) {
 export function renderFightCard(key: string, monster: FightMonster, revealTime: number, anticipation: number, won: boolean, lost: boolean, widthPx: number = BATTLE_FIGHT_CARD_WIDTH_PX, corner?: CornerHighlight['corner']) {
   const collection = getCollectionForSlot(monster.slot)
   const heightPx = widthPx * (collection.prizeGridCols / collection.prizeGridRows)
-  const half = BATTLE_FLIP_DURATION / 2
-  const faceUp = revealTime >= half
-  const squash = revealTime <= 0 ? 1 : revealTime < half ? 1 - revealTime / half : Math.min(1, (revealTime - half) / half)
-  const settled = revealTime - BATTLE_FLIP_DURATION
-  const popProgress = won && settled >= 0 && settled < BATTLE_POP_DURATION ? settled / BATTLE_POP_DURATION : -1
-  const scale = popProgress >= 0 ? 1 + (BATTLE_POP_SCALE - 1) * Math.sin(Math.PI * popProgress) : 1
-  const shakeProgress = lost && settled >= 0 && settled < BATTLE_SHAKE_DURATION ? settled / BATTLE_SHAKE_DURATION : -1
-  const shakePx = shakeProgress >= 0 ? BATTLE_SHAKE_PX * Math.sin(shakeProgress * BATTLE_SHAKE_OSCILLATIONS * 2 * Math.PI) * (1 - shakeProgress) : 0
-  // Before turning over, the face-down card trembles harder and harder (anticipation).
+  const { faceUp, squash, settled, scale, offsetPx } = getFightCardMotion(revealTime, anticipation, won, lost)
   const highlight: CornerHighlight | undefined = corner !== undefined && settled >= 0 && (won || lost) ? { corner, color: won ? WIN_CORNER_COLOR : LOSE_CORNER_COLOR } : undefined
-  const tremblePx = anticipation > 0 ? BATTLE_TREMBLE_PX * anticipation * Math.sin(revealTime * BATTLE_TREMBLE_HZ * 2 * Math.PI) : 0
   return (
     <UiEntity
       key={key}
@@ -304,7 +295,7 @@ export function renderFightCard(key: string, monster: FightMonster, revealTime: 
       <UiEntity
         uiTransform={{
           flexShrink: 0,
-          position: { left: shakePx + tremblePx },
+          position: { left: offsetPx },
           borderWidth: BATTLE_CARD_FRAME_PX,
           borderColor: settled >= 0 && won ? MATCH_POPUP_BORDER_COLOR : NO_FRAME,
           borderRadius: 8
@@ -322,6 +313,22 @@ export function renderFightCard(key: string, monster: FightMonster, revealTime: 
       </UiEntity>
     </UiEntity>
   )
+}
+
+// Where a fight card is in its animation (see renderFightCard): which side is up, how squashed it is
+// by the flip, seconds since it settled (negative = not yet), its pop scale and its sideways offset.
+export function getFightCardMotion(revealTime: number, anticipation: number, won: boolean, lost: boolean) {
+  const half = BATTLE_FLIP_DURATION / 2
+  const faceUp = revealTime >= half
+  const squash = revealTime <= 0 ? 1 : revealTime < half ? 1 - revealTime / half : Math.min(1, (revealTime - half) / half)
+  const settled = revealTime - BATTLE_FLIP_DURATION
+  const popProgress = won && settled >= 0 && settled < BATTLE_POP_DURATION ? settled / BATTLE_POP_DURATION : -1
+  const scale = popProgress >= 0 ? 1 + (BATTLE_POP_SCALE - 1) * Math.sin(Math.PI * popProgress) : 1
+  const shakeProgress = lost && settled >= 0 && settled < BATTLE_SHAKE_DURATION ? settled / BATTLE_SHAKE_DURATION : -1
+  const shakePx = shakeProgress >= 0 ? BATTLE_SHAKE_PX * Math.sin(shakeProgress * BATTLE_SHAKE_OSCILLATIONS * 2 * Math.PI) * (1 - shakeProgress) : 0
+  // Before turning over, the face-down card trembles harder and harder (anticipation).
+  const tremblePx = anticipation > 0 ? BATTLE_TREMBLE_PX * anticipation * Math.sin(revealTime * BATTLE_TREMBLE_HZ * 2 * Math.PI) : 0
+  return { faceUp, squash, settled, scale, offsetPx: shakePx + tremblePx }
 }
 
 function renderFightResult() {

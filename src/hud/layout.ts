@@ -419,8 +419,10 @@ export const FIGHT_HAND_CARD_WIDTH_PX = 170
 export const FIGHT_HAND_BADGE_FONT_PX = 26
 // The fight HUD at the top (FightHud), in place of the score / collection bar.
 export const FIGHT_HUD_CARD_WIDTH_PX = 60
-export const FIGHT_HUD_FACE_SIZE_PX = 56
-export const FIGHT_HUD_PLAYER_WIDTH_PX = 100
+// 672 is the widest that clears the corner panel on mobile (it starts 344px right of the centre).
+export const FIGHT_HUD_WIDTH_PX = 672
+export const FIGHT_HUD_BAR_HEIGHT_PX = 60
+export const FIGHT_HUD_FACE_SIZE_PX = 68
 export const FIGHT_HAND_ARROW_SIZE_PX = 90
 export const BATTLE_FIGHT_COLUMN_GAP_PX = 40
 export const BATTLE_RESULT_FONT_SIZE_PX = 32

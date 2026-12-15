@@ -23,6 +23,11 @@ export const FIGHT_RESULT_PANEL_IMAGE = 'assets/images/fight_result_panel.png'
 export const FIGHT_RESULT_PANEL_SLICE = 0.125
 export const FIGHT_RESULT_ICONS_IMAGE = 'assets/images/fight_result_icons.png'
 
+// The fight HUD (FightHud.tsx): its bar, drawn for FIGHT_HUD_WIDTH_PX x FIGHT_HUD_BAR_HEIGHT_PX, and the
+// crossed swords between the scores (PLACEHOLDER ART).
+export const FIGHT_HUD_BAR_IMAGE = 'assets/images/fight_hud_bar.png'
+export const FIGHT_HUD_SWORDS_IMAGE = 'assets/images/fight_hud_swords.png'
+
 // Every UI texture in the scene. The renderer only fetches a texture the first time something draws
 // it, so the big sheets (cards_01.png, prizes_01.png) render white for a beat when the board opens
 // or a monster is revealed. These get warmed at startup instead - see TexturePreloader.
@@ -34,6 +39,8 @@ export const PRELOAD_TEXTURES: string[] = [
   FALLBACK_PROFILE_PIC_IMAGE,
   FIGHT_RESULT_PANEL_IMAGE,
   FIGHT_RESULT_ICONS_IMAGE,
+  FIGHT_HUD_BAR_IMAGE,
+  FIGHT_HUD_SWORDS_IMAGE,
   ...COLLECTIONS.flatMap((c) => [c.cardImage, c.prizeImage])
 ]
 
