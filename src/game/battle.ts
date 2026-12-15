@@ -5,7 +5,7 @@ import { guard } from '../errorTrap'
 import { collectedMonsters, collectionCounts, elapsedTime } from './gameFlow'
 import { playDrawSound, playFightWonSound, playLoserFallSound, playPrizeSound, playRoundLostSound, playRoundWonSound, playTimeoutSound } from './audio'
 import { BATTLE_FLIP_DURATION, CLASH_HIT_S, CLASH_RUSH_S, TABLE_CLASH_DURATION_S } from '../hud/layout'
-import { type FightMonster, type MonsterType, TRAINING_RIVAL, monsterLevel } from '../shared/combat'
+import { type Difficulty, type FightMonster, type MonsterType, TRAINING_RIVAL, monsterLevel } from '../shared/combat'
 import { TOTAL_CHECKPOINTS, getMonsterType } from './collections'
 import { RANKS, getRankIndex } from '../shared/stars'
 import { isAtFightTable } from './fightTables'
@@ -26,6 +26,7 @@ export interface Rival {
   weeklyPosition: number // in their rank's weekly battle ranking, 0 = not in it
   attackedToday: boolean
   practice: boolean // the training rival (shared/combat.ts TRAINING_RIVAL)
+  difficulty: Difficulty | '' // for the player's best monsters; '' while they lack a type
 }
 
 // A fight always seen from the player's side, whether they attacked or defended: "attacker" is the
@@ -158,7 +159,7 @@ const FIGHT_ANTICIPATION = 0.6
 
 export function setupBattle() {
   room.onMessage('rivalsUpdate', (data) => guard('rivalsUpdate', () => {
-    rivals = data.rivals.map((r) => ({ ...r }))
+    rivals = data.rivals.map((r) => ({ ...r, difficulty: r.difficulty as Rival['difficulty'] }))
     rivalsLoaded = true
     // Nobody at the player's own rank: all of them rather than an empty list.
     if (ownRankFilter && getShownRivals().length === 0) setRivalsRankFilter(-1)

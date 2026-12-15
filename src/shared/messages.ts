@@ -164,7 +164,9 @@ export const Messages = {
         // Position in this week's battle ranking of their rank (0 = not in it yet).
         weeklyPosition: Schemas.Number,
         attackedToday: Schemas.Boolean,
-        practice: Schemas.Boolean
+        practice: Schemas.Boolean,
+        // For the caller's best monsters (shared/combat.ts Difficulty); '' while they lack a type.
+        difficulty: Schemas.String
       })
     )
   }),

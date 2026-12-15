@@ -2,7 +2,7 @@ import { PlayerIdentityData, engine } from '@dcl/sdk/ecs'
 import { Storage } from '@dcl/sdk/server'
 import { room } from '../shared/messages'
 import { getMonsterType } from '../game/collections'
-import { type FightMonster, type FightTeam, type MonsterType, TRAINING_RIVAL, monsterLevel, resolveFight, resolveMatchUp } from '../shared/combat'
+import { type FightMonster, type FightTeam, type MonsterType, TRAINING_RIVAL, getDifficulty, monsterLevel, resolveFight, resolveMatchUp } from '../shared/combat'
 import { getDefenders, getPlayerTeams, isTeamComplete } from './teams'
 import { getRankName, starsFor } from '../shared/stars'
 import { resetDayIdFor, weekIdFor } from '../shared/weeks'
@@ -184,6 +184,17 @@ function toFightTeam(slots: number[], collectionCounts: number[]): FightTeam {
   return [monster(slots[0]), monster(slots[1]), monster(slots[2])]
 }
 
+// The player's best monster of each type: the highest level, then the most captures. Null without one of each.
+function getBestTeam(collectionCounts: number[]): FightTeam | null {
+  const best = (type: MonsterType) =>
+    collectionCounts
+      .map((captures, slot): FightMonster => ({ slot, type: getMonsterType(slot), level: monsterLevel(slot), captures }))
+      .filter((monster) => monster.captures > 0 && monster.type === type)
+      .sort((a, b) => b.level - a.level || b.captures - a.captures)[0]
+  const team: FightTeam = [best('Strength'), best('Instinct'), best('Focus')]
+  return team.some((monster) => monster === undefined) ? null : team
+}
+
 // Rivals fought without storing anything: the Training Scout, plus the debug rivals when
 // DEBUG_FAKE_RIVALS is on. Each has a fixed defence (slots in fight order, with captures).
 interface PracticeRival {
@@ -320,6 +331,12 @@ export function setupBattle(deps: BattleDeps) {
     const daily = await getDailyAttacks(context.from)
     const addresses = Object.keys(defenders).filter((address) => address !== context.from)
     const week = await getBattleWeek(weekIdFor(Date.now()))
+    const best = getBestTeam(await deps.getCollectionCounts(context.from))
+    const difficultyOf = (defence: FightTeam) => (best === null ? '' : getDifficulty(best, defence))
+    const getDefenceDifficulty = async (address: string) => {
+      const { defense } = await getPlayerTeams(address)
+      return isTeamComplete(defense) ? difficultyOf(toFightTeam(defense, await deps.getCollectionCounts(address))) : ''
+    }
     const rivals = await Promise.all(
       addresses.map(async (address) => ({
         address,
@@ -327,7 +344,8 @@ export function setupBattle(deps: BattleDeps) {
         stars: (await getBattleStats(address)).stars,
         weeklyPosition: getWeeklyPosition(week, address),
         attackedToday: daily.targets.includes(address),
-        practice: false
+        practice: false,
+        difficulty: await getDefenceDifficulty(address)
       }))
     )
     rivals.sort((a, b) => b.stars - a.stars)
@@ -339,7 +357,8 @@ export function setupBattle(deps: BattleDeps) {
       stars: rival.stars,
       weeklyPosition: 0,
       attackedToday: false,
-      practice: rival.address === TRAINING_RIVAL.address
+      practice: rival.address === TRAINING_RIVAL.address,
+      difficulty: difficultyOf(practiceDefense(rival))
     }))
     room.send('rivalsUpdate', { rivals: [...practice, ...rivals] }, { to: [context.from] })
   })

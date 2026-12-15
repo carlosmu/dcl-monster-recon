@@ -146,7 +146,11 @@ export const en = {
   'rivals.practice': 'Practice',
   'rivals.attackedToday': 'Fought\ntoday',
   'rivals.attack': 'Fight',
-  'rivals.all': 'All difficulties',
+  'rivals.all': 'All ranks',
+  'difficulty.easy': 'Easy',
+  'difficulty.even': 'Even',
+  'difficulty.hard': 'Hard',
+  'difficulty.impossible': 'Impossible',
   'rivals.walkToTable': 'Walk to a fight table to fight.',
 
   // Fight: the hand, the clash and the HUD

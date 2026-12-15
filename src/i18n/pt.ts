@@ -145,7 +145,11 @@ export const pt: Strings = {
   'rivals.practice': 'Treino',
   'rivals.attackedToday': 'Lutou\nhoje',
   'rivals.attack': 'Lutar',
-  'rivals.all': 'Todas as dificuldades',
+  'rivals.all': 'Todos os níveis',
+  'difficulty.easy': 'Fácil',
+  'difficulty.even': 'Equilibrado',
+  'difficulty.hard': 'Difícil',
+  'difficulty.impossible': 'Impossível',
   'rivals.walkToTable': 'Vá a uma mesa para lutar.',
 
   // Fight: the hand, the clash and the HUD

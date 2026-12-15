@@ -19,12 +19,14 @@ import {
 import { isAtFightTable } from '../../game/fightTables'
 import { closeBattle } from '../../game/gameFlow'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
+import type { Difficulty } from '../../shared/combat'
 import { RANKS, getRankName } from '../../shared/stars'
 import { ATLAS_03_IMAGE, BACK_IMAGE, FALLBACK_PROFILE_PIC_IMAGE, SCORE_ICON_UVS, SELECTOR_PLAY_UVS, SWORDS_ICON_UVS } from '../atlas'
 import { CODEX_LINE, CODEX_TEXT_SOFT } from '../codex/codexStyle'
 import { GameText, TEXT_BROWN, TEXT_IVORY, TEXT_RED, textIvory } from '../GameText'
 import { getFramePaddingPx, getPlayerClearancePx, getViewportHeightPx } from '../layout'
 import { Window, renderTitlePlank } from '../Window'
+import { WON_COLOR } from './BattleScreen'
 import { renderIcon } from './CheckpointSelectScreen'
 import { t, messageText, playerLabel, rankName } from '../../i18n'
 
@@ -41,6 +43,7 @@ const NAME_MAX_CHARS = 16
 const FILTER_BACKGROUND = Color4.fromHexString('#F7E3B8')
 const FILTER_PICKED_BACKGROUND = Color4.fromHexString('#EBC77F')
 const ATTACK_COLOR = Color4.fromHexString('#8A6210')
+const DIFFICULTY_COLORS: Record<Difficulty, Color4> = { easy: WON_COLOR, even: TEXT_BROWN, hard: Color4.fromHexString('#B04A00'), impossible: TEXT_RED }
 const ATTACK_EDGE = Color4.fromHexString('#5E400A')
 // The level selector's brown triangle, turned a quarter to point down.
 const TRIANGLE_DOWN_UVS = [...SELECTOR_PLAY_UVS.slice(6), ...SELECTOR_PLAY_UVS.slice(0, 6)]
@@ -94,7 +97,7 @@ function renderEmpty(text: string, sizes: Sizes) {
   return <GameText text={text} color={TEXT_BROWN} fontSize={sizes.rankFont} uiTransform={{ margin: { top: sizes.row } }} />
 }
 
-// One rival: face, name over rank and stars, and Attack. A line under each.
+// One rival: face, name over rank and stars and how hard they are for the player's best monsters, and Attack. A line under each.
 function renderRival(rival: Rival, sizes: Sizes) {
   const label = playerLabel(rival.playerName)
   const name = label.length > NAME_MAX_CHARS ? `${label.slice(0, NAME_MAX_CHARS - 1)}.` : label
@@ -132,6 +135,9 @@ function renderRival(rival: Rival, sizes: Sizes) {
             </UiEntity>
           )}
         </UiEntity>
+        {rival.difficulty !== '' && (
+          <GameText text={t(`difficulty.${rival.difficulty}`)} color={DIFFICULTY_COLORS[rival.difficulty]} fontSize={sizes.rankFont} align="left" />
+        )}
       </UiEntity>
       {rival.attackedToday ? (
         <GameText text={t('rivals.attackedToday')} color={CODEX_TEXT_SOFT} fontSize={sizes.statusFont} uiTransform={{ width: sizes.attackWidth }} />

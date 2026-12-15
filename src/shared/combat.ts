@@ -129,6 +129,19 @@ export function resolveFight(attackerTeam: FightTeam, defenderTeam: FightTeam): 
   return { matchUps, winner: 'none', decidedBy: 'none' }
 }
 
+// How hard a defence is for a player who sees it and plays their best monster of each type: of the six
+// orders they can play them in, how many win and how many lose. A rival of their own level is 'even' (one
+// wins, one loses, the rest draw); one a few levels up is 'hard' (a single order wins).
+export type Difficulty = 'easy' | 'even' | 'hard' | 'impossible'
+const ORDERS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]
+export function getDifficulty(best: FightTeam, defence: FightTeam): Difficulty {
+  const winners = ORDERS.map(([a, b, c]) => resolveFight([best[a], best[b], best[c]], defence).winner)
+  const wins = winners.filter((winner) => winner === 'attacker').length
+  const losses = winners.filter((winner) => winner === 'defender').length
+  if (wins === 0) return 'impossible'
+  return wins > losses ? 'easy' : wins === losses ? 'even' : 'hard'
+}
+
 function sumLevels(team: FightTeam): number {
   return team.reduce((sum, monster) => sum + monster.level, 0)
 }
