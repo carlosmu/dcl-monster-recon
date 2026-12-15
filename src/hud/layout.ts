@@ -71,7 +71,7 @@ export const CORNER_BUTTON_ICON_SIZE_PX = 46
 // The HUD bar's section title size (HUD_SECTION_TITLE_FONT_SIZE_PX).
 export const CORNER_BUTTON_LABEL_FONT_SIZE_PX = 20
 export const CORNER_BUTTON_LABEL_GAP_PX = 0
-// The label's box is 1.2 lines tall (GameText): 46 + 0 + 24 = 70, inside the 70.5px panel.
+// The label's box is 1.2 lines tall (GameText): 46 + 0 + 24 = 70, inside the 78px panel.
 export const CORNER_BUTTON_HEIGHT_PX = CORNER_BUTTON_ICON_SIZE_PX + CORNER_BUTTON_LABEL_GAP_PX + CORNER_BUTTON_LABEL_FONT_SIZE_PX * 1.2
 export const CORNER_BUTTON_GAP_PX = 0
 // Between the corner row and the notification feed under it.
@@ -89,7 +89,7 @@ export const CORNER_BUTTON_LOCK_SIZE_PX = 26
 
 // Top HUD bar (Header.tsx): one wooden plank, centred at the top of the column, split into sections
 // by thin gold lines. Exploring: Memory | Battle | collection. On a board: Memory | timer | boards.
-export const HUD_PLATE_HEIGHT_PX = 76.5 // the bar, the corner panel and the music circle
+export const HUD_PLATE_HEIGHT_PX = 84 // the bar, the corner panel and the music circle
 // Stat sections: icon, then a title over a value (the value at STAT_FONT_SIZE_PX). Widths fit the
 // longest value each shows ("99.999", "Lv 20/20" under "Vegetables") with some air.
 export const HUD_MEMORY_SECTION_WIDTH_PX = 220
