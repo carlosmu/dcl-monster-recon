@@ -6,6 +6,8 @@ import {
   BATTLE_BUTTON_FONT_SIZE_PX,
   BATTLE_ROW_GAP_PX,
   BATTLE_TEXT_FONT_SIZE_PX,
+  CTA_BORDER_COLOR,
+  CTA_COLOR,
   GAME_TEXT_LINE_HEIGHT_EM,
   HUD_PANEL_BACKGROUND,
   MATCH_POPUP_BACKGROUND,
@@ -19,7 +21,7 @@ import {
 } from '../layout'
 import { ATLAS_02_IMAGE, WEEKLY_REWARDS_CHECKBOX_ON_UVS } from '../atlas'
 import { TypeIcon } from '../codex/TypeIcon'
-import { CODEX_LINE, CODEX_THUMB_BACKGROUND } from '../codex/codexStyle'
+import { CODEX_LINE, CODEX_PLAY_DISABLED, CODEX_THUMB_BACKGROUND } from '../codex/codexStyle'
 import { closeBattle } from '../../game/gameFlow'
 import { formatStars, renderHistoryView, renderRivalsView } from './BattleFight'
 import { FightResultPanel } from './FightResultPanel'
@@ -73,6 +75,17 @@ function px(size: number): number {
 
 // Text colour, not uiTransform opacity, so it dims the same on mobile.
 const DISABLED_TEXT = textIvory(0.4)
+
+// renderButton's colours: the popups' dark one, amber like Collect to confirm, brick red to back out.
+interface ButtonColors {
+  background: Color4
+  border: Color4
+  text: Color4
+}
+const DARK_BUTTON: ButtonColors = { background: MATCH_POPUP_BACKGROUND, border: MATCH_POPUP_BORDER_COLOR, text: TEXT_IVORY }
+const CONFIRM_BUTTON: ButtonColors = { background: CTA_COLOR, border: CTA_BORDER_COLOR, text: TEXT_BROWN }
+const CONFIRM_BUTTON_DISABLED: ButtonColors = { background: CODEX_PLAY_DISABLED, border: CODEX_PLAY_DISABLED, text: DISABLED_TEXT }
+const CANCEL_BUTTON: ButtonColors = { background: Color4.fromHexString('#9C2F22'), border: Color4.fromHexString('#D9745F'), text: TEXT_IVORY }
 
 const TEAM_INFO: Record<TeamKind, { title: string; blurb: string }> = {
   defense: { title: 'Defense', blurb: 'Guards you while\nyou are away.' }
@@ -184,8 +197,8 @@ function renderTeamRow(kind: TeamKind) {
         {[0, 1, 2].map((position) => renderTeamPosition(position, slots[position] ?? -1, editing))}
       </UiEntity>
       <UiEntity uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', alignItems: 'flex-end' }}>
-        {editing && renderButton('Save', saveDraft, !isSavingTeam())}
-        {editing && renderButton('Cancel', cancelEditTeam, true, 8)}
+        {editing && renderButton('Save', saveDraft, !isSavingTeam(), 0, 0, isSavingTeam() ? CONFIRM_BUTTON_DISABLED : CONFIRM_BUTTON)}
+        {editing && renderButton('Cancel', cancelEditTeam, true, 8, 0, CANCEL_BUTTON)}
         {!editing && renderButton(slots.length === 0 ? 'Set' : 'Edit', () => startEditTeam(kind), editingKind === null)}
       </UiEntity>
     </UiEntity>
@@ -305,8 +318,8 @@ function getTileHeight(imageWidth: number): number {
   return imageWidth * 1.25 + TILE_FONT_SIZE_PX * GAME_TEXT_LINE_HEIGHT_EM + 4
 }
 
-// A text button in the popups' claim-bite style. Disabled: dimmed and ignores taps.
-export function renderButton(label: string, onPress: () => void, enabled: boolean, marginTop: number = 0, marginLeft: number = 0) {
+// A text button, in the popups' claim-bite style unless given other colours. Disabled: dimmed and ignores taps.
+export function renderButton(label: string, onPress: () => void, enabled: boolean, marginTop: number = 0, marginLeft: number = 0, colors: ButtonColors = DARK_BUTTON) {
   return (
     <UiEntity
       key={label}
@@ -316,12 +329,12 @@ export function renderButton(label: string, onPress: () => void, enabled: boolea
         padding: { left: 18, right: 18, top: 6, bottom: 6 },
         borderRadius: MATCH_POPUP_RADIUS_PX,
         borderWidth: MATCH_POPUP_BORDER_PX,
-        borderColor: MATCH_POPUP_BORDER_COLOR
+        borderColor: colors.border
       }}
-      uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
+      uiBackground={{ color: colors.background }}
       onMouseDown={enabled ? onPress : undefined}
     >
-      <GameText text={label} fontSize={BATTLE_BUTTON_FONT_SIZE_PX} color={enabled ? TEXT_IVORY : DISABLED_TEXT} />
+      <GameText text={label} fontSize={BATTLE_BUTTON_FONT_SIZE_PX} color={enabled ? colors.text : DISABLED_TEXT} />
     </UiEntity>
   )
 }
