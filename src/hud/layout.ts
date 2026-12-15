@@ -63,14 +63,16 @@ export const BODY_PADDING_PX = 22
 // browns of the wood and the parchment.
 export const ACCENT_COLOR = Color4.fromHexString('#F2B33D')
 
-// Corner navigation (CornerNav.tsx): a row of icons with a label under each in the screen's
+// Corner navigation (CornerNav.tsx): a row of icons with a label above each in the screen's
 // top-right corner, side by side with no gap, on one panel as tall as the HUD bar (90% black,
-// accent border). Each slot is a bit wider than its icon so "Challenges" fits.
-export const CORNER_BUTTON_SLOT_WIDTH_PX = 90
+// accent border). Each slot is a bit wider than its label so "Challenges" fits.
+export const CORNER_BUTTON_SLOT_WIDTH_PX = 104
 export const CORNER_BUTTON_ICON_SIZE_PX = 46
-export const CORNER_BUTTON_LABEL_FONT_SIZE_PX = 14
-export const CORNER_BUTTON_LABEL_GAP_PX = 2
-export const CORNER_BUTTON_HEIGHT_PX = CORNER_BUTTON_ICON_SIZE_PX + CORNER_BUTTON_LABEL_GAP_PX + CORNER_BUTTON_LABEL_FONT_SIZE_PX
+// The HUD bar's section title size (HUD_SECTION_TITLE_FONT_SIZE_PX).
+export const CORNER_BUTTON_LABEL_FONT_SIZE_PX = 20
+export const CORNER_BUTTON_LABEL_GAP_PX = 0
+// The label's box is 1.2 lines tall (GameText): 24 + 0 + 46 = 70, inside the 70.5px panel.
+export const CORNER_BUTTON_HEIGHT_PX = CORNER_BUTTON_ICON_SIZE_PX + CORNER_BUTTON_LABEL_GAP_PX + CORNER_BUTTON_LABEL_FONT_SIZE_PX * 1.2
 export const CORNER_BUTTON_GAP_PX = 0
 // Between the corner row and the notification feed under it.
 export const NOTIFICATION_FEED_GAP_PX = 8
