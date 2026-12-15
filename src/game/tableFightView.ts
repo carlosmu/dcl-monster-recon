@@ -184,16 +184,14 @@ function createView(table: Entity): TableView {
 
   const clash = engine.addEntity()
   Transform.create(clash, { parent: root, position: Vector3.create(0, CLASH_Y, 0), scale: Vector3.create(GROUP_SCALE, GROUP_SCALE, GROUP_SCALE) })
-  const clashAttacker = createPlane(clash, -CLASH_X, 0, CARD_WIDTH * CLASH_CARD_SCALE, CARD_HEIGHT * CLASH_CARD_SCALE)
-  const clashDefender = createPlane(clash, CLASH_X, 0, CARD_WIDTH * CLASH_CARD_SCALE, CARD_HEIGHT * CLASH_CARD_SCALE)
-  const view: TableView = {
+  return {
     root,
     attacker: createSide(hud, -faceX),
     defender: createSide(hud, faceX),
     cards,
     clash,
-    clashAttacker,
-    clashDefender,
+    clashAttacker: createClashCard(clash, -CLASH_X),
+    clashDefender: createClashCard(clash, CLASH_X),
     clashAttackerLabel: createText(clash, -CLASH_X, CLASH_LABEL_Y, LABEL_TEXT_SIZE),
     clashDefenderLabel: createText(clash, CLASH_X, CLASH_LABEL_Y, LABEL_TEXT_SIZE),
     clashWhy: createText(clash, 0, CLASH_WHY_Y, TEXT_SIZE),
@@ -206,8 +204,24 @@ function createView(table: Entity): TableView {
     over: false,
     timers: []
   }
-  setClashCardsVisible(view, false)
-  return view
+}
+
+// A card for one round's clash: hidden, face down and with no width until it pops up. Each round
+// gets new ones (renewClashCards): reused, the renderer still showed the last round's monster for a
+// moment when the card came back.
+function createClashCard(clash: Entity, x: number): Entity {
+  const entity = createPlane(clash, x, 0, 0, CARD_HEIGHT * CLASH_CARD_SCALE)
+  VisibilityComponent.create(entity, { visible: false })
+  setBack(entity)
+  return entity
+}
+
+function renewClashCards(view: TableView) {
+  view.falling = null
+  engine.removeEntity(view.clashAttacker)
+  engine.removeEntity(view.clashDefender)
+  view.clashAttacker = createClashCard(view.clash, -CLASH_X)
+  view.clashDefender = createClashCard(view.clash, CLASH_X)
 }
 
 function createSide(parent: Entity, x: number): Side {
@@ -261,14 +275,9 @@ function playNext(index: number, table: Entity, view: TableView) {
   setText(view.result, '', GOLD)
   setText(view.clashAttackerLabel, '', GOLD)
   setText(view.clashDefenderLabel, '', GOLD)
-  for (const [card, x] of [[view.clashAttacker, -CLASH_X], [view.clashDefender, CLASH_X]] as const) {
-    const transform = Transform.getMutable(card)
-    transform.position = Vector3.create(x, 0, 0)
-    transform.rotation = Quaternion.Identity()
-  }
   setMonster(view.clashAttacker, round.attacker)
-  setBack(view.clashDefender)
-  setClashCardsVisible(view, true)
+  VisibilityComponent.getMutable(view.clashAttacker).visible = true
+  VisibilityComponent.getMutable(view.clashDefender).visible = true
   popTo(view.clashAttacker, CLASH_CARD_SCALE, true)
   popTo(view.clashDefender, CLASH_CARD_SCALE, true)
   after(view, CLASH_REVEAL_S, () => {
@@ -299,7 +308,7 @@ function playNext(index: number, table: Entity, view: TableView) {
     setText(view.clashWhy, explain(round), GOLD)
   })
   after(view, TABLE_CLASH_DURATION_S, () => {
-    setClashCardsVisible(view, false)
+    renewClashCards(view)
     setText(view.clashAttackerLabel, '', GOLD)
     setText(view.clashDefenderLabel, '', GOLD)
     setText(view.clashWhy, '', GOLD)
@@ -340,11 +349,6 @@ function fall(view: TableView, falling: Falling, dt: number) {
   if (t < 1) return
   VisibilityComponent.createOrReplace(falling.entity, { visible: false })
   view.falling = null
-}
-
-function setClashCardsVisible(view: TableView, visible: boolean) {
-  VisibilityComponent.createOrReplace(view.clashAttacker, { visible })
-  VisibilityComponent.createOrReplace(view.clashDefender, { visible })
 }
 
 // A round over: its two cards turn over in the top row, the winner grown, the loser dimmed.
