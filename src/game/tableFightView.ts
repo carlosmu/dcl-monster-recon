@@ -22,41 +22,47 @@ import { getLeaderboardFaceUrl, prefetchLeaderboardFaces } from '../leaderboardP
 import { CLASH_FALL_S, CLASH_HIT_S, CLASH_RESULT_S, CLASH_REVEAL_S, CLASH_RUSH_S, CLASH_SETTLE_S, HUD_PANEL_BACKGROUND, TABLE_CLASH_DURATION_S } from '../hud/layout'
 import { t, playerLabel } from '../i18n'
 
-// The 3D side of a fight, seen by everyone around the table, laid out like the fight HUD (FightHud)
-// and turned with the table like a screen (no billboard):
-// - on top, the attacker's face, name and three cards on the left, VS, then the defender's cards,
-//   name and face on the right. A card sits face down until its round is over, then pops open on
+// The 3D side of a fight, seen by everyone around the table and turned with it (no billboard):
+// - up in the air, like a screen, the attacker's face and name on the left, VS, the defender's on the right.
+// - lying on the table, read from its -Z side, a row with the attacker's three cards on the left and
+//   the defender's on the right. A card sits face down until its round is over, then pops open on
 //   the monster; the round's winner grows and the loser dims.
-// - below, where the table's cone floats when it's free, each round is played out (the clash): the
-//   attacker's card and the defender's face-down one come up, the defender's turns over, they rush
-//   at each other and crash: the winner slides to the middle and grows, the loser is knocked off,
-//   falling and spinning out of sight (on a draw both bounce back), WIN / LOSE under them and why under that
+// - on the table too, behind the row, each round is played out (the clash): the attacker's card and
+//   the defender's face-down one come up, the defender's turns over, they rush at each other and
+//   crash: the winner slides to the middle and grows, the loser is knocked off the table, spinning
+//   (on a draw both bounce back), WIN / LOSE floating over them and why under that
 //   ("Strength +5: Lv13 beats Lv12", "Same type: Lv12 beats Lv5"...). Only then does the round
-//   go up to the top row - and the player's own UI turns its cards over at the same moment
+//   go to the row - and the player's own UI turns its cards over at the same moment
 //   (battle.ts waits TABLE_CLASH_DURATION_S).
 // At the end the result shows in the centre for a few seconds, then it all goes.
 // Every text is a sign (createSign): written on both sides of a plate, so it reads right from anywhere.
 // The server sends what's on each table (tableFight); this only draws it.
 // PLACEHOLDER ART: plain coloured planes for the card backs until the card art lands.
 
-// Top row (the HUD), in the table's frame, and everything in it scaled by GROUP_SCALE.
-const HUD_Y = 2.75
+// Heights and depths are in the table's frame; everything in each group is scaled by GROUP_SCALE.
+const HUD_Y = 2.75 // the faces, names and VS
+const CARDS_Y = 0.86 // just off the tabletop (0.84 in table.gltf, which spans about 2.5 x 1.5 m)
+const ROW_Z = -0.4
+const CLASH_Z = 0.3
+const LYING = Quaternion.fromEulerDegrees(90, 0, 0) // face up: a group's up is the table's +Z, and its -Z is up
 const GROUP_SCALE = 0.7
 const CARD_WIDTH = 0.42
 const CARD_HEIGHT = 0.52
 const CARD_GAP = 0.08
-const SIDE_GAP = 0.45 // from the centre (VS) to each side's nearest card
+const SIDE_GAP = 0.2 // from the centre to each side's nearest card
 const FACE_SIZE = 0.5
-const FACE_GAP = 0.15 // between a side's outer card and its face
+const FACE_X = 2.27 // from the centre (VS)
 const NAME_Y = -(FACE_SIZE / 2 + 0.23) // under the face
-// The clash, a little under where the cone floats (fightTables.ts MARKER_LOW_Y), same GROUP_SCALE.
-const CLASH_Y = 2
-const CLASH_CARD_SCALE = 1.5 // x the top row's card size
+// The clash's texts and the result, floating over its cards.
+const SIGNS_Y = 2
+const CLASH_CARD_SCALE = 1.5 // x the row's card size
 const CLASH_X = 0.55 // each card's centre, from the middle
 const CLASH_HIT_X = (CARD_WIDTH * CLASH_CARD_SCALE) / 2 // where they meet, edge to edge
-// The loser's way out after the crash: pushed back this far, dropping this far, turning this many times.
-const CLASH_KNOCK_X = 0.5
-const CLASH_FALL_Y = 3
+// The loser's way out after the crash: pushed back this far, thrown up by RISE and pulled down by DROP
+// (it clears the table's edge, then falls to about the floor), turning this many times.
+const CLASH_KNOCK_X = 3
+const CLASH_RISE = 1.5
+const CLASH_DROP = 2.5
 const CLASH_SPINS = 3
 
 // One round's clash timing (CLASH_*_S, TABLE_CLASH_DURATION_S) is in hud/layout.ts, shared with the UI's.
@@ -64,8 +70,8 @@ const CLASH_RUSH_MS = CLASH_RUSH_S * 1000
 
 const POP_MS = 250
 const WIN_SCALE = 1.2
-// Under the winner's card once grown.
-const CLASH_LABEL_Y = -((CARD_HEIGHT * CLASH_CARD_SCALE * WIN_SCALE) / 2 + 0.19)
+// Under the result's place, high enough not to cover the cards on the table.
+const CLASH_LABEL_Y = -0.66
 const CLASH_WHY_Y = CLASH_LABEL_Y - 0.36
 const RESULT_HOLD_MS = 6000
 const TEXT_SIZE = 2.2
@@ -116,15 +122,15 @@ interface TableView {
   root: Entity
   attacker: Side
   defender: Side
-  cards: CardView[] // top row: 0-2 attacker, 3-5 defender
-  clash: Entity // the clash's group, hidden between rounds
+  cards: CardView[] // the row: 0-2 attacker, 3-5 defender
+  clash: Entity // the clash cards' group
   clashAttacker: Entity
   clashDefender: Entity
   clashAttackerLabel: Sign
   clashDefenderLabel: Sign
   clashWhy: Sign
   result: Sign
-  knownRounds: number // rounds heard of (in the top row, clashing or queued)
+  knownRounds: number // rounds heard of (in the row, clashing or queued)
   queue: Round[] // rounds waiting for their clash
   clashing: boolean
   falling: Falling | null // the clash's loser on its way out
@@ -153,7 +159,7 @@ export function setupTableFightView() {
       removeView(index, table)
       view = undefined
     }
-    // Joined mid-fight (scene loaded, or walked in range): the rounds so far go straight to the top row.
+    // Joined mid-fight (scene loaded, or walked in range): the rounds so far go straight to the row.
     const fresh = view === undefined
     if (view === undefined) {
       view = createView(table)
@@ -186,33 +192,31 @@ function createView(table: Entity): TableView {
   const root = engine.addEntity()
   Transform.create(root, { parent: table })
 
-  const hud = engine.addEntity()
-  Transform.create(hud, { parent: root, position: Vector3.create(0, HUD_Y, 0), scale: Vector3.create(GROUP_SCALE, GROUP_SCALE, GROUP_SCALE) })
+  const hud = createGroup(root, HUD_Y, 0)
+  const row = createGroup(root, CARDS_Y, ROW_Z, LYING)
+  const clash = createGroup(root, CARDS_Y, CLASH_Z, LYING)
+  const signs = createGroup(root, SIGNS_Y, 0)
   const cards: CardView[] = []
   for (let i = 0; i < 6; i++) {
     // Like the HUD: the attacker's first card is the outermost, the defender's the innermost.
     const x = i < 3 ? -(SIDE_GAP + CARD_WIDTH / 2 + (2 - i) * (CARD_WIDTH + CARD_GAP)) : SIDE_GAP + CARD_WIDTH / 2 + (i - 3) * (CARD_WIDTH + CARD_GAP)
-    const entity = createPlane(hud, x, 0, CARD_WIDTH, CARD_HEIGHT)
+    const entity = createPlane(row, x, 0, CARD_WIDTH, CARD_HEIGHT)
     setBack(entity)
     cards.push({ entity, slot: -1, winner: '' })
   }
   setSign(createSign(hud, 0, 0, VS_TEXT_SIZE), 'VS', Color4.White())
-  const faceX = SIDE_GAP + 3 * CARD_WIDTH + 2 * CARD_GAP + FACE_GAP + FACE_SIZE / 2
-
-  const clash = engine.addEntity()
-  Transform.create(clash, { parent: root, position: Vector3.create(0, CLASH_Y, 0), scale: Vector3.create(GROUP_SCALE, GROUP_SCALE, GROUP_SCALE) })
   return {
     root,
-    attacker: createSide(hud, -faceX),
-    defender: createSide(hud, faceX),
+    attacker: createSide(hud, -FACE_X),
+    defender: createSide(hud, FACE_X),
     cards,
     clash,
     clashAttacker: createClashCard(clash, -CLASH_X),
     clashDefender: createClashCard(clash, CLASH_X),
-    clashAttackerLabel: createSign(clash, -CLASH_X, CLASH_LABEL_Y, LABEL_TEXT_SIZE),
-    clashDefenderLabel: createSign(clash, CLASH_X, CLASH_LABEL_Y, LABEL_TEXT_SIZE),
-    clashWhy: createSign(clash, 0, CLASH_WHY_Y, TEXT_SIZE),
-    result: createSign(clash, 0, 0, RESULT_TEXT_SIZE),
+    clashAttackerLabel: createSign(signs, -CLASH_X, CLASH_LABEL_Y, LABEL_TEXT_SIZE),
+    clashDefenderLabel: createSign(signs, CLASH_X, CLASH_LABEL_Y, LABEL_TEXT_SIZE),
+    clashWhy: createSign(signs, 0, CLASH_WHY_Y, TEXT_SIZE),
+    result: createSign(signs, 0, 0, RESULT_TEXT_SIZE),
     knownRounds: 0,
     queue: [],
     clashing: false,
@@ -221,6 +225,12 @@ function createView(table: Entity): TableView {
     over: false,
     timers: []
   }
+}
+
+function createGroup(root: Entity, y: number, z: number, rotation: Quaternion = Quaternion.Identity()): Entity {
+  const group = engine.addEntity()
+  Transform.create(group, { parent: root, position: Vector3.create(0, y, z), rotation, scale: Vector3.create(GROUP_SCALE, GROUP_SCALE, GROUP_SCALE) })
+  return group
 }
 
 // A card for one round's clash: hidden, face down and with no width until it pops up. Each round
@@ -356,19 +366,19 @@ function explain(round: Round): string {
   return t(round.winner === 'draw' ? 'explain.tableDraw' : 'explain.tablePower', { level: fightLevel(best, worst) })
 }
 
-// The clash's loser knocked back, dropping and spinning, hidden once it's out of sight.
+// The clash's loser knocked off the table, spinning, hidden once it's down. Its group lies face up, so -Z is up.
 function fall(view: TableView, falling: Falling, dt: number) {
   falling.time += dt
   const t = Math.min(1, falling.time / CLASH_FALL_S)
   const transform = Transform.getMutable(falling.entity)
-  transform.position = Vector3.create(falling.direction * (CLASH_HIT_X + CLASH_KNOCK_X * t), -CLASH_FALL_Y * t * t, 0)
+  transform.position = Vector3.create(falling.direction * (CLASH_HIT_X + CLASH_KNOCK_X * t), 0, CLASH_DROP * t * t - CLASH_RISE * t)
   transform.rotation = Quaternion.fromEulerDegrees(0, 0, -falling.direction * CLASH_SPINS * 360 * t)
   if (t < 1) return
   VisibilityComponent.createOrReplace(falling.entity, { visible: false })
   view.falling = null
 }
 
-// A round over: its two cards turn over in the top row, the winner grown, the loser dimmed.
+// A round over: its two cards turn over in the row, the winner grown, the loser dimmed.
 function showInRow(view: TableView, round: Round) {
   updateCard(view.cards[round.index], round.attacker, round.winner, 'attacker')
   updateCard(view.cards[3 + round.index], round.defender, round.winner, 'defender')
@@ -388,7 +398,7 @@ function updateCard(card: CardView, slot: number, winner: string, side: 'attacke
 }
 
 // Scales a card from nothing (a fresh reveal: it opens sideways) or its current size to scale x
-// its base size (a top-row card's; the clash cards pass their bigger scale).
+// its base size (a row card's; the clash cards pass their bigger scale).
 function popTo(entity: Entity, scale: number, fromZero: boolean) {
   const end = Vector3.create(CARD_WIDTH * scale, CARD_HEIGHT * scale, 1)
   const start = fromZero ? Vector3.create(0, CARD_HEIGHT * scale, 1) : Transform.get(entity).scale
