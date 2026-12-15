@@ -81,8 +81,9 @@ export function FightHud() {
       uiBackground={{ textureMode: 'stretch', texture: { src: FIGHT_HUD_BAR_IMAGE }, uvs: FULL_IMAGE_UVS }}
     >
       {renderScore()}
-      {renderPlayer('attacker', fight.playerAttacked ? myAddress : fight.rivalAddress, fight.attackerName)}
-      {renderPlayer('defender', fight.playerAttacked ? fight.rivalAddress : myAddress, fight.defenderName)}
+      {/* ShownFight always has the local player as the attacker, even when they were attacked. */}
+      {renderPlayer('attacker', myAddress, fight.attackerName)}
+      {renderPlayer('defender', fight.rivalAddress, fight.defenderName)}
     </UiEntity>
   )
 }
