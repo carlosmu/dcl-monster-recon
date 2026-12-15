@@ -50,6 +50,8 @@ export interface FightRecord {
   winner: string
   decidedBy: string
   stars: { attacker: number; defender: number }
+  // The attacker's monsters (slots) that lost 1 power; missing in fights stored before 2026-12-15.
+  powerLost?: number[]
 }
 
 interface BattleStats {
@@ -70,6 +72,8 @@ export interface BattleDeps {
   getCollectionCounts: (address: string) => Promise<number[]>
   // The player's caught monsters per slot.
   getCollectedMonsters: (address: string) => Promise<boolean[]>
+  // Takes 1 power from each of the player's monsters (slots); returns the ones that had any to lose.
+  losePower: (address: string, slots: number[]) => Promise<number[]>
 }
 
 // Cached by promise per player, so two writes in a row mutate the same object (see teams.ts).
@@ -260,7 +264,8 @@ function toMessageFight(record: FightRecord) {
     winner: record.winner,
     decidedBy: record.decidedBy,
     attackerStars: record.stars.attacker,
-    defenderStars: record.stars.defender
+    defenderStars: record.stars.defender,
+    powerLost: record.powerLost ?? []
   }
 }
 
@@ -474,6 +479,12 @@ export function setupBattle(deps: BattleDeps) {
     record.stars = {
       attacker: await applyFight(attacker, outcome.winner, 'attacker'),
       defender: await applyFight(defender, outcome.winner, 'defender')
+    }
+    // A lost attack weakens the attacker's monsters that lost their round. Not a draw, and not the
+    // defender's: their defence is attacked while they're away.
+    if (outcome.winner === 'defender') {
+      const losers = fight.picks.filter((_, round) => outcome.matchUps[round].winner === 'defender').map((pick) => pick.slot)
+      record.powerLost = await deps.losePower(attacker, losers)
     }
     await addToBattleWeek(attacker, record.attacker.playerName, record.stars.attacker)
     await addToBattleWeek(defender, record.defender.playerName, record.stars.defender)

@@ -50,6 +50,7 @@ export const ROUND_BORDER_PX = 2
 const PORTRAIT_GAP_PX = 10
 const LEVEL_FONT_SIZE_PX = 20
 const CROWN_SIZE_PX = 32
+const POWER_LOST_FONT_SIZE_PX = 18
 const DETAIL_FONT_SIZE_PX = 22
 const BUTTON_WIDTH_PX = 240
 const BUTTON_HEIGHT_PX = 52
@@ -232,9 +233,9 @@ function renderRound(fight: ShownFight, index: number) {
         openRound = open ? null : { fight, index }
       }}
     >
-      {renderMonster('attacker', fight.attackerTeam[index], winner)}
+      {renderMonster('attacker', fight.attackerTeam[index], winner, fight.powerLost.includes(fight.attackerTeam[index].slot))}
       <UiEntity key="gap" uiTransform={{ width: PORTRAIT_GAP_PX, flexShrink: 0 }} />
-      {renderMonster('defender', fight.defenderTeam[index], winner)}
+      {renderMonster('defender', fight.defenderTeam[index], winner, false)}
     </UiEntity>
   )
 }
@@ -243,7 +244,7 @@ function isRoundOpen(fight: ShownFight, index: number): boolean {
   return openRound !== null && openRound.fight === fight && openRound.index === index
 }
 
-function renderMonster(side: 'attacker' | 'defender', monster: FightMonster, winner: string) {
+function renderMonster(side: 'attacker' | 'defender', monster: FightMonster, winner: string, powerLost: boolean) {
   const widthPx = getSizes().portraitWidthPx
   const won = winner === side
   const lost = winner !== 'draw' && !won
@@ -252,6 +253,15 @@ function renderMonster(side: 'attacker' | 'defender', monster: FightMonster, win
       <UiEntity key="portrait" uiTransform={{ width: widthPx, height: getPortraitHeightPx(), flexShrink: 0 }}>
         {renderMonsterCard(monster.slot, widthPx, undefined, monster.captures, 1, false, false)}
         {lost && <UiEntity key="shade" uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 }, width: '100%', height: '100%', borderRadius: MATCH_POPUP_RADIUS_PX }} uiBackground={{ color: LOSER_SHADE }} />}
+        {powerLost && (
+          <UiEntity
+            key="power-lost"
+            uiTransform={{ positionType: 'absolute', position: { bottom: 0, left: 0 }, width: '100%', height: POWER_LOST_FONT_SIZE_PX * 1.3, alignItems: 'center', justifyContent: 'center', borderRadius: 6 }}
+            uiBackground={{ color: PANEL_FILL }}
+          >
+            <GameText text="-1 power" color={LIGHT_RED} fontSize={POWER_LOST_FONT_SIZE_PX} />
+          </UiEntity>
+        )}
         {won && (
           <UiEntity
             key="crown"
@@ -270,7 +280,8 @@ export function renderIcon(key: string, image: string, uvs: number[], sizePx: nu
 }
 
 // The line under the rounds: why the tapped one went that way. With none tapped, what the score
-// alone doesn't say (an upset, or how a tie on rounds was settled), else the hint to tap.
+// alone doesn't say (an upset, how a tie on rounds was settled, or how to get lost power back), else
+// the hint to tap.
 function getDetail(fight: ShownFight): { text: string; color: Color4 } {
   if (openRound !== null && openRound.fight === fight) {
     const { index } = openRound
@@ -282,5 +293,6 @@ function getDetail(fight: ShownFight): { text: string; color: Color4 } {
     const levelSum = (team: FightMonster[]) => team.reduce((sum, m) => sum + m.level, 0)
     return { text: `Rounds tied. Level sum ${levelSum(fight.attackerTeam)} vs ${levelSum(fight.defenderTeam)}`, color: TEXT_IVORY }
   }
+  if (fight.powerLost.length > 0) return { text: 'Catch a monster again to get its power back', color: TEXT_IVORY }
   return { text: 'Tap a round to see why', color: textIvory(0.55) }
 }

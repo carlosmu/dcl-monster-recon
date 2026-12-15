@@ -42,6 +42,8 @@ export interface ShownFight {
   decidedBy: string
   // The player's star change from this fight.
   playerStars: number
+  // The player's monsters (slots) that lost 1 power in it.
+  powerLost: number[]
 }
 
 interface MessageFight {
@@ -57,6 +59,7 @@ interface MessageFight {
   decidedBy: string
   attackerStars: number
   defenderStars: number
+  powerLost: number[]
 }
 
 const FLIPPED_SIDE: Record<string, string> = { attacker: 'defender', defender: 'attacker' }
@@ -82,7 +85,8 @@ function toShownFight(data: MessageFight): ShownFight {
     matchUps: data.matchUps.map((m) => ({ winner: side(m.winner), reason: m.reason })),
     winner: side(data.winner),
     decidedBy: data.decidedBy,
-    playerStars: playerAttacked ? data.attackerStars : data.defenderStars
+    playerStars: playerAttacked ? data.attackerStars : data.defenderStars,
+    powerLost: playerAttacked ? [...data.powerLost] : []
   }
 }
 
@@ -324,7 +328,8 @@ function startLiveFight(rivalAddress: string, rivalName: string) {
     matchUps: [],
     winner: '',
     decidedBy: '',
-    playerStars: 0
+    playerStars: 0,
+    powerLost: []
   }
   matchUpRevealAt = []
   resultAt = null

@@ -52,6 +52,12 @@ export function monsterPower(captures: number): number {
   return Math.min(captures, MAX_POWER)
 }
 
+// A monster that lost its round in a lost attack loses 1 power, down to 1 (decided 2026-12-15): its
+// captures after it. Catches past MAX_POWER don't soften it.
+export function capturesAfterLoss(captures: number): number {
+  return captures <= 1 ? captures : monsterPower(captures) - 1
+}
+
 // The practice rival every player can attack, so the rival selector is never empty and a first
 // fight can be won: a fixed defence of the first collection's first three monsters (one of each
 // type), caught once each. No daily limit, no history, no stars (server/battle.ts).

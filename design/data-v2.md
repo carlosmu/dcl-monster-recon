@@ -44,11 +44,11 @@ Un monstruo se identifica por su **slot global** (`number`). Nada nuevo se guard
 |---|---|
 | Colección, rareza | `collections.ts` (rango de slots) |
 | Tipo | `monsters.ts`: rota Strength → Instinct → Focus dentro de cada colección |
-| Capturas | `progress.collectionCounts[slot]` |
+| Capturas (Power, hasta 10) | `progress.collectionCounts[slot]`. Suben al volver a atrapar al monstruo; bajan 1 al perder (sección 4) |
 | Nivel | `getMonsterLevel(slot)` a partir de las capturas. Hoy nivel = capturas. **[decidir]** fórmula (semana 3) |
 | Nombre, descripción | `collections.ts` / `monsters.ts` |
 
-El nivel nunca baja porque las capturas nunca bajan. Cambiar la fórmula no requiere migración.
+El nivel nunca baja: es el número del monstruo, no depende de las capturas.
 
 ## 3. Equipos
 
@@ -125,6 +125,9 @@ interface FightRecord {
   2026-12-14, antes ganaba siempre; valor provisorio); gana el mayor nivel; a igual nivel, más Power
   (capturas, hasta 10); a igual Power → empate; gana quien gana más enfrentamientos; empate del combate → mayor suma de niveles; sumas
   iguales → nadie gana. **[decidir]** desempates definitivos (semana 3).
+- Al perder un ataque, cada monstruo del atacante que perdió su ronda baja **1 de Power** (decidido el
+  2026-12-15), con mínimo 1. No baja en empates, ni en práctica, ni al que defiende. Se recupera
+  volviendo a atraparlo. Queda en `FightRecord.powerLost`.
 - Se calcula una vez y se guarda; el replay solo lee el `FightRecord`.
 
 ### Historial

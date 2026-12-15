@@ -18,7 +18,9 @@ const FightFields = {
   decidedBy: Schemas.String,
   // Star change each side got (0 for practice fights).
   attackerStars: Schemas.Number,
-  defenderStars: Schemas.Number
+  defenderStars: Schemas.Number,
+  // The attacker's monsters (slots) that lost 1 power with this fight.
+  powerLost: Schemas.Array(Schemas.Number)
 }
 
 export const Messages = {

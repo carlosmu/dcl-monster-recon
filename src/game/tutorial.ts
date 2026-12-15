@@ -108,7 +108,8 @@ export function startTutorialFight() {
       matchUps: outcome.matchUps.map((m) => ({ winner: m.winner, reason: m.reason })),
       winner: outcome.winner,
       decidedBy: outcome.decidedBy,
-      playerStars: 0
+      playerStars: 0,
+      powerLost: []
     },
     () => {
       if (outcome.winner === 'attacker') {

@@ -6,6 +6,7 @@ import { setupTeams } from './teams'
 import { weekIdFor } from '../shared/weeks'
 import { isCollectionPublished, seasonFor } from '../shared/seasons'
 import { RESOLVED_COLLECTIONS, getCollectionForCheckpoint } from '../game/collections'
+import { capturesAfterLoss } from '../shared/combat'
 import { PLAYTEST_STARTER_MONSTERS } from '../debugFlags'
 import { setupBattle } from './battle'
 import { countChallenge, setupChallenges } from './challenges'
@@ -358,7 +359,16 @@ export async function startServer() {
   setupBattle({
     trackPlayer,
     getCollectionCounts: async (address) => (await getShownProgress(address)).collectionCounts,
-    getCollectedMonsters: async (address) => (await getShownProgress(address)).collectedMonsters
+    getCollectedMonsters: async (address) => (await getShownProgress(address)).collectedMonsters,
+    losePower: async (address, slots) => {
+      const progress = await getPlayerProgress(address)
+      const weakened = slots.filter((slot) => capturesAfterLoss(progress.collectionCounts[slot]) < progress.collectionCounts[slot])
+      if (weakened.length === 0) return []
+      for (const slot of weakened) progress.collectionCounts[slot] = capturesAfterLoss(progress.collectionCounts[slot])
+      await Storage.player.set(address, PROGRESS_KEY, progress)
+      room.send('progressUpdate', await getShownProgress(address), { to: [address] })
+      return weakened
+    }
   })
 
   room.onMessage('requestProgress', async (_data, context) => {
