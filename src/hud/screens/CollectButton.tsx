@@ -10,6 +10,8 @@ import {
   CTA_BORDER_COLOR,
   CTA_BORDER_PX,
   CTA_COLOR,
+  FIGHT_BUTTON_BORDER_COLOR,
+  FIGHT_BUTTON_COLOR,
   PLAY_SPINNER_SCALE,
   getCollectButtonLeftPx,
   getPlayButtonBottomPercent
@@ -19,7 +21,7 @@ import { COLLECTION_STYLES } from '../codex/codexStyle'
 import { renderSpinner } from '../components'
 import { getFeaturedCollection } from '../../game/collections'
 import { handlePlayPressed } from '../../game/gameFlow'
-import { GameText, TEXT_BROWN } from '../GameText'
+import { GameText, TEXT_BROWN, TEXT_IVORY } from '../GameText'
 import { renderIcon } from './CheckpointSelectScreen'
 
 const SHADOW_OFFSET_PX = 4
@@ -27,7 +29,7 @@ const SHADOW_OFFSET_PX = 4
 // The game's main call to action (was "Play"): one verb, COLLECT, beside the season's emblem. What it collects - the collection,
 // the level and how many monsters are still missing - is in the HUD bar above (Header.tsx). Tapping
 // it does what Play did: straight into level 1 for a new player, the level selector otherwise.
-// At a fight table the same button reads FIGHT, with the fights' swords, and opens the rival selector (label/onPress).
+// At a fight table the same button reads FIGHT, in red with the fights' swords, and opens the rival selector (label/onPress).
 export function CollectButton(props: { label?: string; onPress?: () => void }) {
   const pulseScale = getPlayButtonPulseScale()
   const pulseWidth = COLLECT_BUTTON_WIDTH_PX * pulseScale
@@ -58,8 +60,8 @@ export function CollectButton(props: { label?: string; onPress?: () => void }) {
           justifyContent: 'center'
         }}
       >
-        {/* Spinner: shown only for a few seconds right after entering the play area, behind
-        everything else, oversized so it overflows symmetrically. */}
+        {/* Spinner: shown only for a few seconds right after entering the play area or changing
+        between COLLECT and FIGHT, behind everything else, oversized so it overflows symmetrically. */}
         {showingPlayButtonSpinner() && renderSpinner(pulseWidth * PLAY_SPINNER_SCALE, pulseHeight * PLAY_SPINNER_SCALE)}
         {/* The shadow: three see-through layers, each a bit bigger, so it fades out at the edges. */}
         {[2, 5, 8].map((spread) => (
@@ -86,15 +88,15 @@ export function CollectButton(props: { label?: string; onPress?: () => void }) {
             justifyContent: 'center',
             borderRadius: COLLECT_BUTTON_RADIUS_PX,
             borderWidth: CTA_BORDER_PX,
-            borderColor: CTA_BORDER_COLOR
+            borderColor: isFight ? FIGHT_BUTTON_BORDER_COLOR : CTA_BORDER_COLOR
           }}
-          uiBackground={{ color: CTA_COLOR }}
+          uiBackground={{ color: isFight ? FIGHT_BUTTON_COLOR : CTA_COLOR }}
           onMouseDown={props.onPress ?? (() => handlePlayPressed())}
         >
           {iconUvs && renderIcon(isFight ? ATLAS_03_IMAGE : ATLAS_02_IMAGE, iconUvs, COLLECT_BUTTON_ICON_SIZE_PX)}
           <GameText
             text={props.label ?? 'COLLECT'}
-            color={TEXT_BROWN}
+            color={isFight ? TEXT_IVORY : TEXT_BROWN}
             fontSize={COLLECT_BUTTON_FONT_SIZE_PX}
             uiTransform={{ margin: { left: iconUvs ? 12 : 0 } }}
           />

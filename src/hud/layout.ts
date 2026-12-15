@@ -224,6 +224,9 @@ export const COLLECT_BUTTON_ICON_SIZE_PX = 72
 export const CTA_COLOR = Color4.fromHexString('#FDAC28')
 export const CTA_BORDER_COLOR = Color4.fromHexString('#FEDB8F')
 export const CTA_BORDER_PX = 4
+// The main button when it reads FIGHT: red with ivory text, so the change from COLLECT stands out.
+export const FIGHT_BUTTON_COLOR = Color4.fromHexString('#C23A22')
+export const FIGHT_BUTTON_BORDER_COLOR = Color4.fromHexString('#F0917A')
 export const COLLECT_BUTTON_RADIUS_PX = 26
 export const COLLECT_BUTTON_SHADOW_COLOR = Color4.create(0, 0, 0, 0.16) // three layers deep
 

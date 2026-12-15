@@ -4,9 +4,7 @@ import { WEEKLY_REWARDS_ENABLED, WeeklyRewardsPanel, WeeklyRewardsUi, WeeklyRewa
 import { ATLAS_02_IMAGE, BACK_IMAGE, BOARD_FRAME_IMAGE, CALENDAR_ICON_UVS, CLOSE_BUTTON_UVS, FRAME_SLICE, WEEKLY_REWARDS_BADGE_UVS, WEEKLY_REWARDS_BUTTON_UVS, WEEKLY_REWARDS_CHAMPION_ICON_UVS, WEEKLY_REWARDS_CHECKBOX_OFF_UVS, WEEKLY_REWARDS_CHECKBOX_ON_UVS, WEEKLY_REWARDS_CLAIM_UVS, WEEKLY_REWARDS_CREDITS_ICON_UVS, WEEKLY_REWARDS_EARLY_ICON_UVS, WEEKLY_REWARDS_GLOW_UVS, WEEKLY_REWARDS_ICON_UVS, WEEKLY_REWARDS_LUCKY_ICON_UVS } from './atlas'
 import { BODY_PADDING_PX, CANVAS_MAIN_PADDING_PX, CLOSE_BUTTON_SIZE_PX, CORNER_BUTTON_ICON_SIZE_PX, getCanvasMainWidthPx, getFramePaddingPx } from './layout'
 import { TexturePreloader, renderSpinner } from './components'
-import { closeCodexOrLeaderboard, countdownStart, gameOver, playerInPlayArea, preloadWarmupDone, screen, showBattleRivals, toastPhase, won } from '../game/gameFlow'
-import { isAtFightTable } from '../game/fightTables'
-import { hasOneOfEachType } from '../game/teams'
+import { closeCodexOrLeaderboard, countdownStart, gameOver, mainButtonIsFight, playerInPlayArea, preloadWarmupDone, screen, showBattleRivals, toastPhase, won } from '../game/gameFlow'
 import { getCapturedError } from '../errorTrap'
 import { ErrorOverlay } from './screens/ErrorOverlay'
 import { DEBUG_BORDER_GREEN, DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS, isDebugPanelEnabled } from '../debugFlags'
@@ -125,7 +123,7 @@ export const MemoryMatchUi = () => (
         {/* Also hidden for the whole Weekly Rewards claim celebration (its toast's lifetime). */}
         {/* At a fight table (once Battle is unlocked) the button reads FIGHT instead. */}
         {screen === 'hidden' && playerInPlayArea && !isWeeklyRewardsPanelOpen() && toastPhase !== 'rewardClaimed' &&
-          (isAtFightTable() && hasOneOfEachType() ? <CollectButton label="FIGHT" onPress={showBattleRivals} /> : <CollectButton />)}
+          (mainButtonIsFight ? <CollectButton label="FIGHT" onPress={showBattleRivals} /> : <CollectButton />)}
         {screen === 'hidden' && !playerInPlayArea && !isWeeklyRewardsPanelOpen() && toastPhase !== 'rewardClaimed' && !isSplashActive() &&
           <WalkToCampHint />}
 

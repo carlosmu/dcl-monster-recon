@@ -23,7 +23,7 @@ import { setupChallenges } from './challenges'
 import { setupTutorial } from './tutorial'
 import { setupDebugSettings } from './debugSettings'
 import { setupTableFightView } from './tableFightView'
-import { setupFightTables } from './fightTables'
+import { isAtFightTable, setupFightTables } from './fightTables'
 
 export let COLS = CHECKPOINTS[0].boards[0].cols
 export let ROWS = CHECKPOINTS[0].boards[0].rows
@@ -163,6 +163,9 @@ export let playerInPlayArea = false
 // the play area (not for the whole time they stand in it) - set in tick() on the false->true edge.
 export const PLAY_BUTTON_SPINNER_DURATION = 5
 export let playButtonSpinnerUntil: number | null = null
+
+// Whether the main button reads FIGHT instead of COLLECT: at a fight table, once Battle is unlocked.
+export let mainButtonIsFight = false
 
 // The scene is a floating island: camp.gltf spans world y 7.8-38.4 (its walkable surface is at
 // y=11), and below it there is only the scene's invisible base plane at y=0, which a player who
@@ -603,7 +606,10 @@ export function startGameLoop() {
     setMaxCritters(getMaxCritters())
     const wasInPlayArea = playerInPlayArea
     playerInPlayArea = isPlayerInPlayArea()
-    if (playerInPlayArea && !wasInPlayArea) {
+    const wasFightButton = mainButtonIsFight
+    mainButtonIsFight = isAtFightTable() && hasOneOfEachType()
+    // The spinner calls attention to the button when it shows up and when it changes.
+    if (playerInPlayArea && (!wasInPlayArea || mainButtonIsFight !== wasFightButton)) {
       playButtonSpinnerUntil = elapsedTime + PLAY_BUTTON_SPINNER_DURATION
     }
     if (Transform.get(engine.PlayerEntity).position.y < FALL_RESPAWN_Y) {
