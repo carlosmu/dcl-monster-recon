@@ -404,6 +404,13 @@
       {
         "cols": 5,
         "rows": 4,
+        "duration": 45,
+        "flipTimeout": 0.67,
+        "scoreMultiplier": 5
+      },
+      {
+        "cols": 5,
+        "rows": 4,
         "duration": 44,
         "flipTimeout": 0.67,
         "scoreMultiplier": 5
@@ -411,14 +418,7 @@
       {
         "cols": 5,
         "rows": 4,
-        "duration": 42,
-        "flipTimeout": 0.67,
-        "scoreMultiplier": 5
-      },
-      {
-        "cols": 5,
-        "rows": 4,
-        "duration": 41,
+        "duration": 43,
         "flipTimeout": 0.66,
         "scoreMultiplier": 5
       }
@@ -429,21 +429,21 @@
       {
         "cols": 5,
         "rows": 4,
-        "duration": 40,
+        "duration": 43,
         "flipTimeout": 0.65,
         "scoreMultiplier": 5.25
       },
       {
         "cols": 5,
         "rows": 4,
-        "duration": 39,
+        "duration": 42,
         "flipTimeout": 0.65,
         "scoreMultiplier": 5.25
       },
       {
         "cols": 5,
         "rows": 4,
-        "duration": 37,
+        "duration": 41,
         "flipTimeout": 0.64,
         "scoreMultiplier": 5.25
       }
@@ -454,21 +454,21 @@
       {
         "cols": 5,
         "rows": 4,
-        "duration": 36,
+        "duration": 41,
         "flipTimeout": 0.63,
         "scoreMultiplier": 5.5
       },
       {
         "cols": 5,
         "rows": 4,
-        "duration": 35,
+        "duration": 40,
         "flipTimeout": 0.63,
         "scoreMultiplier": 5.5
       },
       {
         "cols": 5,
         "rows": 4,
-        "duration": 34,
+        "duration": 39,
         "flipTimeout": 0.62,
         "scoreMultiplier": 5.5
       }
@@ -479,21 +479,21 @@
       {
         "cols": 5,
         "rows": 4,
-        "duration": 32,
+        "duration": 39,
         "flipTimeout": 0.61,
         "scoreMultiplier": 5.75
       },
       {
         "cols": 5,
         "rows": 4,
-        "duration": 31,
+        "duration": 38,
         "flipTimeout": 0.61,
         "scoreMultiplier": 5.75
       },
       {
         "cols": 5,
         "rows": 4,
-        "duration": 30,
+        "duration": 37,
         "flipTimeout": 0.6,
         "scoreMultiplier": 5.75
       }
@@ -904,6 +904,13 @@
       {
         "cols": 5,
         "rows": 4,
+        "duration": 45,
+        "flipTimeout": 0.67,
+        "scoreMultiplier": 5
+      },
+      {
+        "cols": 5,
+        "rows": 4,
         "duration": 44,
         "flipTimeout": 0.67,
         "scoreMultiplier": 5
@@ -911,14 +918,7 @@
       {
         "cols": 5,
         "rows": 4,
-        "duration": 42,
-        "flipTimeout": 0.67,
-        "scoreMultiplier": 5
-      },
-      {
-        "cols": 5,
-        "rows": 4,
-        "duration": 41,
+        "duration": 43,
         "flipTimeout": 0.66,
         "scoreMultiplier": 5
       }
@@ -929,21 +929,21 @@
       {
         "cols": 5,
         "rows": 4,
-        "duration": 40,
+        "duration": 43,
         "flipTimeout": 0.65,
         "scoreMultiplier": 5.25
       },
       {
         "cols": 5,
         "rows": 4,
-        "duration": 39,
+        "duration": 42,
         "flipTimeout": 0.65,
         "scoreMultiplier": 5.25
       },
       {
         "cols": 5,
         "rows": 4,
-        "duration": 37,
+        "duration": 41,
         "flipTimeout": 0.64,
         "scoreMultiplier": 5.25
       }
@@ -954,21 +954,21 @@
       {
         "cols": 5,
         "rows": 4,
-        "duration": 36,
+        "duration": 41,
         "flipTimeout": 0.63,
         "scoreMultiplier": 5.5
       },
       {
         "cols": 5,
         "rows": 4,
-        "duration": 35,
+        "duration": 40,
         "flipTimeout": 0.63,
         "scoreMultiplier": 5.5
       },
       {
         "cols": 5,
         "rows": 4,
-        "duration": 34,
+        "duration": 39,
         "flipTimeout": 0.62,
         "scoreMultiplier": 5.5
       }
@@ -979,21 +979,21 @@
       {
         "cols": 5,
         "rows": 4,
-        "duration": 32,
+        "duration": 39,
         "flipTimeout": 0.61,
         "scoreMultiplier": 5.75
       },
       {
         "cols": 5,
         "rows": 4,
-        "duration": 31,
+        "duration": 38,
         "flipTimeout": 0.61,
         "scoreMultiplier": 5.75
       },
       {
         "cols": 5,
         "rows": 4,
-        "duration": 30,
+        "duration": 37,
         "flipTimeout": 0.6,
         "scoreMultiplier": 5.75
       }

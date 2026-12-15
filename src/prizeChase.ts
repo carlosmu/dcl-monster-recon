@@ -129,12 +129,12 @@ const PRIZE_MARKER_NAMES: string[] = [
 ]
 
 // Seconds the prize stays at one spawn point before hopping to another. Starts generous (12s) on
-// a collection's earliest levels and tightens by 1s every two levels down to 3s from its level 19
+// a collection's earliest levels and tightens by 1s every two levels down to 4s from its level 17
 // onward. checkpoint is global, so it's turned into the level within its collection first: every
 // collection starts easy again.
 function hopDurationForLevel(checkpoint: number): number {
   const level = levelInCollection(checkpoint - 1)
-  return Math.max(3, 13 - Math.ceil(level / 2))
+  return Math.max(4, 13 - Math.ceil(level / 2))
 }
 let hopDuration = hopDurationForLevel(1)
 // Total hops the player gets to catch it before the chase counts as failed.
