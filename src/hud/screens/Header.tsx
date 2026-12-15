@@ -5,7 +5,6 @@ import {
   BOARD_PROGRESS_PIP_EMPTY_COLOR,
   BOARD_PROGRESS_PIP_GAP_PX,
   BOARD_PROGRESS_PIP_SIZE_PX,
-  CLOSE_BUTTON_SIZE_PX,
   HEADER_LEFT_BOX_PADDING_PX,
   HEADER_LEFT_BOX_WIDTH_PX,
   HUD_BOARDS_LABEL_FONT_SIZE_PX,
@@ -17,6 +16,7 @@ import {
   HUD_DIVIDER_WIDTH_PX,
   HUD_MEMORY_SECTION_WIDTH_PX,
   HUD_MUSIC_BUTTON_GAP_PX,
+  HUD_MUSIC_ICON_SIZE_PX,
   HUD_SECTION_ICON_GAP_PX,
   HUD_SECTION_TITLE_FONT_SIZE_PX,
   HUD_PANEL_BACKGROUND,
@@ -43,7 +43,7 @@ import {
   SCORE_ICON_UVS,
   TIMER_ICON_UVS
 } from '../atlas'
-import { GameText } from '../GameText'
+import { GameText, TEXT_IVORY } from '../GameText'
 import { GAME_DURATION, getNextCheckpoint, previousScreen, screen, timeRemaining, toggleMusic, won } from '../../game/gameFlow'
 import { musicMuted } from '../../game/audio'
 import { ResolvedCollection, getFeaturedCollection, levelInCollection } from '../../game/collections'
@@ -252,21 +252,33 @@ function BoardsPlate() {
   )
 }
 
-// Music on/off, at the left of the bar, whenever the bar is up: it silences the ambient music as
+// Music on/off: a circle in the bar's look, as tall as the bar, at its left, whenever the bar is up: it silences the ambient music as
 // well as the board music (toggleMusic), so it isn't tied to the board any more.
 function MusicButton() {
   return (
     <UiEntity
       uiTransform={{
         positionType: 'absolute',
-        position: { right: '100%', top: (HUD_PLATE_HEIGHT_PX - CLOSE_BUTTON_SIZE_PX) / 2 },
-        margin: { right: HUD_MUSIC_BUTTON_GAP_PX },
-        width: CLOSE_BUTTON_SIZE_PX,
-        height: CLOSE_BUTTON_SIZE_PX
+        // Offsets are from inside the bar's border: pull back by it so the circle lines up with the
+        // bar's outer edge, top and bottom.
+        position: { right: '100%', top: -HUD_PANEL_BORDER_PX },
+        margin: { right: HUD_MUSIC_BUTTON_GAP_PX + HUD_PANEL_BORDER_PX },
+        width: HUD_PLATE_HEIGHT_PX,
+        height: HUD_PLATE_HEIGHT_PX,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderWidth: HUD_PANEL_BORDER_PX,
+        borderColor: HUD_PANEL_BORDER_COLOR,
+        borderRadius: HUD_PLATE_HEIGHT_PX / 2
       }}
-      uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: musicMuted ? MUSIC_OFF_UVS : MUSIC_ON_UVS }}
+      uiBackground={{ color: HUD_PANEL_BACKGROUND }}
       onMouseDown={() => toggleMusic()}
-    />
+    >
+      <UiEntity
+        uiTransform={{ width: HUD_MUSIC_ICON_SIZE_PX, height: HUD_MUSIC_ICON_SIZE_PX, flexShrink: 0 }}
+        uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: musicMuted ? MUSIC_OFF_UVS : MUSIC_ON_UVS, color: TEXT_IVORY }}
+      />
+    </UiEntity>
   )
 }
 

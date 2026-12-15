@@ -102,6 +102,7 @@ export const HUD_BOARDS_PLATE_WIDTH_PX = 200
 export const HUD_BOARDS_LABEL_FONT_SIZE_PX = 20 // "Board", over the 1-2-3 pips
 // Gap between the music toggle and the bar's left edge.
 export const HUD_MUSIC_BUTTON_GAP_PX = 12
+export const HUD_MUSIC_ICON_SIZE_PX = 60 // the note inside the music circle
 // Distance from the screen's right edge to the corner row and the notification feed; more on mobile.
 export function getScreenRightMarginPx(): number {
   return isMobile() ? 32 : 16
