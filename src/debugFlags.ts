@@ -129,15 +129,20 @@ export function isDebugPanelEnabled(): boolean {
 // their teams, but no stars, no history, no daily limit and no challenge progress. Their stars only
 // set the rank shown. Read by the server. Must be false before v2 is merged into master.
 export const DEBUG_FAKE_RIVALS = true
-// Teams in fight order (first collection: slot % 3 gives Strength / Instinct / Focus) and each
+// Three per rank (shared/stars.ts). Teams in fight order (slot % 3 gives Strength / Instinct / Focus in the
+// first collection, (slot - 20) % 3 in the second) and each
 // monster's captures (its level is its number, shared/combat.ts monsterLevel). faceAddress is a
-// real wallet (ClaimBite players) whose public profile face is shown instead of the default picture.
+// real wallet (ClaimBite players) whose public profile face is shown; '' leaves the default picture.
 export const DEBUG_FAKE_RIVAL_ENTRIES: Array<{ playerName: string; stars: number; defense: number[]; captures: number[]; faceAddress: string }> = [
   { playerName: 'Rookie Rita', stars: 3, defense: [3, 4, 5], captures: [1, 1, 1], faceAddress: '0x0ee2072a7c316f1cd12301352aa30a82882fa634' },
+  { playerName: 'Tomi', stars: 8, defense: [24, 23, 25], captures: [2, 1, 1], faceAddress: '' },
   { playerName: 'Bruno', stars: 14, defense: [7, 8, 6], captures: [2, 2, 3], faceAddress: '0x3ee508f75342315164301b2282f302df3d3bed47' },
   { playerName: 'Mika', stars: 27, defense: [11, 9, 10], captures: [4, 2, 3], faceAddress: '0x4867d7698d3979ff5fd45685327d0dc7a962155c' },
   { playerName: 'Lucky Lu', stars: 41, defense: [13, 12, 14], captures: [1, 9, 1], faceAddress: '0x8e7b361e603a858c5f2bf07f08b0190a8f9e9ede' },
-  { playerName: 'Grandmaster Zed', stars: 75, defense: [15, 19, 17], captures: [7, 6, 8], faceAddress: '0x9d31f029b4555af9d8bb003d200442c3b82e66ea' }
+  { playerName: 'Vera', stars: 52, defense: [32, 34, 33], captures: [3, 5, 4], faceAddress: '' },
+  { playerName: 'Captain Ruby', stars: 63, defense: [16, 15, 17], captures: [5, 5, 6], faceAddress: '' },
+  { playerName: 'Grandmaster Zed', stars: 75, defense: [15, 19, 17], captures: [7, 6, 8], faceAddress: '0x9d31f029b4555af9d8bb003d200442c3b82e66ea' },
+  { playerName: 'Baron Moth', stars: 98, defense: [39, 38, 37], captures: [9, 10, 8], faceAddress: '' }
 ]
 // The debug rivals' addresses are this prefix plus their index in DEBUG_FAKE_RIVAL_ENTRIES.
 export const DEBUG_RIVAL_PREFIX = 'debug-rival-'
