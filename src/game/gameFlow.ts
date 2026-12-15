@@ -694,9 +694,9 @@ export function startGameLoop() {
           // Each collection's first monster may be a player's first encounter with the catch mechanic, so it gets a
           // one-shot tutorial cinematic (rotate to face camp.gltf, fixed monster spot, over-the-
           // shoulder camera + letterbox bars + monster_dialog) alongside the normal chase start -
-          // see tutorialChase.ts. Runs every time that level is completed, not just the player's
-          // first ever run of it.
-          const tutorialMonsterSpawnPos = currentCheckpoint - 1 === wonCollection.start ? startTutorialCinematic() : null
+          // see tutorialChase.ts. Only until the player has caught that monster once.
+          const needsTutorial = wonMonsterQuadrant === wonCollection.start && !collectedMonsters[wonMonsterQuadrant]
+          const tutorialMonsterSpawnPos = needsTutorial ? startTutorialCinematic() : null
           startPrizeChase(
             currentCheckpoint,
             {
