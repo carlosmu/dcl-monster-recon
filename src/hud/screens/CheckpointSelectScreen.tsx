@@ -15,7 +15,7 @@ import {
   WEEKLY_REWARDS_EARLY_ICON_UVS,
   getUvsForPrizeQuadrant
 } from '../atlas'
-import { CODEX_LINE, PORTRAIT_ASPECT } from '../codex/codexStyle'
+import { CODEX_LINE, COLLECTION_STYLES, PORTRAIT_ASPECT } from '../codex/codexStyle'
 import {
   closeCheckpointSelect,
   collectedMonsters,
@@ -28,7 +28,7 @@ import {
   stepSelectorCollection
 } from '../../game/gameFlow'
 import { GameText, TEXT_BROWN, TEXT_IVORY, textIvory } from '../GameText'
-import { RESOLVED_COLLECTIONS, ResolvedCollection, getPublishedCollectionCount, levelInCollection } from '../../game/collections'
+import { RESOLVED_COLLECTIONS, ResolvedCollection, getFeaturedCollection, getPublishedCollectionCount, levelInCollection } from '../../game/collections'
 import { getMonsterCaptures } from '../../game/monsters'
 import { MAX_POWER, monsterPower } from '../../shared/combat'
 import { Window, getTitlePlankOverlapPx, renderTitlePlank } from '../Window'
@@ -61,7 +61,7 @@ export function CheckpointSelectScreen() {
   const rows = Math.ceil(collection.size / COLS)
   return (
     <Window onClose={closeCheckpointSelect} minHeight="80%">
-      {renderTitlePlank('Catch Monsters')}
+      {renderTitlePlank('Catch Monsters', COLLECTION_STYLES[getFeaturedCollection().id]?.emblemUvs, undefined, undefined, ATLAS_02_IMAGE)}
       {renderCollections(collection, sizes)}
       {renderStats(collection, sizes)}
       {Array.from({ length: rows }, (_, row) => (

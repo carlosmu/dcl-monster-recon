@@ -20,7 +20,7 @@ import { isAtFightTable } from '../../game/fightTables'
 import { closeBattle } from '../../game/gameFlow'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { RANKS, getRankName } from '../../shared/stars'
-import { ATLAS_03_IMAGE, BACK_IMAGE, FALLBACK_PROFILE_PIC_IMAGE, SCORE_ICON_UVS, SELECTOR_PLAY_UVS } from '../atlas'
+import { ATLAS_03_IMAGE, BACK_IMAGE, FALLBACK_PROFILE_PIC_IMAGE, SCORE_ICON_UVS, SELECTOR_PLAY_UVS, SWORDS_ICON_UVS } from '../atlas'
 import { CODEX_LINE, CODEX_TEXT_SOFT } from '../codex/codexStyle'
 import { GameText, TEXT_BROWN, TEXT_IVORY, TEXT_RED, textIvory } from '../GameText'
 import { getFramePaddingPx, getViewportHeightPx } from '../layout'
@@ -68,7 +68,7 @@ export function RivalsPanel() {
   return (
     <UiEntity uiTransform={{ positionType: 'absolute', position: { top: getTopPx(height), left: '50%' }, margin: { left: sizes.playerClearance }, width: sizes.width, height }}>
       <Window onClose={close} closeInsetPx={-8} minHeight="100%">
-        {renderTitlePlank('Find a rival', undefined, sizes.width, { width: sizes.width * TITLE_WIDTH_FRACTION, height: TITLE_HEIGHT_PX })}
+        {renderTitlePlank('Find a rival', SWORDS_ICON_UVS, sizes.width, { width: sizes.width * TITLE_WIDTH_FRACTION, height: TITLE_HEIGHT_PX })}
         <UiEntity key="content" uiTransform={{ width: '100%', flexShrink: 0, flexDirection: 'column', alignItems: 'center', margin: { top: sizes.gap } }}>
           <UiEntity key="filter-space" uiTransform={{ width: '100%', height: sizes.filter, flexShrink: 0 }} />
           <UiEntity key="rows" uiTransform={{ width: '100%', height: rowsHeight, flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>

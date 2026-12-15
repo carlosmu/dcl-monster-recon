@@ -22,10 +22,11 @@ export function getTitlePlankOverlapPx(): number {
   return PLANK_TOP_PX + PLANK_HEIGHT_PX * getPlankScale() - getFramePaddingPx()
 }
 
-// iconUvs: an atlas_03.png icon left of the text, for the windows opened from a corner button (its icon).
+// iconUvs: an icon left of the text, that of the button that opens the window; from atlas_03.png unless
+// iconSrc says otherwise.
 // windowWidthPx: for a window that isn't canvas_main's width (the Codex, the rivals' panel); plank: its
 // own size, for one too narrow for the usual plank.
-export function renderTitlePlank(text: string, iconUvs?: number[], windowWidthPx: number = getCanvasMainWidthPx(), plank?: { width: number; height: number }) {
+export function renderTitlePlank(text: string, iconUvs?: number[], windowWidthPx: number = getCanvasMainWidthPx(), plank?: { width: number; height: number }, iconSrc: string = ATLAS_03_IMAGE) {
   const scale = getPlankScale()
   const { width, height } = plank ?? { width: PLANK_WIDTH_PX * scale, height: PLANK_HEIGHT_PX * scale }
   return (
@@ -46,7 +47,7 @@ export function renderTitlePlank(text: string, iconUvs?: number[], windowWidthPx
         <UiEntity
           key="icon"
           uiTransform={{ width: PLANK_ICON_SIZE_PX * scale, height: PLANK_ICON_SIZE_PX * scale, flexShrink: 0, margin: { right: 10 } }}
-          uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_03_IMAGE }, uvs: iconUvs }}
+          uiBackground={{ textureMode: 'stretch', texture: { src: iconSrc }, uvs: iconUvs }}
         />
       )}
       <GameText text={text} fontSize={PLANK_FONT_SIZE_PX * scale} />
