@@ -17,7 +17,7 @@ import {
   getCanvasMainWidthPx
 } from '../layout'
 import { ATLAS_03_IMAGE, FALLBACK_PROFILE_PIC_IMAGE, SWORDS_ICON_UVS } from '../atlas'
-import { canLeaveFight, currentFight, getMatchUpAnticipation, getMatchUpRevealTime, isAwaitingFinalMatchUp } from '../../game/battle'
+import { canLeaveFight, currentFight, getMatchUpAnticipation, getMatchUpRevealTime, getRivalCard, isAwaitingFinalMatchUp } from '../../game/battle'
 import { elapsedTime } from '../../game/gameFlow'
 import { getCollectionForSlot } from '../../game/collections'
 import type { FightMonster } from '../../shared/combat'
@@ -26,6 +26,7 @@ import { renderCardBack, renderCardFront } from '../MonsterCard'
 import { GameText } from '../GameText'
 import { getFightCardMotion } from './BattleFight'
 import { FightExitButton } from './FightExit'
+import { TypeIcon } from '../codex/TypeIcon'
 import { t, playerLabel } from '../../i18n'
 
 const FULL_IMAGE_UVS = [0, 0, 0, 1, 1, 1, 1, 0]
@@ -47,6 +48,11 @@ const NAME_HEIGHT_PX = 27
 const NAME_MAX_CHARS = 18
 const CARDS_TOP_PX = 38
 
+// Under each card that's face up: its type and level.
+const TAG_HEIGHT_PX = 22
+const TAG_ICON_SIZE_PX = 18
+const TAG_FONT_SIZE_PX = 17
+
 const SCORE_FONT_SIZE_PX = 42
 const SCORE_DIGIT_WIDTH_PX = 30
 const SWORDS_SIZE_PX = 38
@@ -67,8 +73,10 @@ const UNPLAYED_CARD: FightMonster = { slot: 0, type: 'Strength', level: 0, captu
 // The top HUD during a fight, in place of the score / collection bar: a scoreboard hanging from the
 // screen's top edge. The player on the left and the rival on the right, each with their face at the
 // bar's end and their name over three round cards; the rounds each has won in the middle. A round's
-// cards turn over when it's played: the winner's gets a bright frame, the loser's goes
-// dark; on a draw both stay plain. The cards carry no type, level or captures: just the monster.
+// result shows when it's played: the winner's card gets a bright frame, the loser's goes
+// dark; on a draw both stay plain. In a live fight the rival's three are face up from the start, so
+// the player can plan; the player's, and both sides' in a replay, turn over round by round. Under each
+// one face up, its type and level.
 export function FightHud() {
   const fight = currentFight
   if (fight === null) return null
@@ -204,11 +212,13 @@ function renderPlayer(side: 'attacker' | 'defender', address: string, name: stri
 function renderCard(side: 'attacker' | 'defender', index: number, leftPx: number) {
   const fight = currentFight
   if (fight === null) return null
-  const monster = (side === 'attacker' ? fight.attackerTeam[index] : fight.defenderTeam[index]) ?? UNPLAYED_CARD
+  const known = side === 'defender' ? getRivalCard(index) : null
+  const monster = known ?? (side === 'attacker' ? fight.attackerTeam[index] : fight.defenderTeam[index]) ?? UNPLAYED_CARD
   const winner = fight.matchUps[index]?.winner ?? ''
   const won = winner === side
   const lost = winner !== '' && winner !== 'draw' && !won
-  const motion = getFightCardMotion(getMatchUpRevealTime(index), getMatchUpAnticipation(index), won, lost)
+  const turning = getFightCardMotion(getMatchUpRevealTime(index), getMatchUpAnticipation(index), won, lost)
+  const motion = known !== null ? { ...turning, faceUp: true, squash: 1 } : turning
   const settled = motion.settled >= 0
   const active = index === getActiveRound()
   const pulse = 0.5 + 0.5 * Math.sin((elapsedTime / PULSE_PERIOD_S) * 2 * Math.PI)
@@ -249,6 +259,25 @@ function renderCard(side: 'attacker' | 'defender', index: number, leftPx: number
           <UiEntity key="shade" uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 }, width: '100%', height: '100%' }} uiBackground={{ color: LOSER_SHADE }} />
         )}
       </UiEntity>
+      {motion.faceUp && (
+        <UiEntity
+          key="tag"
+          uiTransform={{
+            positionType: 'absolute',
+            position: { top: boxHeightPx + RING_PX, left: 0 },
+            width: CARD_BOX_WIDTH_PX,
+            height: TAG_HEIGHT_PX,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 6
+          }}
+          uiBackground={{ color: HUD_PANEL_BACKGROUND }}
+        >
+          <TypeIcon type={monster.type} sizePx={TAG_ICON_SIZE_PX} />
+          <GameText text={t('level.tight', { level: monster.level })} fontSize={TAG_FONT_SIZE_PX} uiTransform={{ margin: { left: 3 } }} />
+        </UiEntity>
+      )}
     </UiEntity>
   )
 }

@@ -19,18 +19,17 @@ import { fightLevel, monsterLevel } from '../shared/combat'
 import { explainLevels } from './explainRound'
 import { fightTables, setFightTableMarkerVisible } from './fightTables'
 import { getLeaderboardFaceUrl, prefetchLeaderboardFaces } from '../leaderboardProfileCache'
-import { CLASH_FALL_S, CLASH_HIT_S, CLASH_RESULT_S, CLASH_REVEAL_S, CLASH_RUSH_S, CLASH_SETTLE_S, HUD_PANEL_BACKGROUND, TABLE_CLASH_DURATION_S } from '../hud/layout'
+import { CLASH_FALL_S, CLASH_HIT_S, CLASH_RESULT_S, CLASH_RUSH_S, CLASH_SETTLE_S, HUD_PANEL_BACKGROUND, TABLE_CLASH_DURATION_S } from '../hud/layout'
 import { CARD_BACK_IMAGE, CARD_FRONT_IMAGE, CARD_MONSTER_SCALE } from '../hud/atlas'
 import { t, playerLabel } from '../i18n'
 
 // The 3D side of a fight, seen by everyone around the table, laid out like the fight HUD (FightHud)
 // and turned with the table like a screen (no billboard):
 // - on top, the attacker's face, name and three cards on the left, VS, then the defender's cards,
-//   name and face on the right. A card sits face down until its round is over, then pops open on
-//   the monster; the round's winner grows and the loser dims.
+//   name and face on the right. The defender's are face up from the start, the attacker's once their
+//   round is over; then the round's winner grows and the loser dims.
 // - below, where the table's cone floats when it's free, each round is played out (the clash): the
-//   attacker's card and the defender's face-down one come up, the defender's turns over, they rush
-//   at each other and crash: the winner slides to the middle and grows, the loser is knocked off,
+//   attacker's card and the defender's come up, they rush at each other and crash: the winner slides to the middle and grows, the loser is knocked off,
 //   falling and spinning out of sight (on a draw both bounce back), WIN / LOSE under them and why under that
 //   ("Strength +5: Lv13 beats Lv12", "Same type: Lv12 beats Lv5"...). Only then does the round
 //   go up to the top row - and the player's own UI turns its cards over at the same moment
@@ -170,6 +169,11 @@ export function setupTableFightView() {
       else view.queue.push(round)
     }
     view.knownRounds = data.attacker.length
+    // The defence, face up from the start.
+    data.defender.forEach((slot, i) => {
+      const card = view?.cards[3 + i]
+      if (card !== undefined && card.slot === -1) updateCard(card, slot, '', 'defender')
+    })
     if (data.result !== '') view.resultText = data.result === 'draw' ? t('fight.draw') : t('fight.wins', { name: playerLabel(data.result === 'attacker' ? data.attackerName : data.defenderName) })
     setFightTableMarkerVisible(table, false)
     playNext(index, table, view)
@@ -296,14 +300,11 @@ function playNext(index: number, table: Entity, view: TableView) {
   setSign(view.clashAttackerLabel, '', GOLD)
   setSign(view.clashDefenderLabel, '', GOLD)
   setMonster(view.clashAttacker, round.attacker)
+  if (round.defender !== -1) setMonster(view.clashDefender, round.defender)
   VisibilityComponent.getMutable(view.clashAttacker.entity).visible = true
   VisibilityComponent.getMutable(view.clashDefender.entity).visible = true
   popTo(view.clashAttacker.entity, CLASH_CARD_SCALE, true)
   popTo(view.clashDefender.entity, CLASH_CARD_SCALE, true)
-  after(view, CLASH_REVEAL_S, () => {
-    if (round.defender !== -1) setMonster(view.clashDefender, round.defender)
-    popTo(view.clashDefender.entity, CLASH_CARD_SCALE, true)
-  })
   after(view, CLASH_HIT_S, () => {
     rush(view.clashAttacker.entity, -CLASH_X, -CLASH_HIT_X, EasingFunction.EF_EASEINQUAD)
     rush(view.clashDefender.entity, CLASH_X, CLASH_HIT_X, EasingFunction.EF_EASEINQUAD)
@@ -371,7 +372,7 @@ function fall(view: TableView, falling: Falling, dt: number) {
   view.falling = null
 }
 
-// A round over: its two cards turn over in the top row, the winner grown, the loser dimmed.
+// A round over: the attacker's card turns over in the top row, the winner's grows, the loser's dims.
 function showInRow(view: TableView, round: Round) {
   updateCard(view.cards[round.index], round.attacker, round.winner, 'attacker')
   updateCard(view.cards[3 + round.index], round.defender, round.winner, 'defender')

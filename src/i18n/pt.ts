@@ -159,6 +159,12 @@ export const pt: Strings = {
   'fight.defeat': 'Derrota',
   'fight.draw': 'Empate',
 
+  // The round being picked or played, and its score's bonus
+  'round.win': 'Você vence esta rodada',
+  'round.lose': 'Você perde esta rodada',
+  'round.draw': 'Esta rodada empata',
+  'round.typeBonus': '{type} vence {other}: +{bonus} níveis',
+
   // Why a round went that way
   'explain.sameType': 'Mesmo tipo: Nv{best} vence Nv{worst}',
   'explain.bonusWins': '{type} +{bonus}: Nv{best} vence Nv{worst}',

@@ -32,6 +32,7 @@ import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { GameText, TEXT_BROWN, TEXT_IVORY, textIvory } from '../GameText'
 import { renderMonsterCard } from '../MonsterCard'
 import { explainMatchUp } from './FightClash'
+import { summarizeRound } from '../../game/explainRound'
 import { t, playerLabel, starsText } from '../../i18n'
 
 // After the title pops in with the score: the stars, then the rounds, then Continue and the X.
@@ -54,6 +55,7 @@ const ROUND_PADDING_PX = 8
 export const ROUND_BORDER_PX = 2
 const PORTRAIT_GAP_PX = 10
 const LEVEL_FONT_SIZE_PX = 20
+const WHY_FONT_SIZE_PX = 16
 const CROWN_SIZE_PX = 32
 const POWER_LOST_FONT_SIZE_PX = 18
 const DETAIL_FONT_SIZE_PX = 22
@@ -63,6 +65,7 @@ const BUTTON_FONT_SIZE_PX = 28
 
 const GOLD = ACCENT_COLOR
 export const LIGHT_RED = Color4.create(1, 0.45, 0.4, 1)
+export const LIGHT_GREEN = Color4.fromHexString('#8FDB6B')
 export const PANEL_FILL = Color4.fromHexString('#2A1A0FF2')
 export const ROUND_FILL = Color4.fromHexString('#3B2617')
 export const ROUND_BORDER = Color4.create(MATCH_POPUP_BORDER_COLOR.r, MATCH_POPUP_BORDER_COLOR.g, MATCH_POPUP_BORDER_COLOR.b, 0.35)
@@ -85,8 +88,8 @@ function getSizes() {
 // The fight's result, right of the player like the rounds (FightClash), so the celebration shot
 // (celebration.ts) shows beside it, to be read in two seconds: the
 // title, the score between both players, the stars won or lost, and the three rounds as portraits
-// (the winner crowned, the loser greyed out). Why a round went that way only shows when it's
-// tapped. Every part keeps its space from the start, so the panel doesn't grow as they appear.
+// (the winner crowned, the loser greyed out) with the numbers that decided each under it. Tapping a round
+// says it in full. Every part keeps its space from the start, so the panel doesn't grow as they appear.
 export function FightResultPanel() {
   const fight = currentFight
   if (fight === null) return null
@@ -223,15 +226,15 @@ function getPortraitHeightPx(): number {
   return getSizes().portraitWidthPx * 1.25 // the prize sheets' cells (5 x 4)
 }
 
-// The portraits with their levels, plus room on top for the half of the crown that sticks out.
+// The portraits with their levels and the line under them, plus room on top for the half of the crown that sticks out.
 function getRoundHeightPx(): number {
-  return CROWN_SIZE_PX / 2 + getPortraitHeightPx() + LEVEL_FONT_SIZE_PX * GAME_TEXT_LINE_HEIGHT_EM + 2 * (ROUND_PADDING_PX + ROUND_BORDER_PX)
+  return CROWN_SIZE_PX / 2 + getPortraitHeightPx() + (LEVEL_FONT_SIZE_PX + WHY_FONT_SIZE_PX) * GAME_TEXT_LINE_HEIGHT_EM + 2 * (ROUND_PADDING_PX + ROUND_BORDER_PX)
 }
 
-// One round: the player's monster and the rival's, side by side. Tapping it shows why it went that
-// way on the line below; tapping it again hides it.
+// One round: the player's monster and the rival's, side by side over the numbers that decided it (green won,
+// red lost). Tapping it explains it on the line below; tapping it again hides it.
 function renderRound(fight: ShownFight, index: number) {
-  const { winner } = fight.matchUps[index]
+  const { winner, reason } = fight.matchUps[index]
   const open = isRoundOpen(fight, index)
   return (
     <UiEntity
@@ -239,8 +242,9 @@ function renderRound(fight: ShownFight, index: number) {
       uiTransform={{
         height: '100%',
         flexShrink: 0,
-        flexDirection: 'row',
-        alignItems: 'flex-end',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
         padding: ROUND_PADDING_PX,
         margin: { left: index === 0 ? 0 : ROUND_GAP_PX },
         borderRadius: MATCH_POPUP_RADIUS_PX,
@@ -252,9 +256,17 @@ function renderRound(fight: ShownFight, index: number) {
         openRound = open ? null : { fight, index }
       }}
     >
-      {renderMonster('attacker', fight.attackerTeam[index], winner, fight.powerLost.includes(fight.attackerTeam[index].slot))}
-      <UiEntity key="gap" uiTransform={{ width: PORTRAIT_GAP_PX, flexShrink: 0 }} />
-      {renderMonster('defender', fight.defenderTeam[index], winner, false)}
+      <UiEntity key="monsters" uiTransform={{ flexShrink: 0, flexDirection: 'row', alignItems: 'flex-end' }}>
+        {renderMonster('attacker', fight.attackerTeam[index], winner, fight.powerLost.includes(fight.attackerTeam[index].slot))}
+        <UiEntity key="gap" uiTransform={{ width: PORTRAIT_GAP_PX, flexShrink: 0 }} />
+        {renderMonster('defender', fight.defenderTeam[index], winner, false)}
+      </UiEntity>
+      <GameText
+        text={summarizeRound(fight.attackerTeam[index], fight.defenderTeam[index], reason)}
+        color={winner === 'attacker' ? LIGHT_GREEN : winner === 'defender' ? LIGHT_RED : TEXT_IVORY}
+        fontSize={WHY_FONT_SIZE_PX}
+        uiTransform={{ width: 2 * getSizes().portraitWidthPx + PORTRAIT_GAP_PX }}
+      />
     </UiEntity>
   )
 }

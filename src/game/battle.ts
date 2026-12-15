@@ -5,7 +5,7 @@ import { guard } from '../errorTrap'
 import { collectedMonsters, collectionCounts, elapsedTime } from './gameFlow'
 import { playDrawSound, playFightWonSound, playLoserFallSound, playPrizeSound, playRoundLostSound, playRoundWonSound, playTimeoutSound } from './audio'
 import { BATTLE_FLIP_DURATION, CLASH_HIT_S, CLASH_RUSH_S, TABLE_CLASH_DURATION_S } from '../hud/layout'
-import { type FightMonster, type MonsterType, TRAINING_RIVAL } from '../shared/combat'
+import { type FightMonster, type MonsterType, TRAINING_RIVAL, monsterLevel } from '../shared/combat'
 import { TOTAL_CHECKPOINTS, getMonsterType } from './collections'
 import { RANKS, getRankIndex } from '../shared/stars'
 import { isAtFightTable } from './fightTables'
@@ -104,9 +104,12 @@ let resultAt: number | null = null
 // When each live round's clash started (elapsedTime; the server's answer). Replays have none.
 let clashAt: number[] = []
 // A fight being played round by round: the player picks a card each round from the hand
-// (getHandCard), the server reveals the rival's. pendingRound while a pick waits for its answer.
+// (getHandCard) against the rival's, all three known from the start (rivalTeam; empty in a replay).
+// pendingRound while a pick (playedSlot) waits for its answer.
 let liveFight = false
 let pendingRound = false
+let playedSlot: number | null = null
+let rivalTeam: FightMonster[] = []
 // The player left the fight: the server closes it (cancelFight). If its last round was already on its
 // way, the fightResult that comes is not shown.
 let abandonedFight = false
@@ -169,7 +172,7 @@ export function setupBattle() {
       battleMessage = data.error
       return
     }
-    startLiveFight(data.defenderAddress, data.defenderName)
+    startLiveFight(data.defenderAddress, data.defenderName, data.defenderTeam.map(toFightMonster))
   }))
   room.onMessage('roundResult', (data) => guard('roundResult', () => {
     pendingRound = false
@@ -318,7 +321,9 @@ export function attackRival(address: string) {
   room.send('startFight', { playerName: getPlayer()?.name ?? 'Unknown', defender: address, table: getFightTableIndex() })
 }
 
-function startLiveFight(rivalAddress: string, rivalName: string) {
+function startLiveFight(rivalAddress: string, rivalName: string, defence: FightMonster[]) {
+  rivalTeam = defence
+  playedSlot = null
   currentFight = {
     at: Date.now(),
     playerAttacked: true,
@@ -375,6 +380,23 @@ export function getClash(): { index: number; time: number } | null {
     if (time >= 0 && time < TABLE_CLASH_DURATION_S) return { index, time }
   }
   return null
+}
+
+// The rival's monster for round `index` of a live fight, played or not; null in a replay.
+export function getRivalCard(index: number): FightMonster | null {
+  return rivalTeam[index] ?? null
+}
+
+// The round being picked, as it would go with the monster in the middle of the hand (or the one just
+// played, until the server answers); null while a clash plays or with no round left.
+export function getRoundPreview(): { index: number; attacker: FightMonster; defender: FightMonster } | null {
+  const fight = currentFight
+  if (!isHandShown() || fight === null) return null
+  const index = fight.matchUps.length
+  const defender = getRivalCard(index)
+  const slot = pendingRound ? playedSlot : (getHandCard()?.slot ?? null)
+  if (index >= 3 || defender === null || slot === null) return null
+  return { index, attacker: { slot, type: getMonsterType(slot), level: monsterLevel(slot), captures: collectionCounts[slot] }, defender }
 }
 
 // The hand takes a card while a live fight waits for the player's next one: after the last round
@@ -466,6 +488,7 @@ export function stepHandCard(delta: number) {
 export function playCard(slot: number) {
   if (!isPickingCard()) return
   pendingRound = true
+  playedSlot = slot
   battleMessage = ''
   handType = null
   handIndex = 0
@@ -608,6 +631,7 @@ function showFight(fight: ShownFight, returnTo: 'rivals' | 'history') {
   currentFight = fight
   prefetchFightFaces(fight.rivalAddress)
   liveFight = false
+  rivalTeam = []
   const extra = isFinalMatchUpDecisive() ? FIGHT_FINAL_EXTRA_DELAY : 0
   // Fewer than three when the attacker left it.
   const rounds = fight.matchUps.length

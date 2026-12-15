@@ -19,7 +19,8 @@ import { type MonsterType, monsterPower } from '../../shared/combat'
 import { getMonsterLevel } from '../../game/monsters'
 import { renderMonsterCard } from '../MonsterCard'
 import { GameText, ShadowText, TEXT_BROWN, TEXT_IVORY, textIvory } from '../GameText'
-import { t, monsterName } from '../../i18n'
+import { TypeIcon } from '../codex/TypeIcon'
+import { t, monsterName, typeName } from '../../i18n'
 
 
 // Sizes on mobile, where the hand is 223 of the screen's 720 virtual px (31%). Desktop (1080 tall)
@@ -202,6 +203,7 @@ function renderType(type: MonsterType, selected: boolean, px: Scale) {
         uiTransform={{
           height: px(TYPE_BUTTON_HEIGHT_PX),
           flexShrink: 0,
+          flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
           padding: { left: px(TYPE_PADDING_PX), right: px(TYPE_PADDING_PX) },
@@ -211,7 +213,8 @@ function renderType(type: MonsterType, selected: boolean, px: Scale) {
         }}
         uiBackground={{ color: HUD_PANEL_BACKGROUND }}
       >
-        <GameText text={type} fontSize={px(TYPE_FONT_SIZE_PX)} color={selected ? ACCENT_COLOR : TEXT_IVORY} />
+        <TypeIcon type={type} sizePx={px(TYPE_FONT_SIZE_PX)} />
+        <GameText text={typeName(type)} fontSize={px(TYPE_FONT_SIZE_PX)} color={selected ? ACCENT_COLOR : TEXT_IVORY} uiTransform={{ margin: { left: px(6) } }} />
       </UiEntity>
     </UiEntity>
   )

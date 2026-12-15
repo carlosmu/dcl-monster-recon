@@ -311,7 +311,7 @@ Decidido el 2026-12-13: el combate pasa de a poco a las mesas de `fight_tables` 
 Decidido el 2026-12-13 (sale de "Fuera del scope: ataques manuales"):
 
 - Se elige la carta en cada una de las 3 rondas, sin equipo de ataque guardado. Cada pelea usa un monstruo de cada tipo, de cualquiera de los capturados (con varios Instinct se elige cuál).
-- La carta del rival se revela después de elegir; su orden queda solo en el servidor.
+- Las tres cartas del rival se ven, en orden, desde el principio, y antes de jugar cada ronda se muestra cómo saldría (decidido el 2026-12-15 tras el playtest 1: elegir a ciegas se sentía como azar; antes se revelaban después de elegir).
 - Mínimo para pelear y para defender: 3 monstruos, uno de cada tipo. Un monstruo puede estar en la defensa y también usarse para atacar.
 - Mano de cartas abajo (donde está FIGHT), rondas en la ventana de arriba. UI 2D.
 - Nivel = número del monstruo (tomate 1 … 20). Las veces que se capturó son sus **capturas**. Cada ronda: gana el mayor nivel, con +5 para el tipo fuerte (decidido el 2026-12-14; antes el tipo ganaba siempre); a igual nivel, más capturas. Pelea empatada en rondas: suma de niveles.

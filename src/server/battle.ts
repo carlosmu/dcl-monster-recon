@@ -206,8 +206,8 @@ function practiceDefense(rival: PracticeRival): FightTeam {
   return [monster(0), monster(1), monster(2)]
 }
 
-// A fight being played round by round. The defence (and its order) never leaves the server until
-// each round reveals one monster. Practice fights (the Training Scout, debug rivals) aren't stored
+// A fight being played round by round. The attacker sees the whole defence, in order, from the start
+// (decided 2026-12-15, after playtest 1: picking blind felt like luck). Practice fights (the Training Scout, debug rivals) aren't stored
 // and have no daily limit.
 interface OpenFight {
   attackerAddress: string
@@ -236,7 +236,7 @@ function toTableFight(fight: OpenFight, result: string) {
     defenderAddress: fight.defenderAddress,
     defenderName: fight.defenderName,
     attacker: fight.picks.map((pick) => pick.slot),
-    defender: fight.defenderTeam.slice(0, fight.picks.length).map((monster) => monster.slot),
+    defender: fight.defenderTeam.map((monster) => monster.slot),
     winners: fight.winners,
     result
   }
@@ -349,7 +349,7 @@ export function setupBattle(deps: BattleDeps) {
     const attacker = context.from
     const defender = data.defender
     deps.trackPlayer(attacker)
-    const refuse = (error: StringKey) => room.send('fightStarted', { error, defenderAddress: '', defenderName: '' }, { to: [attacker] })
+    const refuse = (error: StringKey) => room.send('fightStarted', { error, defenderAddress: '', defenderName: '', defenderTeam: [] }, { to: [attacker] })
     if (defender === attacker) return refuse('error.fight.self')
     const table = Number.isInteger(data.table) && data.table >= 0 && data.table < MAX_FIGHT_TABLES ? data.table : -1
     // A fight left open (the scene reloaded mid-fight) is cancelled first.
@@ -363,7 +363,7 @@ export function setupBattle(deps: BattleDeps) {
     if (practiceRival !== undefined) {
       openFights.set(attacker, { attackerAddress: attacker, playerName: data.playerName, defenderAddress: defender, defenderName: practiceRival.playerName, defenderTeam: practiceDefense(practiceRival), picks: [], practice: true, table, winners: [] })
       broadcastTableFight(openFights.get(attacker)!, '')
-      room.send('fightStarted', { error: '', defenderAddress: defender, defenderName: practiceRival.playerName }, { to: [attacker] })
+      room.send('fightStarted', { error: '', defenderAddress: defender, defenderName: practiceRival.playerName, defenderTeam: practiceDefense(practiceRival) }, { to: [attacker] })
       return
     }
     const defenderTeams = await getPlayerTeams(defender)
@@ -386,7 +386,7 @@ export function setupBattle(deps: BattleDeps) {
       winners: []
     })
     broadcastTableFight(openFights.get(attacker)!, '')
-    room.send('fightStarted', { error: '', defenderAddress: defender, defenderName: defenders[defender].playerName }, { to: [attacker] })
+    room.send('fightStarted', { error: '', defenderAddress: defender, defenderName: defenders[defender].playerName, defenderTeam: openFights.get(attacker)!.defenderTeam }, { to: [attacker] })
   })
 
   room.onMessage('playRound', async (data, context) => {

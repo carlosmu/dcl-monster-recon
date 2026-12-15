@@ -169,13 +169,13 @@ export const Messages = {
     )
   }),
   // Round-by-round attack (design/roadmap-v2.md, "Pelea por rondas"). Client -> Server: start a
-  // fight against a rival's saved defence; the server claims the daily attack and keeps the
-  // defence order to itself. table is the fight table the attacker stands at (its index in
+  // fight against a rival's saved defence; the server claims the daily attack and
+  // answers with the whole defence in fight order, so the player picks knowing what they face. table is the fight table the attacker stands at (its index in
   // fight_tables, by entity number). Server -> Client: fightStarted (error '' unless refused).
   startFight: Schemas.Map({ playerName: Schemas.String, defender: Schemas.String, table: Schemas.Number }),
-  fightStarted: Schemas.Map({ error: Schemas.String, defenderAddress: Schemas.String, defenderName: Schemas.String }),
+  fightStarted: Schemas.Map({ error: Schemas.String, defenderAddress: Schemas.String, defenderName: Schemas.String, defenderTeam: Schemas.Array(FightMonsterSchema) }),
   // Client -> Server: play one caught monster in the next round (a type not played yet this
-  // fight). Server -> Client: that round, with the rival's monster revealed. After the third, the
+  // fight). Server -> Client: that round's result. After the third, the
   // whole fight comes in fightResult as before.
   playRound: Schemas.Map({ slot: Schemas.Number }),
   roundResult: Schemas.Map({
@@ -190,8 +190,8 @@ export const Messages = {
   // fightResult, it just goes to the history); before that it's cancelled and the daily attack comes back.
   cancelFight: Schemas.Map({}),
   // Server -> every client: what's on a fight table, for its 3D cards (game/tableFightView.ts) - at
-  // the start, after each round and at the end. attacker / defender are the slots played so far
-  // (the defence only as far as revealed), winners each round's winner. result is '' while it's
+  // the start, after each round and at the end. attacker are the slots played so
+  // far, defender the whole defence, winners each round's winner. result is '' while it's
   // playing, the fight's winner once it's over, or 'cancel' when the player left it.
   // The addresses are for the players' faces.
   // Client -> Server: requestTableFights, for the fights already on when the scene loads.

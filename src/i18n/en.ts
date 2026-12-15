@@ -160,6 +160,12 @@ export const en = {
   'fight.defeat': 'Defeat',
   'fight.draw': 'Draw',
 
+  // The round being picked or played, and its score's bonus
+  'round.win': 'You win this round',
+  'round.lose': 'You lose this round',
+  'round.draw': 'This round is a draw',
+  'round.typeBonus': '{type} beats {other}: +{bonus} levels',
+
   // Why a round went that way
   'explain.sameType': 'Same type: Lv{best} beats Lv{worst}',
   'explain.bonusWins': '{type} +{bonus}: Lv{best} beats Lv{worst}',
