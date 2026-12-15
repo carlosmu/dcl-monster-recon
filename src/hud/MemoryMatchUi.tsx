@@ -23,7 +23,7 @@ import { CheckpointSelectScreen } from './screens/CheckpointSelectScreen'
 import { CodexScreen } from './screens/CodexScreen'
 import { LeaderboardScreen } from './screens/LeaderboardScreen'
 import { BattleScreen } from './screens/BattleScreen'
-import { FightHand } from './screens/FightHand'
+import { FightHand, MobileFightButton } from './screens/FightHand'
 import { isHandShown } from '../game/battle'
 import { ChallengesScreen } from './screens/ChallengesScreen'
 import { TutorialScreen } from './screens/TutorialScreen'
@@ -180,6 +180,8 @@ export const MemoryMatchUi = () => (
       </UiEntity>
 
     </UiEntity>
+
+    {screen === 'battle' && isHandShown() && <MobileFightButton />}
 
     {/* Secondary navigation, top-right corner of the screen (outside canvas_main), and the
     notification feed under it. When each one hides: see visibility.ts. */}

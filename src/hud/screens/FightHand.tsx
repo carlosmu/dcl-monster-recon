@@ -33,8 +33,8 @@ const INFO_HEIGHT_PX = 26
 const BOTTOM_MARGIN_PX = 4
 const HAND_HEIGHT_PX = TYPES_HEIGHT_PX + MONSTERS_HEIGHT_PX + TIME_BAR_MARGIN_PX + TIME_BAR_HEIGHT_PX + INFO_HEIGHT_PX + BOTTOM_MARGIN_PX
 const FADE_WIDTH_PX = 1100
-// Across, from the middle: the picked monster, two on each side, an arrow, and on the right Fight!,
-// which ends 384px out, clear of mobile's jump button.
+// Across, from the middle: the picked monster, two on each side, an arrow, and on desktop Fight! on
+// the right, which ends 384px out (on mobile it's MobileFightButton).
 const MAX_MONSTERS = 5
 const MONSTER_WIDTH_PX = 61
 const PICKED_SCALE = 2.1
@@ -48,6 +48,12 @@ const TIME_BAR_LOW_FRACTION = 1 / 3 // red from here: the last 10 seconds
 const FIGHT_WIDTH_PX = 120
 const FIGHT_HEIGHT_PX = 50
 const FIGHT_RIGHT_PX = 384
+// Mobile's Fight!: the native jump button's circle, in the mobile client's own layout (godot-explorer,
+// joypad.tscn and hud_margins.tres), which uses the same 1600x720 canvas.
+const JUMP_BUTTON_SIZE_PX = 156
+const JUMP_BUTTON_RIGHT_PX = 108
+const JUMP_BUTTON_BOTTOM_PX = 45
+const MOBILE_FIGHT_FONT_SIZE_PX = 42
 
 const TYPE_FONT_SIZE_PX = 20
 const TYPE_BUTTON_HEIGHT_PX = 30
@@ -71,7 +77,6 @@ export function FightHand() {
   if (round >= 3 || card === null) return null
   const scale = isMobile() ? 1 : DESKTOP_SCALE
   const px = (size: number) => size * scale
-  const canPlay = isPickingCard()
   // The picked one and up to two each side; with an even count the extra one goes on the right.
   const shown = Math.min(card.count, MAX_MONSTERS)
   const firstOffset = -Math.floor((shown - 1) / 2)
@@ -98,7 +103,7 @@ export function FightHand() {
         {Array.from({ length: shown }, (_, i) => renderMonster(firstOffset + i, px))}
         {card.count > 1 && renderArrow('<', -1, px)}
         {card.count > 1 && renderArrow('>', 1, px)}
-        {renderFightButton(card.slot, canPlay, px)}
+        {!isMobile() && renderFightButton(card.slot, isPickingCard(), px)}
       </UiEntity>
       {renderTimeBar(px)}
       <UiEntity key="info" uiTransform={{ height: px(INFO_HEIGHT_PX), flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
@@ -106,6 +111,32 @@ export function FightHand() {
         <GameText text={`Lv ${getMonsterLevel(card.slot)}`} fontSize={px(INFO_FONT_SIZE_PX)} color={ACCENT_COLOR} uiTransform={{ margin: { left: px(INFO_GAP_PX) } }} />
         <GameText text={`x${monsterPower(card.captures)}`} fontSize={px(INFO_FONT_SIZE_PX)} color={ACCENT_COLOR} uiTransform={{ margin: { left: px(INFO_GAP_PX) } }} />
       </UiEntity>
+    </UiEntity>
+  )
+}
+
+// Fight! on mobile: a gold circle in the native jump button's place, which touchControls.ts hides
+// during a fight. Outside canvas_main, against the screen's corner.
+export function MobileFightButton() {
+  const round = currentFight?.matchUps.length ?? 0
+  const card = getHandCard()
+  if (!isMobile() || round >= 3 || card === null) return null
+  const canPlay = isPickingCard()
+  return (
+    <UiEntity
+      uiTransform={{
+        positionType: 'absolute',
+        position: { right: JUMP_BUTTON_RIGHT_PX, bottom: JUMP_BUTTON_BOTTOM_PX },
+        width: JUMP_BUTTON_SIZE_PX,
+        height: JUMP_BUTTON_SIZE_PX,
+        borderRadius: JUMP_BUTTON_SIZE_PX / 2,
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}
+      uiBackground={{ color: canPlay ? ACCENT_COLOR : FIGHT_DISABLED_COLOR }}
+      onMouseDown={canPlay ? () => playCard(card.slot) : undefined}
+    >
+      <GameText text="Fight!" color={canPlay ? TEXT_BROWN : textIvory(0.5)} fontSize={MOBILE_FIGHT_FONT_SIZE_PX} />
     </UiEntity>
   )
 }
