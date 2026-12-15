@@ -83,6 +83,7 @@ const TYPE_TAB_HEIGHT_PX = 34
 const TILE_GAP_PX = 6
 const SWAP_WIDTH_PX = 34
 const SWAP_ARROW_PX = 28
+const EDIT_BUTTON_WIDTH_PX = 120 // Save and Cancel, not scaled: renderButton's text isn't
 const TILE_BORDER_PX = 2
 const TILE_FONT_SIZE_PX = 17
 const TILE_LIT_BACKGROUND = Color4.create(ACCENT_COLOR.r, ACCENT_COLOR.g, ACCENT_COLOR.b, 0.45)
@@ -322,8 +323,8 @@ function renderDraftRow() {
         {renderTeamPosition(2)}
       </UiEntity>
       <UiEntity uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', alignItems: 'flex-end' }}>
-        {renderButton('Save', saveDraft, !isSavingTeam(), 0, 0, isSavingTeam() ? CONFIRM_BUTTON_DISABLED : CONFIRM_BUTTON)}
-        {renderButton('Cancel', cancelEditTeam, true, 8, 0, CANCEL_BUTTON)}
+        {renderButton('Save', saveDraft, !isSavingTeam(), 0, 0, isSavingTeam() ? CONFIRM_BUTTON_DISABLED : CONFIRM_BUTTON, EDIT_BUTTON_WIDTH_PX)}
+        {renderButton('Cancel', cancelEditTeam, true, 8, 0, CANCEL_BUTTON, EDIT_BUTTON_WIDTH_PX)}
       </UiEntity>
     </UiEntity>
   )
@@ -455,12 +456,15 @@ function getTileHeight(imageWidth: number): number {
   return imageWidth * 1.25 + TILE_FONT_SIZE_PX * GAME_TEXT_LINE_HEIGHT_EM + 4
 }
 
-// A text button, in the popups' claim-bite style unless given other colours. Disabled: dimmed and ignores taps.
-export function renderButton(label: string, onPress: () => void, enabled: boolean, marginTop: number = 0, marginLeft: number = 0, colors: ButtonColors = DARK_BUTTON) {
+// A text button, in the popups' claim-bite style unless given other colours, as wide as
+// its text unless given a width. Disabled: dimmed and ignores taps.
+export function renderButton(label: string, onPress: () => void, enabled: boolean, marginTop: number = 0, marginLeft: number = 0, colors: ButtonColors = DARK_BUTTON, width?: number) {
   return (
     <UiEntity
       key={label}
       uiTransform={{
+        width,
+        justifyContent: 'center',
         flexShrink: 0,
         margin: { top: marginTop, left: marginLeft },
         padding: { left: 18, right: 18, top: 6, bottom: 6 },
