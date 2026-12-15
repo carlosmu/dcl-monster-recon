@@ -28,7 +28,7 @@ let listOpen = false
 
 // The language: a circle like the sound toggles', beside them, with the current language's flag. It
 // opens and closes LanguageList.
-export function LanguageButton(props: { place: number }) {
+export function LanguageButton(props: { key?: string; place: number }) {
   const language = getLanguage()
   return (
     <UiEntity

@@ -76,8 +76,8 @@ const UNPLAYED_CARD: FightMonster = { slot: 0, type: 'Strength', level: 0, captu
 // result shows when it's played: the winner's card gets a bright frame, the loser's goes
 // dark; on a draw both stay plain. In a live fight the rival's three are face up from the start, so
 // the player can plan; the player's, and both sides' in a replay, turn over round by round. Under each
-// one face up, its type and level.
-export function FightHud() {
+// one face up, its type and level. Its children are the HUD bar's buttons (Header.tsx).
+export function FightHud(props: { children?: ReactEcs.JSX.ReactNode }) {
   const fight = currentFight
   if (fight === null) return null
   const myAddress = getPlayer()?.userId ?? ''
@@ -110,6 +110,7 @@ export function FightHud() {
       {renderPlayer('attacker', myAddress, fight.attackerName)}
       {renderPlayer('defender', fight.rivalAddress, playerLabel(fight.defenderName))}
       {canLeaveFight() && <FightExitButton />}
+      {props.children}
     </UiEntity>
   )
 }

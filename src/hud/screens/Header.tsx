@@ -17,6 +17,7 @@ import {
   HUD_DIVIDER_HEIGHT_PX,
   HUD_DIVIDER_WIDTH_PX,
   HUD_MEMORY_SECTION_WIDTH_PX,
+  FIGHT_HUD_WIDTH_PX,
   HUD_MUSIC_BUTTON_GAP_PX,
   HUD_MUSIC_BUTTON_SIZE_PX,
   HUD_MUSIC_ICON_SIZE_PX,
@@ -70,8 +71,8 @@ import { t, collectionName } from '../../i18n'
 // Exploring: Memory (weekly score) | Battle (stars) | the collection (level to play next), split by
 // thin gold lines.
 // On a board (or with a board paused behind a window): Memory | timer | boards 1-2-3.
-// The language, effects and music buttons sit to the left of the bar in both modes.
 // During a fight the bar gives way to the fight HUD (FightHud): both players and their cards.
+// The language, effects and music buttons sit to the left of whichever is up.
 export function Header() {
   const onBoard = isOnBoard()
   const fighting = isFighting()
@@ -89,7 +90,7 @@ export function Header() {
     >
       {/* The plates; the sound toggles hang off its left edge so the plates stay centred. When the
       bar is hidden (visibility.ts) the row keeps its height, so the column below doesn't jump. */}
-      {fighting && <FightHud />}
+      {fighting && <FightHud>{renderBarButtons()}</FightHud>}
       {!fighting && getHudVisibility().hudBar && (
         <UiEntity
           uiTransform={{
@@ -106,9 +107,7 @@ export function Header() {
           }}
           uiBackground={{ color: HUD_PANEL_BACKGROUND }}
         >
-          <LanguageButton place={LANGUAGE_PLACE} />
-          <SoundButton place={1} uvs={sfxMuted ? SFX_OFF_UVS : SFX_ON_UVS} onPress={toggleSfx} />
-          <SoundButton place={0} uvs={musicMuted ? MUSIC_OFF_UVS : MUSIC_ON_UVS} onPress={toggleMusic} />
+          {renderBarButtons()}
           <MemorySection />
           <Divider />
           {onBoard ? <TimerPlate /> : <BattleSection />}
@@ -130,9 +129,20 @@ function isFighting(): boolean {
 
 const LANGUAGE_PLACE = 2 // the third button from the bar
 
+// Placed from the left edge of the bar they're drawn in.
+function renderBarButtons() {
+  return [
+    <LanguageButton key="language" place={LANGUAGE_PLACE} />,
+    <SoundButton key="sfx" place={1} uvs={sfxMuted ? SFX_OFF_UVS : SFX_ON_UVS} onPress={toggleSfx} />,
+    <SoundButton key="music" place={0} uvs={musicMuted ? MUSIC_OFF_UVS : MUSIC_ON_UVS} onPress={toggleMusic} />
+  ]
+}
+
 // The language button's open list, while the button is up. Its own piece so MemoryMatchUi draws it over the windows.
 export function HudLanguageList() {
-  if (isFighting() || !getHudVisibility().hudBar) return null
+  if (!getHudVisibility().hudBar) return null
+  // The fight HUD has no border of its own to push the buttons in, so they sit one further out.
+  if (isFighting()) return <LanguageList place={LANGUAGE_PLACE} barWidthPx={FIGHT_HUD_WIDTH_PX + 2 * HUD_PANEL_BORDER_PX} />
   // The bar's sections, as Header draws them.
   const widths = isOnBoard()
     ? [HUD_MEMORY_SECTION_WIDTH_PX, HEADER_LEFT_BOX_WIDTH_PX, ...(showingBoardProgress() ? [HUD_BOARDS_PLATE_WIDTH_PX] : [])]
@@ -298,7 +308,7 @@ function BoardsPlate() {
 
 // Music or sound effects on/off: a circle in the bar's look, 15% shorter than the bar and centred on it, at its
 // left, whenever the bar is up. `place` counts from the bar outwards: music (all of it, toggleMusic), then effects.
-function SoundButton(props: { place: number; uvs: number[]; onPress: () => void }) {
+function SoundButton(props: { key?: string; place: number; uvs: number[]; onPress: () => void }) {
   return (
     <UiEntity
       uiTransform={{
