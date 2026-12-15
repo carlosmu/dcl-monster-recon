@@ -20,7 +20,7 @@ import { isAtFightTable } from '../../game/fightTables'
 import { closeBattle } from '../../game/gameFlow'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import type { Difficulty } from '../../shared/combat'
-import { RANKS, getRankName } from '../../shared/stars'
+import { ATTACK_WIN_STARS, RANKS, getRankName } from '../../shared/stars'
 import { ATLAS_03_IMAGE, BACK_IMAGE, FALLBACK_PROFILE_PIC_IMAGE, SCORE_ICON_UVS, SELECTOR_PLAY_UVS, SWORDS_ICON_UVS } from '../atlas'
 import { CODEX_LINE, CODEX_TEXT_SOFT } from '../codex/codexStyle'
 import { GameText, TEXT_BROWN, TEXT_IVORY, TEXT_RED, textIvory } from '../GameText'
@@ -97,7 +97,8 @@ function renderEmpty(text: string, sizes: Sizes) {
   return <GameText text={text} color={TEXT_BROWN} fontSize={sizes.rankFont} uiTransform={{ margin: { top: sizes.row } }} />
 }
 
-// One rival: face, name over rank and stars and how hard they are for the player's best monsters, and Attack. A line under each.
+// One rival: face, name over rank and stars and how hard they are for the player's best monsters (with
+// what winning pays), and Attack. A line under each.
 function renderRival(rival: Rival, sizes: Sizes) {
   const label = playerLabel(rival.playerName)
   const name = label.length > NAME_MAX_CHARS ? `${label.slice(0, NAME_MAX_CHARS - 1)}.` : label
@@ -136,7 +137,15 @@ function renderRival(rival: Rival, sizes: Sizes) {
           )}
         </UiEntity>
         {rival.difficulty !== '' && (
-          <GameText text={t(`difficulty.${rival.difficulty}`)} color={DIFFICULTY_COLORS[rival.difficulty]} fontSize={sizes.rankFont} align="left" />
+          <UiEntity key="difficulty" uiTransform={{ height: sizes.star, flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
+            <GameText text={t(`difficulty.${rival.difficulty}`)} color={DIFFICULTY_COLORS[rival.difficulty]} fontSize={sizes.rankFont} align="left" />
+            {!rival.practice && rival.difficulty !== 'impossible' && (
+              <UiEntity key="pays" uiTransform={{ flexShrink: 0, flexDirection: 'row', alignItems: 'center', margin: { left: 8 } }}>
+                <GameText text={`+${ATTACK_WIN_STARS[rival.difficulty]}`} color={DIFFICULTY_COLORS[rival.difficulty]} fontSize={sizes.rankFont} align="left" />
+                {renderIcon(BACK_IMAGE, SCORE_ICON_UVS, sizes.star)}
+              </UiEntity>
+            )}
+          </UiEntity>
         )}
       </UiEntity>
       {rival.attackedToday ? (

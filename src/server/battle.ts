@@ -2,7 +2,7 @@ import { PlayerIdentityData, engine } from '@dcl/sdk/ecs'
 import { Storage } from '@dcl/sdk/server'
 import { room } from '../shared/messages'
 import { getMonsterType } from '../game/collections'
-import { type FightMonster, type FightTeam, type MonsterType, TRAINING_RIVAL, getDifficulty, monsterLevel, resolveFight, resolveMatchUp } from '../shared/combat'
+import { type Difficulty, type FightMonster, type FightTeam, type MonsterType, TRAINING_RIVAL, getDifficulty, monsterLevel, resolveFight, resolveMatchUp } from '../shared/combat'
 import { getDefenders, getPlayerTeams, isTeamComplete } from './teams'
 import { getRankName, starsFor } from '../shared/stars'
 import { resetDayIdFor, weekIdFor } from '../shared/weeks'
@@ -131,10 +131,10 @@ function getBattleStats(address: string): Promise<BattleStats> {
 
 // Applies one fight's result to a player's stats and returns the star change actually made (a
 // loss at 0 stars changes nothing: stars never go below 0).
-async function applyFight(address: string, winner: 'attacker' | 'defender' | 'none', side: 'attacker' | 'defender'): Promise<number> {
+async function applyFight(address: string, winner: 'attacker' | 'defender' | 'none', side: 'attacker' | 'defender', difficulty: Difficulty): Promise<number> {
   const stats = await getBattleStats(address)
   const before = stats.stars
-  stats.stars = Math.max(0, stats.stars + starsFor(winner, side))
+  stats.stars = Math.max(0, stats.stars + starsFor(winner, side, difficulty))
   if (winner === 'none') stats.draws++
   else if (winner === side) stats.wins++
   else stats.losses++
@@ -228,6 +228,7 @@ interface OpenFight {
   defenderTeam: FightTeam
   picks: FightMonster[]
   practice: boolean
+  difficulty: Difficulty // for the attacker, as the rival selector says it; sets the stars (shared/stars.ts)
   table: number
   winners: string[]
 }
@@ -380,7 +381,7 @@ export function setupBattle(deps: BattleDeps) {
     if (!hasOneOfEachType(await deps.getCollectedMonsters(attacker))) return refuse('error.fight.needTypes')
     const practiceRival = getPracticeRivals().find((rival) => rival.address === defender)
     if (practiceRival !== undefined) {
-      openFights.set(attacker, { attackerAddress: attacker, playerName: data.playerName, defenderAddress: defender, defenderName: practiceRival.playerName, defenderTeam: practiceDefense(practiceRival), picks: [], practice: true, table, winners: [] })
+      openFights.set(attacker, { attackerAddress: attacker, playerName: data.playerName, defenderAddress: defender, defenderName: practiceRival.playerName, defenderTeam: practiceDefense(practiceRival), picks: [], practice: true, difficulty: 'easy', table, winners: [] })
       broadcastTableFight(openFights.get(attacker)!, '')
       room.send('fightStarted', { error: '', defenderAddress: defender, defenderName: practiceRival.playerName, defenderTeam: practiceDefense(practiceRival) }, { to: [attacker] })
       return
@@ -393,19 +394,22 @@ export function setupBattle(deps: BattleDeps) {
     // Claimed before any await below, so a second start sent at once is refused too.
     daily.targets.push(defender)
     await Storage.player.set(attacker, DAILY_KEY, daily)
+    const defenderTeam = toFightTeam(defenderTeams.defense, await deps.getCollectionCounts(defender))
+    const best = getBestTeam(await deps.getCollectionCounts(attacker))
     openFights.set(attacker, {
       attackerAddress: attacker,
       playerName: data.playerName,
       defenderAddress: defender,
       defenderName: defenders[defender].playerName,
-      defenderTeam: toFightTeam(defenderTeams.defense, await deps.getCollectionCounts(defender)),
+      defenderTeam,
       picks: [],
       practice: false,
+      difficulty: best === null ? 'even' : getDifficulty(best, defenderTeam), // never null: needTypes above
       table,
       winners: []
     })
     broadcastTableFight(openFights.get(attacker)!, '')
-    room.send('fightStarted', { error: '', defenderAddress: defender, defenderName: defenders[defender].playerName, defenderTeam: openFights.get(attacker)!.defenderTeam }, { to: [attacker] })
+    room.send('fightStarted', { error: '', defenderAddress: defender, defenderName: defenders[defender].playerName, defenderTeam }, { to: [attacker] })
   })
 
   room.onMessage('playRound', async (data, context) => {
@@ -504,8 +508,8 @@ export function setupBattle(deps: BattleDeps) {
       return
     }
     record.stars = {
-      attacker: await applyFight(attacker, outcome.winner, 'attacker'),
-      defender: await applyFight(defender, outcome.winner, 'defender')
+      attacker: await applyFight(attacker, outcome.winner, 'attacker', fight.difficulty),
+      defender: await applyFight(defender, outcome.winner, 'defender', fight.difficulty)
     }
     // A lost attack weakens the attacker's monsters that lost their round. Not a draw, and not the
     // defender's: their defence is attacked while they're away.

@@ -1,14 +1,17 @@
 // Battle stars and ranks (design/data-v2.md, section 5). Fights give stars, never Memory Match
 // points. Shared so the server applies them and the client shows the same rank.
-// PROVISIONAL values, to tune after playtest 1.
+// PROVISIONAL values, to tune in playtests.
 
-import type { Side } from './combat'
+import type { Difficulty, Side } from './combat'
 
-// Stars a fight gives each side, the same attacking or defending: a defence that holds earns like
-// any win, one that falls loses a star (GDD). Stars never go below 0.
-export const STARS_WIN = 3
-export const STARS_LOSS = -1
-export const STARS_DRAW = 0
+// Stars a fight gives each side, by how hard the rival was for the attacker (decided 2026-12-15): hard
+// wins pay more, and a defence that falls to someone much stronger loses nothing. One that holds an
+// impossible attack earns nothing either, so nobody can lose on purpose to feed a friend. A draw gives 0.
+// Stars never go below 0.
+export const ATTACK_WIN_STARS: Record<Difficulty, number> = { easy: 2, even: 3, hard: 4, impossible: 0 }
+const ATTACK_LOSS_STARS = -1
+const DEFENSE_HELD_STARS: Record<Difficulty, number> = { easy: 3, even: 3, hard: 1, impossible: 0 }
+const DEFENSE_FELL_STARS: Record<Difficulty, number> = { easy: 0, even: -1, hard: -1, impossible: 0 }
 
 // Permanent ranks, from the stars a player holds: they move up and down with them.
 export const RANKS = [
@@ -18,9 +21,10 @@ export const RANKS = [
 ]
 
 // The star change for `side` in a fight won by `winner` ('none' = a tied fight).
-export function starsFor(winner: Side | 'none', side: Side): number {
-  if (winner === 'none') return STARS_DRAW
-  return winner === side ? STARS_WIN : STARS_LOSS
+export function starsFor(winner: Side | 'none', side: Side, difficulty: Difficulty): number {
+  if (winner === 'none') return 0
+  if (side === 'attacker') return winner === 'attacker' ? ATTACK_WIN_STARS[difficulty] : ATTACK_LOSS_STARS
+  return winner === 'defender' ? DEFENSE_HELD_STARS[difficulty] : DEFENSE_FELL_STARS[difficulty]
 }
 
 export function getRankIndex(stars: number): number {

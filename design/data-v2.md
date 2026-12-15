@@ -164,8 +164,9 @@ interface BattleStats {
 
 - Clave `battle` (jugador). El **rango se deriva de las estrellas** con una tabla de umbrales en
   código, así cambiar los umbrales no requiere migración.
-- Valores provisionales (`src/shared/stars.ts`, a ajustar tras el playtest 1): victoria +3, derrota
-  −1, empate 0, igual al atacar o defender; Beginner 0, Intermediate 20, Advanced 60 estrellas.
+- Valores provisionales (`src/shared/stars.ts`), según la dificultad del rival para el atacante
+  (decidido 2026-12-15): ganar atacando +2 fácil, +3 parejo, +4 difícil; perder atacando −1; defensa
+  que aguanta +3 / +3 / +1 / 0 (imposible); defensa que cae 0 / −1 / −1; empate 0. Beginner 0, Intermediate 20, Advanced 60 estrellas.
   Training Scout no da estrellas.
 - Las estrellas son independientes de los puntos de Memory Match; ninguna clave de V1 cambia.
 
