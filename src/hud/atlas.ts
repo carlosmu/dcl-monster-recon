@@ -17,10 +17,7 @@ export const BACK_ATLAS_GRID = 8 // atlas_01.png grid
 // guests and never-configured avatars) or while its face is still loading.
 export const FALLBACK_PROFILE_PIC_IMAGE = 'assets/images/fallback_profile_pic.png'
 
-// The fight result screen (FightResultPanel.tsx): its cut-corner panel, nine-sliced (the slice holds
-// the whole corner: 32 of the texture's 256px), and its icons, a 2x2 sheet.
-export const FIGHT_RESULT_PANEL_IMAGE = 'assets/images/fight_result_panel.png'
-export const FIGHT_RESULT_PANEL_SLICE = 0.125
+// The fight result screen's icons (FightResultPanel.tsx), a 2x2 sheet.
 export const FIGHT_RESULT_ICONS_IMAGE = 'assets/images/fight_result_icons.png'
 
 // The fight HUD (FightHud.tsx): its bar, drawn for FIGHT_HUD_WIDTH_PX x FIGHT_HUD_BAR_HEIGHT_PX, and the
@@ -41,7 +38,6 @@ export const PRELOAD_TEXTURES: string[] = [
   SPINNER_IMAGE,
   BOARD_FRAME_IMAGE,
   FALLBACK_PROFILE_PIC_IMAGE,
-  FIGHT_RESULT_PANEL_IMAGE,
   FIGHT_RESULT_ICONS_IMAGE,
   FIGHT_HUD_BAR_IMAGE,
   FIGHT_HUD_SWORDS_IMAGE,

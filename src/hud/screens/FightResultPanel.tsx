@@ -7,6 +7,7 @@ import {
   BATTLE_RESULT_POP_DURATION,
   BATTLE_RESULT_POP_SCALE,
   GAME_TEXT_LINE_HEIGHT_EM,
+  HUD_PANEL_RADIUS_PX,
   MATCH_POPUP_BORDER_COLOR,
   MATCH_POPUP_RADIUS_PX,
   getCanvasMainWidthPx
@@ -16,8 +17,6 @@ import {
   BACK_IMAGE,
   FALLBACK_PROFILE_PIC_IMAGE,
   FIGHT_RESULT_ICONS_IMAGE,
-  FIGHT_RESULT_PANEL_IMAGE,
-  FIGHT_RESULT_PANEL_SLICE,
   LAUREL_LEFT_UVS,
   LAUREL_RIGHT_UVS,
   SCORE_ICON_UVS,
@@ -36,6 +35,7 @@ const ROUNDS_DELAY_S = 0.7
 const CONTINUE_DELAY_S = 1
 
 const PANEL_SIDE_PADDING_PX = 28
+const PANEL_BORDER_PX = 3
 const TITLE_WIDTH_PX = 230
 const LAUREL_SIZE_PX = 76
 const SCORE_WIDTH_PX = 220
@@ -57,6 +57,7 @@ const BUTTON_FONT_SIZE_PX = 28
 
 const GOLD = ACCENT_COLOR
 const LIGHT_RED = Color4.create(1, 0.45, 0.4, 1)
+const PANEL_FILL = Color4.fromHexString('#2A1A0FF2')
 const ROUND_FILL = Color4.fromHexString('#3B2617')
 const ROUND_BORDER = Color4.create(MATCH_POPUP_BORDER_COLOR.r, MATCH_POPUP_BORDER_COLOR.g, MATCH_POPUP_BORDER_COLOR.b, 0.35)
 // Greys out the monster that lost (the UI can't desaturate a texture).
@@ -96,13 +97,12 @@ export function FightResultPanel() {
         flexShrink: 0,
         flexDirection: 'column',
         alignItems: 'center',
-        padding: { top: sizes.paddingPx, bottom: sizes.paddingPx, left: PANEL_SIDE_PADDING_PX, right: PANEL_SIDE_PADDING_PX }
+        padding: { top: sizes.paddingPx, bottom: sizes.paddingPx, left: PANEL_SIDE_PADDING_PX, right: PANEL_SIDE_PADDING_PX },
+        borderRadius: HUD_PANEL_RADIUS_PX,
+        borderWidth: PANEL_BORDER_PX,
+        borderColor: MATCH_POPUP_BORDER_COLOR
       }}
-      uiBackground={{
-        textureMode: 'nine-slices',
-        texture: { src: FIGHT_RESULT_PANEL_IMAGE },
-        textureSlices: { top: FIGHT_RESULT_PANEL_SLICE, bottom: FIGHT_RESULT_PANEL_SLICE, left: FIGHT_RESULT_PANEL_SLICE, right: FIGHT_RESULT_PANEL_SLICE }
-      }}
+      uiBackground={{ color: PANEL_FILL }}
     >
       <UiEntity uiTransform={{ height: sizes.titleFontPx * GAME_TEXT_LINE_HEIGHT_EM, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
         {showLaurels && renderIcon('laurel-left', FIGHT_RESULT_ICONS_IMAGE, LAUREL_LEFT_UVS, LAUREL_SIZE_PX)}
