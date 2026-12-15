@@ -23,7 +23,7 @@ import { TypeIcon } from '../codex/TypeIcon'
 import { CODEX_LINE, CODEX_PLAY_DISABLED, CODEX_PROGRESS_TRACK, CODEX_TEXT_SOFT, CODEX_THUMB_BACKGROUND, PORTRAIT_ASPECT, TYPE_COLORS } from '../codex/codexStyle'
 import { closeBattle } from '../../game/gameFlow'
 import { CELL_BACKGROUND, PARCHMENT, WOOD, WOOD_EDGE, renderIcon } from './CheckpointSelectScreen'
-import { formatStars, renderHistoryView, renderRivalsView } from './BattleFight'
+import { formatStars, renderHistoryView } from './BattleFight'
 import { FightResultPanel } from './FightResultPanel'
 import { FightClash } from './FightClash'
 import { battleStats, battleView, getUnseenDefenseCount, isFightResultShown, openHistory } from '../../game/battle'
@@ -103,23 +103,10 @@ const CANCEL_BUTTON: ButtonColors = { background: Color4.fromHexString('#9C2F22'
 // of each type) in fight order (attacks pick a card per round instead). Edit opens it, in place of the
 // rank panel: tap a monster to add it (it takes the place of the one of its type), tap it again to take it out, the
 // arrows between two positions swap their rounds, then Save. The server checks and saves.
-// The same window also holds the rival selector and the fight (RivalsView, FightView), but fights
+// The fight shows here too; the rival selector is its own panel (RivalsPanel). Fights
 // only start from a fight table's FIGHT button: opened from the corner (as "Defense") it's just the
 // defence team, the rank and the history.
 export function BattleScreen() {
-  // The rival selector is opened from a fight table: a short window pinned to the bottom, so the
-  // player's avatar stays in view above it.
-  if (battleView === 'rivals') {
-    return (
-      <UiEntity uiTransform={{ width: '100%', height: '100%', flexDirection: 'column', justifyContent: 'flex-end' }}>
-        <Window onClose={closeBattle} minHeight="10%">
-          {renderTitlePlank('Find a rival')}
-          <UiEntity key="top" uiTransform={{ width: '100%', height: getPlankContentTopPx(), flexShrink: 0 }} />
-          {renderRivalsView()}
-        </Window>
-      </UiEntity>
-    )
-  }
   // The fight has no window: its rounds play in the fight HUD at the top (FightHud), the hand of
   // cards (FightHand) is at the bottom, each round's clash (FightClash) and then the result show as
   // a panel in the middle.

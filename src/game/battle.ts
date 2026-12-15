@@ -240,7 +240,7 @@ export function resetBattleView() {
   fightLeaveOverride = null
 }
 
-// The rival selector shows RIVALS_PER_PAGE rivals as cards; the arrows page through the rest.
+// The rival selector (RivalsPanel.tsx) shows RIVALS_PER_PAGE rivals; the arrows page through the rest.
 export const RIVALS_PER_PAGE = 3
 // Kept when a fight ends and the selector reopens, so the player lands back on the same page.
 export let rivalsPage = 0
@@ -617,15 +617,6 @@ export function isNewDefense(fight: ShownFight): boolean {
 // Attacks back whoever attacked the player (subject to the daily limit like any attack).
 export function revenge(fight: ShownFight) {
   attackRival(fight.rivalAddress)
-}
-
-// The player's record against one rival, from their history: fights won and lost.
-export function getHeadToHead(address: string): { won: number; lost: number } {
-  const fights = battleHistory.filter((fight) => fight.rivalAddress === address)
-  return {
-    won: fights.filter((fight) => fight.winner === 'attacker').length,
-    lost: fights.filter((fight) => fight.winner === 'defender').length
-  }
 }
 
 // Plays a past fight again in the fight view; the stored result, never recomputed.

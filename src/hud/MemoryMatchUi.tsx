@@ -16,7 +16,7 @@ import { CollectButton } from './screens/CollectButton'
 import { WalkToCampHint } from './screens/WalkToCampHint'
 import { CornerNav } from './screens/CornerNav'
 import { isBoardWindowVisible } from './anim'
-import { getHudVisibility, isFullScreenWindowOpen } from './visibility'
+import { getHudVisibility, isFullScreenWindowOpen, isRivalsPanelOpen } from './visibility'
 import { Countdown } from './screens/Countdown'
 import { BoardScreen } from './screens/BoardScreen'
 import { CheckpointSelectScreen } from './screens/CheckpointSelectScreen'
@@ -26,6 +26,7 @@ import { BattleScreen } from './screens/BattleScreen'
 import { FightHand, MobileFightButton } from './screens/FightHand'
 import { FightExitButton, LeaveFightDialog } from './screens/FightExit'
 import { canLeaveFight, isHandShown, isLeaveAsked } from '../game/battle'
+import { RivalsPanel } from './screens/RivalsPanel'
 import { ChallengesScreen } from './screens/ChallengesScreen'
 import { TutorialScreen } from './screens/TutorialScreen'
 import { NotificationFeed } from './screens/NotificationFeed'
@@ -148,7 +149,7 @@ export const MemoryMatchUi = () => (
           <LeaderboardScreen />
         )}
 
-        {screen === 'battle' && (
+        {screen === 'battle' && !isRivalsPanelOpen() && (
           <BattleScreen />
         )}
         {screen === 'battle' && isHandShown() && <FightHand />}
@@ -184,6 +185,8 @@ export const MemoryMatchUi = () => (
 
     {screen === 'battle' && isHandShown() && <MobileFightButton />}
     {screen === 'battle' && canLeaveFight() && <FightExitButton />}
+
+    {isRivalsPanelOpen() && <RivalsPanel />}
 
     {/* Secondary navigation, top-right corner of the screen (outside canvas_main), and the
     notification feed under it. When each one hides: see visibility.ts. */}

@@ -12,6 +12,7 @@ import { isBoardWindowVisible } from './anim'
 // | Moment                                  | HUD bar | Corner row | Feed |
 // | Splash / tutorial cinematic             |   no    |     no     |  no  |
 // | Full-screen window (Codex on mobile)    |   no    |     no     |  no  |
+// | Rival selector (right-hand panel)       |   no    |     no     |  no  |
 // | Celebration camera (3s orbit)           |   yes   |     no     |  no  |
 // | Board window up                         |   yes   |     no     |  no  |
 // | Combat tutorial window                  |   yes   |     no     |  yes |
@@ -34,8 +35,13 @@ export function isFullScreenWindowOpen(): boolean {
   return isMobile() && screen === 'inventory'
 }
 
+// The rival selector (RivalsPanel.tsx) takes the screen's right side, over the corner row and the feed.
+export function isRivalsPanelOpen(): boolean {
+  return screen === 'battle' && battleView === 'rivals'
+}
+
 export function getHudVisibility(): HudVisibility {
-  if (isSplashActive() || isTutorialCinematicActive() || isFullScreenWindowOpen()) {
+  if (isSplashActive() || isTutorialCinematicActive() || isFullScreenWindowOpen() || isRivalsPanelOpen()) {
     return { hudBar: false, cornerRow: false, notificationFeed: false }
   }
   const celebrating = isCelebrationCameraActive()

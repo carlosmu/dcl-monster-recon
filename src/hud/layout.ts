@@ -363,15 +363,8 @@ export const BATTLE_TEXT_FONT_SIZE_PX = 22
 // Count bubble on a corner button's icon (Battle: defences not seen yet).
 export const CORNER_BUTTON_BADGE_SIZE_PX = 26
 export const CORNER_BUTTON_BADGE_COLOR = Color4.fromHexString('#be1e1e')
-// Rival selector rows (capped: the window doesn't scroll) and the fight view's cards and labels.
+// Fight history rows (capped: the window doesn't scroll).
 export const BATTLE_RIVAL_ROW_HEIGHT_PX = 56
-// Rival selector cards (three per page, arrows either side): portrait, sized so the window stays
-// under half the screen height and the player's avatar shows above it.
-export const BATTLE_RIVAL_CARD_WIDTH_PX = 200
-export const BATTLE_RIVAL_CARD_HEIGHT_PX = 240
-export const BATTLE_RIVAL_CARD_GAP_PX = 12
-export const BATTLE_RIVAL_FACE_SIZE_PX = 80
-export const BATTLE_RIVAL_NAME_MAX_CHARS = 14
 export const BATTLE_RIVALS_MAX_ROWS = 8
 // The fight HUD at the top (FightHud), in place of the score / collection bar.
 export const FIGHT_HUD_CARD_WIDTH_PX = 60

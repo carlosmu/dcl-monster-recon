@@ -21,17 +21,19 @@ export function getTitlePlankOverlapPx(): number {
   return PLANK_TOP_PX + PLANK_HEIGHT_PX * getPlankScale() - getFramePaddingPx()
 }
 
-// windowWidthPx: for a window wider than canvas_main (the Codex).
-export function renderTitlePlank(text: string, windowWidthPx: number = getCanvasMainWidthPx()) {
+// windowWidthPx: for a window that isn't canvas_main's width (the Codex, the rivals' panel); plank: its
+// own size, for one too narrow for the usual plank.
+export function renderTitlePlank(text: string, windowWidthPx: number = getCanvasMainWidthPx(), plank?: { width: number; height: number }) {
   const scale = getPlankScale()
+  const { width, height } = plank ?? { width: PLANK_WIDTH_PX * scale, height: PLANK_HEIGHT_PX * scale }
   return (
     <UiEntity
       key="title"
       uiTransform={{
         positionType: 'absolute',
-        position: { top: PLANK_TOP_PX, left: (windowWidthPx - PLANK_WIDTH_PX * scale) / 2 },
-        width: PLANK_WIDTH_PX * scale,
-        height: PLANK_HEIGHT_PX * scale,
+        position: { top: PLANK_TOP_PX, left: (windowWidthPx - width) / 2 },
+        width,
+        height,
         alignItems: 'center',
         justifyContent: 'center'
       }}
