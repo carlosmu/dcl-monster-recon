@@ -18,7 +18,7 @@ import { getCollectionForSlot, getMonsterType } from './collections'
 import { explainLevels, fightLevel, monsterLevel } from '../shared/combat'
 import { fightTables, setFightTableMarkerVisible } from './fightTables'
 import { getLeaderboardFaceUrl, prefetchLeaderboardFaces } from '../leaderboardProfileCache'
-import { CLASH_FALL_S, CLASH_HIT_S, CLASH_RESULT_S, CLASH_REVEAL_S, CLASH_RUSH_S, CLASH_SETTLE_S, TABLE_CLASH_DURATION_S } from '../hud/layout'
+import { CLASH_FALL_S, CLASH_HIT_S, CLASH_RESULT_S, CLASH_REVEAL_S, CLASH_RUSH_S, CLASH_SETTLE_S, HUD_PANEL_BACKGROUND, TABLE_CLASH_DURATION_S } from '../hud/layout'
 
 // The 3D side of a fight, seen by everyone around the table, laid out like the fight HUD (FightHud)
 // and turned with the table like a screen (no billboard):
@@ -33,6 +33,7 @@ import { CLASH_FALL_S, CLASH_HIT_S, CLASH_RESULT_S, CLASH_REVEAL_S, CLASH_RUSH_S
 //   go up to the top row - and the player's own UI turns its cards over at the same moment
 //   (battle.ts waits TABLE_CLASH_DURATION_S).
 // At the end the result shows in the centre for a few seconds, then it all goes.
+// Every text is a sign (createSign): written on both sides of a plate, so it reads right from anywhere.
 // The server sends what's on each table (tableFight); this only draws it.
 // PLACEHOLDER ART: plain coloured planes for the card backs until the card art lands.
 
@@ -45,9 +46,9 @@ const CARD_GAP = 0.08
 const SIDE_GAP = 0.45 // from the centre (VS) to each side's nearest card
 const FACE_SIZE = 0.5
 const FACE_GAP = 0.15 // between a side's outer card and its face
-const NAME_Y = -(FACE_SIZE / 2 + 0.18) // under the face
+const NAME_Y = -(FACE_SIZE / 2 + 0.23) // under the face
 // The clash, a little under where the cone floats (fightTables.ts MARKER_LOW_Y), same GROUP_SCALE.
-const CLASH_Y = 1.95
+const CLASH_Y = 2
 const CLASH_CARD_SCALE = 1.5 // x the top row's card size
 const CLASH_X = 0.55 // each card's centre, from the middle
 const CLASH_HIT_X = (CARD_WIDTH * CLASH_CARD_SCALE) / 2 // where they meet, edge to edge
@@ -55,19 +56,26 @@ const CLASH_HIT_X = (CARD_WIDTH * CLASH_CARD_SCALE) / 2 // where they meet, edge
 const CLASH_KNOCK_X = 0.5
 const CLASH_FALL_Y = 3
 const CLASH_SPINS = 3
-const CLASH_LABEL_Y = -(CARD_HEIGHT * CLASH_CARD_SCALE / 2 + 0.16)
-const CLASH_WHY_Y = CLASH_LABEL_Y - 0.3
 
 // One round's clash timing (CLASH_*_S, TABLE_CLASH_DURATION_S) is in hud/layout.ts, shared with the UI's.
 const CLASH_RUSH_MS = CLASH_RUSH_S * 1000
 
 const POP_MS = 250
 const WIN_SCALE = 1.2
+// Under the winner's card once grown.
+const CLASH_LABEL_Y = -((CARD_HEIGHT * CLASH_CARD_SCALE * WIN_SCALE) / 2 + 0.19)
+const CLASH_WHY_Y = CLASH_LABEL_Y - 0.36
 const RESULT_HOLD_MS = 6000
 const TEXT_SIZE = 2.2
 const VS_TEXT_SIZE = 3
 const LABEL_TEXT_SIZE = 2.6
 const RESULT_TEXT_SIZE = 3.5
+// A sign's plate: thick enough to hold the cards' plane, so one passing through it (the clash's loser,
+// falling) doesn't flicker against it. The texts sit just off its two faces.
+const PLATE_DEPTH = 0.04
+const PLATE_TEXT_Z = PLATE_DEPTH / 2 + 0.01
+const PLATE_LINE_EM = 1.3 // its height per line, and its margin at each end, in the text's size
+const PLATE_MARGIN_EM = 0.35
 const LOSER_GLOW = 0.3
 const BACK_COLOR = Color4.create(0.25, 0.15, 0.08, 1)
 const BACK_GLOW = Color3.create(0.6, 0.42, 0.12)
@@ -88,11 +96,18 @@ interface Round {
   winner: string // 'attacker' | 'defender' | 'draw'
 }
 
+// A text readable from both sides (see createSign).
+interface Sign {
+  plate: Entity
+  texts: Entity[] // front and back
+  fontSize: number
+}
+
 interface Side {
   address: string
   face: Entity
   appliedFaceUrl: string
-  name: Entity
+  name: Sign
 }
 
 interface TableView {
@@ -103,10 +118,10 @@ interface TableView {
   clash: Entity // the clash's group, hidden between rounds
   clashAttacker: Entity
   clashDefender: Entity
-  clashAttackerLabel: Entity
-  clashDefenderLabel: Entity
-  clashWhy: Entity
-  result: Entity
+  clashAttackerLabel: Sign
+  clashDefenderLabel: Sign
+  clashWhy: Sign
+  result: Sign
   knownRounds: number // rounds heard of (in the top row, clashing or queued)
   queue: Round[] // rounds waiting for their clash
   clashing: boolean
@@ -179,7 +194,7 @@ function createView(table: Entity): TableView {
     setBack(entity)
     cards.push({ entity, slot: -1, winner: '' })
   }
-  setText(createText(hud, 0, 0, VS_TEXT_SIZE), 'VS', Color4.White())
+  setSign(createSign(hud, 0, 0, VS_TEXT_SIZE), 'VS', Color4.White())
   const faceX = SIDE_GAP + 3 * CARD_WIDTH + 2 * CARD_GAP + FACE_GAP + FACE_SIZE / 2
 
   const clash = engine.addEntity()
@@ -192,10 +207,10 @@ function createView(table: Entity): TableView {
     clash,
     clashAttacker: createClashCard(clash, -CLASH_X),
     clashDefender: createClashCard(clash, CLASH_X),
-    clashAttackerLabel: createText(clash, -CLASH_X, CLASH_LABEL_Y, LABEL_TEXT_SIZE),
-    clashDefenderLabel: createText(clash, CLASH_X, CLASH_LABEL_Y, LABEL_TEXT_SIZE),
-    clashWhy: createText(clash, 0, CLASH_WHY_Y, TEXT_SIZE),
-    result: createText(clash, 0, 0, RESULT_TEXT_SIZE),
+    clashAttackerLabel: createSign(clash, -CLASH_X, CLASH_LABEL_Y, LABEL_TEXT_SIZE),
+    clashDefenderLabel: createSign(clash, CLASH_X, CLASH_LABEL_Y, LABEL_TEXT_SIZE),
+    clashWhy: createSign(clash, 0, CLASH_WHY_Y, TEXT_SIZE),
+    result: createSign(clash, 0, 0, RESULT_TEXT_SIZE),
     knownRounds: 0,
     queue: [],
     clashing: false,
@@ -227,7 +242,7 @@ function renewClashCards(view: TableView) {
 function createSide(parent: Entity, x: number): Side {
   const face = createPlane(parent, x, 0, FACE_SIZE, FACE_SIZE)
   VisibilityComponent.create(face, { visible: false })
-  return { address: '', face, appliedFaceUrl: '', name: createText(parent, x, NAME_Y, TEXT_SIZE) }
+  return { address: '', face, appliedFaceUrl: '', name: createSign(parent, x, NAME_Y, TEXT_SIZE) }
 }
 
 function setSide(side: Side, address: string, name: string) {
@@ -235,7 +250,7 @@ function setSide(side: Side, address: string, name: string) {
     side.address = address
     prefetchLeaderboardFaces([address])
   }
-  setText(side.name, name, Color4.White())
+  setSign(side.name, name, Color4.White())
 }
 
 // The player's face, or the fallback picture (no profile yet, or a practice rival).
@@ -267,14 +282,14 @@ function playNext(index: number, table: Entity, view: TableView) {
   if (round === undefined) {
     if (view.resultText === '') return
     view.over = true
-    setText(view.result, view.resultText, GOLD)
+    setSign(view.result, view.resultText, GOLD)
     after(view, RESULT_HOLD_MS / 1000, () => removeView(index, table))
     return
   }
   view.clashing = true
-  setText(view.result, '', GOLD)
-  setText(view.clashAttackerLabel, '', GOLD)
-  setText(view.clashDefenderLabel, '', GOLD)
+  setSign(view.result, '', GOLD)
+  setSign(view.clashAttackerLabel, '', GOLD)
+  setSign(view.clashDefenderLabel, '', GOLD)
   setMonster(view.clashAttacker, round.attacker)
   VisibilityComponent.getMutable(view.clashAttacker).visible = true
   VisibilityComponent.getMutable(view.clashDefender).visible = true
@@ -305,27 +320,27 @@ function playNext(index: number, table: Entity, view: TableView) {
   after(view, CLASH_RESULT_S, () => {
     showClashSide(view.clashAttacker, view.clashAttackerLabel, round.attacker, round.winner, 'attacker')
     showClashSide(view.clashDefender, view.clashDefenderLabel, round.defender, round.winner, 'defender')
-    setText(view.clashWhy, explain(round), GOLD)
+    setSign(view.clashWhy, explain(round), GOLD)
   })
   after(view, TABLE_CLASH_DURATION_S, () => {
     renewClashCards(view)
-    setText(view.clashAttackerLabel, '', GOLD)
-    setText(view.clashDefenderLabel, '', GOLD)
-    setText(view.clashWhy, '', GOLD)
+    setSign(view.clashAttackerLabel, '', GOLD)
+    setSign(view.clashDefenderLabel, '', GOLD)
+    setSign(view.clashWhy, '', GOLD)
     showInRow(view, round)
     view.clashing = false
     playNext(index, table, view)
   })
 }
 
-function showClashSide(card: Entity, label: Entity, slot: number, winner: string, side: 'attacker' | 'defender') {
-  if (winner === 'draw') return setText(label, 'DRAW', Color4.White())
+function showClashSide(card: Entity, label: Sign, slot: number, winner: string, side: 'attacker' | 'defender') {
+  if (winner === 'draw') return setSign(label, 'DRAW', Color4.White())
   if (winner === side) {
     popTo(card, CLASH_CARD_SCALE * WIN_SCALE, false)
-    setText(label, 'WIN', GOLD)
+    setSign(label, 'WIN', GOLD)
   } else {
     if (slot !== -1) setMonster(card, slot, LOSER_GLOW)
-    setText(label, 'LOSE', RED)
+    setSign(label, 'LOSE', RED)
   }
 }
 
@@ -419,15 +434,44 @@ function setMonster(entity: Entity, slot: number, glow: number = 1) {
   })
 }
 
-function createText(parent: Entity, x: number, y: number, fontSize: number): Entity {
-  const entity = engine.addEntity()
-  Transform.create(entity, { parent, position: Vector3.create(x, y, 0) })
-  TextShape.create(entity, { text: '', font: Font.F_SANS_SERIF, fontSize, textColor: Color4.White(), outlineColor: Color4.Black(), outlineWidth: 0.2 })
-  return entity
+// A text on both sides of a coloured plate, the back one turned 180 degrees: the fight faces one way, but
+// players stand all around the table. Hidden while it has no text.
+function createSign(parent: Entity, x: number, y: number, fontSize: number): Sign {
+  const plate = engine.addEntity()
+  Transform.create(plate, { parent, position: Vector3.create(x, y, 0) })
+  MeshRenderer.setBox(plate)
+  Material.setBasicMaterial(plate, { diffuseColor: HUD_PANEL_BACKGROUND, castShadows: false })
+  VisibilityComponent.create(plate, { visible: false })
+  // A text reads right from its -Z side.
+  const texts = [-1, 1].map((side) => {
+    const entity = engine.addEntity()
+    Transform.create(entity, {
+      parent,
+      position: Vector3.create(x, y, side * PLATE_TEXT_Z),
+      rotation: Quaternion.fromEulerDegrees(0, side === 1 ? 180 : 0, 0)
+    })
+    TextShape.create(entity, { text: '', font: Font.F_SANS_SERIF, fontSize, textColor: Color4.White(), outlineColor: Color4.Black(), outlineWidth: 0.2 })
+    return entity
+  })
+  return { plate, texts, fontSize }
 }
 
-function setText(entity: Entity, text: string, color: Color4) {
-  const shape = TextShape.getMutable(entity)
-  shape.text = text
-  shape.textColor = color
+function setSign(sign: Sign, text: string, color: Color4) {
+  for (const entity of sign.texts) {
+    const shape = TextShape.getMutable(entity)
+    shape.text = text
+    shape.textColor = color
+  }
+  const em = sign.fontSize / 10 // metres: a TextShape's size 10 is 1 m
+  const lines = text.split('\n')
+  const widthEm = Math.max(...lines.map(measureEm)) + 2 * PLATE_MARGIN_EM
+  Transform.getMutable(sign.plate).scale = Vector3.create(widthEm * em, lines.length * PLATE_LINE_EM * em, PLATE_DEPTH)
+  VisibilityComponent.getMutable(sign.plate).visible = text !== ''
+}
+
+// About how wide a line is in the sans-serif font, in ems: the scene can't measure text.
+function measureEm(line: string): number {
+  let width = 0
+  for (const char of line) width += /[ .,:;!'|()\[\]iljtfrI-]/.test(char) ? 0.32 : /[A-Zmw+]/.test(char) ? 0.74 : 0.57
+  return width
 }
