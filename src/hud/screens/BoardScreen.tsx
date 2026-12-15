@@ -5,7 +5,7 @@ import { ATLAS_03_IMAGE, ATLAS_04_IMAGE, BACK_IMAGE, BACK_UVS, BOARD_STATS_UVS, 
 import { BASE_POINTS_PER_PAIR, COLS, MATCH_ANIM_DURATION, NO_BEST_TIME, ROWS, bestTimeKey, cells, closeBoard, currentBoardIndex, currentCardGrid, currentCardImage, currentCheckpoint, elapsedTime, errors, flipCell, matchAnimStart, matchStreak, personalBests, SCORE_MULTIPLIER } from '../../game/gameFlow'
 import { GameText, TEXT_BROWN, TEXT_IVORY, measureGameText } from '../GameText'
 import { Window } from '../Window'
-import { ACCENT_COLOR, BATTLE_RESULT_POP_DURATION, BATTLE_RESULT_POP_SCALE, BOARD_CARD_GAP_FRACTION, BOARD_CLOSE_INSET_PX, CTA_BORDER_COLOR, CTA_BORDER_PX, CTA_COLOR, MATCH_POPUP_BORDER_COLOR, MATCH_POPUP_EDGE_PX, MATCH_POPUP_RING_PX, MATCH_POPUP_RISE_PX, getMatchPopupSizes, getBoardCellSizePx, getBoardGridWidthPx, getBoardPlates, getBoardTitleOverlapPx, getBoardTopMarginPx, getCanvasMainWidthPx } from '../layout'
+import { ACCENT_COLOR, BATTLE_RESULT_POP_DURATION, BATTLE_RESULT_POP_SCALE, BOARD_CARD_GAP_FRACTION, BOARD_CLOSE_INSET_PX, CTA_BORDER_COLOR, CTA_COLOR, MATCH_POPUP_BORDER_COLOR, MATCH_POPUP_EDGE_PX, MATCH_POPUP_RING_PX, MATCH_POPUP_RISE_PX, getMatchPopupSizes, getBoardCellSizePx, getBoardGridWidthPx, getBoardPlates, getBoardTitleOverlapPx, getBoardTopMarginPx, getCanvasMainWidthPx } from '../layout'
 import { getCollectionForCheckpoint, levelInCollection } from '../../game/collections'
 import { getCardFeedback, getCardFlip } from '../anim'
 import { PANEL_FILL, renderIcon } from './FightResultPanel'
@@ -221,7 +221,7 @@ function renderStreakRibbon(text: string, fontPx: number, pillWidth: number, pil
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: height / 4,
-        borderWidth: CTA_BORDER_PX,
+        borderWidth: MATCH_POPUP_EDGE_PX,
         borderColor: CTA_BORDER_COLOR
       }}
       uiBackground={{ color: CTA_COLOR }}
