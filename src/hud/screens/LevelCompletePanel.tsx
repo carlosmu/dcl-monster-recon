@@ -22,6 +22,7 @@ import {
   lastErrorPenalty,
   lastPairPoints,
   lastTimeBonus,
+  score,
   toastExitStartedAt,
   toastPhaseStartedAt
 } from '../../game/gameFlow'
@@ -60,8 +61,8 @@ function countUp(index: number, value: number): number {
 // "Board complete!" panel at the bottom of the screen, so the player's face shows over it in the
 // celebration shot (celebration.ts), in the fight result's look (FightResultPanel).
 // After the board's last match flash: the title between laurels, the board's points, big, and under
-// them where they came from (pairs, time bonus, errors). Those show one by one, and the points add
-// them up as they do; then "New best time". Every part keeps its space from the start. Closes on its
+// them where they came from (pairs, time bonus, errors). Those show one by one while the points climb
+// straight to the final score (errors already taken off, so they never go down); then "New best time". Every part keeps its space from the start. Closes on its
 // own with the boardComplete toast phase (BOARD_COMPLETE_STAY_DURATION, gameFlow).
 export function LevelCompletePanel() {
   if (toastPhaseStartedAt === null || toastExitStartedAt !== null) return null
@@ -73,6 +74,8 @@ export function LevelCompletePanel() {
   const pairs = countUp(0, lastPairPoints)
   const bonus = countUp(1, lastTimeBonus)
   const penalty = countUp(2, lastErrorPenalty)
+  // From the first part's start to the end of the last one's count.
+  const totalProgress = Math.min(1, Math.max(0, partElapsed(0) / (2 * LEVEL_COMPLETE_STEP + LEVEL_COMPLETE_COUNT)))
   return (
     <UiEntity
       uiTransform={{
@@ -106,7 +109,7 @@ export function LevelCompletePanel() {
           {popProgress === 1 && renderIcon('laurel-right', ATLAS_03_IMAGE, LAUREL_RIGHT_UVS, LAUREL_SIZE_PX)}
         </UiEntity>
         <UiEntity uiTransform={{ flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-          <GameText text={`${Math.max(0, pairs + bonus - penalty)}`} fontSize={sizes.scoreFontPx} />
+          <GameText text={`${Math.round(score * totalProgress)}`} fontSize={sizes.scoreFontPx} />
           <GameText text="pts" color={textIvory(0.75)} fontSize={sizes.scoreFontPx * 0.45} uiTransform={{ margin: { left: 12, top: sizes.scoreFontPx * 0.25 } }} />
         </UiEntity>
         <UiEntity uiTransform={{ flexShrink: 0, flexDirection: 'row', justifyContent: 'center', margin: { top: 8 } }}>

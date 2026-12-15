@@ -38,15 +38,15 @@ export function isPlayerInPlayArea(): boolean {
 }
 export const TOAST_EXIT_DURATION = 0.25 // seconds - quick slide down
 
-// The ticks as each part of the "Board complete!" points counts up (LevelCompletePanel.tsx: pairs, time
-// bonus, errors), once each; none for a part worth 0. Called every frame from the game loop.
+// The ticks while the "Board complete!" points count up (LevelCompletePanel.tsx): a run per part of the
+// score (pairs, time bonus, errors), back to back; none for a score of 0. Called every frame from the game loop.
 let soundedScoreParts = 0
 
 function updateScoreCountSounds() {
   if (toastPhase !== 'boardComplete' || toastPhaseStartedAt === null || soundedScoreParts >= 3) return
   const partStart = CARD_MATCH_FLASH_DURATION + (soundedScoreParts + 1) * LEVEL_COMPLETE_STEP
   if (elapsedTime - toastPhaseStartedAt < partStart) return
-  if ([lastPairPoints, lastTimeBonus, lastErrorPenalty][soundedScoreParts] > 0) playPointsCountSound()
+  if (score > 0) playPointsCountSound()
   soundedScoreParts++
 }
 
