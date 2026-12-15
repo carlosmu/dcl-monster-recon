@@ -19,7 +19,7 @@ export const LOSER_FALL_CLIP = 'assets/audio/loser_fall.wav'
 export const POINTS_COUNT_CLIP = 'assets/audio/points_count.wav'
 export const ROUND_LOST_CLIP = 'assets/audio/round_lost.wav'
 export const ROUND_WON_CLIP = 'assets/audio/get_points.mp3'
-export const DRAW_CLIP = 'assets/audio/draw.wav'
+export const DRAW_CLIP = 'assets/audio/fail.mp3'
 export const FIGHT_WON_CLIP = 'assets/audio/wingame.mp3'
 export let musicMuted = false
 // Everything that isn't music: the one-shots below, the chase's ticking and the monster's cackle (prizeChase.ts).
