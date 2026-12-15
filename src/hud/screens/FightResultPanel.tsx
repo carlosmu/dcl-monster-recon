@@ -7,16 +7,19 @@ import {
   BATTLE_RESULT_POP_DURATION,
   BATTLE_RESULT_POP_SCALE,
   BODY_PADDING_PX,
+  CLOSE_BUTTON_SIZE_PX,
   GAME_TEXT_LINE_HEIGHT_EM,
   HUD_PANEL_RADIUS_PX,
   MATCH_POPUP_BORDER_COLOR,
   MATCH_POPUP_RADIUS_PX,
+  WINDOW_CLOSE_INSET_PX,
   getCanvasMainWidthPx
 } from '../layout'
 import {
   ATLAS_02_IMAGE,
   ATLAS_03_IMAGE,
   BACK_IMAGE,
+  CLOSE_BUTTON_UVS,
   FALLBACK_PROFILE_PIC_IMAGE,
   LAUREL_LEFT_UVS,
   LAUREL_RIGHT_UVS,
@@ -24,6 +27,7 @@ import {
   WEEKLY_REWARDS_CHAMPION_ICON_UVS
 } from '../atlas'
 import { type ShownFight, currentFight, getFightResultTime, isUpsetWin, leaveFight } from '../../game/battle'
+import { closeFightToRanking } from '../../game/gameFlow'
 import { type FightMonster, TRAINING_RIVAL } from '../../shared/combat'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { GameText, TEXT_BROWN, TEXT_IVORY, textIvory } from '../GameText'
@@ -31,7 +35,7 @@ import { renderMonsterCard } from '../MonsterCard'
 import { explainMatchUp } from './FightClash'
 import { t, playerLabel, starsText } from '../../i18n'
 
-// After the title pops in with the score: the stars, then the rounds, then Continue.
+// After the title pops in with the score: the stars, then the rounds, then Continue and the X.
 const STARS_DELAY_S = 0.4
 const ROUNDS_DELAY_S = 0.7
 const CONTINUE_DELAY_S = 1
@@ -140,6 +144,15 @@ export function FightResultPanel() {
           </UiEntity>
         )}
       </UiEntity>
+      {/* The windows' X: to the battle ranking, where Continue goes back to the rivals (or the history). */}
+      {time >= CONTINUE_DELAY_S && (
+        <UiEntity
+          key="close"
+          uiTransform={{ positionType: 'absolute', position: { top: WINDOW_CLOSE_INSET_PX, right: WINDOW_CLOSE_INSET_PX }, width: CLOSE_BUTTON_SIZE_PX, height: CLOSE_BUTTON_SIZE_PX }}
+          uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: CLOSE_BUTTON_UVS }}
+          onMouseDown={closeFightToRanking}
+        />
+      )}
     </UiEntity>
   )
 }

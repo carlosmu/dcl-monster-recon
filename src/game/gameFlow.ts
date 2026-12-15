@@ -1066,6 +1066,13 @@ export function closeBattle() {
   previousScreen = null
 }
 
+// The fight result's X: out of the fight, to the battle ranking on the player's own rank.
+export function closeFightToRanking() {
+  closeBattle()
+  showLeaderboard()
+  setLeaderboardTab('battle')
+}
+
 // The welcome panel and combat tutorial (game/tutorial.ts), in their own window. Opened over nothing
 // (first visit) or from the Battle screen's "How to battle"; closing returns there.
 export function showTutorialScreen() {
