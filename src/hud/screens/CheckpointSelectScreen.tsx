@@ -14,7 +14,6 @@ import {
 } from '../layout'
 import { DEBUG_BORDER_GREEN, DEBUG_BORDER_WHITE, DEBUG_LAYOUT_BORDERS } from '../../debugFlags'
 import { ATLAS_02_IMAGE, LOCK_ICON_UVS, getUvsForPrizeQuadrant } from '../atlas'
-import { renderCollectionArrow } from '../components'
 import {
   closeCheckpointSelect,
   collectedMonsters,
@@ -25,9 +24,12 @@ import {
   stepSelectorCollection
 } from '../../game/gameFlow'
 import { GameText, TEXT_BROWN } from '../GameText'
-import { RESOLVED_COLLECTIONS, ResolvedCollection, getFeaturedCollection, levelInCollection } from '../../game/collections'
-import { seasonFor } from '../../shared/seasons'
+import { RESOLVED_COLLECTIONS, ResolvedCollection, levelInCollection } from '../../game/collections'
 import { Window } from '../Window'
+
+// The arrows either side of the collection: plain ones, like the fight hand's (FightHand.tsx).
+const ARROW_WIDTH_PX = 76
+const ARROW_FONT_SIZE_PX = 72
 
 // Levels are 1-based checkpoints; checkpoint N's monster is global slot N - 1.
 type LevelState = 'completed' | 'available' | 'locked'
@@ -37,25 +39,23 @@ function getLevelState(checkpoint: number): LevelState {
   return isCheckpointUnlocked(checkpoint) ? 'available' : 'locked'
 }
 
-// Level selector, one collection at a time: "<  8/20 caught  >" under the collection's name, then
-// its levels in a grid. A level is completed (its monster caught: the monster's portrait with the
+// Level selector, one collection at a time: "<  Insects: 8/20 caught  >", the arrows going round
+// them all, then its levels in a grid. A level is completed (its monster caught: the monster's portrait with the
 // level number), available (unlocked, monster still missing: the number in a green frame, thicker
 // for the next level to play) or locked (a padlock). Each collection's levels unlock in order, from
-// its level 1. The season's featured collection says so in the title ("Insects - Season 2").
+// its level 1.
 export function CheckpointSelectScreen() {
   const collection = RESOLVED_COLLECTIONS[selectorCollectionIndex] ?? RESOLVED_COLLECTIONS[0]
   const total = collection.end - collection.start + 1
   let caught = 0
   for (let slot = collection.start; slot <= collection.end; slot++) if (collectedMonsters[slot]) caught++
   const rows = Math.ceil(total / CHECKPOINT_SELECT_COLS)
-  const season = seasonFor(Date.now())
-  const title = season > 0 && collection === getFeaturedCollection() ? `${collection.name} - Season ${season}` : collection.name
   return (
-    <Window title={title} onClose={closeCheckpointSelect} minHeight="80%">
+    <Window title="Choose your level" onClose={closeCheckpointSelect} minHeight="80%">
       <UiEntity uiTransform={{ width: '90%', height: SELECTOR_PROGRESS_HEIGHT_PX, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        {renderCollectionArrow(-1, selectorCollectionIndex, stepSelectorCollection)}
-        <GameText text={`${caught}/${total} caught`} color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
-        {renderCollectionArrow(1, selectorCollectionIndex, stepSelectorCollection)}
+        {renderArrow('<', -1)}
+        <GameText text={`${collection.name}: ${caught}/${total} caught`} color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
+        {renderArrow('>', 1)}
       </UiEntity>
       <UiEntity
         uiTransform={{
@@ -92,6 +92,18 @@ export function CheckpointSelectScreen() {
         ))}
       </UiEntity>
     </Window>
+  )
+}
+
+function renderArrow(label: string, delta: number) {
+  return (
+    <UiEntity
+      key={label}
+      uiTransform={{ width: ARROW_WIDTH_PX, height: '100%', flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}
+      onMouseDown={() => stepSelectorCollection(delta)}
+    >
+      <GameText text={label} color={TEXT_BROWN} fontSize={ARROW_FONT_SIZE_PX} />
+    </UiEntity>
   )
 }
 

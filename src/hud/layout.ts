@@ -350,7 +350,7 @@ export const NOTIFICATION_TEXT_MAX_WIDTH_PX = NOTIFICATION_SIDEBAR_WIDTH_PX - 32
 export const SPINNER_SIZE_PX = 80
 // Checkpoint-select grid is just a UI layout choice, independent of any collection's texture grids.
 export const CHECKPOINT_SELECT_COLS = 5
-// Level selector header: arrows to step between collections, either side of the progress line.
+// The round arrows (components.tsx renderCollectionArrow), and the level selector header's height.
 export const SELECTOR_ARROW_SIZE_PX = 64
 export const SELECTOR_ARROW_FONT_SIZE_PX = 40
 export const SELECTOR_PROGRESS_HEIGHT_PX = 64

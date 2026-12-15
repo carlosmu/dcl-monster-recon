@@ -763,7 +763,8 @@ export function showCheckpointSelect() {
 export let selectorCollectionIndex = 0
 
 export function stepSelectorCollection(delta: number) {
-  selectorCollectionIndex = Math.max(0, Math.min(getPublishedCollectionCount() - 1, selectorCollectionIndex + delta))
+  const count = getPublishedCollectionCount()
+  selectorCollectionIndex = (selectorCollectionIndex + delta + count) % count
 }
 
 // Play is now the only way into the game (the header's checkpoint-select icon is gone). A player
