@@ -365,10 +365,10 @@ export function isPickingCard(): boolean {
 const PICK_TIME_LIMIT_S = 30
 let pickStartedAt: number | null = null
 
-// Whole seconds left to pick, or null when no pick is due.
-export function getPickSecondsLeft(): number | null {
+// The share of the pick's time left (1 to 0), or null when no pick is due.
+export function getPickTimeFraction(): number | null {
   if (pickStartedAt === null || !isPickingCard()) return null
-  return Math.max(0, Math.ceil(PICK_TIME_LIMIT_S - (elapsedTime - pickStartedAt)))
+  return Math.max(0, 1 - (elapsedTime - pickStartedAt) / PICK_TIME_LIMIT_S)
 }
 
 // Runs the pick's clock. Called every frame from the game loop.

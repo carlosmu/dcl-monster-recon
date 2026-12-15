@@ -14,13 +14,13 @@ import {
   getCanvasMainWidthPx
 } from '../layout'
 import { ATLAS_02_IMAGE, FALLBACK_PROFILE_PIC_IMAGE, FIGHT_HUD_BAR_IMAGE, FIGHT_HUD_SWORDS_IMAGE, WEEKLY_REWARDS_CHAMPION_ICON_UVS } from '../atlas'
-import { currentFight, getMatchUpAnticipation, getMatchUpRevealTime, getPickSecondsLeft, isAwaitingFinalMatchUp } from '../../game/battle'
+import { currentFight, getMatchUpAnticipation, getMatchUpRevealTime, isAwaitingFinalMatchUp } from '../../game/battle'
 import { elapsedTime } from '../../game/gameFlow'
 import { getCollectionForSlot } from '../../game/collections'
 import type { FightMonster } from '../../shared/combat'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { renderMonsterCard } from '../MonsterCard'
-import { GameText, ShadowText, TEXT_IVORY, textIvory } from '../GameText'
+import { GameText, TEXT_IVORY, textIvory } from '../GameText'
 import { getFightCardMotion } from './BattleFight'
 
 const FULL_IMAGE_UVS = [0, 0, 0, 1, 1, 1, 1, 0]
@@ -48,9 +48,6 @@ const SCORE_FONT_SIZE_PX = 42
 const SCORE_DIGIT_WIDTH_PX = 30
 const SWORDS_SIZE_PX = 38
 const FINAL_FONT_SIZE_PX = 18
-// The pick's clock, under the cards.
-const TIMER_TOP_PX = 128
-const TIMER_FONT_SIZE_PX = 26
 
 const CARD_FILL = Color4.fromHexString('#3B2617')
 const WAITING_FRAME = Color4.fromHexString('#8A6A35')
@@ -68,13 +65,10 @@ const UNPLAYED_CARD: FightMonster = { slot: 0, type: 'Strength', level: 0, captu
 // bar's end and their name over three round cards; the rounds each has won in the middle. A round's
 // cards turn over when it's played: the winner's gets a bright frame and a crown, the loser's goes
 // dark; on a draw both stay plain. The cards carry no type, level or captures: just the monster.
-// Under it all, the clock counting down the player's pick; at 0 the hand's card is played (battle.ts
-// updatePickTimer).
 export function FightHud() {
   const fight = currentFight
   if (fight === null) return null
   const myAddress = getPlayer()?.userId ?? ''
-  const secondsLeft = getPickSecondsLeft()
   return (
     <UiEntity
       uiTransform={{
@@ -90,11 +84,6 @@ export function FightHud() {
       {/* ShownFight always has the local player as the attacker, even when they were attacked. */}
       {renderPlayer('attacker', myAddress, fight.attackerName)}
       {renderPlayer('defender', fight.rivalAddress, fight.defenderName)}
-      {secondsLeft !== null && (
-        <UiEntity key="timer" uiTransform={{ positionType: 'absolute', position: { top: TIMER_TOP_PX, left: 0 }, width: '100%', justifyContent: 'center' }}>
-          <ShadowText text={`Pick a card: ${secondsLeft}s`} fontSize={TIMER_FONT_SIZE_PX} />
-        </UiEntity>
-      )}
     </UiEntity>
   )
 }

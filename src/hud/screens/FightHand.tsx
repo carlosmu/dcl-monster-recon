@@ -1,9 +1,18 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { isMobile } from '@dcl/sdk/platform'
-import { ACCENT_COLOR, CANVAS_MAIN_PADDING_PX, HUD_PANEL_BACKGROUND, MATCH_POPUP_RADIUS_PX, getCanvasMainWidthPx } from '../layout'
+import {
+  ACCENT_COLOR,
+  CANVAS_MAIN_PADDING_PX,
+  HUD_PANEL_BACKGROUND,
+  MATCH_POPUP_RADIUS_PX,
+  TIMER_BAR_FILL_COLOR,
+  TIMER_BAR_LOW_COLOR,
+  TIMER_BAR_TRACK_COLOR,
+  getCanvasMainWidthPx
+} from '../layout'
 import { FIGHT_HAND_FADE_IMAGE, FIGHT_HAND_GLOW_IMAGE } from '../atlas'
-import { currentFight, getHandCard, getHandNeighbor, getHandTypes, isPickingCard, playCard, selectHandType, stepHandCard } from '../../game/battle'
+import { currentFight, getHandCard, getHandNeighbor, getHandTypes, getPickTimeFraction, isPickingCard, playCard, selectHandType, stepHandCard } from '../../game/battle'
 import { type MonsterType, monsterPower } from '../../shared/combat'
 import { MONSTER_NAMES } from '../../game/collections'
 import { getMonsterLevel } from '../../game/monsters'
@@ -12,15 +21,17 @@ import { GameText, ShadowText, TEXT_BROWN, TEXT_IVORY, textIvory } from '../Game
 
 const FULL_IMAGE_UVS = [0, 0, 0, 1, 1, 1, 1, 0]
 
-// Sizes on mobile, where the hand is 220 of the screen's 720 virtual px (31%). Desktop (1080 tall)
-// draws it all DESKTOP_SCALE times bigger, 24% of the screen.
+// Sizes on mobile, where the hand is 228 of the screen's 720 virtual px (32%). Desktop (1080 tall)
+// draws it all DESKTOP_SCALE times bigger, 25% of the screen.
 const DESKTOP_SCALE = 1.2
-// Down: the types, the monsters, the picked one's line, and a margin to the screen's edge.
+// Down: the types, the monsters, the pick's time bar, the picked one's line, and a margin to the screen's edge.
 const TYPES_HEIGHT_PX = 36
 const MONSTERS_HEIGHT_PX = 148 // the picked one sticks out 6px above and below: its sprite's margin
+const TIME_BAR_MARGIN_PX = 4
+const TIME_BAR_HEIGHT_PX = 10
 const INFO_HEIGHT_PX = 26
-const BOTTOM_MARGIN_PX = 10
-const HAND_HEIGHT_PX = TYPES_HEIGHT_PX + MONSTERS_HEIGHT_PX + INFO_HEIGHT_PX + BOTTOM_MARGIN_PX
+const BOTTOM_MARGIN_PX = 4
+const HAND_HEIGHT_PX = TYPES_HEIGHT_PX + MONSTERS_HEIGHT_PX + TIME_BAR_MARGIN_PX + TIME_BAR_HEIGHT_PX + INFO_HEIGHT_PX + BOTTOM_MARGIN_PX
 const FADE_WIDTH_PX = 1100
 // Across, from the middle: the picked monster, two on each side, an arrow, and on the right Fight!,
 // which ends 384px out, clear of mobile's jump button.
@@ -32,6 +43,8 @@ const MONSTER_GAP_PX = 10
 const GLOW_SIZE_PX = 225
 const ARROW_WIDTH_PX = 48
 const ARROW_CENTER_PX = PICKED_WIDTH_PX / 2 + 2 * (MONSTER_WIDTH_PX + MONSTER_GAP_PX) + ARROW_WIDTH_PX / 2
+const TIME_BAR_WIDTH_PX = 320
+const TIME_BAR_LOW_FRACTION = 1 / 3 // red from here: the last 10 seconds
 const FIGHT_WIDTH_PX = 120
 const FIGHT_HEIGHT_PX = 50
 const FIGHT_RIGHT_PX = 384
@@ -48,9 +61,10 @@ const FIGHT_DISABLED_COLOR = Color4.create(ACCENT_COLOR.r, ACCENT_COLOR.g, ACCEN
 
 // A live fight's hand, at the bottom of the screen over a dark fade, low enough to leave the player
 // in view: the types not played yet, the player's monsters of the picked type (strongest first) with
-// the picked one in the middle, bigger and glowing, its name, level and power under it, and Fight!,
+// the picked one in the middle, bigger and glowing, the time left to pick and its name, level and power under it, and Fight!,
 // which plays it and waits while a round is turning over. Tapping another monster, or an arrow,
-// brings it to the middle. The rounds and the pick's clock show in the fight HUD at the top (FightHud).
+// brings it to the middle; when the time runs out the one in the middle is played (battle.ts
+// updatePickTimer). The rounds show in the fight HUD at the top (FightHud).
 export function FightHand() {
   const round = currentFight?.matchUps.length ?? 0
   const card = getHandCard()
@@ -86,6 +100,7 @@ export function FightHand() {
         {card.count > 1 && renderArrow('>', 1, px)}
         {renderFightButton(card.slot, canPlay, px)}
       </UiEntity>
+      {renderTimeBar(px)}
       <UiEntity key="info" uiTransform={{ height: px(INFO_HEIGHT_PX), flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
         <GameText text={MONSTER_NAMES[card.slot] ?? 'Monster'} fontSize={px(INFO_FONT_SIZE_PX)} />
         <GameText text={`Lv ${getMonsterLevel(card.slot)}`} fontSize={px(INFO_FONT_SIZE_PX)} color={ACCENT_COLOR} uiTransform={{ margin: { left: px(INFO_GAP_PX) } }} />
@@ -154,6 +169,27 @@ function renderMonster(offset: number, px: Scale) {
   const centerPx = offset === 0 ? 0 : Math.sign(offset) * (PICKED_WIDTH_PX / 2 - MONSTER_WIDTH_PX / 2) + offset * (MONSTER_WIDTH_PX + MONSTER_GAP_PX)
   const onPress = offset === 0 ? undefined : () => stepHandCard(offset)
   return renderCentered(`monster-${offset}`, centerPx, widthPx, MONSTERS_HEIGHT_PX, px, onPress, renderMonsterCard(monster.slot, px(widthPx), undefined, monster.captures, 1, false, false))
+}
+
+// The time left to pick, emptying: green, then red for the last third. While no pick is due only its
+// space stays.
+function renderTimeBar(px: Scale) {
+  const fraction = getPickTimeFraction()
+  const radius = px(TIME_BAR_HEIGHT_PX / 2)
+  return (
+    <UiEntity
+      key="time"
+      uiTransform={{ width: px(TIME_BAR_WIDTH_PX), height: px(TIME_BAR_HEIGHT_PX), flexShrink: 0, margin: { top: px(TIME_BAR_MARGIN_PX) }, borderRadius: radius }}
+      uiBackground={{ color: fraction === null ? Color4.Clear() : TIMER_BAR_TRACK_COLOR }}
+    >
+      {fraction !== null && (
+        <UiEntity
+          uiTransform={{ width: px(TIME_BAR_WIDTH_PX) * fraction, height: '100%', borderRadius: radius }}
+          uiBackground={{ color: fraction > TIME_BAR_LOW_FRACTION ? TIMER_BAR_FILL_COLOR : TIMER_BAR_LOW_COLOR }}
+        />
+      )}
+    </UiEntity>
+  )
 }
 
 function renderArrow(label: string, delta: number, px: Scale) {
