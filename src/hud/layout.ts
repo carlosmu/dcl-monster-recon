@@ -74,11 +74,14 @@ export const CORNER_BUTTON_HEIGHT_PX = CORNER_BUTTON_ICON_SIZE_PX + CORNER_BUTTO
 export const CORNER_BUTTON_GAP_PX = 0
 // Between the corner row and the notification feed under it.
 export const NOTIFICATION_FEED_GAP_PX = 8
-// The corner panel: its padding left and right of the buttons, border and corner radius.
+// The corner panel's padding left and right of the buttons.
 export const CORNER_PANEL_PADDING_PX = 8
-export const CORNER_PANEL_BORDER_PX = 3
-export const CORNER_PANEL_RADIUS_PX = 12
-export const CORNER_PANEL_BACKGROUND = Color4.create(0, 0, 0, 0.9)
+// The look the HUD bar and the corner panel share: dark brown, a cream edge, the same corners. Both
+// sit at the same top (CORNER_BUTTON_TOP_PX) and height (HUD_PLATE_HEIGHT_PX).
+export const HUD_PANEL_BACKGROUND = Color4.fromHexString('#2A1A0F')
+export const HUD_PANEL_BORDER_COLOR = Color4.fromHexString('#F5BE80')
+export const HUD_PANEL_BORDER_PX = 3
+export const HUD_PANEL_RADIUS_PX = 12
 // The lock drawn over an icon whose screen isn't built yet.
 export const CORNER_BUTTON_LOCK_SIZE_PX = 26
 

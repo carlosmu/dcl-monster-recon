@@ -5,9 +5,6 @@ export const BACK_IMAGE = 'assets/images/atlas_01.png'
 export const ATLAS_02_IMAGE = 'assets/images/atlas_02.png'
 export const SPINNER_IMAGE = 'assets/images/spinner.png'
 // The wooden plank (copied from Claim Bite) behind the HUD bar (Header.tsx), nine-sliced: the frame and corners keep their shape, only the middle stretches.
-export const HUD_BG_IMAGE = 'assets/images/hud_bg.png'
-const HUD_BG_EDGE = 0.1 // of the image, each side
-export const HUD_BG_SLICES = { top: HUD_BG_EDGE, bottom: HUD_BG_EDGE, left: HUD_BG_EDGE, right: HUD_BG_EDGE }
 // Frame background shared by the memory-match board, checkpoint select, codex, and leaderboard
 // screens. Cropped from atlas_02.png quadrants A1-D4 into its own file because nine-slicing in
 // DCL only reads the full texture (no custom uvs).

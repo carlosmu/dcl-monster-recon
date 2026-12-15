@@ -19,6 +19,10 @@ import {
   HUD_MUSIC_BUTTON_GAP_PX,
   HUD_SECTION_ICON_GAP_PX,
   HUD_SECTION_TITLE_FONT_SIZE_PX,
+  HUD_PANEL_BACKGROUND,
+  HUD_PANEL_BORDER_COLOR,
+  HUD_PANEL_BORDER_PX,
+  HUD_PANEL_RADIUS_PX,
   HUD_PLATE_HEIGHT_PX,
   STAT_FONT_SIZE_PX,
   STAT_ICON_SIZE_PX,
@@ -33,8 +37,6 @@ import {
   ATLAS_02_IMAGE,
   BACK_IMAGE,
   BOARD_PROGRESS_PIP_UVS,
-  HUD_BG_IMAGE,
-  HUD_BG_SLICES,
   MEMORY_ICON_UVS,
   MUSIC_OFF_UVS,
   MUSIC_ON_UVS,
@@ -51,7 +53,7 @@ import { battleStats, battleView, currentFight } from '../../game/battle'
 import { FightHud } from './FightHud'
 import { COLLECTION_STYLES } from '../codex/codexStyle'
 
-// Top HUD bar, centred at the top of the column: one wooden plank (hud_bg.png, nine-sliced) behind
+// Top HUD bar, centred at the top of the column: one dark brown, cream-edged panel (the corner panel's look) behind
 // its sections, side by side.
 // Exploring: Memory (weekly score) | Battle (stars) | the collection (level to play next), split by
 // thin gold lines.
@@ -78,8 +80,15 @@ export function Header() {
       {fighting && <FightHud />}
       {!fighting && getHudVisibility().hudBar && (
         <UiEntity
-          uiTransform={{ height: HUD_PLATE_HEIGHT_PX, flexDirection: 'row', alignItems: 'center' }}
-          uiBackground={{ textureMode: 'nine-slices', texture: { src: HUD_BG_IMAGE }, textureSlices: HUD_BG_SLICES }}
+          uiTransform={{
+            height: HUD_PLATE_HEIGHT_PX,
+            flexDirection: 'row',
+            alignItems: 'center',
+            borderWidth: HUD_PANEL_BORDER_PX,
+            borderColor: HUD_PANEL_BORDER_COLOR,
+            borderRadius: HUD_PANEL_RADIUS_PX
+          }}
+          uiBackground={{ color: HUD_PANEL_BACKGROUND }}
         >
           <MusicButton />
           <MemorySection />
