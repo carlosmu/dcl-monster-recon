@@ -3,6 +3,7 @@ import { NotificationEvent } from '../game/gameFlow'
 import { MONSTER_NAMES, getCollectionForSlot } from '../game/collections'
 import { ATLAS_02_IMAGE, PRELOAD_TEXTURES, SPINNER_IMAGE, getUvsForPrizeQuadrant } from './atlas'
 import { getSpinnerUvs } from './anim'
+import { Color4 } from '@dcl/sdk/math'
 import { SELECTOR_ARROW_FONT_SIZE_PX, SELECTOR_ARROW_SIZE_PX } from './layout'
 import { GameText, TEXT_BROWN } from './GameText'
 
@@ -18,13 +19,15 @@ export function getNotificationActionText(event: NotificationEvent): string {
   }
 }
 
+const SPINNER_COLOR = Color4.fromHexString('#FFD23F') // over the sprite's near-white rays
+
 // heightPx defaults to widthPx (square/circular); pass a smaller value to squash it - the UV
 // rotation math doesn't care about the element's own aspect ratio, it just spins elliptically.
 export function renderSpinner(widthPx: number, heightPx: number = widthPx) {
   return (
     <UiEntity
       uiTransform={{ width: widthPx, height: heightPx, flexShrink: 0 }}
-      uiBackground={{ textureMode: 'stretch', texture: { src: SPINNER_IMAGE, wrapMode: 'clamp' }, uvs: getSpinnerUvs() }}
+      uiBackground={{ textureMode: 'stretch', texture: { src: SPINNER_IMAGE, wrapMode: 'clamp' }, uvs: getSpinnerUvs(), color: SPINNER_COLOR }}
     />
   )
 }
