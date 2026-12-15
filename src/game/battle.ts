@@ -3,7 +3,7 @@ import { room } from '../shared/messages'
 import { getFightTableIndex } from './fightTables'
 import { guard } from '../errorTrap'
 import { collectedMonsters, collectionCounts, elapsedTime } from './gameFlow'
-import { playFightWonSound, playLoserFallSound, playPrizeSound, playRoundLostSound, playRoundWonSound, playTimeoutSound } from './audio'
+import { playDrawSound, playFightWonSound, playLoserFallSound, playPrizeSound, playRoundLostSound, playRoundWonSound, playTimeoutSound } from './audio'
 import { BATTLE_FLIP_DURATION, CLASH_HIT_S, CLASH_RUSH_S, TABLE_CLASH_DURATION_S } from '../hud/layout'
 import { type FightMonster, type MonsterType, TRAINING_RIVAL } from '../shared/combat'
 import { TOTAL_CHECKPOINTS, getMonsterType } from './collections'
@@ -563,8 +563,8 @@ export function isFightResultShown(): boolean {
 
 // Sounds for the fight on screen, once each: in a live round's clash, the loser's fall from the crash on
 // (draw: none); a match-up's when its cards finish turning over (won:
-// the points sound, lost: a ghostly falling whistle, draw: none), then the result's (victory: the "You Win"
-// jingle, or the prize sound for an upset, defeat: the time's-up sound, draw: none). Called every frame from the game loop.
+// the points sound, lost: a ghostly falling whistle, draw: two equal notes), then the result's (victory: the "You Win"
+// jingle, or the prize sound for an upset, defeat: the time's-up sound, draw: the same two notes). Called every frame from the game loop.
 // A live fight's result also gets the memory match's board-end moment (celebration.ts): a win, the
 // orbiting camera with an emote (disco for an upset, hands in the air otherwise); a loss, the cry
 // emote; a draw, the shrug emote. Not for replays or the tutorial's fight (celebrateResult false).
@@ -585,12 +585,14 @@ export function updateFightSounds() {
     const winner = fight.matchUps[soundedMatchUps].winner
     if (winner === 'attacker') playRoundWonSound()
     else if (winner === 'defender') playRoundLostSound()
+    else playDrawSound()
     soundedMatchUps++
   }
   if (!soundedResult && isFightResultShown()) {
     if (isUpsetWin(fight)) playPrizeSound()
     else if (fight.winner === 'attacker') playFightWonSound()
     else if (fight.winner === 'defender') playTimeoutSound()
+    else playDrawSound()
     if (celebrateResult) {
       if (fight.winner === 'attacker') triggerCelebrationCamera(isUpsetWin(fight) ? 'disco' : 'handsair', 0, true)
       else if (fight.winner === 'defender') triggerDefeatEmote()

@@ -19,6 +19,7 @@ export const LOSER_FALL_CLIP = 'assets/audio/loser_fall.wav'
 export const POINTS_COUNT_CLIP = 'assets/audio/points_count.wav'
 export const ROUND_LOST_CLIP = 'assets/audio/round_lost.wav'
 export const ROUND_WON_CLIP = 'assets/audio/get_points.mp3'
+export const DRAW_CLIP = 'assets/audio/draw.wav'
 export const FIGHT_WON_CLIP = 'assets/audio/wingame.mp3'
 export let musicMuted = false
 // Everything that isn't music: the one-shots below, the chase's ticking and the monster's cackle (prizeChase.ts).
@@ -39,6 +40,7 @@ export let loserFallEntity: Entity
 export let pointsCountEntity: Entity
 export let roundLostEntity: Entity
 export let roundWonEntity: Entity
+export let drawEntity: Entity
 export let fightWonEntity: Entity
 
 export function playAmbientMusic() {
@@ -137,6 +139,10 @@ export function playRoundWonSound() {
   playSfx(roundWonEntity, ROUND_WON_CLIP)
 }
 
+export function playDrawSound() {
+  playSfx(drawEntity, DRAW_CLIP)
+}
+
 export function playFightWonSound() {
   playSfx(fightWonEntity, FIGHT_WON_CLIP)
 }
@@ -202,6 +208,10 @@ export function setupAudio() {
   roundWonEntity = engine.addEntity()
   Transform.create(roundWonEntity)
   AudioSource.create(roundWonEntity, { audioClipUrl: ROUND_WON_CLIP, playing: false, loop: false, volume: 0.8, global: true })
+
+  drawEntity = engine.addEntity()
+  Transform.create(drawEntity)
+  AudioSource.create(drawEntity, { audioClipUrl: DRAW_CLIP, playing: false, loop: false, volume: 0.8, global: true })
 
   fightWonEntity = engine.addEntity()
   Transform.create(fightWonEntity)
