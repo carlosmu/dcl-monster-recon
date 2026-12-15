@@ -16,7 +16,7 @@ import { ATLAS_03_IMAGE, LEAF_UVS, LEAF_MIRRORED_UVS } from '../atlas'
 import { currentFight, getClash } from '../../game/battle'
 import { TYPE_BONUS, fightLevel, monsterPower, type FightMonster } from '../../shared/combat'
 import { explainLevels } from '../../game/explainRound'
-import { renderCardBack, renderMonsterCard } from '../MonsterCard'
+import { renderCardBack, renderCardFront } from '../MonsterCard'
 import { GameText } from '../GameText'
 import { WOOD_EDGE } from './CheckpointSelectScreen'
 import { PANEL_FILL } from './FightResultPanel'
@@ -156,7 +156,7 @@ function renderSide(side: 'attacker' | 'defender', name: string, monster: FightM
       <GameText text={shown} fontSize={NAME_FONT_SIZE_PX} />
       <UiEntity uiTransform={{ width: widthPx * WIN_SCALE, height: widthPx * 1.25 * WIN_SCALE, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
         <UiEntity uiTransform={{ flexShrink: 0, position: { left: offsetPx, top: dropPx }, display: gone ? 'none' : 'flex' }}>
-          {cardUp ? renderMonsterCard(monster.slot, widthPx * scale, undefined, monster.captures, squash, false, false) : renderCardBack(`clash-${side}`, widthPx, squash)}
+          {cardUp ? renderCardFront(monster.slot, widthPx * scale, monster.captures, squash) : renderCardBack(`clash-${side}`, widthPx, squash)}
         </UiEntity>
       </UiEntity>
       <GameText text={faceUp ? `${t('level.short', { level: monster.level })}${bonus}` : ' '} fontSize={LEVEL_FONT_SIZE_PX} />

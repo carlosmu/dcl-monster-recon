@@ -22,7 +22,7 @@ import { elapsedTime } from '../../game/gameFlow'
 import { getCollectionForSlot } from '../../game/collections'
 import type { FightMonster } from '../../shared/combat'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
-import { renderCardBack, renderMonsterCard } from '../MonsterCard'
+import { renderCardBack, renderCardFront } from '../MonsterCard'
 import { GameText } from '../GameText'
 import { getFightCardMotion } from './BattleFight'
 import { FightExitButton } from './FightExit'
@@ -241,7 +241,7 @@ function renderCard(side: 'attacker' | 'defender', index: number, leftPx: number
         uiBackground={{ color: CARD_FILL }}
       >
         {motion.faceUp ? (
-          renderMonsterCard(monster.slot, FIGHT_HUD_CARD_WIDTH_PX * motion.scale, undefined, monster.captures, motion.squash, true, false)
+          renderCardFront(monster.slot, FIGHT_HUD_CARD_WIDTH_PX * motion.scale, monster.captures, motion.squash)
         ) : (
           renderCardBack('back', FIGHT_HUD_CARD_WIDTH_PX, motion.squash, active ? undefined : WAITING_TINT)
         )}

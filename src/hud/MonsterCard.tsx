@@ -2,7 +2,7 @@ import { monsterPower } from '../shared/combat'
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { MONSTER_CARD_BADGE_FONT_RATIO, MONSTER_CARD_MIN_BADGE_FONT_PX, SELECTOR_BADGE_COLOR } from './layout'
-import { CARD_BACK_IMAGE, LOCKED_PRIZE_TINT, getUvsForPrizeQuadrant } from './atlas'
+import { CARD_BACK_IMAGE, CARD_FRONT_IMAGE, CARD_MONSTER_SCALE, LOCKED_PRIZE_TINT, getUvsForPrizeQuadrant } from './atlas'
 import { GameText } from './GameText'
 import { getCollectionForSlot } from '../game/collections'
 import { collectedMonsters } from '../game/gameFlow'
@@ -46,6 +46,26 @@ export function renderMonsterCard(slot: number, widthPx: number, onPress?: () =>
       {caught && showBadges && showType && renderCorner('type', typeName(getMonsterType(slot)).charAt(0), badgeFontPx, { top: 0, left: 0 })}
       {caught && showBadges && renderCorner('level', t('level.tight', { level: getMonsterLevel(slot) }), badgeFontPx, { bottom: 0, left: 0 })}
       {caught && showBadges && renderCorner('captures', `x${monsterPower(captures)}`, badgeFontPx, { bottom: 0, right: 0 })}
+    </UiEntity>
+  )
+}
+
+// A fight card face up: the monster, with no corners, over the card's front (widthScale: as above).
+export function renderCardFront(slot: number, widthPx: number, captures: number, widthScale: number = 1) {
+  const collection = getCollectionForSlot(slot)
+  return (
+    <UiEntity
+      key={slot}
+      uiTransform={{
+        width: widthPx * widthScale,
+        height: widthPx * (collection.prizeGridCols / collection.prizeGridRows),
+        flexShrink: 0,
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}
+      uiBackground={{ textureMode: 'stretch', texture: { src: CARD_FRONT_IMAGE } }}
+    >
+      {renderMonsterCard(slot, widthPx * CARD_MONSTER_SCALE, undefined, captures, widthScale, false, false)}
     </UiEntity>
   )
 }

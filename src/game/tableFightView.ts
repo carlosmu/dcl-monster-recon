@@ -20,7 +20,7 @@ import { explainLevels } from './explainRound'
 import { fightTables, setFightTableMarkerVisible } from './fightTables'
 import { getLeaderboardFaceUrl, prefetchLeaderboardFaces } from '../leaderboardProfileCache'
 import { CLASH_FALL_S, CLASH_HIT_S, CLASH_RESULT_S, CLASH_REVEAL_S, CLASH_RUSH_S, CLASH_SETTLE_S, HUD_PANEL_BACKGROUND, TABLE_CLASH_DURATION_S } from '../hud/layout'
-import { CARD_BACK_IMAGE } from '../hud/atlas'
+import { CARD_BACK_IMAGE, CARD_FRONT_IMAGE, CARD_MONSTER_SCALE } from '../hud/atlas'
 import { t, playerLabel } from '../i18n'
 
 // The 3D side of a fight, seen by everyone around the table, laid out like the fight HUD (FightHud)
@@ -79,12 +79,17 @@ const PLATE_TEXT_Z = PLATE_DEPTH / 2 + 0.01
 const PLATE_LINE_EM = 1.3 // its height per line, and its margin at each end, in the text's size
 const PLATE_MARGIN_EM = 0.35
 const LOSER_GLOW = 0.3
+const PORTRAIT_Z = 0.012 // the monster, off the card's front; less than half a plate, so the loser falling through one doesn't flicker
 const GOLD = Color4.create(1, 0.78, 0.2, 1)
 const RED = Color4.create(1, 0.3, 0.25, 1)
 const FALLBACK_FACE_IMAGE = 'assets/images/fallback_profile_pic.png'
 
-interface CardView {
+interface Card {
   entity: Entity
+  portraits: Entity[] // the monster over each of its two faces; none while face down
+}
+
+interface CardView extends Card {
   slot: number // -1 = face down
   winner: string // the round's winner once known
 }
@@ -116,8 +121,8 @@ interface TableView {
   defender: Side
   cards: CardView[] // top row: 0-2 attacker, 3-5 defender
   clash: Entity // the clash's group, hidden between rounds
-  clashAttacker: Entity
-  clashDefender: Entity
+  clashAttacker: Card
+  clashDefender: Card
   clashAttackerLabel: Sign
   clashDefenderLabel: Sign
   clashWhy: Sign
@@ -192,7 +197,7 @@ function createView(table: Entity): TableView {
     const x = i < 3 ? -(SIDE_GAP + CARD_WIDTH / 2 + (2 - i) * (CARD_WIDTH + CARD_GAP)) : SIDE_GAP + CARD_WIDTH / 2 + (i - 3) * (CARD_WIDTH + CARD_GAP)
     const entity = createPlane(hud, x, 0, CARD_WIDTH, CARD_HEIGHT)
     setBack(entity)
-    cards.push({ entity, slot: -1, winner: '' })
+    cards.push({ entity, portraits: [], slot: -1, winner: '' })
   }
   setSign(createSign(hud, 0, 0, VS_TEXT_SIZE), 'VS', Color4.White())
   const faceX = SIDE_GAP + 3 * CARD_WIDTH + 2 * CARD_GAP + FACE_GAP + FACE_SIZE / 2
@@ -224,17 +229,17 @@ function createView(table: Entity): TableView {
 // A card for one round's clash: hidden, face down and with no width until it pops up. Each round
 // gets new ones (renewClashCards): reused, the renderer still showed the last round's monster for a
 // moment when the card came back.
-function createClashCard(clash: Entity, x: number): Entity {
+function createClashCard(clash: Entity, x: number): Card {
   const entity = createPlane(clash, x, 0, 0, CARD_HEIGHT * CLASH_CARD_SCALE)
   VisibilityComponent.create(entity, { visible: false })
   setBack(entity)
-  return entity
+  return { entity, portraits: [] }
 }
 
 function renewClashCards(view: TableView) {
   view.falling = null
-  engine.removeEntity(view.clashAttacker)
-  engine.removeEntity(view.clashDefender)
+  engine.removeEntityWithChildren(view.clashAttacker.entity)
+  engine.removeEntityWithChildren(view.clashDefender.entity)
   view.clashAttacker = createClashCard(view.clash, -CLASH_X)
   view.clashDefender = createClashCard(view.clash, CLASH_X)
 }
@@ -291,31 +296,31 @@ function playNext(index: number, table: Entity, view: TableView) {
   setSign(view.clashAttackerLabel, '', GOLD)
   setSign(view.clashDefenderLabel, '', GOLD)
   setMonster(view.clashAttacker, round.attacker)
-  VisibilityComponent.getMutable(view.clashAttacker).visible = true
-  VisibilityComponent.getMutable(view.clashDefender).visible = true
-  popTo(view.clashAttacker, CLASH_CARD_SCALE, true)
-  popTo(view.clashDefender, CLASH_CARD_SCALE, true)
+  VisibilityComponent.getMutable(view.clashAttacker.entity).visible = true
+  VisibilityComponent.getMutable(view.clashDefender.entity).visible = true
+  popTo(view.clashAttacker.entity, CLASH_CARD_SCALE, true)
+  popTo(view.clashDefender.entity, CLASH_CARD_SCALE, true)
   after(view, CLASH_REVEAL_S, () => {
     if (round.defender !== -1) setMonster(view.clashDefender, round.defender)
-    popTo(view.clashDefender, CLASH_CARD_SCALE, true)
+    popTo(view.clashDefender.entity, CLASH_CARD_SCALE, true)
   })
   after(view, CLASH_HIT_S, () => {
-    rush(view.clashAttacker, -CLASH_X, -CLASH_HIT_X, EasingFunction.EF_EASEINQUAD)
-    rush(view.clashDefender, CLASH_X, CLASH_HIT_X, EasingFunction.EF_EASEINQUAD)
+    rush(view.clashAttacker.entity, -CLASH_X, -CLASH_HIT_X, EasingFunction.EF_EASEINQUAD)
+    rush(view.clashDefender.entity, CLASH_X, CLASH_HIT_X, EasingFunction.EF_EASEINQUAD)
   })
   // The crash: the winner on to the middle, the loser off (both back on a draw).
   after(view, CLASH_HIT_S + CLASH_RUSH_MS / 1000, () => {
     if (round.winner === 'draw') {
-      rush(view.clashAttacker, -CLASH_HIT_X, -CLASH_X, EasingFunction.EF_EASEOUTQUAD)
-      rush(view.clashDefender, CLASH_HIT_X, CLASH_X, EasingFunction.EF_EASEOUTQUAD)
+      rush(view.clashAttacker.entity, -CLASH_HIT_X, -CLASH_X, EasingFunction.EF_EASEOUTQUAD)
+      rush(view.clashDefender.entity, CLASH_HIT_X, CLASH_X, EasingFunction.EF_EASEOUTQUAD)
       return
     }
     const attackerWon = round.winner === 'attacker'
     const [winner, loser] = attackerWon ? [view.clashAttacker, view.clashDefender] : [view.clashDefender, view.clashAttacker]
     const direction = attackerWon ? 1 : -1 // the loser's side
-    rush(winner, -direction * CLASH_HIT_X, 0, EasingFunction.EF_EASEOUTQUAD, CLASH_SETTLE_S * 1000)
-    Tween.deleteFrom(loser)
-    view.falling = { entity: loser, direction, time: 0 }
+    rush(winner.entity, -direction * CLASH_HIT_X, 0, EasingFunction.EF_EASEOUTQUAD, CLASH_SETTLE_S * 1000)
+    Tween.deleteFrom(loser.entity)
+    view.falling = { entity: loser.entity, direction, time: 0 }
   })
   after(view, CLASH_RESULT_S, () => {
     showClashSide(view.clashAttacker, view.clashAttackerLabel, round.attacker, round.winner, 'attacker')
@@ -333,10 +338,10 @@ function playNext(index: number, table: Entity, view: TableView) {
   })
 }
 
-function showClashSide(card: Entity, label: Sign, slot: number, winner: string, side: 'attacker' | 'defender') {
+function showClashSide(card: Card, label: Sign, slot: number, winner: string, side: 'attacker' | 'defender') {
   if (winner === 'draw') return setSign(label, t('fight.drawCaps'), Color4.White())
   if (winner === side) {
-    popTo(card, CLASH_CARD_SCALE * WIN_SCALE, false)
+    popTo(card.entity, CLASH_CARD_SCALE * WIN_SCALE, false)
     setSign(label, t('fight.win'), GOLD)
   } else {
     if (slot !== -1) setMonster(card, slot, LOSER_GLOW)
@@ -362,7 +367,7 @@ function fall(view: TableView, falling: Falling, dt: number) {
   transform.position = Vector3.create(falling.direction * (CLASH_HIT_X + CLASH_KNOCK_X * t), -CLASH_FALL_Y * t * t, 0)
   transform.rotation = Quaternion.fromEulerDegrees(0, 0, -falling.direction * CLASH_SPINS * 360 * t)
   if (t < 1) return
-  VisibilityComponent.createOrReplace(falling.entity, { visible: false })
+  transform.scale = Vector3.Zero() // not its VisibilityComponent: that would leave its monster showing
   view.falling = null
 }
 
@@ -376,13 +381,13 @@ function updateCard(card: CardView, slot: number, winner: string, side: 'attacke
   if (slot !== card.slot) {
     card.slot = slot
     if (slot === -1) setBack(card.entity)
-    else setMonster(card.entity, slot)
+    else setMonster(card, slot)
     popTo(card.entity, 1, true)
   }
   if (slot === -1 || winner === card.winner) return
   card.winner = winner
   if (winner === side) popTo(card.entity, WIN_SCALE, false)
-  else if (winner !== 'draw') setMonster(card.entity, slot, LOSER_GLOW)
+  else if (winner !== 'draw') setMonster(card, slot, LOSER_GLOW)
 }
 
 // Scales a card from nothing (a fresh reveal: it opens sideways) or its current size to scale x
@@ -412,9 +417,10 @@ function setBack(entity: Entity) {
   setCardTexture(entity, Material.Texture.Common({ src: CARD_BACK_IMAGE }), 1)
 }
 
+// Turns a card face up: its front, and over each side of it the monster, so it shows from all around.
 // The monster's cell of its collection's sprite sheet, as in prizeChase (V=0 is the texture's
 // bottom, so the row is flipped). glow below 1 dims it (a lost round).
-function setMonster(entity: Entity, slot: number, glow: number = 1) {
+function setMonster(card: Card, slot: number, glow: number = 1) {
   const collection = getCollectionForSlot(slot)
   const index = slot - collection.start
   const cols = collection.prizeGridCols
@@ -424,7 +430,17 @@ function setMonster(entity: Entity, slot: number, glow: number = 1) {
     offset: Vector2.create((index % cols) / cols, (rows - Math.floor(index / cols) - 1) / rows),
     tiling: Vector2.create(1 / cols, 1 / rows)
   })
-  setCardTexture(entity, texture, glow)
+  setCardTexture(card.entity, Material.Texture.Common({ src: CARD_FRONT_IMAGE }), glow)
+  if (card.portraits.length === 0) {
+    card.portraits = [-1, 1].map((side) => {
+      const portrait = createPlane(card.entity, 0, 0, CARD_MONSTER_SCALE, CARD_MONSTER_SCALE)
+      const transform = Transform.getMutable(portrait)
+      transform.position.z = side * PORTRAIT_Z
+      transform.rotation = Quaternion.fromEulerDegrees(0, side === 1 ? 180 : 0, 0)
+      return portrait
+    })
+  }
+  for (const portrait of card.portraits) setCardTexture(portrait, texture, glow)
 }
 
 function setCardTexture(entity: Entity, texture: ReturnType<typeof Material.Texture.Common>, glow: number) {
