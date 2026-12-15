@@ -19,7 +19,7 @@ import {
   getCodexCollectionNameFontPx
 } from './codexStyle'
 
-// Top of the Codex's grid column: "<  [ [icon] Insects     15/20 ]  >" - a ribbon in the
+// Top of the Codex's grid column: "<  [ [icon] Insects Season   15/20 ]  >" - a ribbon in the
 // collection's colour, thin gold edge, the name centred in ivory, the count at its right end, the
 // arrows outside it at both ends - and right under it a bar of how much of the collection is caught.
 // The emblem is the collection's atlas icon (COLLECTION_STYLES emblemUvs). PLACEHOLDER ART: the
@@ -60,7 +60,7 @@ export function CollectionHeader(props: { collection: ResolvedCollection; collec
               uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: style.emblemUvs }}
             />
           )}
-          <GameText text={collection.name} color={TEXT_IVORY} fontSize={getCodexCollectionNameFontPx()} />
+          <GameText text={`${collection.name} Season`} color={TEXT_IVORY} fontSize={getCodexCollectionNameFontPx()} />
           <GameText
             text={`${caught}/${total}`}
             color={TEXT_IVORY}
