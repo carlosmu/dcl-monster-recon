@@ -36,6 +36,9 @@ export const LEADERBOARD_TITLE_IMAGE = 'assets/images/leaderboard_title.png'
 export const LEADERBOARD_MEDALS_IMAGE = 'assets/images/leaderboard_medals.png'
 export const LEADERBOARD_ROWS_IMAGE = 'assets/images/leaderboard_rows.png'
 
+// The corner row's icons (CornerNav.tsx), a 2x2 sheet.
+export const NAV_ICONS_IMAGE = 'assets/images/nav_icons.png'
+
 // Every UI texture in the scene. The renderer only fetches a texture the first time something draws
 // it, so the big sheets (cards_01.png, prizes_01.png) render white for a beat when the board opens
 // or a monster is revealed. These get warmed at startup instead - see TexturePreloader.
@@ -53,6 +56,7 @@ export const PRELOAD_TEXTURES: string[] = [
   LEADERBOARD_TITLE_IMAGE,
   LEADERBOARD_MEDALS_IMAGE,
   LEADERBOARD_ROWS_IMAGE,
+  NAV_ICONS_IMAGE,
   ...COLLECTIONS.flatMap((c) => [c.cardImage, c.prizeImage])
 ]
 
@@ -140,15 +144,16 @@ export const COUNTDOWN_BACKGROUND_UVS = getUvsForBlock(6, 2, 2, 2, BACK_ATLAS_GR
 export const BOARD_PROGRESS_PIP_UVS = getUvsForBlock(6, 6, 1, 1, BACK_ATLAS_GRID) // atlas_01.png G7
 export const CALENDAR_ICON_UVS = getUvsForBlock(4, 6, 2, 2, BACK_ATLAS_GRID) // atlas_01.png E7-F8
 export const WEEKLY_REWARDS_EARLY_ICON_UVS = getUvsForBlock(0, 2, 2, 2, BACK_ATLAS_GRID) // atlas_02.png A3-B4
-// Provisional corner-row icons until Battle / Challenges get their own art: the lightning bolt
-// (atlas_02.png) and the calendar (atlas_01.png).
-export const BATTLE_ICON_UVS = WEEKLY_REWARDS_EARLY_ICON_UVS
-export const CHALLENGES_ICON_UVS = CALENDAR_ICON_UVS
 export const WEEKLY_REWARDS_CHAMPION_ICON_UVS = getUvsForBlock(0, 4, 2, 2, BACK_ATLAS_GRID) // atlas_02.png A5-B6
 export const WEEKLY_REWARDS_LUCKY_ICON_UVS = getUvsForBlock(0, 6, 2, 2, BACK_ATLAS_GRID) // atlas_02.png A7-B8
 export const WEEKLY_REWARDS_CREDITS_ICON_UVS = getUvsForBlock(7, 2, 1, 1, BACK_ATLAS_GRID) // atlas_02.png H3
 export const WEEKLY_REWARDS_CHECKBOX_OFF_UVS = getUvsForBlock(4, 4, 1, 1, BACK_ATLAS_GRID) // atlas_02.png E5
 export const WEEKLY_REWARDS_CHECKBOX_ON_UVS = getUvsForBlock(5, 4, 1, 1, BACK_ATLAS_GRID) // atlas_02.png F5
+// nav_icons.png
+export const NAV_CODEX_ICON_UVS = getUvsForQuadrant(0, 2)
+export const NAV_DEFENSE_ICON_UVS = getUvsForQuadrant(1, 2)
+export const NAV_RANK_ICON_UVS = getUvsForQuadrant(2, 2)
+export const NAV_CHALLENGES_ICON_UVS = getUvsForQuadrant(3, 2)
 // fight_result_icons.png. The laurel is the left branch; the right one is the same, mirrored.
 export const LAUREL_LEFT_UVS = getUvsForBlock(0, 0, 1, 1, 2)
 export const LAUREL_RIGHT_UVS = [0.5, 0.5, 0.5, 1, 0, 1, 0, 0.5]

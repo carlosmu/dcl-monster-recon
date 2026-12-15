@@ -1,12 +1,12 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import {
   ATLAS_02_IMAGE,
-  BACK_IMAGE,
-  BATTLE_ICON_UVS,
-  CHALLENGES_ICON_UVS,
-  CODEX_BUTTON_UVS,
-  LEADERBOARD_BUTTON_UVS,
-  LOCK_ICON_UVS
+  LOCK_ICON_UVS,
+  NAV_CHALLENGES_ICON_UVS,
+  NAV_CODEX_ICON_UVS,
+  NAV_DEFENSE_ICON_UVS,
+  NAV_ICONS_IMAGE,
+  NAV_RANK_ICON_UVS
 } from '../atlas'
 import {
   CORNER_BUTTON_GAP_PX,
@@ -40,7 +40,6 @@ interface CornerButtonProps {
   // Counts from the right edge: 0 is the rightmost button.
   slot: number
   label: string
-  iconImage: string
   iconUvs: number[]
   // No handler = the screen isn't built yet: the icon shows a lock and ignores taps.
   onPress?: () => void
@@ -83,7 +82,7 @@ function CornerButton(props: CornerButtonProps) {
     >
       <UiEntity
         uiTransform={{ width: CORNER_BUTTON_ICON_SIZE_PX, height: CORNER_BUTTON_ICON_SIZE_PX, flexShrink: 0 }}
-        uiBackground={{ textureMode: 'stretch', texture: { src: props.iconImage }, uvs: props.iconUvs }}
+        uiBackground={{ textureMode: 'stretch', texture: { src: NAV_ICONS_IMAGE }, uvs: props.iconUvs }}
       >
         {props.badge !== undefined && props.badge > 0 && props.locked !== true && (
           <UiEntity
@@ -140,8 +139,7 @@ function CornerButton(props: CornerButtonProps) {
 // Secondary navigation, in the screen's top-right corner: Codex, Defense, Rankings, Challenges, left
 // to right. The main action is the Collect button in the middle of the screen, not a corner button.
 // Defense (the battle screen's defence team, rank and history; fights start at the fight tables)
-// unlocks with one caught monster of each type (provisional lightning / calendar icons for Defense
-// and Challenges). One panel, as tall as the HUD bar, sits behind the four.
+// unlocks with one caught monster of each type. One panel, as tall as the HUD bar, sits behind the four.
 const CORNER_BUTTON_COUNT = 4
 
 export function CornerNav() {
@@ -160,19 +158,18 @@ export function CornerNav() {
         }}
         uiBackground={{ color: HUD_PANEL_BACKGROUND }}
       />
-      <CornerButton slot={3} label="Codex" iconImage={BACK_IMAGE} iconUvs={CODEX_BUTTON_UVS} onPress={showInventory} />
+      <CornerButton slot={3} label="Codex" iconUvs={NAV_CODEX_ICON_UVS} onPress={showInventory} />
       <CornerButton
         slot={2}
         label="Defense"
-        iconImage={ATLAS_02_IMAGE}
-        iconUvs={BATTLE_ICON_UVS}
+        iconUvs={NAV_DEFENSE_ICON_UVS}
         onPress={showBattle}
         locked={!hasOneOfEachType()}
         badge={getUnseenDefenseCount()}
         lockedHint="Catch one monster of each type"
       />
-      <CornerButton slot={1} label="Rank" iconImage={BACK_IMAGE} iconUvs={LEADERBOARD_BUTTON_UVS} onPress={showLeaderboard} />
-      <CornerButton slot={0} label="Challenges" iconImage={BACK_IMAGE} iconUvs={CHALLENGES_ICON_UVS} onPress={showChallenges} />
+      <CornerButton slot={1} label="Rank" iconUvs={NAV_RANK_ICON_UVS} onPress={showLeaderboard} />
+      <CornerButton slot={0} label="Challenges" iconUvs={NAV_CHALLENGES_ICON_UVS} onPress={showChallenges} />
     </UiEntity>
   )
 }
