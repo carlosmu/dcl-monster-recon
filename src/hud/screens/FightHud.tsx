@@ -10,10 +10,13 @@ import {
   FIGHT_HUD_FACE_SIZE_PX,
   FIGHT_HUD_WIDTH_PX,
   HUD_PANEL_BACKGROUND,
+  HUD_PANEL_BORDERS,
+  HUD_PANEL_BORDER_COLOR,
+  HUD_PANEL_CORNERS,
   MATCH_POPUP_BORDER_COLOR,
   getCanvasMainWidthPx
 } from '../layout'
-import { FALLBACK_PROFILE_PIC_IMAGE, FIGHT_HUD_BAR_IMAGE, FIGHT_HUD_SWORDS_IMAGE } from '../atlas'
+import { FALLBACK_PROFILE_PIC_IMAGE, FIGHT_HUD_SWORDS_IMAGE } from '../atlas'
 import { canLeaveFight, currentFight, getMatchUpAnticipation, getMatchUpRevealTime, isAwaitingFinalMatchUp } from '../../game/battle'
 import { elapsedTime } from '../../game/gameFlow'
 import { getCollectionForSlot } from '../../game/collections'
@@ -26,7 +29,7 @@ import { FightExitButton } from './FightExit'
 
 const FULL_IMAGE_UVS = [0, 0, 0, 1, 1, 1, 1, 0]
 
-// Across, from each end: the face (inset so the bar's bevelled corner shows), the three cards, and
+// Across, from each end: the face (inset so the bar's round corner shows), the three cards, and
 // the score in what's left in the middle (100px).
 const FACE_INSET_PX = 12
 const FACE_TOP_PX = 2
@@ -77,8 +80,21 @@ export function FightHud() {
         width: FIGHT_HUD_WIDTH_PX,
         height: FIGHT_HUD_BAR_HEIGHT_PX
       }}
-      uiBackground={{ textureMode: 'stretch', texture: { src: FIGHT_HUD_BAR_IMAGE }, uvs: FULL_IMAGE_UVS }}
     >
+      {/* The bar, in the HUD bar's look. Its own entity, first, so its border doesn't push what's placed over it. */}
+      <UiEntity
+        key="bar"
+        uiTransform={{
+          positionType: 'absolute',
+          position: { top: 0, left: 0 },
+          width: '100%',
+          height: '100%',
+          borderWidth: HUD_PANEL_BORDERS,
+          borderColor: HUD_PANEL_BORDER_COLOR,
+          borderRadius: HUD_PANEL_CORNERS
+        }}
+        uiBackground={{ color: HUD_PANEL_BACKGROUND }}
+      />
       {renderScore()}
       {/* ShownFight always has the local player as the attacker, even when they were attacked. */}
       {renderPlayer('attacker', myAddress, fight.attackerName)}
