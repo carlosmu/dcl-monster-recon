@@ -1,4 +1,4 @@
-import ReactEcs, { Label, type UiTransformProps } from '@dcl/sdk/react-ecs'
+import ReactEcs, { Label, UiEntity, type UiTransformProps } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { GAME_TEXT_CHAR_WIDTH_EM, GAME_TEXT_LINE_HEIGHT_EM } from './layout'
 
@@ -20,6 +20,7 @@ export function textIvory(alpha: number): Color4 {
 }
 export const TEXT_BROWN = Color4.fromHexString('#2c180b') // the parchment screens' text
 export const TEXT_RED = Color4.fromHexString('#be1e1e') // error messages
+const TEXT_SHADOW = Color4.create(0.08, 0.04, 0.02, 0.85)
 
 interface GameTextProps {
   text: string // '\n' starts a new line
@@ -51,6 +52,17 @@ export function GameText(props: GameTextProps) {
       textWrap={maxWidth !== undefined ? 'wrap' : 'nowrap'}
       uiTransform={{ width, height, flexShrink: 0, ...props.uiTransform }}
     />
+  )
+}
+
+// GameText with a dark drop shadow, for text straight over the world (no panel behind it).
+export function ShadowText(props: { text: string; fontSize: number; color?: Color4 }) {
+  const offset = Math.max(1, Math.round(props.fontSize * 0.08))
+  return (
+    <UiEntity uiTransform={{ ...measureGameText(props.text, props.fontSize), flexShrink: 0 }}>
+      <GameText text={props.text} fontSize={props.fontSize} color={TEXT_SHADOW} uiTransform={{ positionType: 'absolute', position: { top: offset, left: offset } }} />
+      <GameText text={props.text} fontSize={props.fontSize} color={props.color} uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 } }} />
+    </UiEntity>
   )
 }
 

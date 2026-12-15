@@ -413,17 +413,12 @@ export const BATTLE_RIVAL_NAME_MAX_CHARS = 14
 export const BATTLE_RIVALS_MAX_ROWS = 8
 // Smaller since the fight window sits in the top half, over the hand of cards (FightHand).
 export const BATTLE_FIGHT_CARD_WIDTH_PX = 90
-// The hand at the bottom during a live fight (FightHand): one big card with big arrows either side.
-export const FIGHT_HAND_CARD_WIDTH_PX = 170
-// Its Lv / xN corners; the width-based size (MONSTER_CARD_BADGE_FONT_RATIO) is too big on a card this size.
-export const FIGHT_HAND_BADGE_FONT_PX = 26
 // The fight HUD at the top (FightHud), in place of the score / collection bar.
 export const FIGHT_HUD_CARD_WIDTH_PX = 60
 // 672 is the widest that clears the corner panel on mobile (it starts 344px right of the centre).
 export const FIGHT_HUD_WIDTH_PX = 672
 export const FIGHT_HUD_BAR_HEIGHT_PX = 60
 export const FIGHT_HUD_FACE_SIZE_PX = 68
-export const FIGHT_HAND_ARROW_SIZE_PX = 90
 export const BATTLE_FIGHT_COLUMN_GAP_PX = 40
 export const BATTLE_RESULT_FONT_SIZE_PX = 32
 // A live fight's round is played out (the clash) over the fight table (game/tableFightView.ts) and

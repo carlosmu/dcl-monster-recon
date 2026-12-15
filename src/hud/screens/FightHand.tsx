@@ -1,131 +1,156 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
-import {
-  FIGHT_HAND_ARROW_SIZE_PX,
-  FIGHT_HAND_BADGE_FONT_PX,
-  FIGHT_HAND_CARD_WIDTH_PX,
-  FIGHT_HUD_CARD_WIDTH_PX,
-  MATCH_POPUP_BACKGROUND,
-  MATCH_POPUP_BORDER_COLOR,
-  MATCH_POPUP_RADIUS_PX,
-  getPlayButtonBottomPercent
-} from '../layout'
-import { currentFight, getHandCard, getHandNeighbor, getHandTypes, getPickSecondsLeft, isPickingCard, playCard, selectHandType, stepHandCard } from '../../game/battle'
-import type { MonsterType } from '../../shared/combat'
+import { isMobile } from '@dcl/sdk/platform'
+import { ACCENT_COLOR, CANVAS_MAIN_PADDING_PX, MATCH_POPUP_RADIUS_PX, getCanvasMainWidthPx } from '../layout'
+import { FIGHT_HAND_FADE_IMAGE, FIGHT_HAND_GLOW_IMAGE } from '../atlas'
+import { currentFight, getHandCard, getHandNeighbor, getHandTypes, isPickingCard, playCard, selectHandType, stepHandCard } from '../../game/battle'
+import { type MonsterType, monsterPower } from '../../shared/combat'
 import { MONSTER_NAMES } from '../../game/collections'
+import { getMonsterLevel } from '../../game/monsters'
 import { renderMonsterCard } from '../MonsterCard'
-import { GameText, TEXT_IVORY, TEXT_RED, textIvory, measureGameText } from '../GameText'
-import { renderButton } from './BattleScreen'
+import { GameText, ShadowText, TEXT_BROWN, TEXT_IVORY, textIvory } from '../GameText'
 
-const ARROW_FONT_SIZE_PX = 48
-const ARROW_COLOR = Color4.create(0, 0, 0, 0.5)
-const TYPE_BUTTON_SELECTED_COLOR = Color4.create(0.79, 0.58, 0.21, 1)
-const TYPE_BUTTON_FONT_SIZE_PX = 18
-const NAME_FONT_SIZE_PX = 22
-const TIMER_FONT_SIZE_PX = 24
-const TIMER_WARNING_S = 10 // the clock turns red from here
-const HAND_CARD_FRAME_COLOR = Color4.create(0.18, 0.14, 0.11, 0.95)
-// The name box is as tall as the longest name needs, so the big card keeps one height whichever
-// monster it shows (a long name wraps to more lines).
-const NAME_HEIGHT_PX = Math.max(...MONSTER_NAMES.map((name) => measureGameText(name, NAME_FONT_SIZE_PX, FIGHT_HAND_CARD_WIDTH_PX).height))
+const FULL_IMAGE_UVS = [0, 0, 0, 1, 1, 1, 1, 0]
 
-// A live fight's hand, where the Collect / FIGHT button goes: a button per type not played yet,
-// then one big card with big arrows either side to browse the player's monsters of that type
-// (strongest first), and Fight!, which waits while a round is turning over. The rounds themselves
-// show in the fight HUD at the top (FightHud). The clock on top counts down the pick; at 0 the big
-// card is played (battle.ts updatePickTimer).
+// Sizes on mobile, where the hand is 180 of the screen's 720 virtual px: the 25% it may take.
+// Desktop (1080 tall) draws it all DESKTOP_SCALE times bigger, 20% of the screen.
+const DESKTOP_SCALE = 1.2
+// Down: the types, the monsters, the picked one's line, and a margin to the screen's edge.
+const TYPES_HEIGHT_PX = 36
+const MONSTERS_HEIGHT_PX = 108
+const INFO_HEIGHT_PX = 26
+const BOTTOM_MARGIN_PX = 10
+const HAND_HEIGHT_PX = TYPES_HEIGHT_PX + MONSTERS_HEIGHT_PX + INFO_HEIGHT_PX + BOTTOM_MARGIN_PX
+const FADE_WIDTH_PX = 1100
+// Across, from the middle: the picked monster, two on each side, an arrow, and on the right Fight!,
+// which ends 360px out - inside canvas_main, clear of mobile's joystick and jump button.
+const MAX_MONSTERS = 5
+const MONSTER_WIDTH_PX = 61
+const PICKED_SCALE = 1.4
+const PICKED_WIDTH_PX = MONSTER_WIDTH_PX * PICKED_SCALE
+const MONSTER_GAP_PX = 10
+const GLOW_SIZE_PX = 150
+const ARROW_WIDTH_PX = 48
+const ARROW_CENTER_PX = PICKED_WIDTH_PX / 2 + 2 * (MONSTER_WIDTH_PX + MONSTER_GAP_PX) + ARROW_WIDTH_PX / 2
+const FIGHT_WIDTH_PX = 120
+const FIGHT_HEIGHT_PX = 50
+const FIGHT_RIGHT_PX = 360
+
+const TYPE_FONT_SIZE_PX = 22
+const TYPE_PADDING_PX = 14
+const INFO_FONT_SIZE_PX = 21
+const INFO_GAP_PX = 12
+const ARROW_FONT_SIZE_PX = 46
+const FIGHT_FONT_SIZE_PX = 28
+const FIGHT_DISABLED_COLOR = Color4.create(ACCENT_COLOR.r, ACCENT_COLOR.g, ACCENT_COLOR.b, 0.35)
+
+// A live fight's hand, at the bottom of the screen over a dark fade, low enough to leave the player
+// in view: the types not played yet, the player's monsters of the picked type (strongest first) with
+// the picked one in the middle, bigger and glowing, its name, level and power under it, and Fight!,
+// which plays it and waits while a round is turning over. Tapping another monster, or an arrow,
+// brings it to the middle. The rounds and the pick's clock show in the fight HUD at the top (FightHud).
 export function FightHand() {
   const round = currentFight?.matchUps.length ?? 0
   const card = getHandCard()
+  if (round >= 3 || card === null) return null
+  const scale = isMobile() ? 1 : DESKTOP_SCALE
+  const px = (size: number) => size * scale
   const canPlay = isPickingCard()
-  const secondsLeft = getPickSecondsLeft()
+  // The picked one and up to two each side; with an even count the extra one goes on the right.
+  const shown = Math.min(card.count, MAX_MONSTERS)
+  const firstOffset = -Math.floor((shown - 1) / 2)
   return (
     <UiEntity
       uiTransform={{
         positionType: 'absolute',
-        position: { bottom: getPlayButtonBottomPercent(), left: 0 },
-        width: '100%',
+        // Down over canvas_main's bottom padding, to the screen's edge.
+        position: { bottom: -CANVAS_MAIN_PADDING_PX, left: (getCanvasMainWidthPx() - px(FADE_WIDTH_PX)) / 2 },
+        width: px(FADE_WIDTH_PX),
+        height: px(HAND_HEIGHT_PX),
         flexDirection: 'column',
         alignItems: 'center'
       }}
+      uiBackground={{ textureMode: 'stretch', texture: { src: FIGHT_HAND_FADE_IMAGE }, uvs: FULL_IMAGE_UVS }}
     >
-      {secondsLeft !== null && (
-        <UiEntity
-          uiTransform={{ flexShrink: 0, padding: { left: 14, right: 14, top: 4, bottom: 4 }, margin: { bottom: 8 }, borderRadius: MATCH_POPUP_RADIUS_PX, borderWidth: 2, borderColor: MATCH_POPUP_BORDER_COLOR }}
-          uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
-        >
-          <GameText text={`Pick a card: ${secondsLeft}s`} fontSize={TIMER_FONT_SIZE_PX} color={secondsLeft <= TIMER_WARNING_S ? TEXT_RED : TEXT_IVORY} />
-        </UiEntity>
-      )}
-      {round < 3 && card !== null && (
-        <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0, margin: { bottom: 10 } }}>
-          {getHandTypes().map((type) => renderTypeButton(type, type === card.type))}
-        </UiEntity>
-      )}
-      {round < 3 && card !== null && (
-        <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
-          {renderArrow('<', -1, card.count > 1, () => stepHandCard(-1))}
-          {/* PLACEHOLDER ART: a plain framed rectangle until the card texture lands. */}
-          <UiEntity
-            uiTransform={{
-              flexDirection: 'column',
-              alignItems: 'center',
-              flexShrink: 0,
-              padding: 12,
-              margin: { left: 16, right: 16 },
-              borderRadius: MATCH_POPUP_RADIUS_PX,
-              borderWidth: 3,
-              borderColor: MATCH_POPUP_BORDER_COLOR
-            }}
-            uiBackground={{ color: HAND_CARD_FRAME_COLOR }}
-          >
-            <GameText text={MONSTER_NAMES[card.slot] ?? 'Monster'} fontSize={NAME_FONT_SIZE_PX} maxWidth={FIGHT_HAND_CARD_WIDTH_PX} uiTransform={{ height: NAME_HEIGHT_PX, margin: { bottom: 6 } }} />
-            {renderMonsterCard(card.slot, FIGHT_HAND_CARD_WIDTH_PX, canPlay ? () => playCard(card.slot) : undefined, card.captures, 1, false, true, FIGHT_HAND_BADGE_FONT_PX)}
-          </UiEntity>
-          {renderArrow('>', 1, card.count > 1, () => stepHandCard(1))}
-        </UiEntity>
-      )}
-      {round < 3 && card !== null && renderButton('Fight!', () => playCard(card.slot), canPlay, 10)}
+      <UiEntity key="types" uiTransform={{ height: px(TYPES_HEIGHT_PX), flexShrink: 0, flexDirection: 'row' }}>
+        {getHandTypes().map((type) => renderType(type, type === card.type, px))}
+      </UiEntity>
+      <UiEntity key="monsters" uiTransform={{ width: '100%', height: px(MONSTERS_HEIGHT_PX), flexShrink: 0 }}>
+        {renderCentered('glow', 0, GLOW_SIZE_PX, GLOW_SIZE_PX, px, undefined, (
+          <UiEntity uiTransform={{ width: '100%', height: '100%' }} uiBackground={{ textureMode: 'stretch', texture: { src: FIGHT_HAND_GLOW_IMAGE }, uvs: FULL_IMAGE_UVS }} />
+        ))}
+        {Array.from({ length: shown }, (_, i) => renderMonster(firstOffset + i, px))}
+        {card.count > 1 && renderArrow('<', -1, px)}
+        {card.count > 1 && renderArrow('>', 1, px)}
+        {renderFightButton(card.slot, canPlay, px)}
+      </UiEntity>
+      <UiEntity key="info" uiTransform={{ height: px(INFO_HEIGHT_PX), flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
+        <GameText text={MONSTER_NAMES[card.slot] ?? 'Monster'} fontSize={px(INFO_FONT_SIZE_PX)} />
+        <GameText text={`Lv ${getMonsterLevel(card.slot)}`} fontSize={px(INFO_FONT_SIZE_PX)} color={ACCENT_COLOR} uiTransform={{ margin: { left: px(INFO_GAP_PX) } }} />
+        <GameText text={`x${monsterPower(card.captures)}`} fontSize={px(INFO_FONT_SIZE_PX)} color={ACCENT_COLOR} uiTransform={{ margin: { left: px(INFO_GAP_PX) } }} />
+      </UiEntity>
     </UiEntity>
   )
 }
 
-// Picks which type the big card shows; gold when picked.
-function renderTypeButton(type: MonsterType, selected: boolean) {
+type Scale = (size: number) => number
+
+// A box in the monsters' row, its centre `centerPx` right of the hand's (unscaled px). Only the box
+// takes the tap, not what's in it, so one tap never counts twice.
+function renderCentered(key: string, centerPx: number, widthPx: number, heightPx: number, px: Scale, onPress: (() => void) | undefined, child: ReactEcs.JSX.Element) {
+  return (
+    <UiEntity
+      key={key}
+      uiTransform={{
+        positionType: 'absolute',
+        position: { left: px(FADE_WIDTH_PX / 2 + centerPx - widthPx / 2), top: px((MONSTERS_HEIGHT_PX - heightPx) / 2) },
+        width: px(widthPx),
+        height: px(heightPx),
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}
+      onMouseDown={onPress}
+    >
+      {child}
+    </UiEntity>
+  )
+}
+
+// The type the carousel shows: gold when picked.
+function renderType(type: MonsterType, selected: boolean, px: Scale) {
   return (
     <UiEntity
       key={type}
-      uiTransform={{ padding: { left: 10, right: 10, top: 4, bottom: 4 }, margin: { left: 3, right: 3 }, borderRadius: MATCH_POPUP_RADIUS_PX, borderWidth: 2, borderColor: MATCH_POPUP_BORDER_COLOR }}
-      uiBackground={{ color: selected ? TYPE_BUTTON_SELECTED_COLOR : MATCH_POPUP_BACKGROUND }}
+      uiTransform={{ height: '100%', flexShrink: 0, alignItems: 'center', justifyContent: 'center', padding: { left: px(TYPE_PADDING_PX), right: px(TYPE_PADDING_PX) } }}
       onMouseDown={() => selectHandType(type)}
     >
-      <GameText text={type} fontSize={TYPE_BUTTON_FONT_SIZE_PX} />
+      <ShadowText text={type} fontSize={px(TYPE_FONT_SIZE_PX)} color={selected ? ACCENT_COLOR : TEXT_IVORY} />
     </UiEntity>
   )
 }
 
-// A rounded box with the arrow and, under it, the card it leads to at the fight HUD's size.
-function renderArrow(label: string, delta: number, enabled: boolean, onPress: () => void) {
-  const neighbor = enabled ? getHandNeighbor(delta) : null
-  return (
+// One monster, `offset` places from the picked one (0); tapping it picks it.
+function renderMonster(offset: number, px: Scale) {
+  const monster = getHandNeighbor(offset)
+  if (monster === null) return null
+  const widthPx = offset === 0 ? PICKED_WIDTH_PX : MONSTER_WIDTH_PX
+  const centerPx = offset === 0 ? 0 : Math.sign(offset) * (PICKED_WIDTH_PX / 2 - MONSTER_WIDTH_PX / 2) + offset * (MONSTER_WIDTH_PX + MONSTER_GAP_PX)
+  const onPress = offset === 0 ? undefined : () => stepHandCard(offset)
+  return renderCentered(`monster-${offset}`, centerPx, widthPx, MONSTERS_HEIGHT_PX, px, onPress, renderMonsterCard(monster.slot, px(widthPx), undefined, monster.captures, 1, false, false))
+}
+
+function renderArrow(label: string, delta: number, px: Scale) {
+  return renderCentered(label, delta * ARROW_CENTER_PX, ARROW_WIDTH_PX, MONSTERS_HEIGHT_PX, px, () => stepHandCard(delta), <ShadowText text={label} fontSize={px(ARROW_FONT_SIZE_PX)} />)
+}
+
+function renderFightButton(slot: number, canPlay: boolean, px: Scale) {
+  return renderCentered('fight', FIGHT_RIGHT_PX - FIGHT_WIDTH_PX / 2, FIGHT_WIDTH_PX, FIGHT_HEIGHT_PX, px, undefined, (
     <UiEntity
-      key={label}
-      uiTransform={{
-        width: FIGHT_HAND_ARROW_SIZE_PX,
-        flexShrink: 0,
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: { top: 4, bottom: 10 },
-        borderRadius: MATCH_POPUP_RADIUS_PX,
-        borderWidth: 2,
-        borderColor: MATCH_POPUP_BORDER_COLOR
-      }}
-      uiBackground={{ color: ARROW_COLOR }}
-      onMouseDown={enabled ? onPress : undefined}
+      uiTransform={{ width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', borderRadius: MATCH_POPUP_RADIUS_PX }}
+      uiBackground={{ color: canPlay ? ACCENT_COLOR : FIGHT_DISABLED_COLOR }}
+      onMouseDown={canPlay ? () => playCard(slot) : undefined}
     >
-      <GameText text={label} fontSize={ARROW_FONT_SIZE_PX} color={enabled ? TEXT_IVORY : textIvory(0.3)} />
-      {neighbor !== null && renderMonsterCard(neighbor.slot, FIGHT_HUD_CARD_WIDTH_PX, onPress, neighbor.captures, 1, false, false)}
+      <GameText text="Fight!" color={canPlay ? TEXT_BROWN : textIvory(0.5)} fontSize={px(FIGHT_FONT_SIZE_PX)} />
     </UiEntity>
-  )
+  ))
 }

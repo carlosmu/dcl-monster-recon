@@ -421,7 +421,7 @@ export function getHandCard(): { slot: number; type: MonsterType; captures: numb
   return { slot, type, captures: collectionCounts[slot], index, count: slots.length }
 }
 
-// The card an arrow leads to (delta -1 / 1 from the big card), previewed small inside the arrow.
+// The card `delta` places from the picked one (negative = to its left), for the hand's carousel.
 export function getHandNeighbor(delta: number): { slot: number; captures: number } | null {
   const type = getSelectedHandType()
   if (type === null) return null

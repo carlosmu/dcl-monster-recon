@@ -28,6 +28,10 @@ export const FIGHT_RESULT_ICONS_IMAGE = 'assets/images/fight_result_icons.png'
 export const FIGHT_HUD_BAR_IMAGE = 'assets/images/fight_hud_bar.png'
 export const FIGHT_HUD_SWORDS_IMAGE = 'assets/images/fight_hud_swords.png'
 
+// The fight hand (FightHand.tsx): the dark fade behind it and the glow behind the picked monster.
+export const FIGHT_HAND_FADE_IMAGE = 'assets/images/fight_hand_fade.png'
+export const FIGHT_HAND_GLOW_IMAGE = 'assets/images/fight_hand_glow.png'
+
 // Every UI texture in the scene. The renderer only fetches a texture the first time something draws
 // it, so the big sheets (cards_01.png, prizes_01.png) render white for a beat when the board opens
 // or a monster is revealed. These get warmed at startup instead - see TexturePreloader.
@@ -41,6 +45,8 @@ export const PRELOAD_TEXTURES: string[] = [
   FIGHT_RESULT_ICONS_IMAGE,
   FIGHT_HUD_BAR_IMAGE,
   FIGHT_HUD_SWORDS_IMAGE,
+  FIGHT_HAND_FADE_IMAGE,
+  FIGHT_HAND_GLOW_IMAGE,
   ...COLLECTIONS.flatMap((c) => [c.cardImage, c.prizeImage])
 ]
 
