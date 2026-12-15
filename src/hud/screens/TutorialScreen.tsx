@@ -2,7 +2,7 @@ import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { isMobile } from '@dcl/sdk/platform'
 import { BATTLE_FLIP_DURATION, BATTLE_RESULT_POP_DURATION, BATTLE_RESULT_POP_SCALE, getCanvasMainWidthPx, getFramePaddingPx, getPlankContentTopPx } from '../layout'
-import { SELECTOR_ARROW_RIGHT_UVS, SELECTOR_ICONS_IMAGE } from '../atlas'
+import { ATLAS_03_IMAGE, SELECTOR_ARROW_RIGHT_UVS } from '../atlas'
 import { CODEX_LINE, PORTRAIT_ASPECT, TYPE_COLORS } from '../codex/codexStyle'
 import { TypeIcon } from '../codex/TypeIcon'
 import { currentFight, getFightResultTime, getMatchUpAnticipation, getMatchUpRevealTime, isAwaitingFinalMatchUp, isFightResultShown, leaveFight } from '../../game/battle'
@@ -285,7 +285,7 @@ function renderLoaned(versus: boolean, sizes: Sizes) {
     renderWoodCard(`loaned-${slot}`, slot, width, '', versus ? `Beats ${typeBeats(getMonsterType(slot))}` : `Lv ${monsterLevel(slot)}`, sizes, TUTORIAL_CAPTURES)
   const between = (
     <UiEntity uiTransform={{ width: gap, height: '100%', flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
-      {versus && renderIcon(SELECTOR_ICONS_IMAGE, SELECTOR_ARROW_RIGHT_UVS, gap)}
+      {versus && renderIcon(ATLAS_03_IMAGE, SELECTOR_ARROW_RIGHT_UVS, gap)}
     </UiEntity>
   )
   return (

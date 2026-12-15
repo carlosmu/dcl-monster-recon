@@ -9,7 +9,7 @@ import {
   FIGHT_CLASH_CARD_WIDTH_PX,
   HUD_PANEL_RADIUS_PX
 } from '../layout'
-import { LEAF_IMAGE } from '../atlas'
+import { ATLAS_03_IMAGE, LEAF_UVS, LEAF_MIRRORED_UVS } from '../atlas'
 import { currentFight, getClash } from '../../game/battle'
 import { TYPE_BONUS, explainLevels, fightLevel, monsterPower, type FightMonster } from '../../shared/combat'
 import { renderCardBack, renderMonsterCard } from '../MonsterCard'
@@ -37,8 +37,6 @@ const NAME_MAX_CHARS = 14
 const VS_FONT_SIZE_PX = 32
 const LEVEL_FONT_SIZE_PX = 25
 const SCORE_FONT_SIZE_PX = 46
-const LEAF_UVS = [0, 0, 0, 1, 1, 1, 1, 0]
-const LEAF_MIRRORED_UVS = [1, 0, 1, 1, 0, 1, 0, 0]
 
 export function FightClash() {
   const clash = getClash()
@@ -82,7 +80,7 @@ export function FightClash() {
 }
 
 function renderLeaf(uvs: number[]) {
-  return <UiEntity uiTransform={{ width: LEAF_SIZE_PX, height: LEAF_SIZE_PX, flexShrink: 0 }} uiBackground={{ textureMode: 'stretch', texture: { src: LEAF_IMAGE }, uvs }} />
+  return <UiEntity uiTransform={{ width: LEAF_SIZE_PX, height: LEAF_SIZE_PX, flexShrink: 0 }} uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_03_IMAGE }, uvs }} />
 }
 
 // "8 - 7": the levels with the type bonus in. On a tie, what settled it: "Power 3 - 1", or "Draw 8 - 8".

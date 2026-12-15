@@ -6,14 +6,14 @@ import { ACCENT_COLOR, HUD_PANEL_BACKGROUND } from '../layout'
 import {
   BACK_IMAGE,
   ATLAS_02_IMAGE,
+  ATLAS_03_IMAGE,
   FALLBACK_PROFILE_PIC_IMAGE,
-  FIGHT_HUD_SWORDS_IMAGE,
-  LEADERBOARD_MEDALS_IMAGE,
   LEADERBOARD_MEDAL_UVS,
   LEADERBOARD_ROWS_IMAGE,
   LEADERBOARD_ROW_UVS,
   MEMORY_ICON_UVS,
-  SCORE_ICON_UVS
+  SCORE_ICON_UVS,
+  SWORDS_ICON_UVS
 } from '../atlas'
 import { CODEX_LINE, CODEX_TEXT_SOFT, COLLECTION_STYLES } from '../codex/codexStyle'
 import { type LeaderboardTab, closeLeaderboard, leaderboardSeason, leaderboardTab, mySeasonRank, setLeaderboardTab } from '../../game/gameFlow'
@@ -87,7 +87,7 @@ export function LeaderboardScreen() {
         }}
       >
         {renderTab('Memory', 'memory', BACK_IMAGE, MEMORY_ICON_UVS, px)}
-        {renderTab('Battle', 'battle', FIGHT_HUD_SWORDS_IMAGE, FULL_IMAGE_UVS, px)}
+        {renderTab('Battle', 'battle', ATLAS_03_IMAGE, SWORDS_ICON_UVS, px)}
       </UiEntity>
       {leaderboardTab === 'battle' ? renderBattleTable(px) : renderMemoryTable(px)}
     </Window>
@@ -225,7 +225,7 @@ function renderRow(row: Row, index: number, iconSrc: string, iconUvs: number[], 
         {top ? (
           <UiEntity
             uiTransform={{ width: px(MEDAL_SIZE_PX), height: px(MEDAL_SIZE_PX), flexShrink: 0, alignItems: 'center', justifyContent: 'center', padding: { top: px(MEDAL_SIZE_PX * 0.19) } }}
-            uiBackground={{ textureMode: 'stretch', texture: { src: LEADERBOARD_MEDALS_IMAGE }, uvs: LEADERBOARD_MEDAL_UVS[index] }}
+            uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_03_IMAGE }, uvs: LEADERBOARD_MEDAL_UVS[index] }}
           >
             <GameText text={`${index + 1}`} color={TEXT_BROWN} fontSize={px(17)} />
           </UiEntity>

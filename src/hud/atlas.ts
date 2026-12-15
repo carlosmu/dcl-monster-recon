@@ -3,6 +3,7 @@ import { COLLECTIONS } from '../game/collections'
 
 export const BACK_IMAGE = 'assets/images/atlas_01.png'
 export const ATLAS_02_IMAGE = 'assets/images/atlas_02.png'
+export const ATLAS_03_IMAGE = 'assets/images/atlas_03.png' // the small icons, a 4x4 sheet of 128px cells
 export const SPINNER_IMAGE = 'assets/images/spinner.png'
 // The wooden plank (copied from Claim Bite) behind the HUD bar (Header.tsx), nine-sliced: the frame and corners keep their shape, only the middle stretches.
 // Frame background shared by the memory-match board, checkpoint select, codex, and leaderboard
@@ -17,22 +18,14 @@ export const BACK_ATLAS_GRID = 8 // atlas_01.png grid
 // guests and never-configured avatars) or while its face is still loading.
 export const FALLBACK_PROFILE_PIC_IMAGE = 'assets/images/fallback_profile_pic.png'
 
-// The fight result screen's icons (FightResultPanel.tsx), a 2x2 sheet.
-export const FIGHT_RESULT_ICONS_IMAGE = 'assets/images/fight_result_icons.png'
-
-// The crossed swords between the fight HUD's scores (FightHud.tsx), also the HUD bar's Battle icon
-// (PLACEHOLDER ART).
-export const FIGHT_HUD_SWORDS_IMAGE = 'assets/images/fight_hud_swords.png'
-
 // The fight hand (FightHand.tsx): the dark fade behind it and the glow behind the picked monster.
 export const FIGHT_HAND_FADE_IMAGE = 'assets/images/fight_hand_fade.png'
 export const FIGHT_HAND_GLOW_IMAGE = 'assets/images/fight_hand_glow.png'
 
-// The leaderboard (LeaderboardScreen.tsx): its title plank, the top three's medals (a 2x2 sheet), and the
+// The leaderboard (LeaderboardScreen.tsx): its title plank, and the
 // bars behind the top three's rows and the player's own. The bars come with their round ends, edge and
 // gradient drawn in: the Unity explorer doesn't clip a texture to borderRadius, so its corners stuck out.
 export const LEADERBOARD_TITLE_IMAGE = 'assets/images/leaderboard_title.png'
-export const LEADERBOARD_MEDALS_IMAGE = 'assets/images/leaderboard_medals.png'
 export const LEADERBOARD_ROWS_IMAGE = 'assets/images/leaderboard_rows.png'
 
 // The Memory board's plates (BoardScreen.tsx): the parchment title over its top edge and the wooden one
@@ -40,36 +33,22 @@ export const LEADERBOARD_ROWS_IMAGE = 'assets/images/leaderboard_rows.png'
 export const BOARD_TITLE_IMAGE = 'assets/images/board_title.png'
 export const BOARD_STATS_IMAGE = 'assets/images/board_stats.png'
 
-// A leaf, its tip up to the left; mirrored for the other side (FightClash.tsx's round title).
-export const LEAF_IMAGE = 'assets/images/leaf.png'
-
-// The corner row's icons (CornerNav.tsx), a 2x2 sheet. The challenge cards use two of them.
-export const NAV_ICONS_IMAGE = 'assets/images/nav_icons.png'
-
-// The level selector's icons (CheckpointSelectScreen.tsx), a 2x2 sheet.
-export const SELECTOR_ICONS_IMAGE = 'assets/images/selector_icons.png'
-
 // Every UI texture in the scene. The renderer only fetches a texture the first time something draws
 // it, so the big sheets (cards_01.png, prizes_01.png) render white for a beat when the board opens
 // or a monster is revealed. These get warmed at startup instead - see TexturePreloader.
 export const PRELOAD_TEXTURES: string[] = [
   BACK_IMAGE,
   ATLAS_02_IMAGE,
+  ATLAS_03_IMAGE,
   SPINNER_IMAGE,
   BOARD_FRAME_IMAGE,
   BOARD_TITLE_IMAGE,
   BOARD_STATS_IMAGE,
   FALLBACK_PROFILE_PIC_IMAGE,
-  FIGHT_RESULT_ICONS_IMAGE,
-  FIGHT_HUD_SWORDS_IMAGE,
   FIGHT_HAND_FADE_IMAGE,
   FIGHT_HAND_GLOW_IMAGE,
-  LEAF_IMAGE,
   LEADERBOARD_TITLE_IMAGE,
-  LEADERBOARD_MEDALS_IMAGE,
   LEADERBOARD_ROWS_IMAGE,
-  NAV_ICONS_IMAGE,
-  SELECTOR_ICONS_IMAGE,
   ...COLLECTIONS.flatMap((c) => [c.cardImage, c.prizeImage])
 ]
 
@@ -159,25 +138,37 @@ export const WEEKLY_REWARDS_LUCKY_ICON_UVS = getUvsForBlock(0, 6, 2, 2, BACK_ATL
 export const WEEKLY_REWARDS_CREDITS_ICON_UVS = getUvsForBlock(7, 2, 1, 1, BACK_ATLAS_GRID) // atlas_02.png H3
 export const WEEKLY_REWARDS_CHECKBOX_OFF_UVS = getUvsForBlock(4, 4, 1, 1, BACK_ATLAS_GRID) // atlas_02.png E5
 export const WEEKLY_REWARDS_CHECKBOX_ON_UVS = getUvsForBlock(5, 4, 1, 1, BACK_ATLAS_GRID) // atlas_02.png F5
-// nav_icons.png
-export const NAV_CODEX_ICON_UVS = getUvsForQuadrant(0, 2)
-export const NAV_DEFENSE_ICON_UVS = getUvsForQuadrant(1, 2)
-export const NAV_RANK_ICON_UVS = getUvsForQuadrant(2, 2)
-export const NAV_CHALLENGES_ICON_UVS = getUvsForQuadrant(3, 2)
-// selector_icons.png. The left arrow is the right one, mirrored.
-export const SELECTOR_ARROW_RIGHT_UVS = getUvsForQuadrant(0, 2)
-export const SELECTOR_ARROW_LEFT_UVS = [0.5, 0.5, 0.5, 1, 0, 1, 0, 0.5]
-export const SELECTOR_CHECK_UVS = getUvsForQuadrant(1, 2)
-export const SELECTOR_PLAY_UVS = getUvsForQuadrant(2, 2)
-// fight_result_icons.png. The laurel is the left branch; the right one is the same, mirrored.
-export const LAUREL_LEFT_UVS = getUvsForBlock(0, 0, 1, 1, 2)
-export const LAUREL_RIGHT_UVS = [0.5, 0.5, 0.5, 1, 0, 1, 0, 0.5]
-export const CROSS_ICON_UVS = getUvsForBlock(0, 1, 1, 1, 2) // fight_result_icons.png's red cross
-export const CHECK_ICON_UVS = getUvsForBlock(1, 0, 1, 1, 2) // its green check
-export const DRAW_ICON_UVS = getUvsForBlock(1, 1, 1, 1, 2) // its ivory equals sign
-// leaderboard_medals.png: gold, silver, bronze.
-export const LEADERBOARD_MEDAL_UVS = [0, 1, 2].map((index) => getUvsForQuadrant(index, 2))
-// leaderboard_rows.png, top to bottom: the same three, then green (the player's own row). Each bar is
+
+// atlas_03.png, row by row.
+const ATLAS_03_GRID = 4
+// The same art facing the other way.
+function mirrorUvs([u1, v1, , v2, u2]: number[]): number[] {
+  return [u2, v1, u2, v2, u1, v2, u1, v1]
+}
+// The corner row (CornerNav.tsx); the challenge cards use two of them.
+export const NAV_CODEX_ICON_UVS = getUvsForQuadrant(0, ATLAS_03_GRID)
+export const NAV_DEFENSE_ICON_UVS = getUvsForQuadrant(1, ATLAS_03_GRID)
+export const NAV_RANK_ICON_UVS = getUvsForQuadrant(2, ATLAS_03_GRID)
+export const NAV_CHALLENGES_ICON_UVS = getUvsForQuadrant(3, ATLAS_03_GRID)
+// The leaderboard's top three: gold, silver, bronze.
+export const LEADERBOARD_MEDAL_UVS = [4, 5, 6].map((index) => getUvsForQuadrant(index, ATLAS_03_GRID))
+export const LAUREL_LEFT_UVS = getUvsForQuadrant(7, ATLAS_03_GRID)
+export const LAUREL_RIGHT_UVS = mirrorUvs(LAUREL_LEFT_UVS)
+// The level selector (CheckpointSelectScreen.tsx): arrow, round check, brown play triangle.
+export const SELECTOR_ARROW_RIGHT_UVS = getUvsForQuadrant(8, ATLAS_03_GRID)
+export const SELECTOR_ARROW_LEFT_UVS = mirrorUvs(SELECTOR_ARROW_RIGHT_UVS)
+export const SELECTOR_CHECK_UVS = getUvsForQuadrant(9, ATLAS_03_GRID)
+export const SELECTOR_PLAY_UVS = getUvsForQuadrant(10, ATLAS_03_GRID)
+// A leaf, its tip up to the left; mirrored for the other side (FightClash.tsx's round title).
+export const LEAF_UVS = getUvsForQuadrant(11, ATLAS_03_GRID)
+export const LEAF_MIRRORED_UVS = mirrorUvs(LEAF_UVS)
+// The crossed swords, Battle's icon (PLACEHOLDER ART).
+export const SWORDS_ICON_UVS = getUvsForQuadrant(12, ATLAS_03_GRID)
+export const CROSS_ICON_UVS = getUvsForQuadrant(13, ATLAS_03_GRID) // red
+export const CHECK_ICON_UVS = getUvsForQuadrant(14, ATLAS_03_GRID) // green
+export const DRAW_ICON_UVS = getUvsForQuadrant(15, ATLAS_03_GRID) // ivory equals sign
+
+// leaderboard_rows.png, top to bottom: gold, silver, bronze, then green (the player's own row). Each bar is
 // 2040x120 in the middle of a 2048x128 strip.
 export const LEADERBOARD_ROW_UVS = [0, 1, 2, 3].map((row) => {
   const [u1, u2] = [4 / 2048, 2044 / 2048]

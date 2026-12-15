@@ -16,7 +16,7 @@ import {
   MATCH_POPUP_BORDER_COLOR,
   getCanvasMainWidthPx
 } from '../layout'
-import { FALLBACK_PROFILE_PIC_IMAGE, FIGHT_HUD_SWORDS_IMAGE } from '../atlas'
+import { ATLAS_03_IMAGE, FALLBACK_PROFILE_PIC_IMAGE, SWORDS_ICON_UVS } from '../atlas'
 import { canLeaveFight, currentFight, getMatchUpAnticipation, getMatchUpRevealTime, isAwaitingFinalMatchUp } from '../../game/battle'
 import { elapsedTime } from '../../game/gameFlow'
 import { getCollectionForSlot } from '../../game/collections'
@@ -139,7 +139,7 @@ function renderScore() {
       <UiEntity
         key="swords"
         uiTransform={{ width: SWORDS_SIZE_PX, height: SWORDS_SIZE_PX, flexShrink: 0 }}
-        uiBackground={{ textureMode: 'stretch', texture: { src: FIGHT_HUD_SWORDS_IMAGE }, uvs: FULL_IMAGE_UVS }}
+        uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_03_IMAGE }, uvs: SWORDS_ICON_UVS }}
       />
       {digit('defender')}
       {isAwaitingFinalMatchUp() && (

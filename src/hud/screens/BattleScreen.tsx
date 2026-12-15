@@ -18,7 +18,7 @@ import {
   getFramePaddingPx,
   getPlankContentTopPx
 } from '../layout'
-import { ATLAS_02_IMAGE, BACK_IMAGE, SCORE_ICON_UVS, SELECTOR_ARROW_LEFT_UVS, SELECTOR_ARROW_RIGHT_UVS, SELECTOR_ICONS_IMAGE, WEEKLY_REWARDS_CHECKBOX_ON_UVS } from '../atlas'
+import { ATLAS_02_IMAGE, ATLAS_03_IMAGE, BACK_IMAGE, SCORE_ICON_UVS, SELECTOR_ARROW_LEFT_UVS, SELECTOR_ARROW_RIGHT_UVS, WEEKLY_REWARDS_CHECKBOX_ON_UVS } from '../atlas'
 import { TypeIcon } from '../codex/TypeIcon'
 import { CODEX_LINE, CODEX_PLAY_DISABLED, CODEX_PROGRESS_TRACK, CODEX_TEXT_SOFT, CODEX_THUMB_BACKGROUND, PORTRAIT_ASPECT, TYPE_COLORS } from '../codex/codexStyle'
 import { closeBattle } from '../../game/gameFlow'
@@ -346,8 +346,8 @@ export function renderSwap(position: number, heightPx: number, onSwap: (position
       uiTransform={{ width: getSwapWidthPx(), height: heightPx, flexShrink: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}
       onMouseDown={() => onSwap(position)}
     >
-      {renderIcon(SELECTOR_ICONS_IMAGE, SELECTOR_ARROW_RIGHT_UVS, px(SWAP_ARROW_PX))}
-      {renderIcon(SELECTOR_ICONS_IMAGE, SELECTOR_ARROW_LEFT_UVS, px(SWAP_ARROW_PX))}
+      {renderIcon(ATLAS_03_IMAGE, SELECTOR_ARROW_RIGHT_UVS, px(SWAP_ARROW_PX))}
+      {renderIcon(ATLAS_03_IMAGE, SELECTOR_ARROW_LEFT_UVS, px(SWAP_ARROW_PX))}
     </UiEntity>
   )
 }

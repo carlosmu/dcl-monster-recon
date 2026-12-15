@@ -14,16 +14,15 @@ import {
   CTA_COLOR
 } from '../layout'
 import {
+  ATLAS_03_IMAGE,
   BACK_IMAGE,
   CHECK_ICON_UVS,
   CROSS_ICON_UVS,
   DRAW_ICON_UVS,
   FALLBACK_PROFILE_PIC_IMAGE,
-  FIGHT_RESULT_ICONS_IMAGE,
   SCORE_ICON_UVS,
   SELECTOR_ARROW_LEFT_UVS,
-  SELECTOR_ARROW_RIGHT_UVS,
-  SELECTOR_ICONS_IMAGE
+  SELECTOR_ARROW_RIGHT_UVS
 } from '../atlas'
 import {
   type ShownFight,
@@ -124,7 +123,7 @@ function renderHistoryRow(fight: ShownFight, canRevenge: boolean, sizes: History
       <UiEntity key="rounds" uiTransform={{ flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
         {fight.matchUps.map((m, index) => (
           <UiEntity key={index} uiTransform={{ flexShrink: 0 }}>
-            {renderIcon(FIGHT_RESULT_ICONS_IMAGE, m.winner === 'attacker' ? CHECK_ICON_UVS : m.winner === 'defender' ? CROSS_ICON_UVS : DRAW_ICON_UVS, sizes.mark)}
+            {renderIcon(ATLAS_03_IMAGE, m.winner === 'attacker' ? CHECK_ICON_UVS : m.winner === 'defender' ? CROSS_ICON_UVS : DRAW_ICON_UVS, sizes.mark)}
           </UiEntity>
         ))}
       </UiEntity>
@@ -209,7 +208,7 @@ function renderRowButton(label: string, onPress: () => void, enabled: boolean, m
 function renderPagerArrow(key: string, delta: number, pages: number, sizes: HistorySizes) {
   return (
     <UiEntity key={key} uiTransform={{ width: 64, height: '100%', flexShrink: 0, alignItems: 'center', justifyContent: 'center' }} onMouseDown={() => stepHistoryPage(delta, pages)}>
-      {renderIcon(SELECTOR_ICONS_IMAGE, delta < 0 ? SELECTOR_ARROW_LEFT_UVS : SELECTOR_ARROW_RIGHT_UVS, sizes.arrow)}
+      {renderIcon(ATLAS_03_IMAGE, delta < 0 ? SELECTOR_ARROW_LEFT_UVS : SELECTOR_ARROW_RIGHT_UVS, sizes.arrow)}
     </UiEntity>
   )
 }

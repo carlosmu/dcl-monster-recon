@@ -4,12 +4,12 @@ import { isMobile } from '@dcl/sdk/platform'
 import { ACCENT_COLOR, CTA_BORDER_COLOR, CTA_BORDER_PX, CTA_COLOR, getCanvasMainWidthPx, getFramePaddingPx } from '../layout'
 import {
   ATLAS_02_IMAGE,
+  ATLAS_03_IMAGE,
   LOCKED_PRIZE_TINT,
   LOCK_ICON_UVS,
   SELECTOR_ARROW_LEFT_UVS,
   SELECTOR_ARROW_RIGHT_UVS,
   SELECTOR_CHECK_UVS,
-  SELECTOR_ICONS_IMAGE,
   SELECTOR_PLAY_UVS,
   WEEKLY_REWARDS_CHAMPION_ICON_UVS,
   WEEKLY_REWARDS_EARLY_ICON_UVS,
@@ -114,7 +114,7 @@ function renderCollectionArrow(direction: -1 | 1, show: boolean, sizes: Sizes) {
       uiTransform={{ width: sizes.arrow, height: getSideCardHeight(sizes), flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}
       onMouseDown={show ? () => stepSelectorCollection(direction) : undefined}
     >
-      {show && renderIcon(SELECTOR_ICONS_IMAGE, direction < 0 ? SELECTOR_ARROW_LEFT_UVS : SELECTOR_ARROW_RIGHT_UVS, sizes.arrow)}
+      {show && renderIcon(ATLAS_03_IMAGE, direction < 0 ? SELECTOR_ARROW_LEFT_UVS : SELECTOR_ARROW_RIGHT_UVS, sizes.arrow)}
     </UiEntity>
   )
 }
@@ -309,7 +309,7 @@ function renderLevel(collection: ResolvedCollection, checkpoint: number, col: nu
       />
       {(caught || locked) && (
         <UiEntity key="badge" uiTransform={{ positionType: 'absolute', position: { right: 3, bottom: 3 }, width: sizes.badge, height: sizes.badge }}>
-          {caught ? renderIcon(SELECTOR_ICONS_IMAGE, SELECTOR_CHECK_UVS, sizes.badge) : renderIcon(ATLAS_02_IMAGE, LOCK_ICON_UVS, sizes.badge)}
+          {caught ? renderIcon(ATLAS_03_IMAGE, SELECTOR_CHECK_UVS, sizes.badge) : renderIcon(ATLAS_02_IMAGE, LOCK_ICON_UVS, sizes.badge)}
         </UiEntity>
       )}
     </UiEntity>
@@ -338,7 +338,7 @@ function renderPlayButton(selected: number, sizes: Sizes) {
       uiBackground={{ color: CTA_COLOR }}
       onMouseDown={() => startCheckpoint(selected)}
     >
-      {renderIcon(SELECTOR_ICONS_IMAGE, SELECTOR_PLAY_UVS, sizes.playFont * 1.3)}
+      {renderIcon(ATLAS_03_IMAGE, SELECTOR_PLAY_UVS, sizes.playFont * 1.3)}
       <UiEntity key="text" uiTransform={{ flexDirection: 'column', alignItems: 'center' }}>
         <GameText text={`PLAY LEVEL ${levelInCollection(selected - 1)}`} color={TEXT_BROWN} fontSize={sizes.playFont} />
         <GameText text={hint} color={TEXT_BROWN} fontSize={sizes.hintFont} />

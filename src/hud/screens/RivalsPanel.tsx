@@ -20,7 +20,7 @@ import { isAtFightTable } from '../../game/fightTables'
 import { closeBattle } from '../../game/gameFlow'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { RANKS, getRankName } from '../../shared/stars'
-import { BACK_IMAGE, FALLBACK_PROFILE_PIC_IMAGE, SCORE_ICON_UVS, SELECTOR_ICONS_IMAGE } from '../atlas'
+import { ATLAS_03_IMAGE, BACK_IMAGE, FALLBACK_PROFILE_PIC_IMAGE, SCORE_ICON_UVS, SELECTOR_PLAY_UVS } from '../atlas'
 import { CODEX_LINE, CODEX_TEXT_SOFT } from '../codex/codexStyle'
 import { GameText, TEXT_BROWN, TEXT_IVORY, TEXT_RED, textIvory } from '../GameText'
 import { getFramePaddingPx, getScreenRightMarginPx } from '../layout'
@@ -42,8 +42,8 @@ const FILTER_BACKGROUND = Color4.fromHexString('#F7E3B8')
 const FILTER_PICKED_BACKGROUND = Color4.fromHexString('#EBC77F')
 const ATTACK_COLOR = Color4.fromHexString('#8A6210')
 const ATTACK_EDGE = Color4.fromHexString('#5E400A')
-// selector_icons.png's brown triangle, turned a quarter to point down.
-const TRIANGLE_DOWN_UVS = [0.5, 0, 0, 0, 0, 0.5, 0.5, 0.5]
+// The level selector's brown triangle, turned a quarter to point down.
+const TRIANGLE_DOWN_UVS = [...SELECTOR_PLAY_UVS.slice(6), ...SELECTOR_PLAY_UVS.slice(0, 6)]
 
 // The rank filter's list, open over the rivals.
 let filterOpen = false
@@ -236,7 +236,7 @@ function renderFilter(sizes: Sizes) {
         }}
       >
         <GameText text={label(rivalsRankFilter)} color={TEXT_BROWN} fontSize={sizes.filterFont} align="left" />
-        {renderIcon(SELECTOR_ICONS_IMAGE, TRIANGLE_DOWN_UVS, sizes.filterFont * 1.3)}
+        {renderIcon(ATLAS_03_IMAGE, TRIANGLE_DOWN_UVS, sizes.filterFont * 1.3)}
       </UiEntity>
       {filterOpen && (
         <UiEntity

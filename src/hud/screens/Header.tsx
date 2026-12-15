@@ -39,13 +39,14 @@ import {
 } from '../layout'
 import {
   ATLAS_02_IMAGE,
+  ATLAS_03_IMAGE,
   BACK_IMAGE,
   BOARD_PROGRESS_PIP_UVS,
-  FIGHT_HUD_SWORDS_IMAGE,
   MEMORY_ICON_UVS,
   MUSIC_OFF_UVS,
   MUSIC_ON_UVS,
-  TIMER_ICON_UVS
+  TIMER_ICON_UVS,
+  SWORDS_ICON_UVS
 } from '../atlas'
 import { GameText, TEXT_IVORY } from '../GameText'
 import { GAME_DURATION, getNextCheckpoint, previousScreen, screen, timeRemaining, toggleMusic, won } from '../../game/gameFlow'
@@ -170,7 +171,7 @@ function BattleSection() {
   return (
     <StatSection
       width={HUD_BATTLE_SECTION_WIDTH_PX}
-      icon={<SectionIcon background={{ textureMode: 'stretch', texture: { src: FIGHT_HUD_SWORDS_IMAGE }, uvs: [0, 0, 0, 1, 1, 1, 1, 0] }} />}
+      icon={<SectionIcon background={{ textureMode: 'stretch', texture: { src: ATLAS_03_IMAGE }, uvs: SWORDS_ICON_UVS }} />}
       title="Battle"
       value={`${battleStats.stars}`}
     />

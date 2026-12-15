@@ -14,9 +14,9 @@ import {
 } from '../layout'
 import {
   ATLAS_02_IMAGE,
+  ATLAS_03_IMAGE,
   BACK_IMAGE,
   FALLBACK_PROFILE_PIC_IMAGE,
-  FIGHT_RESULT_ICONS_IMAGE,
   LAUREL_LEFT_UVS,
   LAUREL_RIGHT_UVS,
   SCORE_ICON_UVS,
@@ -105,11 +105,11 @@ export function FightResultPanel() {
       uiBackground={{ color: PANEL_FILL }}
     >
       <UiEntity uiTransform={{ height: sizes.titleFontPx * GAME_TEXT_LINE_HEIGHT_EM, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-        {showLaurels && renderIcon('laurel-left', FIGHT_RESULT_ICONS_IMAGE, LAUREL_LEFT_UVS, LAUREL_SIZE_PX)}
+        {showLaurels && renderIcon('laurel-left', ATLAS_03_IMAGE, LAUREL_LEFT_UVS, LAUREL_SIZE_PX)}
         <UiEntity key="title" uiTransform={{ width: TITLE_WIDTH_PX, height: '100%', flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
           <GameText text={won ? 'Victory!' : lost ? 'Defeat' : 'Draw'} color={won ? GOLD : lost ? LIGHT_RED : TEXT_IVORY} fontSize={titleFontPx} />
         </UiEntity>
-        {showLaurels && renderIcon('laurel-right', FIGHT_RESULT_ICONS_IMAGE, LAUREL_RIGHT_UVS, LAUREL_SIZE_PX)}
+        {showLaurels && renderIcon('laurel-right', ATLAS_03_IMAGE, LAUREL_RIGHT_UVS, LAUREL_SIZE_PX)}
       </UiEntity>
       {renderScore(fight)}
       <UiEntity uiTransform={{ height: STAR_ICON_SIZE_PX, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', margin: { top: 4 } }}>

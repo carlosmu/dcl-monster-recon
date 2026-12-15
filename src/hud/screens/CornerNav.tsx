@@ -1,11 +1,11 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import {
   ATLAS_02_IMAGE,
+  ATLAS_03_IMAGE,
   LOCK_ICON_UVS,
   NAV_CHALLENGES_ICON_UVS,
   NAV_CODEX_ICON_UVS,
   NAV_DEFENSE_ICON_UVS,
-  NAV_ICONS_IMAGE,
   NAV_RANK_ICON_UVS
 } from '../atlas'
 import {
@@ -82,7 +82,7 @@ function CornerButton(props: CornerButtonProps) {
     >
       <UiEntity
         uiTransform={{ width: CORNER_BUTTON_ICON_SIZE_PX, height: CORNER_BUTTON_ICON_SIZE_PX, flexShrink: 0 }}
-        uiBackground={{ textureMode: 'stretch', texture: { src: NAV_ICONS_IMAGE }, uvs: props.iconUvs }}
+        uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_03_IMAGE }, uvs: props.iconUvs }}
       >
         {props.badge !== undefined && props.badge > 0 && props.locked !== true && (
           <UiEntity

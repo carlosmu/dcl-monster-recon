@@ -24,7 +24,7 @@ import {
   toastExitStartedAt,
   toastPhaseStartedAt
 } from '../../game/gameFlow'
-import { BACK_IMAGE, CROSS_ICON_UVS, FIGHT_RESULT_ICONS_IMAGE, LAUREL_LEFT_UVS, LAUREL_RIGHT_UVS, MEMORY_ICON_UVS, TIMER_ICON_UVS } from '../atlas'
+import { ATLAS_03_IMAGE, BACK_IMAGE, CROSS_ICON_UVS, LAUREL_LEFT_UVS, LAUREL_RIGHT_UVS, MEMORY_ICON_UVS, TIMER_ICON_UVS } from '../atlas'
 import { GameText, TEXT_IVORY, textIvory } from '../GameText'
 import { LAUREL_SIZE_PX, LIGHT_RED, PANEL_BORDER_PX, PANEL_FILL, PANEL_SIDE_PADDING_PX, ROUND_BORDER, ROUND_BORDER_PX, ROUND_FILL, ROUND_GAP_PX, renderIcon } from './FightResultPanel'
 
@@ -96,11 +96,11 @@ export function LevelCompletePanel() {
         uiBackground={{ color: PANEL_FILL }}
       >
         <UiEntity uiTransform={{ height: sizes.titleFontPx * GAME_TEXT_LINE_HEIGHT_EM, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-          {popProgress === 1 && renderIcon('laurel-left', FIGHT_RESULT_ICONS_IMAGE, LAUREL_LEFT_UVS, LAUREL_SIZE_PX)}
+          {popProgress === 1 && renderIcon('laurel-left', ATLAS_03_IMAGE, LAUREL_LEFT_UVS, LAUREL_SIZE_PX)}
           <UiEntity key="title" uiTransform={{ width: TITLE_WIDTH_PX, height: '100%', flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
             <GameText text="Board complete!" color={ACCENT_COLOR} fontSize={titleFontPx} />
           </UiEntity>
-          {popProgress === 1 && renderIcon('laurel-right', FIGHT_RESULT_ICONS_IMAGE, LAUREL_RIGHT_UVS, LAUREL_SIZE_PX)}
+          {popProgress === 1 && renderIcon('laurel-right', ATLAS_03_IMAGE, LAUREL_RIGHT_UVS, LAUREL_SIZE_PX)}
         </UiEntity>
         <UiEntity uiTransform={{ flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
           <GameText text={`${Math.max(0, pairs + bonus - penalty)}`} fontSize={sizes.scoreFontPx} />
@@ -109,7 +109,7 @@ export function LevelCompletePanel() {
         <UiEntity uiTransform={{ flexShrink: 0, flexDirection: 'row', justifyContent: 'center', margin: { top: 8 } }}>
           {renderPart(0, BACK_IMAGE, MEMORY_ICON_UVS, 'Pairs', `+${pairs}`, TEXT_IVORY)}
           {renderPart(1, BACK_IMAGE, TIMER_ICON_UVS, 'Time bonus', `+${bonus}`, TEXT_IVORY)}
-          {renderPart(2, FIGHT_RESULT_ICONS_IMAGE, CROSS_ICON_UVS, `Errors (${errors})`, penalty > 0 ? `-${penalty}` : '0', lastErrorPenalty > 0 ? LIGHT_RED : TEXT_IVORY)}
+          {renderPart(2, ATLAS_03_IMAGE, CROSS_ICON_UVS, `Errors (${errors})`, penalty > 0 ? `-${penalty}` : '0', lastErrorPenalty > 0 ? LIGHT_RED : TEXT_IVORY)}
         </UiEntity>
         {isNewBestTime && (
           <UiEntity uiTransform={{ height: BEST_TIME_FONT_SIZE_PX * GAME_TEXT_LINE_HEIGHT_EM, flexShrink: 0, margin: { top: 10 } }}>
