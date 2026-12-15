@@ -3,6 +3,7 @@ import { room } from '../shared/messages'
 import { guard } from '../errorTrap'
 import { TOTAL_CHECKPOINTS, getMonsterType } from './collections'
 import { collectedMonsters } from './gameFlow'
+import { getMonsterCaptures, getMonsterLevel } from './monsters'
 import type { MonsterType } from '../shared/combat'
 
 // The defence team on the client (design/data-v2.md, section 3): what the server has saved, and
@@ -12,7 +13,7 @@ import type { MonsterType } from '../shared/combat'
 export type TeamKind = 'defense'
 const TEAM_SIZE = 3
 const EMPTY = -1
-const ALL_TYPES: MonsterType[] = ['Strength', 'Instinct', 'Focus']
+export const ALL_TYPES: MonsterType[] = ['Strength', 'Instinct', 'Focus']
 
 // The saved defence, 3 slots in fight order ([] = not set; EMPTY = a hole left by a monster that
 // moved to the old attack team).
@@ -23,6 +24,8 @@ export let editingKind: TeamKind | null = null
 export let draft: number[] = [EMPTY, EMPTY, EMPTY]
 export let selectedPosition: number | null = null
 export let teamMessage = ''
+// The type whose monsters the picker shows.
+export let pickerType: MonsterType = 'Strength'
 let saving = false
 
 export function isTeamComplete(kind: TeamKind): boolean {
@@ -45,6 +48,26 @@ export function getCaughtSlots(): number[] {
   return slots
 }
 
+// The picker's monsters: the caught ones of its type, strongest first (level, then captures).
+export function getPickerSlots(): number[] {
+  return getCaughtSlots()
+    .filter((slot) => getMonsterType(slot) === pickerType)
+    .sort((a, b) => getMonsterLevel(b) - getMonsterLevel(a) || getMonsterCaptures(b) - getMonsterCaptures(a))
+}
+
+export function setPickerType(type: MonsterType) {
+  pickerType = type
+}
+
+export function isTypeInDraft(type: MonsterType): boolean {
+  return draft.some((slot) => slot !== EMPTY && getMonsterType(slot) === type)
+}
+
+// Moves the picker on to the first type the draft still needs; stays put when it has all three.
+function showNextMissingType() {
+  pickerType = ALL_TYPES.find((type) => !isTypeInDraft(type)) ?? pickerType
+}
+
 // Battle unlocks with one caught monster of each type: enough for a defence team.
 export function hasOneOfEachType(): boolean {
   const types = new Set(getCaughtSlots().map(getMonsterType))
@@ -56,6 +79,8 @@ export function startEditTeam(kind: TeamKind) {
   draft = savedTeams[kind].length === TEAM_SIZE ? [...savedTeams[kind]] : [EMPTY, EMPTY, EMPTY]
   selectedPosition = null
   teamMessage = ''
+  pickerType = ALL_TYPES[0]
+  showNextMissingType()
 }
 
 export function cancelEditTeam() {
@@ -66,7 +91,7 @@ export function cancelEditTeam() {
 
 // Tapping a monster: out of the draft if it's already in; otherwise it takes the place of the
 // draft's monster of the same type, or the first empty position - so the team never holds two of a
-// type.
+// type. The picker then moves on to the next type missing.
 export function pickMonster(slot: number) {
   if (editingKind === null) return
   selectedPosition = null
@@ -80,13 +105,16 @@ export function pickMonster(slot: number) {
   const sameType = draft.findIndex((s) => s !== EMPTY && getMonsterType(s) === type)
   const position = sameType !== EMPTY ? sameType : draft.indexOf(EMPTY)
   if (position !== EMPTY) draft[position] = slot
+  showNextMissingType()
 }
 
-// Tapping two positions swaps them (the fight order); tapping the same one again lets it go.
+// Tapping two positions swaps them (the fight order); tapping the same one again lets it go. The first
+// tap also shows its monster's type in the picker, to change it.
 export function tapTeamPosition(position: number) {
   if (editingKind === null) return
   if (selectedPosition === null) {
     selectedPosition = position
+    if (draft[position] !== EMPTY) pickerType = getMonsterType(draft[position])
   } else {
     if (selectedPosition !== position) {
       const swapped = draft[selectedPosition]
