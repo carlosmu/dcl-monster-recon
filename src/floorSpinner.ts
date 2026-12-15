@@ -9,7 +9,7 @@ const SPINNER_IMAGE = 'assets/images/spinner.png'
 const SPINNER_COLOR_HEX = '#FFD23F' // over the near-white rays; the 2D spinner's (hud/components.tsx)
 const SPINNER_PLANE_SIZE = 2 // metres
 const SPINNER_FOOT_HEIGHT = -0.05 // just above ground, avoids z-fighting with the floor
-const SPINNER_DEGREES_PER_SECOND = 90
+const SPINNER_DEGREES_PER_SECOND = 45
 
 // Two independent top-level entities instead of a parent+children hierarchy - no parentEntity()
 // ordering to get right, just two Transforms this module writes directly every frame. Simpler to
