@@ -48,6 +48,8 @@ export interface FightRecord {
   defender: { address: string; playerName: string; team: StoredFightMonster[] }
   matchUps: { winner: string; reason: string }[]
   winner: string
+  // As FightOutcome's, or 'forfeit': the attacker left after a round. The teams and match-ups then stop
+  // at the last round played.
   decidedBy: string
   stars: { attacker: number; defender: number }
   // The attacker's monsters (slots) that lost 1 power; missing in fights stored before 2026-12-15.
@@ -437,36 +439,39 @@ export function setupBattle(deps: BattleDeps) {
     room.send('roundResult', { error: '', round, attacker: pick, defender: fight.defenderTeam[round], winner: matchUp.winner, reason: matchUp.reason }, { to: [attacker] })
   }
 
-  // The attacker left their open fight: nobody wins or loses anything and it isn't kept. The daily attack
-  // comes back only if no round was played; after that they've seen cards of the defence, and could
-  // leave and try again knowing them.
+  // The attacker left their open fight (or the scene). With a round played it's a defeat (decided
+  // 2026-12-15), or leaving would dodge losing. Before that, or in practice, nobody wins or loses
+  // anything, it isn't kept, and the daily attack comes back.
   async function cancelFight(attacker: string) {
     const fight = openFights.get(attacker)
     if (fight === undefined) return
+    if (!fight.practice && fight.picks.length > 0) return finishFight(attacker, true)
     openFights.delete(attacker)
     broadcastTableFight(fight, 'cancel')
-    if (fight.practice || fight.picks.length > 0) return
+    if (fight.practice) return
     const daily = await getDailyAttacks(attacker)
     daily.targets = daily.targets.filter((target) => target !== fight.defenderAddress)
     await Storage.player.set(attacker, DAILY_KEY, daily)
   }
 
   // Ends the attacker's open fight, its three rounds played: stores it and sends fightResult as a whole.
-  async function finishFight(attacker: string) {
+  // forfeit: they left it after one or two rounds; the defender wins, and no fightResult is sent.
+  async function finishFight(attacker: string, forfeit: boolean = false) {
     const fight = openFights.get(attacker)
     if (fight === undefined) return
     openFights.delete(attacker)
-    const attackerTeam: FightTeam = [fight.picks[0], fight.picks[1], fight.picks[2]]
-    const outcome = resolveFight(attackerTeam, fight.defenderTeam)
-    broadcastTableFight(fight, outcome.winner)
+    const outcome = forfeit
+      ? { matchUps: fight.picks.map((pick, round) => resolveMatchUp(pick, fight.defenderTeam[round])), winner: 'defender' as const, decidedBy: 'forfeit' }
+      : resolveFight([fight.picks[0], fight.picks[1], fight.picks[2]], fight.defenderTeam)
+    broadcastTableFight(fight, forfeit ? 'cancel' : outcome.winner)
     const at = Date.now()
     const defender = fight.defenderAddress
     const record: FightRecord = {
       id: `${at}-${attacker}`,
       at,
       mode: 'async',
-      attacker: { address: attacker, playerName: fight.playerName, team: attackerTeam },
-      defender: { address: defender, playerName: fight.defenderName, team: fight.defenderTeam },
+      attacker: { address: attacker, playerName: fight.playerName, team: fight.picks },
+      defender: { address: defender, playerName: fight.defenderName, team: fight.defenderTeam.slice(0, fight.picks.length) },
       matchUps: outcome.matchUps.map((m) => ({ winner: m.winner, reason: m.reason })),
       winner: outcome.winner,
       decidedBy: outcome.decidedBy,
@@ -492,10 +497,10 @@ export function setupBattle(deps: BattleDeps) {
     await Storage.set(WEEK_KEY_PREFIX + weekId, await getBattleWeek(weekId))
     await addToHistory(attacker, record)
     await addToHistory(defender, record)
-    room.send('fightResult', { error: '', ...toMessageFight(record) }, { to: [attacker] })
+    if (!forfeit) room.send('fightResult', { error: '', ...toMessageFight(record) }, { to: [attacker] })
     await sendBattleStats(attacker)
     await sendBattleStats(defender)
-    await countChallenge(attacker, 'fightsPlayed')
+    if (!forfeit) await countChallenge(attacker, 'fightsPlayed')
     if (record.winner === 'attacker') await countChallenge(attacker, 'fightsWon')
     console.log(`[Server] fight ${record.attacker.playerName} vs ${record.defender.playerName}: ${record.winner} (${record.decidedBy})`)
   }

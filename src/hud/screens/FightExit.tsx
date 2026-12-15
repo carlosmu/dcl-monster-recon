@@ -2,7 +2,7 @@ import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { FIGHT_HUD_BAR_HEIGHT_PX, FIGHT_HUD_WIDTH_PX, HUD_PANEL_RADIUS_PX, MATCH_POPUP_BORDER_COLOR, getCanvasMainWidthPx } from '../layout'
 import { ATLAS_02_IMAGE, CLOSE_BUTTON_UVS } from '../atlas'
-import { answerLeaveFight, askLeaveFight, doesLeavingUseAttack } from '../../game/battle'
+import { answerLeaveFight, askLeaveFight, doesLeavingCountAsDefeat } from '../../game/battle'
 import { GameText } from '../GameText'
 import { getSizes, renderAction } from './BattleScreen'
 import { PANEL_BORDER_PX, PANEL_FILL, PANEL_SIDE_PADDING_PX } from './FightResultPanel'
@@ -51,7 +51,11 @@ export function LeaveFightDialog() {
       >
         <GameText text="Leave the fight?" fontSize={sizes.rankFont} />
         <GameText
-          text={`You won't win or lose any stars.${doesLeavingUseAttack() ? "\nYou can't attack this rival again today." : ''}`}
+          text={
+            doesLeavingCountAsDefeat()
+              ? 'It counts as a defeat: you lose 1 star,\nand 1 power on each monster that lost its round.'
+              : "You won't win or lose anything."
+          }
           fontSize={sizes.statsFont}
           uiTransform={{ margin: { top: sizes.gap / 2 } }}
         />

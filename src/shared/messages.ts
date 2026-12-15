@@ -186,8 +186,8 @@ export const Messages = {
     winner: Schemas.String,
     reason: Schemas.String
   }),
-  // Client -> Server: the player left the open fight. It's cancelled: no result, no stars. The daily
-  // attack comes back only if no round was played (no card of the rival's was seen).
+  // Client -> Server: the player left the open fight. With a round played it's a defeat (no
+  // fightResult, it just goes to the history); before that it's cancelled and the daily attack comes back.
   cancelFight: Schemas.Map({}),
   // Server -> every client: what's on a fight table, for its 3D cards (game/tableFightView.ts) - at
   // the start, after each round and at the end. attacker / defender are the slots played so far

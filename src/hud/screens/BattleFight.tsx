@@ -118,7 +118,7 @@ function renderHistoryRow(fight: ShownFight, canRevenge: boolean, sizes: History
       {renderFace(fight, sizes)}
       <UiEntity key="info" uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', alignItems: 'flex-start', margin: { left: sizes.faceGap } }}>
         <GameText text={name} color={TEXT_BROWN} fontSize={sizes.nameFont} align="left" />
-        <GameText text={`${fight.playerAttacked ? 'You attacked' : 'Attacked you'} · ${formatAgo(fight.at)}`} color={CODEX_TEXT_SOFT} fontSize={sizes.textFont} align="left" />
+        <GameText text={`${getHistoryNote(fight)} · ${formatAgo(fight.at)}`} color={CODEX_TEXT_SOFT} fontSize={sizes.textFont} align="left" />
       </UiEntity>
       <UiEntity key="rounds" uiTransform={{ flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
         {fight.matchUps.map((m, index) => (
@@ -144,6 +144,11 @@ function renderHistoryRow(fight: ShownFight, canRevenge: boolean, sizes: History
       {renderRowButton('Replay', () => replayFight(fight), true, false, sizes)}
     </UiEntity>
   )
+}
+
+function getHistoryNote(fight: ShownFight): string {
+  if (fight.decidedBy === 'forfeit') return fight.playerAttacked ? 'You left' : 'Rival left'
+  return fight.playerAttacked ? 'You attacked' : 'Attacked you'
 }
 
 // The rival's round profile picture; a defence not seen before has a NEW tag on it.

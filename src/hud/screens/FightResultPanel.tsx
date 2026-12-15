@@ -280,7 +280,7 @@ export function renderIcon(key: string, image: string, uvs: number[], sizePx: nu
 }
 
 // The line under the rounds: why the tapped one went that way. With none tapped, what the score
-// alone doesn't say (an upset, how a tie on rounds was settled, or how to get lost power back), else
+// alone doesn't say (an upset, a player who left, how a tie on rounds was settled, or how to get lost power back), else
 // the hint to tap.
 function getDetail(fight: ShownFight): { text: string; color: Color4 } {
   if (openRound !== null && openRound.fight === fight) {
@@ -288,6 +288,7 @@ function getDetail(fight: ShownFight): { text: string; color: Color4 } {
     const { winner, reason } = fight.matchUps[index]
     return { text: explainMatchUp(fight.attackerTeam[index], fight.defenderTeam[index], winner, reason), color: TEXT_IVORY }
   }
+  if (fight.decidedBy === 'forfeit') return { text: fight.playerAttacked ? 'You left the fight' : 'Your rival left the fight', color: TEXT_IVORY }
   if (isUpsetWin(fight)) return { text: 'Upset! You beat a stronger team', color: GOLD }
   if (fight.decidedBy === 'levelSum') {
     const levelSum = (team: FightMonster[]) => team.reduce((sum, m) => sum + m.level, 0)

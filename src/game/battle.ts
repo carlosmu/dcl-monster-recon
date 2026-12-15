@@ -39,7 +39,7 @@ export interface ShownFight {
   defenderTeam: FightMonster[]
   matchUps: { winner: string; reason: string }[]
   winner: string
-  decidedBy: string
+  decidedBy: string // 'forfeit': the attacker left after a round (the server's FightRecord)
   // The player's star change from this fight.
   playerStars: number
   // The player's monsters (slots) that lost 1 power in it.
@@ -105,7 +105,7 @@ let clashAt: number[] = []
 // (getHandCard), the server reveals the rival's. pendingRound while a pick waits for its answer.
 let liveFight = false
 let pendingRound = false
-// The player left the fight: the server cancels it (cancelFight). If its last round was already on its
+// The player left the fight: the server closes it (cancelFight). If its last round was already on its
 // way, the fightResult that comes is not shown.
 let abandonedFight = false
 // The "Leave the fight?" question is open (FightExit.tsx).
@@ -470,7 +470,7 @@ export function playCard(slot: number) {
   room.send('playRound', { slot })
 }
 
-// Leaving a live fight: the server cancels it, with nothing won or lost.
+// Leaving a live fight: a defeat once a round was played, else the server just cancels it.
 export function abandonLiveFight() {
   if (!liveFight) return
   liveFight = false
@@ -504,9 +504,9 @@ export function answerLeaveFight(leave: boolean) {
   leaveFight()
 }
 
-// Leaving now uses up today's attack on this rival (the server's cancelFight): a round was played, and
-// it isn't a practice fight.
-export function doesLeavingUseAttack(): boolean {
+// Leaving now counts as a defeat (the server's cancelFight): a round was played, and it isn't a
+// practice fight.
+export function doesLeavingCountAsDefeat(): boolean {
   const fight = currentFight
   if (fight === null || fight.rivalAddress === TRAINING_RIVAL.address) return false
   return fight.matchUps.length > 0 || pendingRound
@@ -533,7 +533,7 @@ export function getFightResultTime(): number {
 // last one decides it or can still tie it.
 export function isFinalMatchUpDecisive(): boolean {
   const fight = currentFight
-  if (fight === null) return false
+  if (fight === null || fight.decidedBy === 'forfeit') return false
   const firstTwo = fight.matchUps.slice(0, 2)
   const wins = firstTwo.filter((m) => m.winner === 'attacker').length
   const losses = firstTwo.filter((m) => m.winner === 'defender').length
@@ -543,7 +543,7 @@ export function isFinalMatchUpDecisive(): boolean {
 // An unexpected win: the player won with a lower total level than the rival's team.
 export function isUpsetWin(fight: ShownFight): boolean {
   const levelSum = (team: FightMonster[]) => team.reduce((sum, m) => sum + m.level, 0)
-  return fight.winner === 'attacker' && levelSum(fight.attackerTeam) < levelSum(fight.defenderTeam)
+  return fight.winner === 'attacker' && fight.decidedBy !== 'forfeit' && levelSum(fight.attackerTeam) < levelSum(fight.defenderTeam)
 }
 
 // 0..1 while a face-down match-up is about to turn over (the cards tremble harder), else 0.
@@ -581,7 +581,7 @@ export function updateFightSounds() {
     if (fight.matchUps[clash.index].winner !== 'draw') playLoserFallSound()
     soundedFalls = clash.index + 1
   }
-  while (soundedMatchUps < 3 && getMatchUpRevealTime(soundedMatchUps) >= BATTLE_FLIP_DURATION) {
+  while (soundedMatchUps < fight.matchUps.length && getMatchUpRevealTime(soundedMatchUps) >= BATTLE_FLIP_DURATION) {
     const winner = fight.matchUps[soundedMatchUps].winner
     if (winner === 'attacker') playMatchSound()
     else if (winner === 'defender') playFailSound()
@@ -605,8 +605,10 @@ function showFight(fight: ShownFight, returnTo: 'rivals' | 'history') {
   prefetchFightFaces(fight.rivalAddress)
   liveFight = false
   const extra = isFinalMatchUpDecisive() ? FIGHT_FINAL_EXTRA_DELAY : 0
-  matchUpRevealAt = [0, 1, 2].map((index) => elapsedTime + FIGHT_REVEAL_DELAY + index * FIGHT_REVEAL_STEP + (index === 2 ? extra : 0))
-  resultAt = elapsedTime + FIGHT_REVEAL_DELAY + 3 * FIGHT_REVEAL_STEP + extra
+  // Fewer than three when the attacker left it.
+  const rounds = fight.matchUps.length
+  matchUpRevealAt = fight.matchUps.map((_, index) => elapsedTime + FIGHT_REVEAL_DELAY + index * FIGHT_REVEAL_STEP + (index === 2 ? extra : 0))
+  resultAt = elapsedTime + FIGHT_REVEAL_DELAY + rounds * FIGHT_REVEAL_STEP + extra
   clashAt = []
   soundedFalls = 0
   soundedMatchUps = 0
