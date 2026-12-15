@@ -29,6 +29,11 @@ export const FIGHT_HUD_SWORDS_IMAGE = 'assets/images/fight_hud_swords.png'
 export const FIGHT_HAND_FADE_IMAGE = 'assets/images/fight_hand_fade.png'
 export const FIGHT_HAND_GLOW_IMAGE = 'assets/images/fight_hand_glow.png'
 
+// The leaderboard (LeaderboardScreen.tsx): its title plank, and a 4x4 sheet with the top three's medals
+// and the gradients behind the top three's rows and the player's own.
+export const LEADERBOARD_TITLE_IMAGE = 'assets/images/leaderboard_title.png'
+export const LEADERBOARD_ART_IMAGE = 'assets/images/leaderboard_art.png'
+
 // Every UI texture in the scene. The renderer only fetches a texture the first time something draws
 // it, so the big sheets (cards_01.png, prizes_01.png) render white for a beat when the board opens
 // or a monster is revealed. These get warmed at startup instead - see TexturePreloader.
@@ -43,6 +48,8 @@ export const PRELOAD_TEXTURES: string[] = [
   FIGHT_HUD_SWORDS_IMAGE,
   FIGHT_HAND_FADE_IMAGE,
   FIGHT_HAND_GLOW_IMAGE,
+  LEADERBOARD_TITLE_IMAGE,
+  LEADERBOARD_ART_IMAGE,
   ...COLLECTIONS.flatMap((c) => [c.cardImage, c.prizeImage])
 ]
 
@@ -147,3 +154,7 @@ export const WEEKLY_REWARDS_CHECKBOX_ON_UVS = getUvsForBlock(5, 4, 1, 1, BACK_AT
 // fight_result_icons.png. The laurel is the left branch; the right one is the same, mirrored.
 export const LAUREL_LEFT_UVS = getUvsForBlock(0, 0, 1, 1, 2)
 export const LAUREL_RIGHT_UVS = [0.5, 0.5, 0.5, 1, 0, 1, 0, 0.5]
+// leaderboard_art.png: gold, silver, bronze.
+export const LEADERBOARD_MEDAL_UVS = [0, 1, 2].map((col) => getUvsForBlock(col, 0, 1, 1, 4))
+// The same three, then green (the player's own row). A cell's middle, so its neighbours don't bleed in.
+export const LEADERBOARD_ROW_UVS = [0, 1, 2, 3].map((col) => getUvsForBlock(8 * col + 1, 9, 6, 6, 32))

@@ -144,6 +144,8 @@ export let leaderboard: LeaderboardEntry[] = DEBUG_FAKE_LEADERBOARD ? DEBUG_FAKE
 export let leaderboardAllTime: LeaderboardEntry[] = DEBUG_FAKE_LEADERBOARD ? DEBUG_FAKE_LEADERBOARD_ENTRIES : []
 // The current season's Memory Match points (shared/seasons.ts), for the Rankings window's Memory tab.
 export let leaderboardSeason: LeaderboardEntry[] = DEBUG_FAKE_LEADERBOARD ? DEBUG_FAKE_LEADERBOARD_ENTRIES : []
+// The player's own place on it (position 0: no points this season), or null until the server answers.
+export let mySeasonRank: { position: number; score: number; level: number } | null = null
 // UTC date of the current week's Monday, as reported by the server. Only used to detect a rollover
 // while connected - see adoptLeaderboardScore.
 export let leaderboardWeekId: string | null = null
@@ -497,6 +499,9 @@ export function setupGame() {
   room.onMessage('leaderboardSeasonUpdate', (data) => guard('leaderboardSeasonUpdate', () => {
     leaderboardSeason = DEBUG_FAKE_LEADERBOARD ? DEBUG_FAKE_LEADERBOARD_ENTRIES : data.entries
     prefetchLeaderboardFaces(leaderboardSeason.map((entry) => entry.address))
+  }))
+  room.onMessage('mySeasonRankUpdate', (data) => guard('mySeasonRankUpdate', () => {
+    mySeasonRank = { position: data.position, score: data.score, level: data.level }
   }))
   room.send('requestLeaderboard', {})
 
@@ -948,6 +953,8 @@ export function showLeaderboard() {
   if (screen === 'board') previousScreen = 'board'
   screen = 'leaderboard'
   leaderboardTab = 'memory'
+  prefetchLeaderboardFaces([getPlayer()?.userId ?? ''])
+  room.send('requestMySeasonRank', {})
 }
 
 // The Rankings window's tab: the season's Memory Match leaderboard, or the weekly battle ranking (one

@@ -26,13 +26,13 @@ const ROWS = 10
 // step, so every column keeps its desktop proportion no matter how wide the board is made.
 const ROW_WIDTH_PX = 604.8 // canvas_main (0.4 * 1920) minus 2x FRAME_PADDING_PX, times the list's 90%
 const ROW_HEIGHT_PX = 50 // LEADERBOARD_AVATAR_SIZE_PX + the row's 4px top/bottom padding
-const RANK_WIDTH_PX = 40 // LEADERBOARD_RANK_WIDTH_PX
+const RANK_WIDTH_PX = 40
 const AVATAR_SIZE_PX = 42 // LEADERBOARD_AVATAR_SIZE_PX
 // Breathing room on both sides of the profile pic. Wider than the desktop list's 6px right margin
 // (and unlike it, there's now a gap on the rank side too): at in-world reading distance the columns
 // need more separation than they do on a flat screen to stop reading as one run-on line.
 const AVATAR_GAP_PX = 14
-const FONT_SIZE_PX = 16 // LEADERBOARD_ROW_NAME/SCORE_FONT_SIZE_PX
+const FONT_SIZE_PX = 16
 // Width added past the desktop row (~4 characters at FONT_SIZE_PX), so a name cut at
 // NAME_MAX_CHARS no longer runs into the level column. Only the panel grows - PX_TO_M stays tied to the desktop row, so text and the
 // other columns keep their size and the level/score columns simply sit further right.

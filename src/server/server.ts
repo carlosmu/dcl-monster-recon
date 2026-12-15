@@ -252,6 +252,19 @@ export async function startServer() {
     broadcastSeasonLeaderboard(seasonBoard, currentSeason, levels, [context.from])
   })
 
+  room.onMessage('requestMySeasonRank', async (_data, context) => {
+    if (!context) return
+    trackPlayer(context.from)
+    await rolloverIfNeeded()
+    if (!levels.has(context.from)) await loadLevel(context.from)
+    const position = sortedEntries(seasonBoard, levels).findIndex((entry) => entry.address === context.from) + 1
+    room.send(
+      'mySeasonRankUpdate',
+      { position, score: seasonBoard[context.from]?.score ?? 0, level: levels.get(context.from) ?? 0 },
+      { to: [context.from] }
+    )
+  })
+
   room.onMessage('requestMyScore', async (_data, context) => {
     if (!context) return
     trackPlayer(context.from)
@@ -446,11 +459,14 @@ function broadcastAllTimeLeaderboard(allTime: LeaderboardMap, levels: Map<string
   room.send('leaderboardAllTimeUpdate', { entries }, to ? { to } : undefined)
 }
 
-function broadcastSeasonLeaderboard(seasonBoard: LeaderboardMap, season: number, levels: Map<string, number>, to?: string[]) {
-  const entries = Object.entries(seasonBoard)
+function sortedEntries(board: LeaderboardMap, levels: Map<string, number>) {
+  return Object.entries(board)
     .map(([address, entry]) => ({ ...entry, address, level: levels.get(address) ?? 0 }))
     // Score first; level only breaks ties.
     .sort((a, b) => b.score - a.score || b.level - a.level)
-    .slice(0, LEADERBOARD_TOP_N)
+}
+
+function broadcastSeasonLeaderboard(seasonBoard: LeaderboardMap, season: number, levels: Map<string, number>, to?: string[]) {
+  const entries = sortedEntries(seasonBoard, levels).slice(0, LEADERBOARD_TOP_N)
   room.send('leaderboardSeasonUpdate', { season, entries }, to ? { to } : undefined)
 }

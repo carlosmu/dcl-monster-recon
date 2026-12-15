@@ -224,11 +224,7 @@ export function openBattleRanking() {
   showRankingRank(getRankIndex(battleStats.stars))
 }
 
-export function stepRankingRank(delta: number) {
-  showRankingRank(Math.max(0, Math.min(RANKS.length - 1, rankingRankIndex + delta)))
-}
-
-function showRankingRank(index: number) {
+export function showRankingRank(index: number) {
   rankingRankIndex = index
   battleRanking = null
   room.send('requestBattleRanking', { rank: RANKS[index].name })

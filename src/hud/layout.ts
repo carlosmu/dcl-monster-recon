@@ -15,19 +15,10 @@ export const GAME_TEXT_CHAR_WIDTH_EM = 0.5
 export const SCREEN_TITLE_FONT_SIZE_PX = 28 * 1.2
 // Screen subtitle ("Best Time", "No scores yet"): 60% of the screen title size.
 export const SCREEN_SUBTITLE_FONT_SIZE_PX = SCREEN_TITLE_FONT_SIZE_PX * 0.6
-// Leaderboard list: raw px at the 1920x1080 virtual reference, same approach as the constants above.
-export const LEADERBOARD_ROW_NAME_FONT_SIZE_PX = 24
-export const LEADERBOARD_ROW_SCORE_FONT_SIZE_PX = 24
-// Fixed width for the "1." / "10." rank column - wide enough for 2 digits + the dot, so every
-// row's rank is the same width and right-aligned (name column starts at the same x regardless of
-// rank digit count).
-export const LEADERBOARD_RANK_WIDTH_PX = 40
 // Profile picture (face256/face128 from the Decentraland lambdas profile, see
 // leaderboardProfileCache.ts) - falls back to a solid gray circle while it's loading or if the
-// fetch failed.
+// fetch failed. The notification feed's is twice this.
 export const LEADERBOARD_AVATAR_SIZE_PX = 42
-// Footnote under the list explaining the weekly reset - deliberately smaller than a row's name.
-export const LEADERBOARD_RESET_NOTE_FONT_SIZE_PX = 18
 // Frame padding for board/checkpointSelect/inventory/leaderboard's nine-slice frame. Raw px at
 // the 1920x1080 virtual reference (matches the old 48px/1080px desktop look), scaled by
 // virtualWidth/virtualHeight - replaces the old runtime UiCanvasInformation.height read, which

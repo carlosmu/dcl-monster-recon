@@ -48,7 +48,7 @@ export function renderMonsterIcon(slot: number, widthPx: number) {
 }
 
 // Steps to the previous/next collection (the Codex's arrows) - or, with
-// count, any list of that length (the battle ranking's ranks). Absent (an
+// count, any list of that length (the rival selector's pages). Absent (an
 // empty box of the same size, so the line between the arrows stays centred) when there is no
 // collection that way.
 // PLACEHOLDER ART: "<" / ">" on atlas_02's plain purple disc.

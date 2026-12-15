@@ -55,6 +55,11 @@ export const Messages = {
       Schemas.Map({ playerName: Schemas.String, score: Schemas.Number, address: Schemas.String, level: Schemas.Number })
     )
   }),
+  // Client -> Server: ask for the caller's own place on the season's board (the leaderboard's bottom
+  // row), which leaderboardSeasonUpdate only carries for the top N. Sent when that window opens.
+  requestMySeasonRank: Schemas.Map({}),
+  // Server -> Client: position is 1-based, 0 without points this season.
+  mySeasonRankUpdate: Schemas.Map({ position: Schemas.Number, score: Schemas.Number, level: Schemas.Number }),
   // Client -> Server: ask for the caller's own running score for the current week. Unlike
   // leaderboardUpdate (which only ever carries the top N), this always answers with the caller's
   // real total - the server keeps every player's score, not just the top N, it just never
