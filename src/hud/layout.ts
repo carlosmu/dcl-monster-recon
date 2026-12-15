@@ -90,8 +90,8 @@ export const HUD_BATTLE_SECTION_WIDTH_PX = 180
 export const HUD_COLLECTION_SECTION_WIDTH_PX = 260
 export const HUD_SECTION_TITLE_FONT_SIZE_PX = 20
 export const HUD_SECTION_ICON_GAP_PX = 12
-// The hourglass is drawn narrower than the Memory cards: a bit over STAT_ICON_SIZE_PX to look as big.
-export const HUD_TIMER_ICON_SIZE_PX = 55
+// The hourglass is drawn taller than the Memory cards: under STAT_ICON_SIZE_PX to look as big.
+export const HUD_TIMER_ICON_SIZE_PX = 42
 export const HUD_DIVIDER_WIDTH_PX = 2
 export const HUD_DIVIDER_HEIGHT_PX = 48
 export const HUD_DIVIDER_COLOR = Color4.fromHexString('#C99535') // the Codex's gold
