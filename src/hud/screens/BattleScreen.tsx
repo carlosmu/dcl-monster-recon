@@ -62,7 +62,7 @@ export function getSizes() {
     : { gap: 16, rank: 112, rankTile: 84, rankFont: 34, textFont: 22, bar: 14, record: 78, recordFont: 38, header: 36, headerFont: 26, cardGap: 14, card: 336, portrait: 208, typeIcon: 32, nameFont: 26, statsFont: 23, button: 76, buttonFont: 25, editFont: 36 }
 }
 export type Sizes = ReturnType<typeof getSizes>
-const WON_COLOR = Color4.fromHexString('#2F6B33') // a finished challenge's green
+export const WON_COLOR = Color4.fromHexString('#2F6B33') // a finished challenge's green
 
 // The defence team being edited and its picker, in mobile's px, where they fill the window; desktop draws them
 // DESKTOP_SCALE times bigger. The picker fits PICK_ROWS rows whatever the number of monsters.
@@ -453,7 +453,7 @@ function getTileHeight(imageWidth: number): number {
 
 // A text button, in the popups' claim-bite style unless given other colours, as wide as
 // its text unless given a width. Disabled: dimmed and ignores taps.
-export function renderButton(label: string, onPress: () => void, enabled: boolean, marginTop: number = 0, marginLeft: number = 0, colors: ButtonColors = DARK_BUTTON, width?: number) {
+function renderButton(label: string, onPress: () => void, enabled: boolean, marginTop: number = 0, marginLeft: number = 0, colors: ButtonColors = DARK_BUTTON, width?: number) {
   return (
     <UiEntity
       key={label}

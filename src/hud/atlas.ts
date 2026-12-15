@@ -173,6 +173,8 @@ export const SELECTOR_PLAY_UVS = getUvsForQuadrant(2, 2)
 export const LAUREL_LEFT_UVS = getUvsForBlock(0, 0, 1, 1, 2)
 export const LAUREL_RIGHT_UVS = [0.5, 0.5, 0.5, 1, 0, 1, 0, 0.5]
 export const CROSS_ICON_UVS = getUvsForBlock(0, 1, 1, 1, 2) // fight_result_icons.png's red cross
+export const CHECK_ICON_UVS = getUvsForBlock(1, 0, 1, 1, 2) // its green check
+export const DRAW_ICON_UVS = getUvsForBlock(1, 1, 1, 1, 2) // its ivory equals sign
 // leaderboard_medals.png: gold, silver, bronze.
 export const LEADERBOARD_MEDAL_UVS = [0, 1, 2].map((index) => getUvsForQuadrant(index, 2))
 // leaderboard_rows.png, top to bottom: the same three, then green (the player's own row). Each bar is

@@ -1,5 +1,7 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
+import { isMobile } from '@dcl/sdk/platform'
 import {
+  ACCENT_COLOR,
   BATTLE_FLIP_DURATION,
   BATTLE_POP_DURATION,
   BATTLE_POP_SCALE,
@@ -8,67 +10,206 @@ import {
   BATTLE_SHAKE_PX,
   BATTLE_TREMBLE_HZ,
   BATTLE_TREMBLE_PX,
-  BATTLE_RIVALS_MAX_ROWS,
-  BATTLE_RIVAL_ROW_HEIGHT_PX,
-  BATTLE_TEXT_FONT_SIZE_PX,
-  SCREEN_TEXT_COLOR
+  CTA_BORDER_COLOR,
+  CTA_COLOR
 } from '../layout'
-import { type ShownFight, FIGHT_TABLE_HINT, battleHistory, historyLoaded, replayFight, battleMessage, isNewDefense, revenge, isAttacking, resetBattleView } from '../../game/battle'
+import {
+  BACK_IMAGE,
+  CHECK_ICON_UVS,
+  CROSS_ICON_UVS,
+  DRAW_ICON_UVS,
+  FALLBACK_PROFILE_PIC_IMAGE,
+  FIGHT_RESULT_ICONS_IMAGE,
+  SCORE_ICON_UVS,
+  SELECTOR_ARROW_LEFT_UVS,
+  SELECTOR_ARROW_RIGHT_UVS,
+  SELECTOR_ICONS_IMAGE
+} from '../atlas'
+import {
+  type ShownFight,
+  FIGHT_TABLE_HINT,
+  battleHistory,
+  battleMessage,
+  historyLoaded,
+  historyPage,
+  isAttacking,
+  isNewDefense,
+  replayFight,
+  resetBattleView,
+  revenge,
+  stepHistoryPage
+} from '../../game/battle'
 import { isAtFightTable } from '../../game/fightTables'
-import { GameText, TEXT_BROWN, TEXT_RED } from '../GameText'
-import { renderButton } from './BattleScreen'
+import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
+import { CODEX_LINE, CODEX_TEXT_SOFT } from '../codex/codexStyle'
+import { GameText, TEXT_BROWN, TEXT_IVORY, TEXT_RED, textIvory } from '../GameText'
+import { WON_COLOR } from './BattleScreen'
+import { CELL_BACKGROUND, WOOD, WOOD_EDGE, renderIcon } from './CheckpointSelectScreen'
 
-// Over the history while the player isn't at a fight table: why Revenge is disabled.
-function renderFightTableHint() {
-  if (isAtFightTable()) return null
-  return <GameText text={FIGHT_TABLE_HINT} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 10 } }} />
+// The history's sizes. On mobile it has to fit the 486px of height inside the frame.
+function getHistorySizes() {
+  return isMobile()
+    ? { rows: 5, row: 66, gap: 6, face: 52, faceGap: 10, nameFont: 22, textFont: 17, mark: 24, result: 100, resultFont: 22, star: 22, buttonWidth: 92, buttonHeight: 46, buttonFont: 20, status: 22, footer: 48, arrow: 36 }
+    : { rows: 6, row: 94, gap: 8, face: 74, faceGap: 14, nameFont: 26, textFont: 20, mark: 30, result: 116, resultFont: 27, star: 28, buttonWidth: 104, buttonHeight: 52, buttonFont: 23, status: 30, footer: 56, arrow: 42 }
 }
+type HistorySizes = ReturnType<typeof getHistorySizes>
 
-// Past fights, newest first: when, who attacked whom (defences not seen before marked NEW), the
-// result and each match-up (W / L / D), all from the player's side; Replay plays it again, and
-// Revenge attacks back whoever attacked. Capped at BATTLE_RIVALS_MAX_ROWS like the rivals.
+const NAME_MAX_CHARS = 16
+const FACE_BORDER_PX = 3
+const BUTTON_GAP_PX = 8
+
+// Past fights, newest first, a page at a time: the rival's face and name over who attacked and when, each
+// round (won / lost / drawn), the result with its stars, all from the player's side; Replay plays it
+// again, and Revenge attacks back whoever attacked.
 export function renderHistoryView() {
+  const sizes = getHistorySizes()
+  const pages = Math.max(1, Math.ceil(battleHistory.length / sizes.rows))
+  const page = Math.min(historyPage, pages - 1)
+  const shown = historyLoaded ? battleHistory.slice(page * sizes.rows, (page + 1) * sizes.rows) : []
+  // The Revenge column is only there when a fight on the page can use it.
+  const canRevenge = shown.some((fight) => !fight.playerAttacked)
+  const status = battleMessage !== '' ? battleMessage : canRevenge && !isAtFightTable() ? FIGHT_TABLE_HINT : ''
   return (
-    <UiEntity key="history" uiTransform={{ width: '90%', flexDirection: 'column', alignItems: 'center' }}>
-      <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
-        {renderButton('Back', resetBattleView, true)}
+    <UiEntity key="history" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
+      <UiEntity key="rows" uiTransform={{ width: '100%', height: sizes.rows * (sizes.row + sizes.gap), flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
+        {shown.length === 0 && (
+          <GameText text={historyLoaded ? 'No fights yet' : 'Loading...'} color={TEXT_BROWN} fontSize={sizes.nameFont} uiTransform={{ margin: { top: sizes.row } }} />
+        )}
+        {shown.map((fight) => renderHistoryRow(fight, canRevenge, sizes))}
       </UiEntity>
-      {renderFightTableHint()}
-      {!historyLoaded && <GameText text="Loading..." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 20 } }} />}
-      {historyLoaded && battleHistory.length === 0 && (
-        <GameText text="No fights yet." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 20 } }} />
-      )}
-      {historyLoaded && battleHistory.slice(0, BATTLE_RIVALS_MAX_ROWS).map(renderHistoryRow)}
-      {battleMessage !== '' && <GameText text={battleMessage} color={TEXT_RED} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 10 } }} />}
+      <UiEntity key="status" uiTransform={{ width: '100%', height: sizes.status, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
+        {status !== '' && <GameText text={status} color={battleMessage !== '' ? TEXT_RED : TEXT_BROWN} fontSize={sizes.textFont} />}
+      </UiEntity>
+      <UiEntity key="footer" uiTransform={{ width: '100%', height: sizes.footer, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        {renderRowButton('Back', resetBattleView, true, false, sizes)}
+        <UiEntity key="pager" uiTransform={{ height: '100%', flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
+          {pages > 1 && renderPagerArrow('left', -1, pages, sizes)}
+          {pages > 1 && <GameText text={`${page + 1} / ${pages}`} color={TEXT_BROWN} fontSize={sizes.nameFont} uiTransform={{ width: 90 }} />}
+          {pages > 1 && renderPagerArrow('right', 1, pages, sizes)}
+        </UiEntity>
+        {/* As wide as Back, so the pager stays in the middle. */}
+        <UiEntity key="space" uiTransform={{ width: sizes.buttonWidth, flexShrink: 0 }} />
+      </UiEntity>
     </UiEntity>
   )
 }
 
-function renderHistoryRow(fight: ShownFight, index: number) {
-  const who = fight.playerAttacked ? `You attacked ${fight.defenderName}` : `${isNewDefense(fight) ? 'NEW  ' : ''}${fight.defenderName} attacked you`
-  const marks = fight.matchUps.map((m) => (m.winner === 'attacker' ? 'W' : m.winner === 'defender' ? 'L' : 'D')).join(' ')
-  const outcome = fight.winner === 'attacker' ? 'Victory' : fight.winner === 'defender' ? 'Defeat' : 'Draw'
-  const result = fight.playerStars === 0 ? outcome : `${outcome} ${formatStarChange(fight.playerStars)}`
+function renderHistoryRow(fight: ShownFight, canRevenge: boolean, sizes: HistorySizes) {
+  const won = fight.winner === 'attacker'
+  const lost = fight.winner === 'defender'
+  const color = won ? WON_COLOR : lost ? TEXT_RED : TEXT_BROWN
+  const name = fight.defenderName.length > NAME_MAX_CHARS ? `${fight.defenderName.slice(0, NAME_MAX_CHARS - 1)}.` : fight.defenderName
   return (
     <UiEntity
-      key={`${fight.at}-${index}`}
+      key={`${fight.at}-${fight.rivalAddress}`}
       uiTransform={{
         width: '100%',
-        height: BATTLE_RIVAL_ROW_HEIGHT_PX,
+        height: sizes.row,
         flexShrink: 0,
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: { bottom: 1, top: 0, left: 0, right: 0 },
-        borderColor: SCREEN_TEXT_COLOR
+        padding: { left: 8, right: 8 },
+        margin: { bottom: sizes.gap },
+        borderRadius: 12,
+        borderWidth: 2,
+        borderColor: CODEX_LINE
       }}
+      uiBackground={{ color: CELL_BACKGROUND }}
     >
-      <GameText text={formatAgo(fight.at)} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} align="left" uiTransform={{ width: 90 }} />
-      <GameText text={who} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} align="left" uiTransform={{ width: 0, flexGrow: 1 }} />
-      {/* The result over each match-up's W / L / D, in one column to leave room for the buttons. */}
-      <GameText text={`${result}
-${marks}`} color={fight.winner === 'defender' ? TEXT_RED : TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ width: 130 }} />
-      {renderButton('Replay', () => replayFight(fight), true)}
-      {!fight.playerAttacked && renderButton('Revenge', () => revenge(fight), !isAttacking() && isAtFightTable(), 0, 8)}
+      {renderFace(fight, sizes)}
+      <UiEntity key="info" uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', alignItems: 'flex-start', margin: { left: sizes.faceGap } }}>
+        <GameText text={name} color={TEXT_BROWN} fontSize={sizes.nameFont} align="left" />
+        <GameText text={`${fight.playerAttacked ? 'You attacked' : 'Attacked you'} · ${formatAgo(fight.at)}`} color={CODEX_TEXT_SOFT} fontSize={sizes.textFont} align="left" />
+      </UiEntity>
+      <UiEntity key="rounds" uiTransform={{ flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
+        {fight.matchUps.map((m, index) => (
+          <UiEntity key={index} uiTransform={{ flexShrink: 0 }}>
+            {renderIcon(FIGHT_RESULT_ICONS_IMAGE, m.winner === 'attacker' ? CHECK_ICON_UVS : m.winner === 'defender' ? CROSS_ICON_UVS : DRAW_ICON_UVS, sizes.mark)}
+          </UiEntity>
+        ))}
+      </UiEntity>
+      <UiEntity key="result" uiTransform={{ width: sizes.result, flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
+        <GameText text={won ? 'Victory' : lost ? 'Defeat' : 'Draw'} color={color} fontSize={sizes.resultFont} />
+        {fight.playerStars !== 0 && (
+          <UiEntity key="stars" uiTransform={{ height: sizes.star, flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
+            {renderIcon(BACK_IMAGE, SCORE_ICON_UVS, sizes.star)}
+            <GameText text={formatStarChange(fight.playerStars)} color={color} fontSize={sizes.textFont} uiTransform={{ margin: { left: 4 } }} />
+          </UiEntity>
+        )}
+      </UiEntity>
+      {canRevenge && (
+        <UiEntity key="revenge" uiTransform={{ width: sizes.buttonWidth, flexShrink: 0, margin: { right: BUTTON_GAP_PX } }}>
+          {!fight.playerAttacked && renderRowButton('Revenge', () => revenge(fight), !isAttacking() && isAtFightTable(), true, sizes)}
+        </UiEntity>
+      )}
+      {renderRowButton('Replay', () => replayFight(fight), true, false, sizes)}
+    </UiEntity>
+  )
+}
+
+// The rival's round profile picture; a defence not seen before has a NEW tag on it.
+function renderFace(fight: ShownFight, sizes: HistorySizes) {
+  return (
+    <UiEntity
+      key="face"
+      uiTransform={{ width: sizes.face, height: sizes.face, flexShrink: 0, borderRadius: sizes.face / 2, borderWidth: FACE_BORDER_PX, borderColor: WOOD_EDGE }}
+      uiBackground={{ color: WOOD }}
+    >
+      {/* Its own entity over the fill: a face's background is see-through. */}
+      <UiEntity
+        key="picture"
+        uiTransform={{ width: '100%', height: '100%', borderRadius: sizes.face / 2 }}
+        uiBackground={{ textureMode: 'stretch', texture: { src: getLeaderboardFaceUrl(fight.rivalAddress) ?? FALLBACK_PROFILE_PIC_IMAGE }, uvs: [0, 0, 0, 1, 1, 1, 1, 0] }}
+      />
+      {isNewDefense(fight) && (
+        <UiEntity
+          key="new"
+          uiTransform={{
+            positionType: 'absolute',
+            position: { bottom: -FACE_BORDER_PX, left: 0 },
+            width: sizes.face - 2 * FACE_BORDER_PX,
+            height: sizes.textFont * 1.15,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 6
+          }}
+          uiBackground={{ color: ACCENT_COLOR }}
+        >
+          <GameText text="NEW" color={TEXT_BROWN} fontSize={sizes.textFont * 0.9} />
+        </UiEntity>
+      )}
+    </UiEntity>
+  )
+}
+
+// Wood, or amber for the one that starts a fight.
+function renderRowButton(label: string, onPress: () => void, enabled: boolean, main: boolean, sizes: HistorySizes) {
+  const amber = main && enabled
+  return (
+    <UiEntity
+      key={label}
+      uiTransform={{
+        width: sizes.buttonWidth,
+        height: sizes.buttonHeight,
+        flexShrink: 0,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: 10,
+        borderWidth: 3,
+        borderColor: amber ? CTA_BORDER_COLOR : WOOD_EDGE
+      }}
+      uiBackground={{ color: amber ? CTA_COLOR : WOOD }}
+      onMouseDown={enabled ? onPress : undefined}
+    >
+      <GameText text={label} color={amber ? TEXT_BROWN : enabled ? TEXT_IVORY : textIvory(0.4)} fontSize={sizes.buttonFont} />
+    </UiEntity>
+  )
+}
+
+function renderPagerArrow(key: string, delta: number, pages: number, sizes: HistorySizes) {
+  return (
+    <UiEntity key={key} uiTransform={{ width: 64, height: '100%', flexShrink: 0, alignItems: 'center', justifyContent: 'center' }} onMouseDown={() => stepHistoryPage(delta, pages)}>
+      {renderIcon(SELECTOR_ICONS_IMAGE, delta < 0 ? SELECTOR_ARROW_LEFT_UVS : SELECTOR_ARROW_RIGHT_UVS, sizes.arrow)}
     </UiEntity>
   )
 }

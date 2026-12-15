@@ -133,6 +133,8 @@ let fightReturnView: 'rivals' | 'history' = 'rivals'
 // historyNewSince keeps the previous value while the history is open, to mark those rows "NEW".
 let battleSeenAt = 0
 let historyNewSince = 0
+// The page of the history on screen; kept while a fight in it is replayed.
+export let historyPage = 0
 
 // Reveal pacing: the trios show face down for FIGHT_REVEAL_DELAY seconds, then one match-up turns
 // over every FIGHT_REVEAL_STEP seconds; the result shows one step after the last.
@@ -220,6 +222,7 @@ export function setupBattle() {
     battleHistory = data.fights.map(toShownFight)
     battleSeenAt = Math.max(battleSeenAt, data.seenAt)
     historyLoaded = true
+    if (battleView === 'history') prefetchLeaderboardFaces(battleHistory.map((fight) => fight.rivalAddress))
   }))
   room.send('requestBattleHistory', {})
 }
@@ -611,12 +614,18 @@ export function showLocalFight(fight: ShownFight, onLeave: () => void) {
 // Opening the history marks every fight in it as seen (the "NEW" marks stay while it's open).
 export function openHistory() {
   battleView = 'history'
+  historyPage = 0
   battleMessage = ''
   historyLoaded = false
   historyNewSince = battleSeenAt
   battleSeenAt = Date.now()
   room.send('markBattleSeen', {})
   room.send('requestBattleHistory', {})
+}
+
+// The arrows go round, like the rival selector's.
+export function stepHistoryPage(delta: number, pages: number) {
+  historyPage = (historyPage + delta + pages) % pages
 }
 
 // Defences the player hasn't seen yet: rivals who attacked while they were away.

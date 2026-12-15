@@ -2,8 +2,6 @@ import { Color4 } from '@dcl/sdk/math'
 import { isMobile } from '@dcl/sdk/platform'
 import { UiCanvasInformation, engine } from '@dcl/sdk/ecs'
 
-// Body text color for the memory board, checkpoint select, codex, and leaderboard screens.
-export const SCREEN_TEXT_COLOR = Color4.fromHexString('#2c180b')
 // Game text (GameText.tsx, Germania One): a line's box height and an average character width, both
 // as a share of the font size. Used to size each text's box, which a Label needs explicitly.
 export const GAME_TEXT_LINE_HEIGHT_EM = 1.2
@@ -359,13 +357,9 @@ export const SELECTOR_BADGE_COLOR = Color4.fromHexString('#2c180bd9')
 export const MONSTER_CARD_BADGE_FONT_RATIO = 0.24
 export const MONSTER_CARD_MIN_BADGE_FONT_PX = 16
 export const BATTLE_BUTTON_FONT_SIZE_PX = 26
-export const BATTLE_TEXT_FONT_SIZE_PX = 22
 // Count bubble on a corner button's icon (Battle: defences not seen yet).
 export const CORNER_BUTTON_BADGE_SIZE_PX = 26
 export const CORNER_BUTTON_BADGE_COLOR = Color4.fromHexString('#be1e1e')
-// Fight history rows (capped: the window doesn't scroll).
-export const BATTLE_RIVAL_ROW_HEIGHT_PX = 56
-export const BATTLE_RIVALS_MAX_ROWS = 8
 // The fight HUD at the top (FightHud), in place of the score / collection bar.
 export const FIGHT_HUD_CARD_WIDTH_PX = 60
 // 672 is the widest that clears the corner panel on mobile (it starts 344px right of the centre).
