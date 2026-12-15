@@ -13,6 +13,7 @@ import {
   triggerAreaEventsSystem
 } from '@dcl/sdk/ecs'
 import { Color4, Vector3 } from '@dcl/sdk/math'
+import { getWorldPosition } from '@dcl-sdk/utils'
 import { EntityNames } from '../../assets/scene/entity-names'
 
 // Fight tables: every child of the composite's fight_tables container is one (add more by
@@ -33,7 +34,8 @@ const MARKER_SCALE = Vector3.create(0.5, 0.6, 0.5)
 const MARKER_COLOR = Color4.create(1, 0.75, 0.1, 1)
 
 // Recomputed from occupancy on every enter/exit (never set/cleared directly by one handler), so a
-// teleport that delivers one table's enter before another's exit can't leave it wrong.
+// teleport that delivers one table's enter before another's exit can't leave it wrong. Only this
+// client's own player counts: trigger areas fire for every avatar that walks through them.
 const tablesOccupied = new Set<Entity>()
 
 export function isAtFightTable(): boolean {
@@ -44,10 +46,19 @@ export function isAtFightTable(): boolean {
 export const fightTables: Entity[] = []
 const markers = new Map<Entity, Entity>()
 
-// The index of the table the player stands at, or -1.
+// The index of the table the player stands at, or -1. Neighbouring tables' trigger boxes overlap, so
+// between two of them it's the nearest one.
 export function getFightTableIndex(): number {
-  for (const table of tablesOccupied) return fightTables.indexOf(table)
-  return -1
+  const playerPos = Transform.get(engine.PlayerEntity).position
+  let nearest = -1
+  let nearestDistance = Infinity
+  for (const table of tablesOccupied) {
+    const distance = Vector3.distance(playerPos, getWorldPosition(table))
+    if (distance >= nearestDistance) continue
+    nearest = fightTables.indexOf(table)
+    nearestDistance = distance
+  }
+  return nearest
 }
 
 // The marker hides while the table's 3D cards are up.
@@ -77,8 +88,12 @@ function setupTable(table: Entity) {
   const trigger = engine.addEntity()
   Transform.create(trigger, { parent: table, position: TABLE_TRIGGER_CENTER, scale: TABLE_TRIGGER_SCALE })
   TriggerArea.setBox(trigger)
-  triggerAreaEventsSystem.onTriggerEnter(trigger, () => tablesOccupied.add(table))
-  triggerAreaEventsSystem.onTriggerExit(trigger, () => tablesOccupied.delete(table))
+  triggerAreaEventsSystem.onTriggerEnter(trigger, (result) => {
+    if (result.trigger?.entity === engine.PlayerEntity) tablesOccupied.add(table)
+  })
+  triggerAreaEventsSystem.onTriggerExit(trigger, (result) => {
+    if (result.trigger?.entity === engine.PlayerEntity) tablesOccupied.delete(table)
+  })
 
   const marker = engine.addEntity()
   Transform.create(marker, { parent: table, position: Vector3.create(0, MARKER_LOW_Y, 0), scale: MARKER_SCALE })
