@@ -1,10 +1,13 @@
 import { executeTask } from '@dcl/sdk/ecs'
+import { DEBUG_FAKE_RIVAL_ENTRIES, DEBUG_RIVAL_PREFIX } from './debugFlags'
 
 const FAILED = '__failed__'
 const faceUrlByAddr = new Map<string, string | typeof FAILED>()
 const inFlight = new Set<string>()
 
+// A debug rival (debugFlags DEBUG_FAKE_RIVALS) shows the face of its entry's faceAddress.
 function normAddr(addr: string): string {
+  if (addr.startsWith(DEBUG_RIVAL_PREFIX)) return DEBUG_FAKE_RIVAL_ENTRIES[Number(addr.slice(DEBUG_RIVAL_PREFIX.length))]?.faceAddress ?? ''
   return addr ? addr.toLowerCase() : ''
 }
 

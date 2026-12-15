@@ -7,7 +7,7 @@ import { getDefenders, getPlayerTeams, isTeamComplete } from './teams'
 import { getRankName, starsFor } from '../shared/stars'
 import { resetDayIdFor, weekIdFor } from '../shared/weeks'
 import { countChallenge } from './challenges'
-import { DEBUG_FAKE_RIVALS, DEBUG_FAKE_RIVAL_ENTRIES } from '../debugFlags'
+import { DEBUG_FAKE_RIVALS, DEBUG_FAKE_RIVAL_ENTRIES, DEBUG_RIVAL_PREFIX } from '../debugFlags'
 
 // Async PvP (design/data-v2.md, section 4): the rival selector, the attack against a saved defence,
 // the one-attack-per-rival-a-day limit and both players' fight history.
@@ -185,8 +185,6 @@ interface PracticeRival {
   defense: number[]
   captures: number[]
 }
-
-const DEBUG_RIVAL_PREFIX = 'debug-rival-'
 
 function getPracticeRivals(): PracticeRival[] {
   const training: PracticeRival = { ...TRAINING_RIVAL, stars: 0, captures: TRAINING_RIVAL.defense.map(() => TRAINING_RIVAL.captures) }
