@@ -41,6 +41,9 @@ export const LEADERBOARD_ROWS_IMAGE = 'assets/images/leaderboard_rows.png'
 export const BOARD_TITLE_IMAGE = 'assets/images/board_title.png'
 export const BOARD_STATS_IMAGE = 'assets/images/board_stats.png'
 
+// A leaf, its tip up to the left; mirrored for the other side (FightClash.tsx's round title).
+export const LEAF_IMAGE = 'assets/images/leaf.png'
+
 // The corner row's icons (CornerNav.tsx), a 2x2 sheet. The challenge cards use two of them.
 export const NAV_ICONS_IMAGE = 'assets/images/nav_icons.png'
 
@@ -63,6 +66,7 @@ export const PRELOAD_TEXTURES: string[] = [
   FIGHT_HUD_SWORDS_IMAGE,
   FIGHT_HAND_FADE_IMAGE,
   FIGHT_HAND_GLOW_IMAGE,
+  LEAF_IMAGE,
   LEADERBOARD_TITLE_IMAGE,
   LEADERBOARD_MEDALS_IMAGE,
   LEADERBOARD_ROWS_IMAGE,
