@@ -17,6 +17,12 @@ export const BACK_ATLAS_GRID = 8 // atlas_01.png grid
 // guests and never-configured avatars) or while its face is still loading.
 export const FALLBACK_PROFILE_PIC_IMAGE = 'assets/images/fallback_profile_pic.png'
 
+// The fight result screen (FightResultPanel.tsx): its cut-corner panel, nine-sliced (the slice holds
+// the whole corner: 32 of the texture's 256px), and its icons, a 2x2 sheet.
+export const FIGHT_RESULT_PANEL_IMAGE = 'assets/images/fight_result_panel.png'
+export const FIGHT_RESULT_PANEL_SLICE = 0.125
+export const FIGHT_RESULT_ICONS_IMAGE = 'assets/images/fight_result_icons.png'
+
 // Every UI texture in the scene. The renderer only fetches a texture the first time something draws
 // it, so the big sheets (cards_01.png, prizes_01.png) render white for a beat when the board opens
 // or a monster is revealed. These get warmed at startup instead - see TexturePreloader.
@@ -26,6 +32,8 @@ export const PRELOAD_TEXTURES: string[] = [
   SPINNER_IMAGE,
   BOARD_FRAME_IMAGE,
   FALLBACK_PROFILE_PIC_IMAGE,
+  FIGHT_RESULT_PANEL_IMAGE,
+  FIGHT_RESULT_ICONS_IMAGE,
   ...COLLECTIONS.flatMap((c) => [c.cardImage, c.prizeImage])
 ]
 
@@ -127,3 +135,9 @@ export const WEEKLY_REWARDS_LUCKY_ICON_UVS = getUvsForBlock(0, 6, 2, 2, BACK_ATL
 export const WEEKLY_REWARDS_CREDITS_ICON_UVS = getUvsForBlock(7, 2, 1, 1, BACK_ATLAS_GRID) // atlas_02.png H3
 export const WEEKLY_REWARDS_CHECKBOX_OFF_UVS = getUvsForBlock(4, 4, 1, 1, BACK_ATLAS_GRID) // atlas_02.png E5
 export const WEEKLY_REWARDS_CHECKBOX_ON_UVS = getUvsForBlock(5, 4, 1, 1, BACK_ATLAS_GRID) // atlas_02.png F5
+// fight_result_icons.png. The laurel is the left branch; the right one is the same, mirrored.
+export const LAUREL_LEFT_UVS = getUvsForBlock(0, 0, 1, 1, 2)
+export const LAUREL_RIGHT_UVS = [0.5, 0.5, 0.5, 1, 0, 1, 0, 0.5]
+export const ROUND_WON_UVS = getUvsForBlock(1, 0, 1, 1, 2)
+export const ROUND_LOST_UVS = getUvsForBlock(0, 1, 1, 1, 2)
+export const ROUND_DRAW_UVS = getUvsForBlock(1, 1, 1, 1, 2)
