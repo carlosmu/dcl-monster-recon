@@ -53,6 +53,8 @@ const FIGHT_RIGHT_PX = 384
 const JUMP_BUTTON_SIZE_PX = 156
 const JUMP_BUTTON_RIGHT_PX = 108
 const JUMP_BUTTON_BOTTOM_PX = 45
+// How far left of the jump button's exact spot it sits.
+const MOBILE_FIGHT_SHIFT_LEFT_PX = 40
 const MOBILE_FIGHT_FONT_SIZE_PX = 42
 
 const TYPE_FONT_SIZE_PX = 20
@@ -126,7 +128,7 @@ export function MobileFightButton() {
     <UiEntity
       uiTransform={{
         positionType: 'absolute',
-        position: { right: JUMP_BUTTON_RIGHT_PX, bottom: JUMP_BUTTON_BOTTOM_PX },
+        position: { right: JUMP_BUTTON_RIGHT_PX + MOBILE_FIGHT_SHIFT_LEFT_PX, bottom: JUMP_BUTTON_BOTTOM_PX },
         width: JUMP_BUTTON_SIZE_PX,
         height: JUMP_BUTTON_SIZE_PX,
         borderRadius: JUMP_BUTTON_SIZE_PX / 2,
