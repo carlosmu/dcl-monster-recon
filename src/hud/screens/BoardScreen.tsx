@@ -140,7 +140,7 @@ function renderMatchPopup(start: number) {
       }}
     >
       <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', position: { top: -Math.round(MATCH_POPUP_RISE_PX * progress) } }}>
-        {renderPopupBadge('points', `+${BASE_POINTS_PER_PAIR * SCORE_MULTIPLIER}`, MATCH_POPUP_POINTS_FONT_SIZE_PX)}
+        {renderPopupBadge('points', `+${Math.round(BASE_POINTS_PER_PAIR * SCORE_MULTIPLIER)}`, MATCH_POPUP_POINTS_FONT_SIZE_PX)}
         {streakText !== null && (
           <UiEntity uiTransform={{ margin: { top: MATCH_POPUP_GAP_PX }, flexShrink: 0 }}>
             {renderPopupBadge('streak', streakText, MATCH_POPUP_STREAK_FONT_SIZE_PX)}
