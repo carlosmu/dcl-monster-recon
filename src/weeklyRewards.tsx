@@ -77,7 +77,7 @@ const REWARD_ROWS_WIDTH_PX = 440
 // Entry button width:height - 65% of the width of the atlas_02 E1:H1 art (4:1). Its height and top inset come from
 // the HUD (props.hudHeight / props.hudTop) so it lines up with the score box and header icons.
 const ENTRY_BUTTON_ASPECT = 4 * 0.65
-// Icon-to-box ratio of the HUD's own stat icons (STAT_ICON_SIZE_PX 42 in a 63px box).
+// Icon-to-box ratio of the HUD's own stat icons (STAT_ICON_SIZE_PX 51 in a 76.5px box).
 const ENTRY_ICON_SCALE = 2 / 3
 // Half the Play button's spinner oversize (PLAY_SPINNER_SCALE = 2 in ui.tsx).
 const ENTRY_SPINNER_SCALE = 1
