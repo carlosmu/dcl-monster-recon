@@ -622,11 +622,10 @@ export function startGameLoop() {
       countdownStart = null
       playBoardMusic()
     }
-    // A wrong pair hides together, timed from its second card. If each card ran on its own clock, the
-    // first would hide alone and the next flip would pair up with the one left over.
-    if (revealedUnmatched.length > 0) {
-      const lastFlippedAt = revealedUnmatched[revealedUnmatched.length - 1].flippedAt
-      if (lastFlippedAt !== null && elapsedTime - lastFlippedAt >= FLIP_TIMEOUT) {
+    // A wrong pair hides together, timed from its second card; a first card waits open for its second.
+    if (revealedUnmatched.length === 2) {
+      const secondFlippedAt = revealedUnmatched[1].flippedAt
+      if (secondFlippedAt !== null && elapsedTime - secondFlippedAt >= FLIP_TIMEOUT) {
         for (const cell of revealedUnmatched) hideCell(cell)
         revealedUnmatched = []
       }
