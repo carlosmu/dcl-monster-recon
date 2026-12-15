@@ -53,10 +53,10 @@ export const es: Strings = {
   'main.fight': 'PELEAR',
   'main.walkToCamp': 'Entra al campamento para empezar a atrapar monstruos',
 
-  // Notification feed (who did it is on the line above)
-  'feed.points': 'Ganó {points} puntos',
-  'feed.caught': 'Atrapó a {monster}',
-  'feed.bestTime': 'Logró un nuevo mejor tiempo',
+  // Notification feed (who did it is on the line above); what's after the | is highlighted
+  'feed.points': 'Ganó |{points} puntos',
+  'feed.caught': 'Atrapó a |{monster}',
+  'feed.bestTime': 'Logró un nuevo |mejor tiempo',
 
   // Level selector
   'levels.title': 'Atrapa monstruos',

@@ -8,8 +8,13 @@ import { SELECTOR_ARROW_FONT_SIZE_PX, SELECTOR_ARROW_SIZE_PX } from './layout'
 import { GameText, TEXT_BROWN } from './GameText'
 import { t, monsterName } from '../i18n'
 
-// Second line of the notification - the action registered for the player named on the first line.
-export function getNotificationActionText(event: NotificationEvent): string {
+// Second line of the notification - the action registered for the player named on the first line: its
+// plain start and the highlighted rest (split at the texts' |).
+export function getNotificationActionText(event: NotificationEvent): string[] {
+  return getActionText(event).split('|')
+}
+
+function getActionText(event: NotificationEvent): string {
   switch (event.kind) {
     case 'points':
       return t('feed.points', { points: event.amount })

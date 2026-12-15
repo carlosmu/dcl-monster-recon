@@ -359,17 +359,18 @@ export const COUNTDOWN_RING_SCALE = 1.45
 export const NOTIFICATION_SLIDE_DURATION = 0.5
 export const NOTIFICATION_SLIDE_DISTANCE_PX = 108
 // Vertical gap between stacked notifications (all but the topmost/oldest one).
-export const NOTIFICATION_STACK_GAP_PX = 16
-// Profile pic is double the size used in the leaderboard (see LEADERBOARD_AVATAR_SIZE_PX).
-export const NOTIFICATION_AVATAR_SIZE_PX = LEADERBOARD_AVATAR_SIZE_PX * 2
-export const NOTIFICATION_NAME_FONT_SIZE_PX = 22
-export const NOTIFICATION_ACTION_FONT_SIZE_PX = 18
-export const NOTIFICATION_AVATAR_MARGIN_RIGHT_PX = 10
+export const NOTIFICATION_STACK_GAP_PX = 8
+export const NOTIFICATION_HEIGHT_PX = 76
+export const NOTIFICATION_PADDING_PX = 12 // left and right
+export const NOTIFICATION_AVATAR_SIZE_PX = 56
+export const NOTIFICATION_ICON_SIZE_PX = 32 // the event's, at the right end
+export const NOTIFICATION_NAME_FONT_SIZE_PX = 21
+export const NOTIFICATION_ACTION_FONT_SIZE_PX = 16
+export const NOTIFICATION_GAP_PX = 9 // between the avatar, the texts and the icon
 // The feed's width: claim-bite's right-edge card column (five 64px corner buttons + four gaps).
 export const NOTIFICATION_SIDEBAR_WIDTH_PX = 352
-// The box's own left/right padding (12+20px) and the avatar column (its size + right margin) eat
-// into the sidebar's width before text wrapping should kick in.
-export const NOTIFICATION_TEXT_MAX_WIDTH_PX = NOTIFICATION_SIDEBAR_WIDTH_PX - 32 - (NOTIFICATION_AVATAR_SIZE_PX + NOTIFICATION_AVATAR_MARGIN_RIGHT_PX)
+// What's left for the texts: longer ones are cut (fitGameText).
+export const NOTIFICATION_TEXT_WIDTH_PX = NOTIFICATION_SIDEBAR_WIDTH_PX - 2 * (NOTIFICATION_PADDING_PX + NOTIFICATION_GAP_PX) - NOTIFICATION_AVATAR_SIZE_PX - NOTIFICATION_ICON_SIZE_PX
 // Base unit for the spinner behind the Monster Collected toast's icon - box is 3x this, spinner
 // itself is rendered at 4.5x (bigger than its box, so it overflows symmetrically behind the icon).
 export const SPINNER_SIZE_PX = 80

@@ -102,6 +102,7 @@ export const BACK_UVS = getUvsForBlock(0, 0, 2, 2, BACK_ATLAS_GRID)
 
 // Icons, 2x2 blocks of atlas_01.png unless noted.
 export const SCORE_ICON_UVS = getUvsForBlock(6, 4, 2, 2, BACK_ATLAS_GRID) // G5-H6 - the Battle star
+export const TROPHY_ICON_UVS = getUvsForBlock(0, 4, 2, 2, BACK_ATLAS_GRID) // A5-B6 - gold
 export const MEMORY_ICON_UVS = getUvsForBlock(6, 0, 2, 2, BACK_ATLAS_GRID) // G1-H2
 export const INSECTS_EMBLEM_UVS = getUvsForBlock(2, 0, 2, 2, BACK_ATLAS_GRID) // atlas_02.png C1-D2
 export const VEGETABLES_EMBLEM_UVS = getUvsForBlock(2, 2, 2, 2, BACK_ATLAS_GRID) // atlas_02.png C3-D4

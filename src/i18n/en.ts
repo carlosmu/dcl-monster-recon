@@ -54,10 +54,10 @@ export const en = {
   'main.fight': 'FIGHT',
   'main.walkToCamp': 'Walk into the camp to start collecting',
 
-  // Notification feed (who did it is on the line above)
-  'feed.points': 'Earned {points} points',
-  'feed.caught': 'Caught the {monster}',
-  'feed.bestTime': 'Achieved a new Best Time',
+  // Notification feed (who did it is on the line above); what's after the | is highlighted
+  'feed.points': 'Earned |{points} points',
+  'feed.caught': 'Caught the |{monster}',
+  'feed.bestTime': 'Achieved a new |Best Time',
 
   // Level selector
   'levels.title': 'Catch Monsters',

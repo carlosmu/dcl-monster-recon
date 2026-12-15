@@ -116,7 +116,7 @@ export interface NotificationEvent {
 // bottom. A new arrival past the cap pushes the oldest one out immediately (see the
 // 'playerNotification' handler) - that alone keeps a busy feed moving fast, so the auto-dismiss
 // timer below only needs to handle the idle case (stack not full, nothing pushing it along).
-export const NOTIFICATION_MAX_VISIBLE = 4
+export const NOTIFICATION_MAX_VISIBLE = 3
 // How long the oldest (front) notification stays before auto-dismissing on its own.
 export const NOTIFICATION_DURATION_SEC = 10
 
@@ -801,18 +801,17 @@ function pushNotification(event: NotificationEvent) {
   if (notificationStack.length > NOTIFICATION_MAX_VISIBLE) notificationStack.shift()
 }
 
-// Debug panel: fills the activity feed with made-up events, on this client only (or empties it). Short
-// names with wide letters, one as long as names get, and the longest kind of second line.
+// Debug panel: fills the activity feed with made-up events, on this client only (or empties it): one
+// of each kind, with the longest monster's name and a player's name too long for its line.
 export function debugToggleNotifications() {
   if (notificationStack.length > 0) {
     notificationStack.length = 0
     return
   }
-  const [first, second, third, fourth] = DEBUG_FAKE_RIVAL_ENTRIES.filter((rival) => rival.faceAddress.startsWith('0x')).map((rival) => rival.faceAddress)
+  const [first, second, third] = DEBUG_FAKE_RIVAL_ENTRIES.filter((rival) => rival.faceAddress.startsWith('0x')).map((rival) => rival.faceAddress)
   pushNotification({ playerName: 'Ryumi', address: first, kind: 'points', amount: 23, checkpoint: 0 })
-  pushNotification({ playerName: 'Entenium', address: second, kind: 'points', amount: 47, checkpoint: 0 })
-  pushNotification({ playerName: 'WWWMMM', address: third, kind: 'captured', amount: 0, checkpoint: 21 })
-  pushNotification({ playerName: 'MonsterHunter99#a1b2', address: fourth, kind: 'bestTime', amount: 0, checkpoint: 0 })
+  pushNotification({ playerName: 'Entenium', address: second, kind: 'captured', amount: 0, checkpoint: 40 })
+  pushNotification({ playerName: 'MonsterHuntersWorld#a1b2', address: third, kind: 'bestTime', amount: 0, checkpoint: 0 })
 }
 
 export function showCheckpointSelect() {

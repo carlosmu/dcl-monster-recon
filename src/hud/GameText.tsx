@@ -69,6 +69,22 @@ export function ShadowText(props: { text: string; fontSize: number; color?: Colo
   )
 }
 
+// The text cut with three dots to fit one line of widthPx (the font has no … glyph).
+export function fitGameText(text: string, fontSize: number, widthPx: number): string {
+  if (measureLineWidth(text, fontSize) <= widthPx) return text
+  let end = text.length
+  while (end > 0 && measureLineWidth(`${text.slice(0, end)}...`, fontSize) > widthPx) end--
+  return `${text.slice(0, end).trimEnd()}...`
+}
+
+// One line's width from Germania One's own letter widths, for texts that go side by side or must fit:
+// closer than measureGameText's average per character.
+export function measureLineWidth(text: string, fontSize: number): number {
+  let em = 0
+  for (const char of text) em += /[ iIlí.,'j]/.test(char) ? 0.26 : /[tfrL-]/.test(char) ? 0.37 : /[mMwW#]/.test(char) ? 0.72 : 0.47
+  return em * fontSize
+}
+
 // The box GameText gives this text (see above), for callers that need a fixed box across texts.
 export function measureGameText(text: string, fontSize: number, maxWidth?: number): { width: number; height: number } {
   const charWidth = fontSize * GAME_TEXT_CHAR_WIDTH_EM
