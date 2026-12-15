@@ -1,6 +1,6 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { isMobile } from '@dcl/sdk/platform'
-import { ATLAS_02_IMAGE, ATLAS_04_IMAGE, BOARD_FRAME_IMAGE, CLOSE_BUTTON_UVS, FRAME_SLICE, TITLE_PLANK_UVS } from './atlas'
+import { ATLAS_02_IMAGE, ATLAS_03_IMAGE, ATLAS_04_IMAGE, BOARD_FRAME_IMAGE, CLOSE_BUTTON_UVS, FRAME_SLICE, TITLE_PLANK_UVS } from './atlas'
 import { CLOSE_BUTTON_SIZE_PX, WINDOW_CLOSE_INSET_PX, getCanvasMainWidthPx, getFramePaddingPx } from './layout'
 import { DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS } from '../debugFlags'
 import { GameText } from './GameText'
@@ -10,6 +10,7 @@ const PLANK_WIDTH_PX = 600
 const PLANK_HEIGHT_PX = PLANK_WIDTH_PX * (160 / 1240)
 const PLANK_TOP_PX = -22
 const PLANK_FONT_SIZE_PX = 32
+const PLANK_ICON_SIZE_PX = 46
 const PLANK_DESKTOP_SCALE = 1.1
 
 function getPlankScale(): number {
@@ -21,9 +22,10 @@ export function getTitlePlankOverlapPx(): number {
   return PLANK_TOP_PX + PLANK_HEIGHT_PX * getPlankScale() - getFramePaddingPx()
 }
 
+// iconUvs: an atlas_03.png icon left of the text, for the windows opened from a corner button (its icon).
 // windowWidthPx: for a window that isn't canvas_main's width (the Codex, the rivals' panel); plank: its
 // own size, for one too narrow for the usual plank.
-export function renderTitlePlank(text: string, windowWidthPx: number = getCanvasMainWidthPx(), plank?: { width: number; height: number }) {
+export function renderTitlePlank(text: string, iconUvs?: number[], windowWidthPx: number = getCanvasMainWidthPx(), plank?: { width: number; height: number }) {
   const scale = getPlankScale()
   const { width, height } = plank ?? { width: PLANK_WIDTH_PX * scale, height: PLANK_HEIGHT_PX * scale }
   return (
@@ -34,11 +36,19 @@ export function renderTitlePlank(text: string, windowWidthPx: number = getCanvas
         position: { top: PLANK_TOP_PX, left: (windowWidthPx - width) / 2 },
         width,
         height,
+        flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center'
       }}
       uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_04_IMAGE }, uvs: TITLE_PLANK_UVS }}
     >
+      {iconUvs && (
+        <UiEntity
+          key="icon"
+          uiTransform={{ width: PLANK_ICON_SIZE_PX * scale, height: PLANK_ICON_SIZE_PX * scale, flexShrink: 0, margin: { right: 10 } }}
+          uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_03_IMAGE }, uvs: iconUvs }}
+        />
+      )}
       <GameText text={text} fontSize={PLANK_FONT_SIZE_PX * scale} />
     </UiEntity>
   )

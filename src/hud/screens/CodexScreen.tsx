@@ -4,6 +4,7 @@ import { closeInventory, codexCollectionIndex, codexSelectedSlot, getDefaultCode
 import { RESOLVED_COLLECTIONS } from '../../game/collections'
 import { getMonsterType } from '../../game/monsters'
 import { isMonsterCaught } from '../MonsterCard'
+import { NAV_CODEX_ICON_UVS } from '../atlas'
 import { Window, renderTitlePlank } from '../Window'
 import { CollectionHeader } from '../codex/CollectionHeader'
 import { MonsterDetails } from '../codex/MonsterDetails'
@@ -63,7 +64,7 @@ export function CodexScreen(props: { fullScreen?: boolean }) {
     >
       <UiEntity uiTransform={{ width: widthPx, flexShrink: 0 }}>
         <Window onClose={closeInventory} minHeight="0%">
-          {renderTitlePlank('Monster Codex', widthPx)}
+          {renderTitlePlank('Monster Codex', NAV_CODEX_ICON_UVS, widthPx)}
           <UiEntity key="top" uiTransform={{ width: '100%', height: getPlankContentTopPx(), flexShrink: 0 }} />
           <UiEntity uiTransform={{ width: '100%', height: contentHeightPx, flexDirection: 'row', flexShrink: 0 }}>
             <UiEntity uiTransform={{ width: getCodexDetailsWidthPx(), height: '100%', flexShrink: 0 }}>

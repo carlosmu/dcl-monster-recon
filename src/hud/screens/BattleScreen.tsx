@@ -18,7 +18,7 @@ import {
   getFramePaddingPx,
   getPlankContentTopPx
 } from '../layout'
-import { ATLAS_02_IMAGE, ATLAS_03_IMAGE, BACK_IMAGE, SCORE_ICON_UVS, SELECTOR_ARROW_LEFT_UVS, SELECTOR_ARROW_RIGHT_UVS, WEEKLY_REWARDS_CHECKBOX_ON_UVS } from '../atlas'
+import { ATLAS_02_IMAGE, ATLAS_03_IMAGE, BACK_IMAGE, NAV_DEFENSE_ICON_UVS, SCORE_ICON_UVS, SELECTOR_ARROW_LEFT_UVS, SELECTOR_ARROW_RIGHT_UVS, WEEKLY_REWARDS_CHECKBOX_ON_UVS } from '../atlas'
 import { TypeIcon } from '../codex/TypeIcon'
 import { CODEX_LINE, CODEX_PLAY_DISABLED, CODEX_PROGRESS_TRACK, CODEX_TEXT_SOFT, CODEX_THUMB_BACKGROUND, PORTRAIT_ASPECT, TYPE_COLORS } from '../codex/codexStyle'
 import { closeBattle } from '../../game/gameFlow'
@@ -116,7 +116,7 @@ export function BattleScreen() {
   }
   return (
     <Window onClose={closeBattle} minHeight="80%">
-      {renderTitlePlank(battleView === 'history' ? 'Fight History' : 'My Defense')}
+      {renderTitlePlank(battleView === 'history' ? 'Fight History' : 'My Defense', NAV_DEFENSE_ICON_UVS)}
       <UiEntity key="top" uiTransform={{ width: '100%', height: getPlankContentTopPx(), flexShrink: 0 }} />
       {battleView === 'teams' && renderTeamsView()}
       {battleView === 'history' && renderHistoryView()}

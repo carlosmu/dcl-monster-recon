@@ -12,6 +12,7 @@ import {
   LEADERBOARD_MEDAL_UVS,
   LEADERBOARD_ROW_UVS,
   MEMORY_ICON_UVS,
+  NAV_RANK_ICON_UVS,
   SCORE_ICON_UVS,
   SWORDS_ICON_UVS
 } from '../atlas'
@@ -73,7 +74,7 @@ export function LeaderboardScreen() {
   const px = (size: number) => size * scale
   return (
     <Window onClose={closeLeaderboard} minHeight="80%">
-      {renderTitlePlank(`${getFeaturedCollection().name} Season Leaderboard`)}
+      {renderTitlePlank(`${getFeaturedCollection().name} Season Leaderboard`, NAV_RANK_ICON_UVS)}
       <UiEntity
         key="tabs"
         uiTransform={{

@@ -6,6 +6,7 @@ import {
   ATLAS_03_IMAGE,
   BACK_IMAGE,
   MEMORY_ICON_UVS,
+  NAV_CHALLENGES_ICON_UVS,
   NAV_CODEX_ICON_UVS,
   NAV_RANK_ICON_UVS,
   TIMER_ICON_UVS,
@@ -68,7 +69,7 @@ export function ChallengesScreen() {
   const doneCount = WEEKLY_CHALLENGES.filter((challenge, index) => getProgress(index) >= challenge.target).length
   return (
     <Window onClose={closeChallenges} minHeight="80%">
-      {renderTitlePlank('Weekly Challenges')}
+      {renderTitlePlank('Weekly Challenges', NAV_CHALLENGES_ICON_UVS)}
       <UiEntity key="top" uiTransform={{ width: '100%', height: getPlankContentTopPx(), flexShrink: 0 }} />
       <UiEntity uiTransform={{ width: CONTENT_WIDTH, height: px(SUMMARY_HEIGHT_PX), flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <GameText text={`${doneCount}/${WEEKLY_CHALLENGES.length} completed`} color={TEXT_BROWN} fontSize={px(SUMMARY_FONT_SIZE_PX)} align="left" />
