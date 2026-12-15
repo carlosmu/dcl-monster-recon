@@ -8,7 +8,6 @@ import {
   BOARD_PROGRESS_PIP_SIZE_PX,
   HEADER_LEFT_BOX_PADDING_PX,
   HEADER_LEFT_BOX_WIDTH_PX,
-  HUD_BOARDS_LABEL_FONT_SIZE_PX,
   HUD_BOARDS_PLATE_WIDTH_PX,
   HUD_BATTLE_SECTION_WIDTH_PX,
   HUD_COLLECTION_SECTION_WIDTH_PX,
@@ -21,6 +20,8 @@ import {
   HUD_MUSIC_ICON_SIZE_PX,
   HUD_SECTION_ICON_GAP_PX,
   HUD_SECTION_TITLE_FONT_SIZE_PX,
+  HUD_TIMER_ICON_SIZE_PX,
+  GAME_TEXT_LINE_HEIGHT_EM,
   HUD_PANEL_BACKGROUND,
   HUD_PANEL_BORDER_COLOR,
   HUD_PANEL_BORDER_PX,
@@ -31,8 +32,8 @@ import {
   STAT_FONT_SIZE_PX,
   STAT_ICON_SIZE_PX,
   TIMER_BAR_FILL_COLOR,
-  TIMER_BAR_GAP_PX,
   TIMER_BAR_HEIGHT_PX,
+  TIMER_BAR_WIDTH_PX,
   TIMER_BAR_LOW_COLOR,
   TIMER_BAR_TRACK_COLOR,
   TIMER_LOW_TIME_THRESHOLD
@@ -150,8 +151,9 @@ function StatSection(props: { width: number; icon: ReactEcs.JSX.ReactNode; title
   )
 }
 
-function SectionIcon(props: { width?: number; background: UiBackgroundProps }) {
-  return <UiEntity uiTransform={{ width: props.width ?? STAT_ICON_SIZE_PX, height: STAT_ICON_SIZE_PX, flexShrink: 0 }} uiBackground={props.background} />
+function SectionIcon(props: { size?: number; background: UiBackgroundProps }) {
+  const size = props.size ?? STAT_ICON_SIZE_PX
+  return <UiEntity uiTransform={{ width: size, height: size, flexShrink: 0 }} uiBackground={props.background} />
 }
 
 // This week's Memory score (the Memory leaderboard's), counted up as boards are won.
@@ -182,16 +184,17 @@ function TimerPlate() {
   return (
     <Plate width={HEADER_LEFT_BOX_WIDTH_PX}>
       {screen === 'board' ? (
-        <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flexGrow: 1, height: '100%' }}>
-          <UiEntity uiTransform={{ width: '100%', height: STAT_ICON_SIZE_PX, flexDirection: 'row', alignItems: 'center' }}>
-            <UiEntity uiTransform={{ width: STAT_ICON_SIZE_PX, height: STAT_ICON_SIZE_PX, flexShrink: 0 }} uiBackground={{ textureMode: 'stretch', texture: { src: BACK_IMAGE }, uvs: TIMER_ICON_UVS }} />
-            <UiEntity uiTransform={{ flexGrow: 1, height: '100%', justifyContent: 'center', alignItems: 'center' }}>
+        <UiEntity uiTransform={{ width: '100%', height: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+          <SectionIcon size={HUD_TIMER_ICON_SIZE_PX} background={{ textureMode: 'stretch', texture: { src: BACK_IMAGE }, uvs: TIMER_ICON_UVS }} />
+          <UiEntity uiTransform={{ width: TIMER_BAR_WIDTH_PX, flexShrink: 0, flexDirection: 'column', alignItems: 'center', margin: { left: HUD_SECTION_ICON_GAP_PX } }}>
+            {/* Only for the board's own clock: during the monster chase (won) timeRemaining counts the
+            chase instead, which has a different length. */}
+            {!won && <TimerBar />}
+            {/* A box of fixed height, so the number's beat doesn't move the bar. */}
+            <UiEntity uiTransform={{ height: STAT_FONT_SIZE_PX * GAME_TEXT_LINE_HEIGHT_EM, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
               <GameText text={`${Math.ceil(timeRemaining)}s`} fontSize={STAT_FONT_SIZE_PX * getTimerScale()} color={getTimerColor()} />
             </UiEntity>
           </UiEntity>
-          {/* Only for the board's own clock: during the monster chase (won) timeRemaining counts the
-          chase instead, which has a different length. */}
-          {!won && <TimerBar />}
         </UiEntity>
       ) : (
         <GameText
@@ -206,18 +209,19 @@ function TimerPlate() {
   )
 }
 
-// Time left on the board as a bar under the number: full at the start, empty at "Time's up".
-// Green, red in the last TIMER_LOW_TIME_THRESHOLD seconds. Widths are px off the plate's inner width.
+// Time left on the board as a bar over the number, in line with the other sections' titles: full at the start, empty at "Time's up".
+// Green, red in the last TIMER_LOW_TIME_THRESHOLD seconds.
 function TimerBar() {
-  const trackWidth = HEADER_LEFT_BOX_WIDTH_PX - 2 * HEADER_LEFT_BOX_PADDING_PX
   const fraction = GAME_DURATION > 0 ? Math.max(0, Math.min(1, timeRemaining / GAME_DURATION)) : 0
+  // Centred in a line as tall as a section title.
+  const lineMargin = (HUD_SECTION_TITLE_FONT_SIZE_PX * GAME_TEXT_LINE_HEIGHT_EM - TIMER_BAR_HEIGHT_PX) / 2
   return (
     <UiEntity
-      uiTransform={{ width: trackWidth, height: TIMER_BAR_HEIGHT_PX, flexShrink: 0, margin: { top: TIMER_BAR_GAP_PX }, borderRadius: TIMER_BAR_HEIGHT_PX / 2 }}
+      uiTransform={{ width: TIMER_BAR_WIDTH_PX, height: TIMER_BAR_HEIGHT_PX, flexShrink: 0, margin: { top: lineMargin, bottom: lineMargin }, borderRadius: TIMER_BAR_HEIGHT_PX / 2 }}
       uiBackground={{ color: TIMER_BAR_TRACK_COLOR }}
     >
       <UiEntity
-        uiTransform={{ width: trackWidth * fraction, height: '100%', borderRadius: TIMER_BAR_HEIGHT_PX / 2 }}
+        uiTransform={{ width: TIMER_BAR_WIDTH_PX * fraction, height: '100%', borderRadius: TIMER_BAR_HEIGHT_PX / 2 }}
         uiBackground={{ color: timeRemaining > TIMER_LOW_TIME_THRESHOLD ? TIMER_BAR_FILL_COLOR : TIMER_BAR_LOW_COLOR }}
       />
     </UiEntity>
@@ -230,7 +234,7 @@ function BoardsPlate() {
   return (
     <Plate width={HUD_BOARDS_PLATE_WIDTH_PX}>
       <UiEntity uiTransform={{ width: '100%', height: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <GameText text="Board" fontSize={HUD_BOARDS_LABEL_FONT_SIZE_PX} uiTransform={{ margin: { bottom: 2 } }} />
+        <GameText text="Board" fontSize={HUD_SECTION_TITLE_FONT_SIZE_PX} uiTransform={{ margin: { bottom: 2 } }} />
         <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
         {[0, 1, 2].map((boardIndex) => (
           <UiEntity

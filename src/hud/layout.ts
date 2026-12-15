@@ -90,11 +90,12 @@ export const HUD_BATTLE_SECTION_WIDTH_PX = 180
 export const HUD_COLLECTION_SECTION_WIDTH_PX = 260
 export const HUD_SECTION_TITLE_FONT_SIZE_PX = 20
 export const HUD_SECTION_ICON_GAP_PX = 12
+// The hourglass is drawn narrower than the Memory cards: a bit over STAT_ICON_SIZE_PX to look as big.
+export const HUD_TIMER_ICON_SIZE_PX = 55
 export const HUD_DIVIDER_WIDTH_PX = 2
 export const HUD_DIVIDER_HEIGHT_PX = 48
 export const HUD_DIVIDER_COLOR = Color4.fromHexString('#C99535') // the Codex's gold
 export const HUD_BOARDS_PLATE_WIDTH_PX = 200
-export const HUD_BOARDS_LABEL_FONT_SIZE_PX = 17 // "Board", over the 1-2-3 pips
 // Gap between the music toggle and the bar's left edge.
 export const HUD_MUSIC_BUTTON_GAP_PX = 12
 export const HUD_MUSIC_BUTTON_SIZE_PX = HUD_PLATE_HEIGHT_PX * 0.85 // the circle, 15% shorter than the bar
@@ -195,7 +196,7 @@ export function getPlankContentTopPx(): number {
   return WINDOW_CLOSE_INSET_PX + CLOSE_BUTTON_SIZE_PX - getFramePaddingPx() + 4
 }
 // HUD bar stat plates (score, timer, progress): width, icon and number size, raw px.
-export const HEADER_LEFT_BOX_WIDTH_PX = 180
+export const HEADER_LEFT_BOX_WIDTH_PX = 221
 export const STAT_ICON_SIZE_PX = 51
 // The HUD bar's values and the timer/"Paused" text. Title (HUD_SECTION_TITLE_FONT_SIZE_PX) over value
 // fits the bar inside its border.
@@ -306,9 +307,9 @@ export const TIMER_BLINK_PERIOD = 0.5 // seconds for a full white -> red -> whit
 // In those last seconds the number also beats once per second: it jumps to this size the moment it
 // ticks down and shrinks back over the second (anim.ts getTimerScale).
 export const TIMER_BEAT_MAX_SCALE = 1.4
-// Time-left bar under the timer number (Header.tsx TimerBar).
+// Time-left bar over the timer number (Header.tsx TimerBar).
+export const TIMER_BAR_WIDTH_PX = 110
 export const TIMER_BAR_HEIGHT_PX = 8
-export const TIMER_BAR_GAP_PX = 2
 export const TIMER_BAR_TRACK_COLOR = Color4.create(0, 0, 0, 0.6)
 export const TIMER_BAR_FILL_COLOR = Color4.fromHexString('#66ff33')
 export const TIMER_BAR_LOW_COLOR = Color4.fromHexString('#e53935')
