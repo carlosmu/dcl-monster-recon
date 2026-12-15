@@ -12,7 +12,7 @@ import {
   WEEKLY_REWARDS_CHECKBOX_ON_UVS,
   WEEKLY_REWARDS_ICON_UVS
 } from '../atlas'
-import { CODEX_DETAILS_BACKGROUND, CODEX_LINE, CODEX_PROGRESS_TRACK, CODEX_TEXT_SOFT } from '../codex/codexStyle'
+import { CODEX_LINE, CODEX_PROGRESS_TRACK, CODEX_TEXT_SOFT } from '../codex/codexStyle'
 import { ACCENT_COLOR, HUD_PANEL_BACKGROUND } from '../layout'
 import { closeChallenges } from '../../game/gameFlow'
 import { challengeProgress, getTimeUntilResetText } from '../../game/challenges'
@@ -45,6 +45,7 @@ const COUNT_WIDTH_PX = 64
 const COUNT_FONT_SIZE_PX = 28
 const CHECK_SIZE_PX = 46
 
+const CARD_BACKGROUND = Color4.fromHexString('#fff6e033') // the Codex details panel's, at half its opacity
 const DONE_COLOR = Color4.fromHexString('#2F6B33')
 const DONE_BACKGROUND = Color4.fromHexString('#2F6B3333')
 
@@ -127,7 +128,7 @@ function renderChallenge(challenge: ChallengeDef, progress: number, px: Scale) {
         borderWidth: CARD_BORDER_PX,
         borderColor: done ? DONE_COLOR : CODEX_LINE
       }}
-      uiBackground={{ color: done ? DONE_BACKGROUND : CODEX_DETAILS_BACKGROUND }}
+      uiBackground={{ color: done ? DONE_BACKGROUND : CARD_BACKGROUND }}
     >
       <UiEntity
         key="icon"
