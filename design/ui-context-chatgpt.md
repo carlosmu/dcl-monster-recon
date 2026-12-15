@@ -207,7 +207,7 @@ Se abre desde el botón FIGHT junto a una mesa; ventana baja para que se siga vi
   "Rounds won 2 - 1", "Upset! You beat a stronger team", "+3 stars", y al final **Continue**.
 
 ### 5.10 Tutorial (ventana pergamino, pasos)
-Welcome! ("Catch monsters by playing Memory Match. Then build a team…", 3 cartas prestadas, Try a battle / Skip)
+Welcome! ("Match cards to catch monsters. Then use them to battle…", 3 cartas prestadas, Try a battle / Skip)
 → Types (triángulo explicado en texto) → Order (rival arriba, tus 3 abajo, tocar dos para intercambiar, Fight!)
 → pelea de práctica → Well done! (Start collecting / Got it / Back to Battle). La X lo salta.
 En el checkpoint 1 hay además una cinemática con barras negras de cine arriba y abajo.

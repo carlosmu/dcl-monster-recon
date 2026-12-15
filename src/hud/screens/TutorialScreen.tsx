@@ -68,9 +68,9 @@ export function TutorialScreen() {
 function renderWelcome(sizes: Sizes) {
   return (
     <UiEntity key="welcome" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
-      {renderHeading('Catch, build a team, battle', sizes)}
+      {renderHeading('Catch monsters, win battles', sizes)}
       {renderLoaned(false, sizes)}
-      {renderPanel('Catch monsters by playing Memory Match.\nThen build a team with them and battle other players.', sizes)}
+      {renderPanel('Match cards to catch monsters.\nThen use them to battle other players!', sizes)}
       <UiEntity uiTransform={{ width: '100%', height: sizes.button, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', margin: { top: sizes.gap } }}>
         {renderAction('skip', 'Skip', closeTutorial, false, sizes)}
         <UiEntity uiTransform={{ width: sizes.gap, flexShrink: 0 }} />
