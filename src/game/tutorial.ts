@@ -28,6 +28,10 @@ export const TUTORIAL_RIVAL_ORDER = [TRAINING_RIVAL.defense[1], TRAINING_RIVAL.d
 const START_ORDER = [TRAINING_RIVAL.defense[2], TRAINING_RIVAL.defense[0], TRAINING_RIVAL.defense[1]]
 export const TUTORIAL_CAPTURES = TRAINING_RIVAL.captures
 
+// Whether the welcome panel opens on its own for new players. Off: the tutorial only opens from "How to
+// battle" or the debug panel. The server isn't asked, so nobody is marked as having seen it.
+const WELCOME_OPENS_ALONE: boolean = false
+
 // The server says whether to open the welcome panel; it opens once the splash is gone and nothing
 // else is on screen.
 let welcomePending = false
@@ -37,7 +41,7 @@ export function setupTutorial() {
   room.onMessage('tutorialUpdate', (data) => guard('tutorialUpdate', () => {
     welcomePending = data.show
   }))
-  room.send('requestTutorial', {})
+  if (WELCOME_OPENS_ALONE) room.send('requestTutorial', {})
   engine.addSystem(() => guard('tutorialWelcome', () => {
     if (welcomePending && !isSplashActive() && screen === 'hidden' && toastPhase === null) {
       welcomePending = false
