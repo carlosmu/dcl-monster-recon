@@ -14,7 +14,8 @@ import { FLAGS_IMAGE, getUvsForQuadrant } from '../atlas'
 import { GameText, TEXT_BROWN } from '../GameText'
 import { LANGUAGES, getLanguage, pickLanguage } from '../../i18n'
 
-const LIST_WIDTH_PX = 210
+const LIST_ROWS = 5 // in each column
+const COLUMN_WIDTH_PX = 210
 const LIST_PADDING_PX = 6
 const ROW_HEIGHT_PX = 58
 const ROW_FLAG_SIZE_PX = 40
@@ -55,20 +56,21 @@ export function LanguageButton(props: { key?: string; place: number }) {
   )
 }
 
-// The languages to pick from, under the button and from its left edge rightwards; picking one closes it.
+// The languages to pick from, in columns, under the button and from its left edge rightwards; picking one closes it.
 // Apart from the button so it can draw over the windows (MemoryMatchUi.tsx), so it's placed from the
 // screen's middle, where the bar is centred.
 export function LanguageList(props: { place: number; barWidthPx: number }) {
   if (!listOpen) return null
   const language = getLanguage()
+  const columns = Array.from({ length: Math.ceil(LANGUAGES.length / LIST_ROWS) }, (_, column) => LANGUAGES.slice(column * LIST_ROWS, (column + 1) * LIST_ROWS))
   return (
     <UiEntity
       uiTransform={{
         positionType: 'absolute',
         position: { top: (HUD_PLATE_HEIGHT_PX + HUD_MUSIC_BUTTON_SIZE_PX) / 2 + 8, left: '50%' },
         margin: { left: -(props.barWidthPx / 2 + getOffsetPx(props.place) + HUD_MUSIC_BUTTON_SIZE_PX) },
-        width: LIST_WIDTH_PX,
-        flexDirection: 'column',
+        width: columns.length * COLUMN_WIDTH_PX + 2 * (LIST_PADDING_PX + HUD_PANEL_BORDER_PX),
+        flexDirection: 'row',
         padding: LIST_PADDING_PX,
         borderWidth: HUD_PANEL_BORDER_PX,
         borderColor: HUD_PANEL_BORDER_COLOR,
@@ -76,18 +78,22 @@ export function LanguageList(props: { place: number; barWidthPx: number }) {
       }}
       uiBackground={{ color: HUD_PANEL_BACKGROUND }}
     >
-      {LANGUAGES.map(({ id, name }, index) => (
-        <UiEntity
-          key={id}
-          uiTransform={{ width: '100%', height: ROW_HEIGHT_PX, flexShrink: 0, flexDirection: 'row', alignItems: 'center', padding: { left: 10 }, borderRadius: 10 }}
-          uiBackground={{ color: id === language ? CTA_COLOR : HUD_PANEL_BACKGROUND }}
-          onMouseDown={() => {
-            pickLanguage(id)
-            listOpen = false
-          }}
-        >
-          {renderFlag(index, ROW_FLAG_SIZE_PX)}
-          <GameText text={name} color={id === language ? TEXT_BROWN : undefined} fontSize={ROW_FONT_SIZE_PX} align="left" uiTransform={{ margin: { left: 12 } }} />
+      {columns.map((languages, column) => (
+        <UiEntity key={`column-${column}`} uiTransform={{ width: COLUMN_WIDTH_PX, flexShrink: 0, flexDirection: 'column' }}>
+          {languages.map(({ id, name }, row) => (
+            <UiEntity
+              key={id}
+              uiTransform={{ width: '100%', height: ROW_HEIGHT_PX, flexShrink: 0, flexDirection: 'row', alignItems: 'center', padding: { left: 10 }, borderRadius: 10 }}
+              uiBackground={{ color: id === language ? CTA_COLOR : HUD_PANEL_BACKGROUND }}
+              onMouseDown={() => {
+                pickLanguage(id)
+                listOpen = false
+              }}
+            >
+              {renderFlag(column * LIST_ROWS + row, ROW_FLAG_SIZE_PX)}
+              <GameText text={name} language={id} color={id === language ? TEXT_BROWN : undefined} fontSize={ROW_FONT_SIZE_PX} align="left" uiTransform={{ margin: { left: 12 } }} />
+            </UiEntity>
+          ))}
         </UiEntity>
       ))}
     </UiEntity>
@@ -99,7 +105,7 @@ function renderFlag(index: number, sizePx: number) {
     <UiEntity
       key="flag"
       uiTransform={{ width: sizePx, height: sizePx, flexShrink: 0 }}
-      uiBackground={{ textureMode: 'stretch', texture: { src: FLAGS_IMAGE }, uvs: getUvsForQuadrant(index, 2) }}
+      uiBackground={{ textureMode: 'stretch', texture: { src: FLAGS_IMAGE }, uvs: getUvsForQuadrant(index, 4) }}
     />
   )
 }

@@ -1,6 +1,8 @@
 import ReactEcs, { Label, UiEntity, type UiTransformProps } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
-import { GAME_TEXT_CHAR_WIDTH_EM, GAME_TEXT_LINE_HEIGHT_EM } from './layout'
+import { GAME_TEXT_CHAR_WIDTH_EM, GAME_TEXT_LINE_HEIGHT_EM, WIDE_CHAR } from './layout'
+import { getLanguage } from '../i18n'
+import type { Language } from '../shared/languages'
 
 // The game's text: a Label in Germania One (a .ttf shipped with the scene, SDK 7.31+ fontSrc).
 // Replaces the old sprite-sheet BitmapText (one UiEntity per glyph). Where the custom font can't be
@@ -11,6 +13,9 @@ import { GAME_TEXT_CHAR_WIDTH_EM, GAME_TEXT_LINE_HEIGHT_EM } from './layout'
 //   Creator Hub > Play Options > Desktop Client > Compress Assets.
 export const GAME_FONT_SRC = 'assets/fonts/GermaniaOne-Regular.ttf'
 const GAME_FONT_FALLBACK = 'serif'
+// The languages Germania One can't write whole (it's Latin only, with no ğ ş nor Vietnamese accents): all
+// their text is in the fallback, or words would come out half in each font.
+const FALLBACK_FONT_LANGUAGES: Language[] = ['tr', 'vi', 'ru', 'zh', 'ja', 'ko']
 
 // Text colours. Unlike the bitmap text (whose tint mobile ignored), a Label's colour - alpha
 // included - applies everywhere.
@@ -31,6 +36,7 @@ interface GameTextProps {
   align?: 'left' | 'center' | 'right' // default centre
   // Wrap at this width (px), if the text is longer than it, instead of growing the box.
   maxWidth?: number
+  language?: Language // the text's, when it isn't the game's (the language selector)
 }
 
 // A Label needs an explicit box: on the Unity explorer an unsized Label takes no layout space, and
@@ -50,7 +56,7 @@ export function GameText(props: GameTextProps) {
       fontSize={fontSize}
       color={props.color ?? TEXT_IVORY}
       font={GAME_FONT_FALLBACK}
-      fontSrc={GAME_FONT_SRC}
+      fontSrc={FALLBACK_FONT_LANGUAGES.includes(props.language ?? getLanguage()) ? undefined : GAME_FONT_SRC}
       textAlign={textAlign}
       textWrap={wraps ? 'wrap' : 'nowrap'}
       uiTransform={{ width, height, flexShrink: 0, ...props.uiTransform }}
@@ -81,16 +87,23 @@ export function fitGameText(text: string, fontSize: number, widthPx: number): st
 // closer than measureGameText's average per character.
 export function measureLineWidth(text: string, fontSize: number): number {
   let em = 0
-  for (const char of text) em += /[ iIlí.,'j]/.test(char) ? 0.26 : /[tfrL-]/.test(char) ? 0.37 : /[mMwW#]/.test(char) ? 0.72 : 0.47
+  for (const char of text) em += WIDE_CHAR.test(char) ? 1 : /[\u0400-\u04ff]/.test(char) ? 0.55 : /[ iIlí.,'j]/.test(char) ? 0.26 : /[tfrL-]/.test(char) ? 0.37 : /[mMwW#]/.test(char) ? 0.72 : 0.47
   return em * fontSize
+}
+
+// A line's length in average characters.
+function countChars(line: string): number {
+  let count = 0
+  for (const char of line) count += WIDE_CHAR.test(char) ? 2 : /[\u0400-\u04ff]/.test(char) ? 1.1 : 1
+  return count
 }
 
 // The box GameText gives this text (see above), for callers that need a fixed box across texts.
 export function measureGameText(text: string, fontSize: number, maxWidth?: number): { width: number; height: number } {
   const charWidth = fontSize * GAME_TEXT_CHAR_WIDTH_EM
   const lines = text.split('\n')
-  const naturalWidth = Math.max(...lines.map((line) => line.length)) * charWidth
+  const naturalWidth = Math.max(...lines.map(countChars)) * charWidth
   const width = maxWidth !== undefined ? Math.min(naturalWidth, maxWidth) : naturalWidth
-  const lineCount = lines.reduce((count, line) => count + Math.max(1, Math.ceil((line.length * charWidth) / Math.max(1, width))), 0)
+  const lineCount = lines.reduce((count, line) => count + Math.max(1, Math.ceil((countChars(line) * charWidth) / Math.max(1, width))), 0)
   return { width, height: lineCount * fontSize * GAME_TEXT_LINE_HEIGHT_EM }
 }

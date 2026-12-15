@@ -19,7 +19,7 @@ import { fightLevel, monsterLevel } from '../shared/combat'
 import { explainLevels } from './explainRound'
 import { fightTables, setFightTableMarkerVisible } from './fightTables'
 import { getLeaderboardFaceUrl, prefetchLeaderboardFaces } from '../leaderboardProfileCache'
-import { CLASH_FALL_S, CLASH_HIT_S, CLASH_RESULT_S, CLASH_RUSH_S, CLASH_SETTLE_S, HUD_PANEL_BACKGROUND, TABLE_CLASH_DURATION_S } from '../hud/layout'
+import { CLASH_FALL_S, CLASH_HIT_S, CLASH_RESULT_S, CLASH_RUSH_S, CLASH_SETTLE_S, HUD_PANEL_BACKGROUND, TABLE_CLASH_DURATION_S, WIDE_CHAR } from '../hud/layout'
 import { CARD_BACK_IMAGE, CARD_FRONT_IMAGE, CARD_MONSTER_SCALE } from '../hud/atlas'
 import { t, playerLabel } from '../i18n'
 
@@ -493,6 +493,6 @@ function setSign(sign: Sign, text: string, color: Color4) {
 // About how wide a line is in the sans-serif font, in ems: the scene can't measure text.
 function measureEm(line: string): number {
   let width = 0
-  for (const char of line) width += /[ .,:;!'|()\[\]iljtfrI-]/.test(char) ? 0.32 : /[A-Zmw+]/.test(char) ? 0.74 : 0.57
+  for (const char of line) width += WIDE_CHAR.test(char) ? 1 : /[ .,:;!'|()\[\]iljtfrI-]/.test(char) ? 0.32 : /[A-Zmw+]/.test(char) ? 0.74 : 0.57
   return width
 }

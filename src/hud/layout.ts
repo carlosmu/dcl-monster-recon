@@ -6,6 +6,8 @@ import { UiCanvasInformation, engine } from '@dcl/sdk/ecs'
 // as a share of the font size. Used to size each text's box, which a Label needs explicitly.
 export const GAME_TEXT_LINE_HEIGHT_EM = 1.2
 export const GAME_TEXT_CHAR_WIDTH_EM = 0.5
+// Chinese, Japanese and Korean characters: each about 1 em wide, in any font.
+export const WIDE_CHAR = /[\u1100-\u11ff\u2e80-\ud7af\uf900-\ufaff\uff00-\uff60]/
 // Screen title ("Select checkpoint", "Monster Codex", "Leaderboard"): matched to a 28px/1080px
 // desktop look (x1.2), as raw px at the 1920x1080 virtual reference - scaled by
 // virtualWidth/virtualHeight instead of the old 'vh' + manual isMobile() boost (no longer needed;

@@ -5,6 +5,17 @@ import { room } from '../shared/messages'
 import { type StringKey, type Strings, en } from './en'
 import { es } from './es'
 import { pt } from './pt'
+import { de } from './de'
+import { fr } from './fr'
+import { id } from './id'
+import { it } from './it'
+import { ja } from './ja'
+import { ko } from './ko'
+import { nl } from './nl'
+import { ru } from './ru'
+import { tr } from './tr'
+import { vi } from './vi'
+import { zh } from './zh'
 
 // Translations for the game's text, the way Claim Bite does them. Client only: the server sends data
 // and text keys, never wording.
@@ -17,10 +28,21 @@ import { pt } from './pt'
 export const LANGUAGES: { id: Language; name: string }[] = [
   { id: 'en', name: 'English' },
   { id: 'es', name: 'Español' },
-  { id: 'pt', name: 'Português' }
+  { id: 'pt', name: 'Português' },
+  { id: 'fr', name: 'Français' },
+  { id: 'de', name: 'Deutsch' },
+  { id: 'it', name: 'Italiano' },
+  { id: 'nl', name: 'Nederlands' },
+  { id: 'id', name: 'Indonesia' },
+  { id: 'tr', name: 'Türkçe' },
+  { id: 'vi', name: 'Tiếng Việt' },
+  { id: 'ru', name: 'Русский' },
+  { id: 'zh', name: '中文' },
+  { id: 'ja', name: '日本語' },
+  { id: 'ko', name: '한국어' }
 ]
 
-const STRINGS: Record<Language, Strings> = { en, es, pt }
+const STRINGS: Record<Language, Strings> = { en, es, pt, fr, de, it, nl, id, tr, vi, ru, zh, ja, ko }
 
 // What the player picked, or null to follow the client's language.
 let picked: Language | null = null

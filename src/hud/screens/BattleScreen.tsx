@@ -7,7 +7,6 @@ import {
   CTA_BORDER_COLOR,
   CTA_BORDER_PX,
   CTA_COLOR,
-  GAME_TEXT_CHAR_WIDTH_EM,
   GAME_TEXT_LINE_HEIGHT_EM,
   HUD_PANEL_BACKGROUND,
   MATCH_POPUP_BACKGROUND,
@@ -52,7 +51,7 @@ import { getMonsterCaptures, getMonsterLevel, getMonsterType } from '../../game/
 import { type MonsterType, monsterPower } from '../../shared/combat'
 import { replayTutorial } from '../../game/tutorial'
 import { renderMonsterCard } from '../MonsterCard'
-import { GameText, TEXT_IVORY, textIvory, TEXT_BROWN, TEXT_RED } from '../GameText'
+import { GameText, TEXT_IVORY, textIvory, measureGameText, TEXT_BROWN, TEXT_RED } from '../GameText'
 import { Window, getWindowWidthPx, renderTitlePlank } from '../Window'
 import { isFullScreenWindowOpen } from '../visibility'
 import { t, messageText, monsterName, rankName, starsText, typeName } from '../../i18n'
@@ -316,7 +315,7 @@ function renderTeamCard(position: number, slot: number, width: number, sizes: Si
 export function renderWoodCard(key: string, slot: number, width: number, note: string, footer: string, sizes: Sizes, captures?: number) {
   const empty = slot < 0
   const name = monsterName(slot)
-  const nameFont = Math.min(sizes.nameFont, (width - 28) / (name.length * GAME_TEXT_CHAR_WIDTH_EM)) // the longest names shrink to fit
+  const nameFont = Math.min(sizes.nameFont, (width - 28) / measureGameText(name, 1).width) // the longest names shrink to fit
   return (
     <UiEntity
       key={key}
