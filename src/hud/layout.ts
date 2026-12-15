@@ -85,6 +85,8 @@ export const HUD_PANEL_BACKGROUND = Color4.fromHexString('#2A1A0F')
 export const HUD_PANEL_BORDER_COLOR = Color4.fromHexString('#F5BE80')
 export const HUD_PANEL_BORDER_PX = 3
 export const HUD_PANEL_RADIUS_PX = 24
+// No edge along the screen's top edge.
+export const HUD_PANEL_BORDERS = { top: 0, left: HUD_PANEL_BORDER_PX, right: HUD_PANEL_BORDER_PX, bottom: HUD_PANEL_BORDER_PX }
 export const HUD_PANEL_CORNERS = { topLeft: 0, topRight: 0, bottomLeft: HUD_PANEL_RADIUS_PX, bottomRight: HUD_PANEL_RADIUS_PX }
 // The lock drawn over an icon whose screen isn't built yet.
 export const CORNER_BUTTON_LOCK_SIZE_PX = 26

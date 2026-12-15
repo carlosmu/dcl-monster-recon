@@ -23,6 +23,7 @@ import {
   HUD_PANEL_BACKGROUND,
   HUD_PANEL_BORDER_COLOR,
   HUD_PANEL_BORDER_PX,
+  HUD_PANEL_BORDERS,
   CANVAS_MAIN_PADDING_PX,
   HUD_PANEL_CORNERS,
   HUD_PLATE_HEIGHT_PX,
@@ -90,7 +91,7 @@ export function Header() {
             position: { top: -CANVAS_MAIN_PADDING_PX },
             flexDirection: 'row',
             alignItems: 'center',
-            borderWidth: HUD_PANEL_BORDER_PX,
+            borderWidth: HUD_PANEL_BORDERS,
             borderColor: HUD_PANEL_BORDER_COLOR,
             borderRadius: HUD_PANEL_CORNERS
           }}
@@ -267,7 +268,7 @@ function MusicButton() {
         positionType: 'absolute',
         // Offsets are from inside the bar's border: pull back by it so the circle lines up with the
         // bar's outer edge, top and bottom.
-        position: { right: '100%', top: -HUD_PANEL_BORDER_PX },
+        position: { right: '100%', top: 0 },
         margin: { right: HUD_MUSIC_BUTTON_GAP_PX + HUD_PANEL_BORDER_PX },
         width: HUD_PLATE_HEIGHT_PX,
         height: HUD_PLATE_HEIGHT_PX,

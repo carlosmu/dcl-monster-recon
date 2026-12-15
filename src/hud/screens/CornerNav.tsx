@@ -20,7 +20,7 @@ import {
   CORNER_PANEL_PADDING_PX,
   HUD_PANEL_BACKGROUND,
   HUD_PANEL_BORDER_COLOR,
-  HUD_PANEL_BORDER_PX,
+  HUD_PANEL_BORDERS,
   HUD_PANEL_CORNERS,
   HUD_PLATE_HEIGHT_PX,
   CORNER_BUTTON_BADGE_COLOR,
@@ -154,7 +154,7 @@ export function CornerNav() {
           position: { top: CORNER_BUTTON_TOP_PX, right: getScreenRightMarginPx() - CORNER_PANEL_PADDING_PX },
           width: CORNER_BUTTON_COUNT * CORNER_BUTTON_SLOT_WIDTH_PX + (CORNER_BUTTON_COUNT - 1) * CORNER_BUTTON_GAP_PX + 2 * CORNER_PANEL_PADDING_PX,
           height: HUD_PLATE_HEIGHT_PX,
-          borderWidth: HUD_PANEL_BORDER_PX,
+          borderWidth: HUD_PANEL_BORDERS,
           borderColor: HUD_PANEL_BORDER_COLOR,
           borderRadius: HUD_PANEL_CORNERS
         }}
