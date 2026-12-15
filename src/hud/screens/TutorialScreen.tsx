@@ -107,7 +107,7 @@ function renderDone() {
       {renderCardRow('done', LOANED, false)}
       {renderParagraph(
         fromBattle
-          ? 'Set your attack team the same way:\nthink about who each monster will face.'
+          ? 'Set your defense team the same way:\nthink about who each monster will face.'
           : 'These monsters were on loan.\nCatch your own in Memory Match: one of each type unlocks Battle.'
       )}
       {!fromBattle && !playerInPlayArea && renderParagraph('Walk into the camp and press COLLECT.')}
