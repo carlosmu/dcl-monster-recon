@@ -1,7 +1,7 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { isMobile } from '@dcl/sdk/platform'
-import { ACCENT_COLOR, CANVAS_MAIN_PADDING_PX, MATCH_POPUP_RADIUS_PX, getCanvasMainWidthPx } from '../layout'
+import { ACCENT_COLOR, CANVAS_MAIN_PADDING_PX, HUD_PANEL_BACKGROUND, MATCH_POPUP_RADIUS_PX, getCanvasMainWidthPx } from '../layout'
 import { FIGHT_HAND_FADE_IMAGE, FIGHT_HAND_GLOW_IMAGE } from '../atlas'
 import { currentFight, getHandCard, getHandNeighbor, getHandTypes, isPickingCard, playCard, selectHandType, stepHandCard } from '../../game/battle'
 import { type MonsterType, monsterPower } from '../../shared/combat'
@@ -36,8 +36,10 @@ const FIGHT_WIDTH_PX = 120
 const FIGHT_HEIGHT_PX = 50
 const FIGHT_RIGHT_PX = 384
 
-const TYPE_FONT_SIZE_PX = 22
+const TYPE_FONT_SIZE_PX = 20
+const TYPE_BUTTON_HEIGHT_PX = 30
 const TYPE_PADDING_PX = 14
+const TYPE_GAP_PX = 10
 const INFO_FONT_SIZE_PX = 21
 const INFO_GAP_PX = 12
 const ARROW_FONT_SIZE_PX = 46
@@ -116,15 +118,30 @@ function renderCentered(key: string, centerPx: number, widthPx: number, heightPx
   )
 }
 
-// The type the carousel shows: gold when picked.
+// A type's button; the picked one, which the carousel shows, has a gold edge and gold text. The whole
+// height of the row takes the tap.
 function renderType(type: MonsterType, selected: boolean, px: Scale) {
   return (
     <UiEntity
       key={type}
-      uiTransform={{ height: '100%', flexShrink: 0, alignItems: 'center', justifyContent: 'center', padding: { left: px(TYPE_PADDING_PX), right: px(TYPE_PADDING_PX) } }}
+      uiTransform={{ height: '100%', flexShrink: 0, alignItems: 'flex-start', padding: { left: px(TYPE_GAP_PX / 2), right: px(TYPE_GAP_PX / 2) } }}
       onMouseDown={() => selectHandType(type)}
     >
-      <ShadowText text={type} fontSize={px(TYPE_FONT_SIZE_PX)} color={selected ? ACCENT_COLOR : TEXT_IVORY} />
+      <UiEntity
+        uiTransform={{
+          height: px(TYPE_BUTTON_HEIGHT_PX),
+          flexShrink: 0,
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: { left: px(TYPE_PADDING_PX), right: px(TYPE_PADDING_PX) },
+          borderRadius: px(TYPE_BUTTON_HEIGHT_PX / 2),
+          borderWidth: 2,
+          borderColor: selected ? ACCENT_COLOR : HUD_PANEL_BACKGROUND
+        }}
+        uiBackground={{ color: HUD_PANEL_BACKGROUND }}
+      >
+        <GameText text={type} fontSize={px(TYPE_FONT_SIZE_PX)} color={selected ? ACCENT_COLOR : TEXT_IVORY} />
+      </UiEntity>
     </UiEntity>
   )
 }
