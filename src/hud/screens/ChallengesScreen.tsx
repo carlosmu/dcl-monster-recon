@@ -14,12 +14,12 @@ import {
   WEEKLY_REWARDS_ICON_UVS
 } from '../atlas'
 import { CODEX_LINE, CODEX_PROGRESS_TRACK, CODEX_TEXT_SOFT } from '../codex/codexStyle'
-import { ACCENT_COLOR, HUD_PANEL_BACKGROUND } from '../layout'
+import { ACCENT_COLOR, HUD_PANEL_BACKGROUND, getPlankContentTopPx } from '../layout'
 import { closeChallenges } from '../../game/gameFlow'
 import { challengeProgress, getTimeUntilResetText } from '../../game/challenges'
 import { type ChallengeDef, type ChallengeMetric, WEEKLY_CHALLENGES } from '../../shared/challenges'
 import { GameText, TEXT_BROWN } from '../GameText'
-import { Window } from '../Window'
+import { Window, renderTitlePlank } from '../Window'
 
 // Sizes on mobile, where the four challenges fill the window; desktop draws them DESKTOP_SCALE
 // times bigger.
@@ -67,7 +67,9 @@ export function ChallengesScreen() {
   const px = (size: number) => size * scale
   const doneCount = WEEKLY_CHALLENGES.filter((challenge, index) => getProgress(index) >= challenge.target).length
   return (
-    <Window title="Weekly Challenges" onClose={closeChallenges} minHeight="80%">
+    <Window onClose={closeChallenges} minHeight="80%">
+      {renderTitlePlank('Weekly Challenges')}
+      <UiEntity key="top" uiTransform={{ width: '100%', height: getPlankContentTopPx(), flexShrink: 0 }} />
       <UiEntity uiTransform={{ width: CONTENT_WIDTH, height: px(SUMMARY_HEIGHT_PX), flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <GameText text={`${doneCount}/${WEEKLY_CHALLENGES.length} completed`} color={TEXT_BROWN} fontSize={px(SUMMARY_FONT_SIZE_PX)} align="left" />
         <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>

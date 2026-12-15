@@ -5,8 +5,7 @@ import { CLOSE_BUTTON_SIZE_PX, SCREEN_TITLE_FONT_SIZE_PX, WINDOW_CLOSE_INSET_PX,
 import { DEBUG_BORDER_RED, DEBUG_BORDER_WHITE, DEBUG_LAYOUT_BORDERS } from '../debugFlags'
 import { GameText, TEXT_BROWN } from './GameText'
 
-// The title plank (leaderboard_title.png) hanging over a window's top edge (the leaderboard's and the
-// level selector's).
+// The title plank (leaderboard_title.png) hanging over a window's top edge.
 const PLANK_WIDTH_PX = 600
 const PLANK_HEIGHT_PX = PLANK_WIDTH_PX * (160 / 1240)
 const PLANK_TOP_PX = -22
@@ -22,14 +21,15 @@ export function getTitlePlankOverlapPx(): number {
   return PLANK_TOP_PX + PLANK_HEIGHT_PX * getPlankScale() - getFramePaddingPx()
 }
 
-export function renderTitlePlank(text: string) {
+// windowWidthPx: for a window wider than canvas_main (the Codex).
+export function renderTitlePlank(text: string, windowWidthPx: number = getCanvasMainWidthPx()) {
   const scale = getPlankScale()
   return (
     <UiEntity
       key="title"
       uiTransform={{
         positionType: 'absolute',
-        position: { top: PLANK_TOP_PX, left: (getCanvasMainWidthPx() - PLANK_WIDTH_PX * scale) / 2 },
+        position: { top: PLANK_TOP_PX, left: (windowWidthPx - PLANK_WIDTH_PX * scale) / 2 },
         width: PLANK_WIDTH_PX * scale,
         height: PLANK_HEIGHT_PX * scale,
         alignItems: 'center',
@@ -43,7 +43,7 @@ export function renderTitlePlank(text: string) {
 }
 
 export interface WindowProps {
-  // Omit for a window that lays out its own heading (the Codex, or a title plank).
+  // Omit for a window that lays out its own heading (a title plank, the board's plate).
   title?: string
   // Omit for a window that's closed from elsewhere (the board: its X lives in the HUD bar).
   onClose?: () => void

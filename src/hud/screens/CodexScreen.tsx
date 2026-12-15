@@ -1,11 +1,10 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
-import { BODY_PADDING_PX, getCanvasMainWidthPx } from '../layout'
+import { BODY_PADDING_PX, getCanvasMainWidthPx, getPlankContentTopPx } from '../layout'
 import { closeInventory, codexCollectionIndex, codexSelectedSlot, getDefaultCodexSlot, selectCodexSlot, stepCodexCollection } from '../../game/gameFlow'
 import { RESOLVED_COLLECTIONS } from '../../game/collections'
 import { getMonsterType } from '../../game/monsters'
 import { isMonsterCaught } from '../MonsterCard'
-import { Window } from '../Window'
-import { GameText } from '../GameText'
+import { Window, renderTitlePlank } from '../Window'
 import { CollectionHeader } from '../codex/CollectionHeader'
 import { MonsterDetails } from '../codex/MonsterDetails'
 import { MonsterTypeRow } from '../codex/MonsterTypeRow'
@@ -14,18 +13,15 @@ import {
   CODEX_FULL_SCREEN_MARGIN_PX,
   CODEX_DIVIDER_PX,
   CODEX_LINE,
-  CODEX_TEXT,
-  CODEX_TITLE_FONT_PX,
   CODEX_TYPE_ORDER,
   getCodexContentHeightPx,
   getCodexDetailsWidthPx,
   getCodexGridWidthPx,
-  getCodexTitleRowHeightPx,
   getCodexThumbSizePx,
   getCodexWidthPx
 } from '../codex/codexStyle'
 
-// Monster Codex (CodexWindow), one collection at a time: "Monster Codex" centred on top, then two
+// Monster Codex (CodexWindow), one collection at a time: "Monster Codex" on the title plank, then two
 // columns:
 // - left: the selected monster's details (MonsterDetails), always open;
 // - right: the collection's banner (CollectionHeader), then its monsters in one row per combat type
@@ -67,9 +63,8 @@ export function CodexScreen(props: { fullScreen?: boolean }) {
     >
       <UiEntity uiTransform={{ width: widthPx, flexShrink: 0 }}>
         <Window onClose={closeInventory} minHeight="0%">
-          <UiEntity uiTransform={{ width: '100%', height: getCodexTitleRowHeightPx(), flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
-            <GameText text="Monster Codex" color={CODEX_TEXT} fontSize={CODEX_TITLE_FONT_PX} />
-          </UiEntity>
+          {renderTitlePlank('Monster Codex', widthPx)}
+          <UiEntity key="top" uiTransform={{ width: '100%', height: getPlankContentTopPx(), flexShrink: 0 }} />
           <UiEntity uiTransform={{ width: '100%', height: contentHeightPx, flexDirection: 'row', flexShrink: 0 }}>
             <UiEntity uiTransform={{ width: getCodexDetailsWidthPx(), height: '100%', flexShrink: 0 }}>
               <MonsterDetails slot={selected} />

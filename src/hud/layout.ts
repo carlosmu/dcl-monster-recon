@@ -191,6 +191,11 @@ export const CLOSE_BUTTON_SIZE_PX = 76.8
 // Gap between a window's top-right corner and its close (X) button, on both axes. Every window
 // uses this one value (see Window.tsx); the board used to sit its X at 10.8/7.68 and the rest at 8/8.
 export const WINDOW_CLOSE_INSET_PX = 8
+// Where the content starts in a window headed by a title plank (Window.tsx renderTitlePlank): under the
+// part of the close (X) button that reaches into it, which clears the plank too.
+export function getPlankContentTopPx(): number {
+  return WINDOW_CLOSE_INSET_PX + CLOSE_BUTTON_SIZE_PX - getFramePaddingPx() + 4
+}
 // Space between a window's title and the content below it.
 export const WINDOW_TITLE_MARGIN_BOTTOM_PX = 12
 // HUD bar stat plates (score, timer, progress): width, icon and number size, raw px.

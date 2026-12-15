@@ -8,6 +8,7 @@ import {
   GAME_TEXT_LINE_HEIGHT_EM,
   HUD_PLATE_HEIGHT_PX,
   getFramePaddingPx,
+  getPlankContentTopPx,
   getViewportHeightPx,
   getVirtualWidthPx
 } from '../layout'
@@ -47,7 +48,6 @@ export const DEFAULT_COLLECTION_STYLE: { color: Color4; emblemUvs?: number[] } =
 export const CODEX_TYPE_ORDER: MonsterType[] = ['Strength', 'Instinct', 'Focus']
 
 // Fonts
-export const CODEX_TITLE_FONT_PX = 42 // "Monster Codex", centred over both columns
 export const CODEX_COLLECTION_NAME_FONT_PX = 36
 export const CODEX_COLLECTION_COUNT_FONT_PX = 26
 export const CODEX_ROW_FONT_PX = 22
@@ -112,22 +112,16 @@ export function getCodexDetailsWidthPx(): number {
   return getInnerWidthPx() * (1 - CODEX_GRID_SHARE) - CODEX_COLUMN_GAP_PX - CODEX_DIVIDER_PX / 2
 }
 
-// The "Monster Codex" row over both columns. Taller than the part of the close (X) button that
-// reaches into the content, so the X sits beside the title rather than over a column.
-export function getCodexTitleRowHeightPx(): number {
-  return CODEX_TITLE_FONT_PX * GAME_TEXT_LINE_HEIGHT_EM + 2 * CODEX_SPACING_PX
-}
-
 // Slack left under the window, so a header a few px taller than HUD_PLATE_HEIGHT_PX doesn't push it off.
 const CODEX_HEIGHT_SAFETY_PX = 8
 
 // The columns' height, without scrolling: the visible screen minus the HUD bar, canvas_main's and
-// the body's padding (or, full screen, its margin), the frame's padding and the title row.
+// the body's padding (or, full screen, its margin), the frame's padding and the room under the title plank.
 export function getCodexContentHeightPx(): number {
   const outside = isFullScreenWindowOpen()
     ? 2 * CODEX_FULL_SCREEN_MARGIN_PX
     : 2 * CANVAS_MAIN_PADDING_PX + HUD_PLATE_HEIGHT_PX + 2 * BODY_PADDING_PX
-  return getViewportHeightPx() - outside - 2 * getFramePaddingPx() - getCodexTitleRowHeightPx() - CODEX_HEIGHT_SAFETY_PX
+  return getViewportHeightPx() - outside - 2 * getFramePaddingPx() - getPlankContentTopPx() - CODEX_HEIGHT_SAFETY_PX
 }
 
 // One square thumbnail, outer border included: as big as lets the longest row (maxPerRow cards) fit
