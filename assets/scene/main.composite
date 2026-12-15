@@ -145,20 +145,20 @@
         "517": {
           "json": {
             "position": {
-              "x": 20.531932830810547,
-              "y": 1.2000007629394531,
-              "z": 41.61164093017578
-            },
-            "scale": {
-              "x": 1,
-              "y": 1,
-              "z": 1
+              "x": 21,
+              "y": 1.25,
+              "z": 47.5
             },
             "rotation": {
               "x": 0,
               "y": 0,
               "z": 0,
               "w": 1
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
             },
             "parent": 515
           }
@@ -355,20 +355,20 @@
         "527": {
           "json": {
             "position": {
-              "x": 42.87837219238281,
-              "y": 1.2000007629394531,
-              "z": 46.61872863769531
-            },
-            "scale": {
-              "x": 1,
-              "y": 1,
-              "z": 1
+              "x": 36.75,
+              "y": 1.25,
+              "z": 45.5
             },
             "rotation": {
               "x": 0,
               "y": 0,
               "z": 0,
               "w": 1
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
             },
             "parent": 515
           }
@@ -1111,20 +1111,20 @@
         "699": {
           "json": {
             "position": {
-              "x": -8.5,
+              "x": -13,
               "y": 1,
-              "z": 2.25
+              "z": 9
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0.6087614297866821,
+              "z": 0,
+              "w": -0.7933533191680908
             },
             "scale": {
               "x": 1,
               "y": 1,
               "z": 1
-            },
-            "rotation": {
-              "x": 0,
-              "y": 0,
-              "z": 0,
-              "w": 1
             },
             "parent": 698
           }
@@ -1132,20 +1132,104 @@
         "835": {
           "json": {
             "position": {
-              "x": -12.75,
+              "x": -7.75,
               "y": 1,
-              "z": 2.25
+              "z": 15.25
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0.258819043636322,
+              "z": 0,
+              "w": -0.9659258127212524
             },
             "scale": {
               "x": 1,
               "y": 1,
               "z": 1
             },
+            "parent": 698
+          }
+        },
+        "1001": {
+          "json": {
+            "position": {
+              "x": -1.5,
+              "y": 1,
+              "z": 18
+            },
             "rotation": {
               "x": 0,
-              "y": 0,
+              "y": 0.13052618503570557,
               "z": 0,
-              "w": 1
+              "w": -0.9914448857307434
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "parent": 698
+          }
+        },
+        "1002": {
+          "json": {
+            "position": {
+              "x": 5.5,
+              "y": 1,
+              "z": 18.5
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0.13052618503570557,
+              "z": 0,
+              "w": 0.9914448857307434
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "parent": 698
+          }
+        },
+        "1003": {
+          "json": {
+            "position": {
+              "x": 10.75,
+              "y": 1,
+              "z": 15.5
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0.3826834261417389,
+              "z": 0,
+              "w": 0.9238795042037964
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "parent": 698
+          }
+        },
+        "1004": {
+          "json": {
+            "position": {
+              "x": 13.75,
+              "y": 1,
+              "z": 8.5
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0.7071067690849304,
+              "z": 0,
+              "w": 0.7071067690849304
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
             },
             "parent": 698
           }
@@ -1425,6 +1509,34 @@
           }
         },
         "835": {
+          "json": {
+            "src": "assets/models/table.gltf",
+            "visibleMeshesCollisionMask": 0,
+            "invisibleMeshesCollisionMask": 3
+          }
+        },
+        "1001": {
+          "json": {
+            "src": "assets/models/table.gltf",
+            "visibleMeshesCollisionMask": 0,
+            "invisibleMeshesCollisionMask": 3
+          }
+        },
+        "1002": {
+          "json": {
+            "src": "assets/models/table.gltf",
+            "visibleMeshesCollisionMask": 0,
+            "invisibleMeshesCollisionMask": 3
+          }
+        },
+        "1003": {
+          "json": {
+            "src": "assets/models/table.gltf",
+            "visibleMeshesCollisionMask": 0,
+            "invisibleMeshesCollisionMask": 3
+          }
+        },
+        "1004": {
           "json": {
             "src": "assets/models/table.gltf",
             "visibleMeshesCollisionMask": 0,
@@ -1713,6 +1825,26 @@
             "value": "table.gltf_2"
           }
         },
+        "1001": {
+          "json": {
+            "value": "table.gltf_3"
+          }
+        },
+        "1002": {
+          "json": {
+            "value": "table.gltf_4"
+          }
+        },
+        "1003": {
+          "json": {
+            "value": "table.gltf_5"
+          }
+        },
+        "1004": {
+          "json": {
+            "value": "table.gltf_6"
+          }
+        },
         "66072": {
           "json": {
             "value": "pine.gltf_10"
@@ -1844,7 +1976,7 @@
               },
               {
                 "entity": 515,
-                "open": false,
+                "open": true,
                 "children": [
                   516,
                   517,
@@ -2093,7 +2225,11 @@
                 "open": true,
                 "children": [
                   699,
-                  835
+                  835,
+                  1001,
+                  1002,
+                  1003,
+                  1004
                 ]
               },
               {
@@ -2102,6 +2238,22 @@
               },
               {
                 "entity": 835,
+                "children": []
+              },
+              {
+                "entity": 1001,
+                "children": []
+              },
+              {
+                "entity": 1002,
+                "children": []
+              },
+              {
+                "entity": 1003,
+                "children": []
+              },
+              {
+                "entity": 1004,
                 "children": []
               }
             ]
@@ -2283,6 +2435,18 @@
           "json": {}
         },
         "835": {
+          "json": {}
+        },
+        "1001": {
+          "json": {}
+        },
+        "1002": {
+          "json": {}
+        },
+        "1003": {
+          "json": {}
+        },
+        "1004": {
           "json": {}
         },
         "66072": {
