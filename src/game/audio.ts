@@ -17,6 +17,8 @@ export const TICKING_CLIP = 'assets/audio/ticking.mp3'
 export const LOSE_A_CHANCE_CLIP = 'assets/audio/lose_a_chance.mp3'
 export const LOSER_FALL_CLIP = 'assets/audio/loser_fall.wav'
 export const ROUND_LOST_CLIP = 'assets/audio/witch_cackle.mp3'
+export const ROUND_WON_CLIP = 'assets/audio/get_points.mp3'
+export const FIGHT_WON_CLIP = 'assets/audio/wingame.mp3'
 export let musicMuted = false
 
 export let ambientMusicEntity: Entity
@@ -32,6 +34,8 @@ export let tickingEntity: Entity
 export let loseAChanceEntity: Entity
 export let loserFallEntity: Entity
 export let roundLostEntity: Entity
+export let roundWonEntity: Entity
+export let fightWonEntity: Entity
 
 export function playAmbientMusic() {
   if (musicMuted) return
@@ -107,6 +111,14 @@ export function playRoundLostSound() {
   AudioSource.playSound(roundLostEntity, ROUND_LOST_CLIP, true)
 }
 
+export function playRoundWonSound() {
+  AudioSource.playSound(roundWonEntity, ROUND_WON_CLIP, true)
+}
+
+export function playFightWonSound() {
+  AudioSource.playSound(fightWonEntity, FIGHT_WON_CLIP, true)
+}
+
 // Creates every audio entity the game uses. Called once from setupGame().
 export function setupAudio() {
   ambientMusicEntity = engine.addEntity()
@@ -160,6 +172,14 @@ export function setupAudio() {
   roundLostEntity = engine.addEntity()
   Transform.create(roundLostEntity)
   AudioSource.create(roundLostEntity, { audioClipUrl: ROUND_LOST_CLIP, playing: false, loop: false, volume: 0.8, global: true })
+
+  roundWonEntity = engine.addEntity()
+  Transform.create(roundWonEntity)
+  AudioSource.create(roundWonEntity, { audioClipUrl: ROUND_WON_CLIP, playing: false, loop: false, volume: 0.8, global: true })
+
+  fightWonEntity = engine.addEntity()
+  Transform.create(fightWonEntity)
+  AudioSource.create(fightWonEntity, { audioClipUrl: FIGHT_WON_CLIP, playing: false, loop: false, volume: 0.8, global: true })
 }
 
 export function toggleMusicMuted() {
