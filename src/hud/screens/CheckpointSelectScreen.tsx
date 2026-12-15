@@ -61,7 +61,7 @@ export function CheckpointSelectScreen() {
   const rows = Math.ceil(collection.size / COLS)
   return (
     <Window onClose={closeCheckpointSelect} minHeight="80%">
-      {renderTitlePlank('Choose your level')}
+      {renderTitlePlank('Catch Monsters')}
       {renderCollections(collection, sizes)}
       {renderStats(collection, sizes)}
       {Array.from({ length: rows }, (_, row) => (
