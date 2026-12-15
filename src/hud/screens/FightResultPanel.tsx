@@ -34,19 +34,19 @@ const STARS_DELAY_S = 0.4
 const ROUNDS_DELAY_S = 0.7
 const CONTINUE_DELAY_S = 1
 
-const PANEL_SIDE_PADDING_PX = 28
-const PANEL_BORDER_PX = 3
+export const PANEL_SIDE_PADDING_PX = 28
+export const PANEL_BORDER_PX = 3
 const TITLE_WIDTH_PX = 230
-const LAUREL_SIZE_PX = 76
+export const LAUREL_SIZE_PX = 76
 const SCORE_WIDTH_PX = 220
 const PLAYER_NAME_FONT_SIZE_PX = 24
 const PLAYER_NAME_MAX_CHARS = 18
 const FACE_BORDER_PX = 3
 const STARS_FONT_SIZE_PX = 34
 const STAR_ICON_SIZE_PX = 40
-const ROUND_GAP_PX = 12
+export const ROUND_GAP_PX = 12
 const ROUND_PADDING_PX = 8
-const ROUND_BORDER_PX = 2
+export const ROUND_BORDER_PX = 2
 const PORTRAIT_GAP_PX = 10
 const LEVEL_FONT_SIZE_PX = 20
 const CROWN_SIZE_PX = 32
@@ -56,10 +56,10 @@ const BUTTON_HEIGHT_PX = 52
 const BUTTON_FONT_SIZE_PX = 28
 
 const GOLD = ACCENT_COLOR
-const LIGHT_RED = Color4.create(1, 0.45, 0.4, 1)
-const PANEL_FILL = Color4.fromHexString('#2A1A0FF2')
-const ROUND_FILL = Color4.fromHexString('#3B2617')
-const ROUND_BORDER = Color4.create(MATCH_POPUP_BORDER_COLOR.r, MATCH_POPUP_BORDER_COLOR.g, MATCH_POPUP_BORDER_COLOR.b, 0.35)
+export const LIGHT_RED = Color4.create(1, 0.45, 0.4, 1)
+export const PANEL_FILL = Color4.fromHexString('#2A1A0FF2')
+export const ROUND_FILL = Color4.fromHexString('#3B2617')
+export const ROUND_BORDER = Color4.create(MATCH_POPUP_BORDER_COLOR.r, MATCH_POPUP_BORDER_COLOR.g, MATCH_POPUP_BORDER_COLOR.b, 0.35)
 // Greys out the monster that lost (the UI can't desaturate a texture).
 const LOSER_SHADE = Color4.create(0.2, 0.19, 0.18, 0.65)
 const FULL_IMAGE_UVS = [0, 0, 0, 1, 1, 1, 1, 0]
@@ -265,7 +265,7 @@ function renderMonster(side: 'attacker' | 'defender', monster: FightMonster, win
   )
 }
 
-function renderIcon(key: string, image: string, uvs: number[], sizePx: number) {
+export function renderIcon(key: string, image: string, uvs: number[], sizePx: number) {
   return <UiEntity key={key} uiTransform={{ width: sizePx, height: sizePx, flexShrink: 0 }} uiBackground={{ textureMode: 'stretch', texture: { src: image }, uvs }} />
 }
 

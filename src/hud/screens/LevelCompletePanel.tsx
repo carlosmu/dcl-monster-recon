@@ -1,19 +1,16 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
+import { isMobile } from '@dcl/sdk/platform'
 import {
+  ACCENT_COLOR,
+  BATTLE_RESULT_POP_DURATION,
+  BATTLE_RESULT_POP_SCALE,
   CARD_MATCH_FLASH_DURATION,
-  LEVEL_COMPLETE_BADGE_FONT_SIZE_PX,
+  GAME_TEXT_LINE_HEIGHT_EM,
+  HUD_PANEL_RADIUS_PX,
   LEVEL_COMPLETE_COUNT,
-  LEVEL_COMPLETE_PADDING_PX,
-  LEVEL_COMPLETE_ROW_FONT_SIZE_PX,
-  LEVEL_COMPLETE_ROW_GAP_PX,
   LEVEL_COMPLETE_STEP,
-  LEVEL_COMPLETE_TITLE_FONT_SIZE_PX,
-  LEVEL_COMPLETE_TOTAL_FONT_SIZE_PX,
-  LEVEL_COMPLETE_WIDTH_PX,
-  MATCH_POPUP_BACKGROUND,
   MATCH_POPUP_BORDER_COLOR,
-  MATCH_POPUP_BORDER_PX,
   MATCH_POPUP_RADIUS_PX
 } from '../layout'
 import {
@@ -24,52 +21,55 @@ import {
   lastErrorPenalty,
   lastPairPoints,
   lastTimeBonus,
-  score,
   toastExitStartedAt,
   toastPhaseStartedAt
 } from '../../game/gameFlow'
-import { GameText, TEXT_IVORY } from '../GameText'
+import { BACK_IMAGE, CROSS_ICON_UVS, FIGHT_RESULT_ICONS_IMAGE, LAUREL_LEFT_UVS, LAUREL_RIGHT_UVS, MEMORY_ICON_UVS, TIMER_ICON_UVS } from '../atlas'
+import { GameText, TEXT_IVORY, textIvory } from '../GameText'
+import { LAUREL_SIZE_PX, LIGHT_RED, PANEL_BORDER_PX, PANEL_FILL, PANEL_SIDE_PADDING_PX, ROUND_BORDER, ROUND_BORDER_PX, ROUND_FILL, ROUND_GAP_PX, renderIcon } from './FightResultPanel'
 
-const HIDDEN = Color4.create(1, 1, 1, 0)
+const WIDTH_PX = 640
+const TITLE_WIDTH_PX = 410
+const PART_WIDTH_PX = 184
+const PART_PADDING_PX = 10
+const PART_ICON_SIZE_PX = 48
+const PART_LABEL_FONT_SIZE_PX = 22
+const PART_VALUE_FONT_SIZE_PX = 36
+const BEST_TIME_FONT_SIZE_PX = 26
 
-// Seconds since the panel's line `index` started to show (negative = not yet).
-function lineElapsed(index: number): number {
-  if (toastPhaseStartedAt === null) return -1
-  return elapsedTime - toastPhaseStartedAt - CARD_MATCH_FLASH_DURATION - (index + 1) * LEVEL_COMPLETE_STEP
+// The fight result's sizes that follow the screen's height, for this title's length.
+function getSizes() {
+  return isMobile() ? { paddingPx: 18, titleFontPx: 48, scoreFontPx: 80 } : { paddingPx: 26, titleFontPx: 54, scoreFontPx: 104 }
+}
+
+// Seconds since the panel came up (negative = not yet).
+function panelElapsed(): number {
+  return toastPhaseStartedAt === null ? -1 : elapsedTime - toastPhaseStartedAt - CARD_MATCH_FLASH_DURATION
+}
+
+// Seconds since the panel's part `index` started to show (negative = not yet).
+function partElapsed(index: number): number {
+  return panelElapsed() - (index + 1) * LEVEL_COMPLETE_STEP
 }
 
 function countUp(index: number, value: number): number {
-  return Math.round(value * Math.min(1, Math.max(0, lineElapsed(index) / LEVEL_COMPLETE_COUNT)))
+  return Math.round(value * Math.min(1, Math.max(0, partElapsed(index) / LEVEL_COMPLETE_COUNT)))
 }
 
-// One "label ... value" line. Unrevealed lines are drawn transparent, so the panel keeps its size.
-function renderLine(index: number, label: string, value: string, fontSize: number) {
-  const color = lineElapsed(index) >= 0 ? TEXT_IVORY : HIDDEN
-  return (
-    <UiEntity
-      key={label}
-      uiTransform={{
-        width: '100%',
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexShrink: 0,
-        margin: { top: LEVEL_COMPLETE_ROW_GAP_PX }
-      }}
-    >
-      <GameText text={label} fontSize={fontSize} color={color} align="left" />
-      <GameText text={value} fontSize={fontSize} color={color} align="right" />
-    </UiEntity>
-  )
-}
-
-// "Board complete!" panel in the middle of the screen, in the match popup's claim-bite style. After
-// the board's last match flash it reveals the score breakdown line by line (pairs, time bonus,
-// errors, then the total), each counting up, and a "New best" badge. Closes on its own with the
-// boardComplete toast phase (BOARD_COMPLETE_STAY_DURATION, gameFlow).
+// "Board complete!" panel in the middle of the screen, in the fight result's look (FightResultPanel).
+// After the board's last match flash: the title between laurels, the board's points, big, and under
+// them where they came from (pairs, time bonus, errors). Those show one by one, and the points add
+// them up as they do; then "New best time". Every part keeps its space from the start. Closes on its
+// own with the boardComplete toast phase (BOARD_COMPLETE_STAY_DURATION, gameFlow).
 export function LevelCompletePanel() {
   if (toastPhaseStartedAt === null || toastExitStartedAt !== null) return null
-  if (elapsedTime - toastPhaseStartedAt < CARD_MATCH_FLASH_DURATION) return null
+  const t = panelElapsed()
+  if (t < 0) return null
+  const sizes = getSizes()
+  const popProgress = Math.min(1, t / BATTLE_RESULT_POP_DURATION)
+  const titleFontPx = sizes.titleFontPx * (BATTLE_RESULT_POP_SCALE - (BATTLE_RESULT_POP_SCALE - 1) * popProgress)
+  const pairs = countUp(0, lastPairPoints)
+  const bonus = countUp(1, lastTimeBonus)
   const penalty = countUp(2, lastErrorPenalty)
   return (
     <UiEntity
@@ -84,49 +84,65 @@ export function LevelCompletePanel() {
     >
       <UiEntity
         uiTransform={{
-          width: LEVEL_COMPLETE_WIDTH_PX,
+          width: WIDTH_PX,
+          flexShrink: 0,
           flexDirection: 'column',
           alignItems: 'center',
-          padding: LEVEL_COMPLETE_PADDING_PX,
-          borderRadius: MATCH_POPUP_RADIUS_PX,
-          borderWidth: MATCH_POPUP_BORDER_PX,
+          padding: { top: sizes.paddingPx, bottom: sizes.paddingPx, left: PANEL_SIDE_PADDING_PX, right: PANEL_SIDE_PADDING_PX },
+          borderRadius: HUD_PANEL_RADIUS_PX,
+          borderWidth: PANEL_BORDER_PX,
           borderColor: MATCH_POPUP_BORDER_COLOR
         }}
-        uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
+        uiBackground={{ color: PANEL_FILL }}
       >
-        <GameText text="Board complete!" fontSize={LEVEL_COMPLETE_TITLE_FONT_SIZE_PX} />
-        {renderLine(0, 'Pairs', `+${countUp(0, lastPairPoints)}`, LEVEL_COMPLETE_ROW_FONT_SIZE_PX)}
-        {renderLine(1, 'Time bonus', `+${countUp(1, lastTimeBonus)}`, LEVEL_COMPLETE_ROW_FONT_SIZE_PX)}
-        {renderLine(2, `Errors (${errors})`, penalty > 0 ? `-${penalty}` : '0', LEVEL_COMPLETE_ROW_FONT_SIZE_PX)}
-        <UiEntity
-          uiTransform={{ width: '100%', height: MATCH_POPUP_BORDER_PX, flexShrink: 0, margin: { top: LEVEL_COMPLETE_ROW_GAP_PX * 2 } }}
-          uiBackground={{ color: MATCH_POPUP_BORDER_COLOR }}
-        />
-        {renderLine(3, 'Total', `${countUp(3, score)}`, LEVEL_COMPLETE_TOTAL_FONT_SIZE_PX)}
+        <UiEntity uiTransform={{ height: sizes.titleFontPx * GAME_TEXT_LINE_HEIGHT_EM, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+          {popProgress === 1 && renderIcon('laurel-left', FIGHT_RESULT_ICONS_IMAGE, LAUREL_LEFT_UVS, LAUREL_SIZE_PX)}
+          <UiEntity key="title" uiTransform={{ width: TITLE_WIDTH_PX, height: '100%', flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
+            <GameText text="Board complete!" color={ACCENT_COLOR} fontSize={titleFontPx} />
+          </UiEntity>
+          {popProgress === 1 && renderIcon('laurel-right', FIGHT_RESULT_ICONS_IMAGE, LAUREL_RIGHT_UVS, LAUREL_SIZE_PX)}
+        </UiEntity>
+        <UiEntity uiTransform={{ flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+          <GameText text={`${Math.max(0, pairs + bonus - penalty)}`} fontSize={sizes.scoreFontPx} />
+          <GameText text="pts" color={textIvory(0.75)} fontSize={sizes.scoreFontPx * 0.45} uiTransform={{ margin: { left: 12, top: sizes.scoreFontPx * 0.25 } }} />
+        </UiEntity>
+        <UiEntity uiTransform={{ flexShrink: 0, flexDirection: 'row', justifyContent: 'center', margin: { top: 8 } }}>
+          {renderPart(0, BACK_IMAGE, MEMORY_ICON_UVS, 'Pairs', `+${pairs}`, TEXT_IVORY)}
+          {renderPart(1, BACK_IMAGE, TIMER_ICON_UVS, 'Time bonus', `+${bonus}`, TEXT_IVORY)}
+          {renderPart(2, FIGHT_RESULT_ICONS_IMAGE, CROSS_ICON_UVS, `Errors (${errors})`, penalty > 0 ? `-${penalty}` : '0', lastErrorPenalty > 0 ? LIGHT_RED : TEXT_IVORY)}
+        </UiEntity>
         {isNewBestTime && (
-          <UiEntity
-            uiTransform={{
-              flexShrink: 0,
-              margin: { top: LEVEL_COMPLETE_ROW_GAP_PX * 2 },
-              padding: {
-                left: Math.round(LEVEL_COMPLETE_BADGE_FONT_SIZE_PX * 0.45),
-                right: Math.round(LEVEL_COMPLETE_BADGE_FONT_SIZE_PX * 0.45),
-                top: Math.round(LEVEL_COMPLETE_BADGE_FONT_SIZE_PX * 0.2),
-                bottom: Math.round(LEVEL_COMPLETE_BADGE_FONT_SIZE_PX * 0.2)
-              },
-              borderRadius: MATCH_POPUP_RADIUS_PX,
-              borderWidth: MATCH_POPUP_BORDER_PX,
-              borderColor: lineElapsed(4) >= 0 ? MATCH_POPUP_BORDER_COLOR : HIDDEN
-            }}
-          >
-            <GameText
-              text={`New best time: ${lastBoardTime.toFixed(1)}s`}
-              fontSize={LEVEL_COMPLETE_BADGE_FONT_SIZE_PX}
-              color={lineElapsed(4) >= 0 ? TEXT_IVORY : HIDDEN}
-            />
+          <UiEntity uiTransform={{ height: BEST_TIME_FONT_SIZE_PX * GAME_TEXT_LINE_HEIGHT_EM, flexShrink: 0, margin: { top: 10 } }}>
+            {partElapsed(3) >= 0 && <GameText text={`New best time: ${lastBoardTime.toFixed(1)}s`} color={ACCENT_COLOR} fontSize={BEST_TIME_FONT_SIZE_PX} />}
           </UiEntity>
         )}
       </UiEntity>
+    </UiEntity>
+  )
+}
+
+// One part of the score: its icon, name and points. Its box is there from the start, empty until its turn.
+function renderPart(index: number, image: string, iconUvs: number[], label: string, value: string, valueColor: Color4) {
+  return (
+    <UiEntity
+      key={`part-${index}`}
+      uiTransform={{
+        width: PART_WIDTH_PX,
+        height: PART_ICON_SIZE_PX + (PART_LABEL_FONT_SIZE_PX + PART_VALUE_FONT_SIZE_PX) * GAME_TEXT_LINE_HEIGHT_EM + 2 * (PART_PADDING_PX + ROUND_BORDER_PX),
+        flexShrink: 0,
+        flexDirection: 'column',
+        alignItems: 'center',
+        padding: PART_PADDING_PX,
+        margin: { left: index === 0 ? 0 : ROUND_GAP_PX },
+        borderRadius: MATCH_POPUP_RADIUS_PX,
+        borderWidth: ROUND_BORDER_PX,
+        borderColor: ROUND_BORDER
+      }}
+      uiBackground={{ color: ROUND_FILL }}
+    >
+      {partElapsed(index) >= 0 && renderIcon('icon', image, iconUvs, PART_ICON_SIZE_PX)}
+      {partElapsed(index) >= 0 && <GameText text={label} color={textIvory(0.75)} fontSize={PART_LABEL_FONT_SIZE_PX} />}
+      {partElapsed(index) >= 0 && <GameText text={value} color={valueColor} fontSize={PART_VALUE_FONT_SIZE_PX} />}
     </UiEntity>
   )
 }

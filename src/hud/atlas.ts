@@ -152,6 +152,7 @@ export const WEEKLY_REWARDS_CHECKBOX_ON_UVS = getUvsForBlock(5, 4, 1, 1, BACK_AT
 // fight_result_icons.png. The laurel is the left branch; the right one is the same, mirrored.
 export const LAUREL_LEFT_UVS = getUvsForBlock(0, 0, 1, 1, 2)
 export const LAUREL_RIGHT_UVS = [0.5, 0.5, 0.5, 1, 0, 1, 0, 0.5]
+export const CROSS_ICON_UVS = getUvsForBlock(0, 1, 1, 1, 2) // fight_result_icons.png's red cross
 // leaderboard_medals.png: gold, silver, bronze.
 export const LEADERBOARD_MEDAL_UVS = [0, 1, 2].map((index) => getUvsForQuadrant(index, 2))
 // leaderboard_rows.png, top to bottom: the same three, then green (the player's own row). Each bar is
