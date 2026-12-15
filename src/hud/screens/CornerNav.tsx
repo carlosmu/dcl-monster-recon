@@ -57,7 +57,7 @@ const LOCKED_HINT_DURATION = 2.5 // seconds
 let lockedHintSlot: number | null = null
 let lockedHintAt = 0
 
-// An icon with its label above it, no frame (V2 mockup). The whole slot is the tap target.
+// An icon with its label under it, no frame (V2 mockup). The whole slot is the tap target.
 function CornerButton(props: CornerButtonProps) {
   return (
     <UiEntity
@@ -81,11 +81,6 @@ function CornerButton(props: CornerButtonProps) {
           : props.onPress
       }
     >
-      <GameText
-        text={props.label}
-        fontSize={CORNER_BUTTON_LABEL_FONT_SIZE_PX}
-        uiTransform={{ margin: { bottom: CORNER_BUTTON_LABEL_GAP_PX } }}
-      />
       <UiEntity
         uiTransform={{ width: CORNER_BUTTON_ICON_SIZE_PX, height: CORNER_BUTTON_ICON_SIZE_PX, flexShrink: 0 }}
         uiBackground={{ textureMode: 'stretch', texture: { src: props.iconImage }, uvs: props.iconUvs }}
@@ -118,6 +113,11 @@ function CornerButton(props: CornerButtonProps) {
           />
         )}
       </UiEntity>
+      <GameText
+        text={props.label}
+        fontSize={CORNER_BUTTON_LABEL_FONT_SIZE_PX}
+        uiTransform={{ margin: { top: CORNER_BUTTON_LABEL_GAP_PX } }}
+      />
       {props.locked === true && props.lockedHint !== undefined && lockedHintSlot === props.slot && elapsedTime - lockedHintAt < LOCKED_HINT_DURATION && (
         <UiEntity
           uiTransform={{
