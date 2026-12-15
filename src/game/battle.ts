@@ -563,7 +563,7 @@ export function isFightResultShown(): boolean {
 
 // Sounds for the fight on screen, once each: in a live round's clash, the loser's fall from the crash on
 // (draw: none); a match-up's when its cards finish turning over (won:
-// the points sound, lost: the witch's cackle, draw: none), then the result's (victory: the "You Win"
+// the points sound, lost: a falling horn, draw: none), then the result's (victory: the "You Win"
 // jingle, or the prize sound for an upset, defeat: the time's-up sound, draw: none). Called every frame from the game loop.
 // A live fight's result also gets the memory match's board-end moment (celebration.ts): a win, the
 // orbiting camera with an emote (disco for an upset, hands in the air otherwise); a loss, the cry
