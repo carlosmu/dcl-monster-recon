@@ -12,29 +12,29 @@ import { GameText, ShadowText, TEXT_BROWN, TEXT_IVORY, textIvory } from '../Game
 
 const FULL_IMAGE_UVS = [0, 0, 0, 1, 1, 1, 1, 0]
 
-// Sizes on mobile, where the hand is 180 of the screen's 720 virtual px: the 25% it may take.
-// Desktop (1080 tall) draws it all DESKTOP_SCALE times bigger, 20% of the screen.
+// Sizes on mobile, where the hand is 220 of the screen's 720 virtual px (31%). Desktop (1080 tall)
+// draws it all DESKTOP_SCALE times bigger, 24% of the screen.
 const DESKTOP_SCALE = 1.2
 // Down: the types, the monsters, the picked one's line, and a margin to the screen's edge.
 const TYPES_HEIGHT_PX = 36
-const MONSTERS_HEIGHT_PX = 108
+const MONSTERS_HEIGHT_PX = 148 // the picked one sticks out 6px above and below: its sprite's margin
 const INFO_HEIGHT_PX = 26
 const BOTTOM_MARGIN_PX = 10
 const HAND_HEIGHT_PX = TYPES_HEIGHT_PX + MONSTERS_HEIGHT_PX + INFO_HEIGHT_PX + BOTTOM_MARGIN_PX
 const FADE_WIDTH_PX = 1100
 // Across, from the middle: the picked monster, two on each side, an arrow, and on the right Fight!,
-// which ends 360px out - inside canvas_main, clear of mobile's joystick and jump button.
+// which ends 384px out, clear of mobile's jump button.
 const MAX_MONSTERS = 5
 const MONSTER_WIDTH_PX = 61
-const PICKED_SCALE = 1.4
+const PICKED_SCALE = 2.1
 const PICKED_WIDTH_PX = MONSTER_WIDTH_PX * PICKED_SCALE
 const MONSTER_GAP_PX = 10
-const GLOW_SIZE_PX = 150
+const GLOW_SIZE_PX = 225
 const ARROW_WIDTH_PX = 48
 const ARROW_CENTER_PX = PICKED_WIDTH_PX / 2 + 2 * (MONSTER_WIDTH_PX + MONSTER_GAP_PX) + ARROW_WIDTH_PX / 2
 const FIGHT_WIDTH_PX = 120
 const FIGHT_HEIGHT_PX = 50
-const FIGHT_RIGHT_PX = 360
+const FIGHT_RIGHT_PX = 384
 
 const TYPE_FONT_SIZE_PX = 22
 const TYPE_PADDING_PX = 14
