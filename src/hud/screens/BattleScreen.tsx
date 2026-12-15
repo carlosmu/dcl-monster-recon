@@ -19,7 +19,7 @@ import {
   getCanvasMainWidthPx,
   getFramePaddingPx
 } from '../layout'
-import { ATLAS_02_IMAGE, BACK_IMAGE, SCORE_ICON_UVS, WEEKLY_REWARDS_CHECKBOX_ON_UVS } from '../atlas'
+import { ATLAS_02_IMAGE, BACK_IMAGE, SCORE_ICON_UVS, SELECTOR_ARROW_LEFT_UVS, SELECTOR_ARROW_RIGHT_UVS, SELECTOR_ICONS_IMAGE, WEEKLY_REWARDS_CHECKBOX_ON_UVS } from '../atlas'
 import { TypeIcon } from '../codex/TypeIcon'
 import { CODEX_LINE, CODEX_PLAY_DISABLED, CODEX_PROGRESS_TRACK, CODEX_TEXT_SOFT, CODEX_THUMB_BACKGROUND, PORTRAIT_ASPECT, TYPE_COLORS } from '../codex/codexStyle'
 import { closeBattle } from '../../game/gameFlow'
@@ -42,9 +42,9 @@ import {
   pickerType,
   saveDraft,
   savedTeams,
-  selectedPosition,
   setPickerType,
   startEditTeam,
+  swapWithNext,
   tapTeamPosition,
   teamMessage
 } from '../../game/teams'
@@ -81,6 +81,8 @@ const PICK_COLS = 7
 const PICK_ROWS = 2
 const TYPE_TAB_HEIGHT_PX = 34
 const TILE_GAP_PX = 6
+const SWAP_WIDTH_PX = 34
+const SWAP_ARROW_PX = 28
 const TILE_BORDER_PX = 2
 const TILE_FONT_SIZE_PX = 17
 const TILE_LIT_BACKGROUND = Color4.create(ACCENT_COLOR.r, ACCENT_COLOR.g, ACCENT_COLOR.b, 0.45)
@@ -104,8 +106,8 @@ const CANCEL_BUTTON: ButtonColors = { background: Color4.fromHexString('#9C2F22'
 
 // Battle screen: the defence team, which guards the player while they're away, three monsters (one
 // of each type) in fight order (attacks pick a card per round instead). Edit opens it, in place of the
-// rank panel: tap a monster to add it (it takes the place of the one of its type), tap it again to take it out, tap
-// two of the team's positions to swap them, then Save. The server checks and saves.
+// rank panel: tap a monster to add it (it takes the place of the one of its type), tap it again to take it out, the
+// arrows between two positions swap their rounds, then Save. The server checks and saves.
 // The same window also holds the rival selector and the fight (RivalsView, FightView), but fights
 // only start from a fight table's FIGHT button: opened from the corner (as "Defense") it's just the
 // defence team, the rank and the history.
@@ -223,7 +225,7 @@ function renderTeamHeader(sizes: Sizes) {
 }
 
 // One of the team's monsters on a wooden card like the level selector's, edged in its type's colour:
-// type, portrait, name plaque, level and power. No monster (slot -1): "?".
+// type and round, portrait, name plaque, level and power. No monster (slot -1): "?".
 function renderTeamCard(position: number, slot: number, sizes: Sizes) {
   const width = (getCanvasMainWidthPx() - 2 * getFramePaddingPx() - 2 * sizes.cardGap) / 3
   const empty = slot < 0
@@ -248,9 +250,11 @@ function renderTeamCard(position: number, slot: number, sizes: Sizes) {
     >
       {empty && <GameText text="?" color={textIvory(0.6)} fontSize={sizes.portrait / 2} />}
       {!empty && (
-        <UiEntity key="type" uiTransform={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
+        <UiEntity key="type" uiTransform={{ width: '100%', flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
           <TypeIcon type={getMonsterType(slot)} sizePx={sizes.typeIcon} />
-          <GameText text={getMonsterType(slot)} fontSize={sizes.statsFont} uiTransform={{ margin: { left: 6 } }} />
+          <GameText text={getMonsterType(slot)} fontSize={sizes.statsFont} align="left" uiTransform={{ margin: { left: 6 } }} />
+          <UiEntity uiTransform={{ width: 0, flexGrow: 1 }} />
+          <GameText text={`Round ${position + 1}`} color={ACCENT_COLOR} fontSize={sizes.statsFont} align="right" />
         </UiEntity>
       )}
       {!empty && renderMonsterCard(slot, sizes.portrait * PORTRAIT_ASPECT, undefined, undefined, 1, false, false)}
@@ -302,16 +306,20 @@ function renderAction(key: string, label: string, onPress: () => void, main: boo
   )
 }
 
-// The draft while editing: its three positions, with Save and Cancel.
+// The draft while editing: its three positions with a swap button between them, Save and Cancel.
 function renderDraftRow() {
   return (
     <UiEntity key="draft" uiTransform={{ width: px(CONTENT_WIDTH_PX), flexDirection: 'row', alignItems: 'center', flexShrink: 0, margin: { bottom: px(ROW_GAP_PX) } }}>
       <UiEntity uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', alignItems: 'flex-start' }}>
         <GameText text="Defense" color={TEXT_BROWN} fontSize={px(22)} align="left" />
-        <GameText text={'One of each type,\nin fight order.'} color={TEXT_BROWN} fontSize={px(18)} align="left" />
+        <GameText text={'Use the arrows\nto swap rounds.'} color={TEXT_BROWN} fontSize={px(18)} align="left" />
       </UiEntity>
-      <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0 }}>
-        {[0, 1, 2].map((position) => renderTeamPosition(position, draft[position] ?? -1))}
+      <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'flex-end', flexShrink: 0 }}>
+        {renderTeamPosition(0)}
+        {renderSwap(0)}
+        {renderTeamPosition(1)}
+        {renderSwap(1)}
+        {renderTeamPosition(2)}
       </UiEntity>
       <UiEntity uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', alignItems: 'flex-end' }}>
         {renderButton('Save', saveDraft, !isSavingTeam(), 0, 0, isSavingTeam() ? CONFIRM_BUTTON_DISABLED : CONFIRM_BUTTON)}
@@ -321,17 +329,30 @@ function renderDraftRow() {
   )
 }
 
-// One position in the draft: its monster, or an empty box. Tapping it is half a swap and the picked
-// position is framed in gold.
-function renderTeamPosition(position: number, slot: number) {
-  return renderTile(
-    `position-${position}`,
-    slot,
-    TEAM_IMAGE_WIDTH_PX,
-    TEAM_IMAGE_WIDTH_PX + 20,
-    selectedPosition === position,
-    true,
-    () => tapTeamPosition(position)
+// One position in the draft: the round it fights in over its monster, or an empty box. Tapping it
+// shows its type in the picker; the one whose type is shown is framed in gold.
+function renderTeamPosition(position: number) {
+  const slot = draft[position] ?? -1
+  const lit = slot >= 0 && getMonsterType(slot) === pickerType
+  return (
+    <UiEntity key={`round-${position}`} uiTransform={{ flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
+      <GameText text={`Round ${position + 1}`} color={TEXT_BROWN} fontSize={px(18)} />
+      {renderTile(`position-${position}`, slot, TEAM_IMAGE_WIDTH_PX, TEAM_IMAGE_WIDTH_PX + 20, lit, true, () => tapTeamPosition(position))}
+    </UiEntity>
+  )
+}
+
+// Between two positions, as tall as them: a right arrow over a left one, to swap the two.
+function renderSwap(position: number) {
+  return (
+    <UiEntity
+      key={`swap-${position}`}
+      uiTransform={{ width: px(SWAP_WIDTH_PX), height: px(getTileHeight(TEAM_IMAGE_WIDTH_PX)), flexShrink: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}
+      onMouseDown={() => swapWithNext(position)}
+    >
+      {renderIcon(SELECTOR_ICONS_IMAGE, SELECTOR_ARROW_RIGHT_UVS, px(SWAP_ARROW_PX))}
+      {renderIcon(SELECTOR_ICONS_IMAGE, SELECTOR_ARROW_LEFT_UVS, px(SWAP_ARROW_PX))}
+    </UiEntity>
   )
 }
 
@@ -358,7 +379,7 @@ function renderPicker() {
         ))}
       </UiEntity>
       <GameText
-        text={teamMessage !== '' ? teamMessage : 'Tap a monster to add it. Tap two team slots to swap them.'}
+        text={teamMessage !== '' ? teamMessage : 'Tap a monster to add it to the team, or again to take it out.'}
         color={teamMessage !== '' ? TEXT_RED : TEXT_BROWN}
         fontSize={px(18)}
       />

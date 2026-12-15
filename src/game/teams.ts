@@ -18,11 +18,10 @@ export const ALL_TYPES: MonsterType[] = ['Strength', 'Instinct', 'Focus']
 // The saved defence, 3 slots in fight order ([] = not set; EMPTY = a hole left by a monster that
 // moved to the old attack team).
 export const savedTeams: Record<TeamKind, number[]> = { defense: [] }
-// The team being edited (null = none), its draft (EMPTY where no monster yet), the position picked
-// as the first half of a swap, and the last message to show (server rejection or local check).
+// The team being edited (null = none), its draft (EMPTY where no monster yet), and the last
+// message to show (server rejection or local check).
 export let editingKind: TeamKind | null = null
 export let draft: number[] = [EMPTY, EMPTY, EMPTY]
-export let selectedPosition: number | null = null
 export let teamMessage = ''
 // The type whose monsters the picker shows.
 export let pickerType: MonsterType = 'Strength'
@@ -77,7 +76,6 @@ export function hasOneOfEachType(): boolean {
 export function startEditTeam(kind: TeamKind) {
   editingKind = kind
   draft = savedTeams[kind].length === TEAM_SIZE ? [...savedTeams[kind]] : [EMPTY, EMPTY, EMPTY]
-  selectedPosition = null
   teamMessage = ''
   pickerType = ALL_TYPES[0]
   showNextMissingType()
@@ -85,7 +83,6 @@ export function startEditTeam(kind: TeamKind) {
 
 export function cancelEditTeam() {
   editingKind = null
-  selectedPosition = null
   teamMessage = ''
 }
 
@@ -94,7 +91,6 @@ export function cancelEditTeam() {
 // type. The picker then moves on to the next type missing.
 export function pickMonster(slot: number) {
   if (editingKind === null) return
-  selectedPosition = null
   teamMessage = ''
   const current = draft.indexOf(slot)
   if (current !== EMPTY) {
@@ -108,21 +104,17 @@ export function pickMonster(slot: number) {
   showNextMissingType()
 }
 
-// Tapping two positions swaps them (the fight order); tapping the same one again lets it go. The first
-// tap also shows its monster's type in the picker, to change it.
-export function tapTeamPosition(position: number) {
+// Swaps a position with the next one: the rounds those two monsters fight in.
+export function swapWithNext(position: number) {
   if (editingKind === null) return
-  if (selectedPosition === null) {
-    selectedPosition = position
-    if (draft[position] !== EMPTY) pickerType = getMonsterType(draft[position])
-  } else {
-    if (selectedPosition !== position) {
-      const swapped = draft[selectedPosition]
-      draft[selectedPosition] = draft[position]
-      draft[position] = swapped
-    }
-    selectedPosition = null
-  }
+  const swapped = draft[position]
+  draft[position] = draft[position + 1]
+  draft[position + 1] = swapped
+}
+
+// Tapping a position shows its monster's type in the picker, to change it.
+export function tapTeamPosition(position: number) {
+  if (draft[position] !== EMPTY) pickerType = getMonsterType(draft[position])
 }
 
 export function saveDraft() {
