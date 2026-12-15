@@ -20,6 +20,7 @@ import { explainLevels } from './explainRound'
 import { fightTables, setFightTableMarkerVisible } from './fightTables'
 import { getLeaderboardFaceUrl, prefetchLeaderboardFaces } from '../leaderboardProfileCache'
 import { CLASH_FALL_S, CLASH_HIT_S, CLASH_RESULT_S, CLASH_REVEAL_S, CLASH_RUSH_S, CLASH_SETTLE_S, HUD_PANEL_BACKGROUND, TABLE_CLASH_DURATION_S } from '../hud/layout'
+import { CARD_BACK_IMAGE } from '../hud/atlas'
 import { t, playerLabel } from '../i18n'
 
 // The 3D side of a fight, seen by everyone around the table, laid out like the fight HUD (FightHud)
@@ -37,7 +38,6 @@ import { t, playerLabel } from '../i18n'
 // At the end the result shows in the centre for a few seconds, then it all goes.
 // Every text is a sign (createSign): written on both sides of a plate, so it reads right from anywhere.
 // The server sends what's on each table (tableFight); this only draws it.
-// PLACEHOLDER ART: plain coloured planes for the card backs until the card art lands.
 
 // Top row (the HUD), in the table's frame, and everything in it scaled by GROUP_SCALE.
 const HUD_Y = 2.75
@@ -79,8 +79,6 @@ const PLATE_TEXT_Z = PLATE_DEPTH / 2 + 0.01
 const PLATE_LINE_EM = 1.3 // its height per line, and its margin at each end, in the text's size
 const PLATE_MARGIN_EM = 0.35
 const LOSER_GLOW = 0.3
-const BACK_COLOR = Color4.create(0.25, 0.15, 0.08, 1)
-const BACK_GLOW = Color3.create(0.6, 0.42, 0.12)
 const GOLD = Color4.create(1, 0.78, 0.2, 1)
 const RED = Color4.create(1, 0.3, 0.25, 1)
 const FALLBACK_FACE_IMAGE = 'assets/images/fallback_profile_pic.png'
@@ -411,7 +409,7 @@ function createPlane(parent: Entity, x: number, y: number, width: number, height
 }
 
 function setBack(entity: Entity) {
-  Material.setPbrMaterial(entity, { albedoColor: BACK_COLOR, emissiveColor: BACK_GLOW, emissiveIntensity: 0.6 })
+  setCardTexture(entity, Material.Texture.Common({ src: CARD_BACK_IMAGE }), 1)
 }
 
 // The monster's cell of its collection's sprite sheet, as in prizeChase (V=0 is the texture's
@@ -426,6 +424,10 @@ function setMonster(entity: Entity, slot: number, glow: number = 1) {
     offset: Vector2.create((index % cols) / cols, (rows - Math.floor(index / cols) - 1) / rows),
     tiling: Vector2.create(1 / cols, 1 / rows)
   })
+  setCardTexture(entity, texture, glow)
+}
+
+function setCardTexture(entity: Entity, texture: ReturnType<typeof Material.Texture.Common>, glow: number) {
   Material.setPbrMaterial(entity, {
     texture,
     transparencyMode: MaterialTransparencyMode.MTM_ALPHA_TEST,

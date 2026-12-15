@@ -22,8 +22,8 @@ import { elapsedTime } from '../../game/gameFlow'
 import { getCollectionForSlot } from '../../game/collections'
 import type { FightMonster } from '../../shared/combat'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
-import { renderMonsterCard } from '../MonsterCard'
-import { GameText, TEXT_IVORY, textIvory } from '../GameText'
+import { renderCardBack, renderMonsterCard } from '../MonsterCard'
+import { GameText } from '../GameText'
 import { getFightCardMotion } from './BattleFight'
 import { FightExitButton } from './FightExit'
 import { t, playerLabel } from '../../i18n'
@@ -56,6 +56,7 @@ const CARD_FILL = Color4.fromHexString('#3B2617')
 const WAITING_FRAME = Color4.fromHexString('#8A6A35')
 const WON_FRAME = Color4.fromHexString('#FFD04A')
 const LOST_FRAME = Color4.fromHexString('#5A3A1E')
+const WAITING_TINT = Color4.create(0.6, 0.6, 0.6, 1) // the backs of the rounds still to come
 const LOSER_SHADE = Color4.create(0, 0, 0, 0.45)
 // The round being played: its two cards' frames and a ring around them pulse.
 const PULSE_PERIOD_S = 1.2
@@ -242,9 +243,7 @@ function renderCard(side: 'attacker' | 'defender', index: number, leftPx: number
         {motion.faceUp ? (
           renderMonsterCard(monster.slot, FIGHT_HUD_CARD_WIDTH_PX * motion.scale, undefined, monster.captures, motion.squash, true, false)
         ) : (
-          <UiEntity key="back" uiTransform={{ width: FIGHT_HUD_CARD_WIDTH_PX * motion.squash, height: heightPx, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
-            <GameText text="?" color={active ? TEXT_IVORY : textIvory(0.5)} fontSize={30} />
-          </UiEntity>
+          renderCardBack('back', FIGHT_HUD_CARD_WIDTH_PX, motion.squash, active ? undefined : WAITING_TINT)
         )}
         {settled && lost && (
           <UiEntity key="shade" uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 }, width: '100%', height: '100%' }} uiBackground={{ color: LOSER_SHADE }} />

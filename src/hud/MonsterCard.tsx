@@ -1,7 +1,8 @@
 import { monsterPower } from '../shared/combat'
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
-import { MATCH_POPUP_BACKGROUND, MATCH_POPUP_BORDER_COLOR, MONSTER_CARD_BADGE_FONT_RATIO, MONSTER_CARD_MIN_BADGE_FONT_PX, SELECTOR_BADGE_COLOR } from './layout'
-import { LOCKED_PRIZE_TINT, getUvsForPrizeQuadrant } from './atlas'
+import { Color4 } from '@dcl/sdk/math'
+import { MONSTER_CARD_BADGE_FONT_RATIO, MONSTER_CARD_MIN_BADGE_FONT_PX, SELECTOR_BADGE_COLOR } from './layout'
+import { CARD_BACK_IMAGE, LOCKED_PRIZE_TINT, getUvsForPrizeQuadrant } from './atlas'
 import { GameText } from './GameText'
 import { getCollectionForSlot } from '../game/collections'
 import { collectedMonsters } from '../game/gameFlow'
@@ -50,8 +51,8 @@ export function renderMonsterCard(slot: number, widthPx: number, onPress?: () =>
 }
 
 // A face-down card, the same size as a monster card of the first collection (widthScale: as above).
-// PLACEHOLDER ART: a dark rounded box with "?" until there's a card back.
-export function renderCardBack(key: string, widthPx: number, widthScale: number = 1) {
+// tint: darkens it.
+export function renderCardBack(key: string, widthPx: number, widthScale: number = 1, tint: Color4 = Color4.White()) {
   const collection = getCollectionForSlot(0)
   return (
     <UiEntity
@@ -59,17 +60,10 @@ export function renderCardBack(key: string, widthPx: number, widthScale: number 
       uiTransform={{
         width: widthPx * widthScale,
         height: widthPx * (collection.prizeGridCols / collection.prizeGridRows),
-        flexShrink: 0,
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderRadius: 8,
-        borderWidth: 2,
-        borderColor: MATCH_POPUP_BORDER_COLOR
+        flexShrink: 0
       }}
-      uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
-    >
-      <GameText text="?" fontSize={Math.round(widthPx * 0.4)} />
-    </UiEntity>
+      uiBackground={{ textureMode: 'stretch', texture: { src: CARD_BACK_IMAGE }, color: tint }}
+    />
   )
 }
 
