@@ -36,7 +36,6 @@ interface GameTextProps {
   align?: 'left' | 'center' | 'right' // default centre
   // Wrap at this width (px), if the text is longer than it, instead of growing the box.
   maxWidth?: number
-  language?: Language // the text's, when it isn't the game's (the language selector)
 }
 
 // A Label needs an explicit box: on the Unity explorer an unsized Label takes no layout space, and
@@ -56,7 +55,7 @@ export function GameText(props: GameTextProps) {
       fontSize={fontSize}
       color={props.color ?? TEXT_IVORY}
       font={GAME_FONT_FALLBACK}
-      fontSrc={FALLBACK_FONT_LANGUAGES.includes(props.language ?? getLanguage()) ? undefined : GAME_FONT_SRC}
+      fontSrc={FALLBACK_FONT_LANGUAGES.includes(getLanguage()) ? undefined : GAME_FONT_SRC}
       textAlign={textAlign}
       textWrap={wraps ? 'wrap' : 'nowrap'}
       uiTransform={{ width, height, flexShrink: 0, ...props.uiTransform }}

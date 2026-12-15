@@ -1,4 +1,4 @@
-import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
+import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
 import {
   CTA_COLOR,
   HUD_MUSIC_BUTTON_BAR_GAP_PX,
@@ -11,7 +11,7 @@ import {
   HUD_PLATE_HEIGHT_PX
 } from '../layout'
 import { FLAGS_IMAGE, getUvsForQuadrant } from '../atlas'
-import { GameText, TEXT_BROWN } from '../GameText'
+import { TEXT_BROWN, TEXT_IVORY } from '../GameText'
 import { LANGUAGES, getLanguage, pickLanguage } from '../../i18n'
 
 const LIST_ROWS = 5 // in each column
@@ -91,7 +91,16 @@ export function LanguageList(props: { place: number; barWidthPx: number }) {
               }}
             >
               {renderFlag(column * LIST_ROWS + row, ROW_FLAG_SIZE_PX)}
-              <GameText text={name} language={id} color={id === language ? TEXT_BROWN : undefined} fontSize={ROW_FONT_SIZE_PX} align="left" uiTransform={{ margin: { left: 12 } }} />
+              {/* Not GameText: its font can't write every name. */}
+              <Label
+                value={name}
+                font="sans-serif"
+                fontSize={ROW_FONT_SIZE_PX}
+                color={id === language ? TEXT_BROWN : TEXT_IVORY}
+                textAlign="middle-left"
+                textWrap="nowrap"
+                uiTransform={{ height: ROW_HEIGHT_PX, flexGrow: 1, margin: { left: 12 } }}
+              />
             </UiEntity>
           ))}
         </UiEntity>
