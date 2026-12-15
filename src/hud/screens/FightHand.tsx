@@ -13,7 +13,7 @@ import {
   TIMER_BAR_TRACK_COLOR,
   getCanvasMainWidthPx
 } from '../layout'
-import { FIGHT_HAND_FADE_IMAGE, FIGHT_HAND_GLOW_IMAGE } from '../atlas'
+import { ATLAS_04_IMAGE, FIGHT_HAND_FADE_UVS, FIGHT_HAND_GLOW_UVS } from '../atlas'
 import { currentFight, getHandCard, getHandNeighbor, getHandTypes, getPickTimeFraction, isPickingCard, playCard, selectHandType, stepHandCard } from '../../game/battle'
 import { type MonsterType, monsterPower } from '../../shared/combat'
 import { MONSTER_NAMES } from '../../game/collections'
@@ -21,7 +21,6 @@ import { getMonsterLevel } from '../../game/monsters'
 import { renderMonsterCard } from '../MonsterCard'
 import { GameText, ShadowText, TEXT_BROWN, TEXT_IVORY, textIvory } from '../GameText'
 
-const FULL_IMAGE_UVS = [0, 0, 0, 1, 1, 1, 1, 0]
 
 // Sizes on mobile, where the hand is 223 of the screen's 720 virtual px (31%). Desktop (1080 tall)
 // draws it all DESKTOP_SCALE times bigger, 25% of the screen.
@@ -96,14 +95,14 @@ export function FightHand() {
         flexDirection: 'column',
         alignItems: 'center'
       }}
-      uiBackground={{ textureMode: 'stretch', texture: { src: FIGHT_HAND_FADE_IMAGE }, uvs: FULL_IMAGE_UVS }}
+      uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_04_IMAGE }, uvs: FIGHT_HAND_FADE_UVS }}
     >
       <UiEntity key="types" uiTransform={{ height: px(TYPES_HEIGHT_PX), flexShrink: 0, flexDirection: 'row' }}>
         {getHandTypes().map((type) => renderType(type, type === card.type, px))}
       </UiEntity>
       <UiEntity key="monsters" uiTransform={{ width: '100%', height: px(MONSTERS_HEIGHT_PX), flexShrink: 0 }}>
         {renderCentered('glow', 0, GLOW_SIZE_PX, GLOW_SIZE_PX, px, undefined, (
-          <UiEntity uiTransform={{ width: '100%', height: '100%' }} uiBackground={{ textureMode: 'stretch', texture: { src: FIGHT_HAND_GLOW_IMAGE }, uvs: FULL_IMAGE_UVS }} />
+          <UiEntity uiTransform={{ width: '100%', height: '100%' }} uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_04_IMAGE }, uvs: FIGHT_HAND_GLOW_UVS }} />
         ))}
         {Array.from({ length: shown }, (_, i) => renderMonster(firstOffset + i, px))}
         {card.count > 1 && renderArrow('<', -1, px)}

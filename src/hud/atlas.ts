@@ -4,6 +4,7 @@ import { COLLECTIONS } from '../game/collections'
 export const BACK_IMAGE = 'assets/images/atlas_01.png'
 export const ATLAS_02_IMAGE = 'assets/images/atlas_02.png'
 export const ATLAS_03_IMAGE = 'assets/images/atlas_03.png' // the small icons, a 4x4 sheet of 128px cells
+export const ATLAS_04_IMAGE = 'assets/images/atlas_04.png' // the wide plates and bars, and the fight hand's fade and glow
 export const SPINNER_IMAGE = 'assets/images/spinner.png'
 // The wooden plank (copied from Claim Bite) behind the HUD bar (Header.tsx), nine-sliced: the frame and corners keep their shape, only the middle stretches.
 // Frame background shared by the memory-match board, checkpoint select, codex, and leaderboard
@@ -18,21 +19,6 @@ export const BACK_ATLAS_GRID = 8 // atlas_01.png grid
 // guests and never-configured avatars) or while its face is still loading.
 export const FALLBACK_PROFILE_PIC_IMAGE = 'assets/images/fallback_profile_pic.png'
 
-// The fight hand (FightHand.tsx): the dark fade behind it and the glow behind the picked monster.
-export const FIGHT_HAND_FADE_IMAGE = 'assets/images/fight_hand_fade.png'
-export const FIGHT_HAND_GLOW_IMAGE = 'assets/images/fight_hand_glow.png'
-
-// The leaderboard (LeaderboardScreen.tsx): its title plank, and the
-// bars behind the top three's rows and the player's own. The bars come with their round ends, edge and
-// gradient drawn in: the Unity explorer doesn't clip a texture to borderRadius, so its corners stuck out.
-export const LEADERBOARD_TITLE_IMAGE = 'assets/images/leaderboard_title.png'
-export const LEADERBOARD_ROWS_IMAGE = 'assets/images/leaderboard_rows.png'
-
-// The Memory board's plates (BoardScreen.tsx): the parchment title over its top edge and the wooden one
-// under it for mismatches and best time. No text baked in.
-export const BOARD_TITLE_IMAGE = 'assets/images/board_title.png'
-export const BOARD_STATS_IMAGE = 'assets/images/board_stats.png'
-
 // Every UI texture in the scene. The renderer only fetches a texture the first time something draws
 // it, so the big sheets (cards_01.png, prizes_01.png) render white for a beat when the board opens
 // or a monster is revealed. These get warmed at startup instead - see TexturePreloader.
@@ -40,15 +26,10 @@ export const PRELOAD_TEXTURES: string[] = [
   BACK_IMAGE,
   ATLAS_02_IMAGE,
   ATLAS_03_IMAGE,
+  ATLAS_04_IMAGE,
   SPINNER_IMAGE,
   BOARD_FRAME_IMAGE,
-  BOARD_TITLE_IMAGE,
-  BOARD_STATS_IMAGE,
   FALLBACK_PROFILE_PIC_IMAGE,
-  FIGHT_HAND_FADE_IMAGE,
-  FIGHT_HAND_GLOW_IMAGE,
-  LEADERBOARD_TITLE_IMAGE,
-  LEADERBOARD_ROWS_IMAGE,
   ...COLLECTIONS.flatMap((c) => [c.cardImage, c.prizeImage])
 ]
 
@@ -168,10 +149,23 @@ export const CROSS_ICON_UVS = getUvsForQuadrant(13, ATLAS_03_GRID) // red
 export const CHECK_ICON_UVS = getUvsForQuadrant(14, ATLAS_03_GRID) // green
 export const DRAW_ICON_UVS = getUvsForQuadrant(15, ATLAS_03_GRID) // ivory equals sign
 
-// leaderboard_rows.png, top to bottom: gold, silver, bronze, then green (the player's own row). Each bar is
-// 2040x120 in the middle of a 2048x128 strip.
-export const LEADERBOARD_ROW_UVS = [0, 1, 2, 3].map((row) => {
-  const [u1, u2] = [4 / 2048, 2044 / 2048]
-  const [v1, v2] = [1 - (128 * row + 124) / 512, 1 - (128 * row + 4) / 512]
+// atlas_04.png, top to bottom: each piece's place in px from the top left, 4px or more clear of the next.
+const ATLAS_04_SIZE = 1024
+function getUvsForRect(x: number, y: number, width: number, height: number): number[] {
+  const [u1, u2] = [x / ATLAS_04_SIZE, (x + width) / ATLAS_04_SIZE]
+  const [v1, v2] = [1 - (y + height) / ATLAS_04_SIZE, 1 - y / ATLAS_04_SIZE]
   return [u1, v1, u1, v2, u2, v2, u2, v1]
-})
+}
+// The Memory board's plates (BoardScreen.tsx): the wooden one under it for mismatches and best time, and
+// the parchment title over its top edge. No text baked in.
+export const BOARD_STATS_UVS = getUvsForRect(4, 4, 1016, 108)
+export const BOARD_TITLE_UVS = getUvsForRect(4, 259, 1016, 135)
+// The windows' title plank (Window.tsx).
+export const TITLE_PLANK_UVS = getUvsForRect(4, 120, 1016, 131)
+// The bars behind the leaderboard's top three (gold, silver, bronze) and the player's own row (green). They
+// come with their round ends, edge and gradient drawn in: the Unity explorer doesn't clip a texture to
+// borderRadius, so its corners stuck out.
+export const LEADERBOARD_ROW_UVS = [0, 1, 2, 3].map((row) => getUvsForRect(4, 402 + 80 * row, 1016, 72))
+// The fight hand (FightHand.tsx): the dark fade behind it and the glow behind the picked monster.
+export const FIGHT_HAND_FADE_UVS = getUvsForRect(4, 722, 512, 256)
+export const FIGHT_HAND_GLOW_UVS = getUvsForRect(524, 722, 256, 256)

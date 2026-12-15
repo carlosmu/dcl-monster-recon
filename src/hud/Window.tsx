@@ -1,11 +1,11 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { isMobile } from '@dcl/sdk/platform'
-import { ATLAS_02_IMAGE, BOARD_FRAME_IMAGE, CLOSE_BUTTON_UVS, FRAME_SLICE, LEADERBOARD_TITLE_IMAGE } from './atlas'
+import { ATLAS_02_IMAGE, ATLAS_04_IMAGE, BOARD_FRAME_IMAGE, CLOSE_BUTTON_UVS, FRAME_SLICE, TITLE_PLANK_UVS } from './atlas'
 import { CLOSE_BUTTON_SIZE_PX, WINDOW_CLOSE_INSET_PX, getCanvasMainWidthPx, getFramePaddingPx } from './layout'
 import { DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS } from '../debugFlags'
 import { GameText } from './GameText'
 
-// The title plank (leaderboard_title.png) hanging over a window's top edge.
+// The title plank hanging over a window's top edge.
 const PLANK_WIDTH_PX = 600
 const PLANK_HEIGHT_PX = PLANK_WIDTH_PX * (160 / 1240)
 const PLANK_TOP_PX = -22
@@ -37,7 +37,7 @@ export function renderTitlePlank(text: string, windowWidthPx: number = getCanvas
         alignItems: 'center',
         justifyContent: 'center'
       }}
-      uiBackground={{ textureMode: 'stretch', texture: { src: LEADERBOARD_TITLE_IMAGE }, uvs: [0, 0, 0, 1, 1, 1, 1, 0] }}
+      uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_04_IMAGE }, uvs: TITLE_PLANK_UVS }}
     >
       <GameText text={text} fontSize={PLANK_FONT_SIZE_PX * scale} />
     </UiEntity>

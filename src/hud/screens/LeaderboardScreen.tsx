@@ -7,9 +7,9 @@ import {
   BACK_IMAGE,
   ATLAS_02_IMAGE,
   ATLAS_03_IMAGE,
+  ATLAS_04_IMAGE,
   FALLBACK_PROFILE_PIC_IMAGE,
   LEADERBOARD_MEDAL_UVS,
-  LEADERBOARD_ROWS_IMAGE,
   LEADERBOARD_ROW_UVS,
   MEMORY_ICON_UVS,
   SCORE_ICON_UVS,
@@ -219,7 +219,7 @@ function renderRow(row: Row, index: number, iconSrc: string, iconUvs: number[], 
         borderWidth: top ? 0 : 1,
         borderColor: CODEX_LINE
       }}
-      uiBackground={top ? { textureMode: 'stretch', texture: { src: LEADERBOARD_ROWS_IMAGE }, uvs: LEADERBOARD_ROW_UVS[index] } : { color: ROW_BACKGROUND }}
+      uiBackground={top ? { textureMode: 'stretch', texture: { src: ATLAS_04_IMAGE }, uvs: LEADERBOARD_ROW_UVS[index] } : { color: ROW_BACKGROUND }}
     >
       <UiEntity key="position" uiTransform={{ width: px(RANK_WIDTH_PX), height: '100%', flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
         {top ? (
@@ -254,7 +254,7 @@ function renderMyRow(position: number, value: string, level: number | undefined,
           justifyContent: 'center',
           padding: { right: px(ROW_PADDING_PX) }
         }}
-        uiBackground={{ textureMode: 'stretch', texture: { src: LEADERBOARD_ROWS_IMAGE }, uvs: LEADERBOARD_ROW_UVS[3] }}
+        uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_04_IMAGE }, uvs: LEADERBOARD_ROW_UVS[3] }}
       >
         {position === 0 ? (
           <GameText text={hint} color={TEXT_BROWN} fontSize={px(MY_ROW.fontSize)} />

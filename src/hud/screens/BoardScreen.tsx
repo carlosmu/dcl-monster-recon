@@ -1,7 +1,7 @@
 import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { DEBUG_BORDER_BLUE, DEBUG_BORDER_GREEN, DEBUG_BORDER_WHITE, DEBUG_CELL_LABELS, DEBUG_LAYOUT_BORDERS } from '../../debugFlags'
-import { BACK_IMAGE, BACK_UVS, BOARD_STATS_IMAGE, BOARD_TITLE_IMAGE, getUvsForQuadrant } from '../atlas'
+import { ATLAS_04_IMAGE, BACK_IMAGE, BACK_UVS, BOARD_STATS_UVS, BOARD_TITLE_UVS, getUvsForQuadrant } from '../atlas'
 import { BASE_POINTS_PER_PAIR, COLS, MATCH_ANIM_DURATION, NO_BEST_TIME, ROWS, bestTimeKey, cells, closeBoard, currentBoardIndex, currentCardGrid, currentCardImage, currentCheckpoint, elapsedTime, errors, flipCell, matchAnimStart, matchStreak, personalBests, SCORE_MULTIPLIER } from '../../game/gameFlow'
 import { GameText, TEXT_BROWN, TEXT_IVORY } from '../GameText'
 import { Window } from '../Window'
@@ -9,7 +9,6 @@ import { BOARD_CARD_GAP_FRACTION, BOARD_CLOSE_INSET_PX, MATCH_POPUP_BACKGROUND, 
 import { getCollectionForCheckpoint, levelInCollection } from '../../game/collections'
 import { getCardFeedback } from '../anim'
 
-const FULL_IMAGE_UVS = [0, 0, 0, 1, 1, 1, 1, 0]
 // The stats plate tucks this much over the window's bottom edge, so they read as one piece.
 const STATS_PLATE_TUCK_PX = 4
 
@@ -197,7 +196,7 @@ function renderTitlePlate() {
         alignItems: 'center',
         justifyContent: 'center'
       }}
-      uiBackground={{ textureMode: 'stretch', texture: { src: BOARD_TITLE_IMAGE }, uvs: FULL_IMAGE_UVS }}
+      uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_04_IMAGE }, uvs: BOARD_TITLE_UVS }}
     >
       <GameText text={`${getCollectionForCheckpoint(currentCheckpoint).name} · Level ${levelInCollection(currentCheckpoint - 1)}`} color={TEXT_BROWN} fontSize={titleFont} />
     </UiEntity>
@@ -220,7 +219,7 @@ function StatsPlate() {
         flexDirection: 'row',
         alignItems: 'center'
       }}
-      uiBackground={{ textureMode: 'stretch', texture: { src: BOARD_STATS_IMAGE }, uvs: FULL_IMAGE_UVS }}
+      uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_04_IMAGE }, uvs: BOARD_STATS_UVS }}
     >
       <UiEntity uiTransform={{ width: 0, flexGrow: 1, height: '100%', alignItems: 'center', justifyContent: 'center' }}>
         <GameText text={`Mismatches: ${errors}`} fontSize={statsFont} />
