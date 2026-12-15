@@ -57,7 +57,7 @@ const NAME_MAX_CHARS = 16
 const FACE_BORDER_PX = 3
 const BUTTON_GAP_PX = 8
 
-// Past fights, newest first, a page at a time: the rival's face and name over who attacked and when, each
+// Past fights, the NEW ones and then newest first (battle.ts), a page at a time: the rival's face and name over who attacked and when, each
 // round (won / lost / drawn), the result with its stars, all from the player's side; Replay plays it
 // again, and Revenge attacks back whoever attacked.
 export function renderHistoryView() {

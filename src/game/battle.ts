@@ -219,7 +219,8 @@ export function setupBattle() {
     }
   }))
   room.onMessage('battleHistoryUpdate', (data) => guard('battleHistoryUpdate', () => {
-    battleHistory = data.fights.map(toShownFight)
+    // The defences not seen before first, then the rest; newest first in both.
+    battleHistory = data.fights.map(toShownFight).sort((a, b) => Number(isNewDefense(b)) - Number(isNewDefense(a)) || b.at - a.at)
     battleSeenAt = Math.max(battleSeenAt, data.seenAt)
     historyLoaded = true
     if (battleView === 'history') prefetchLeaderboardFaces(battleHistory.map((fight) => fight.rivalAddress))
