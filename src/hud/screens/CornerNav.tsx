@@ -1,5 +1,6 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import {
+  ALERT_ICON_UVS,
   ATLAS_02_IMAGE,
   ATLAS_03_IMAGE,
   LOCK_ICON_UVS,
@@ -32,9 +33,9 @@ import {
   getScreenRightMarginPx
 } from '../layout'
 import { elapsedTime, showBattle, showChallenges, showInventory, showLeaderboard } from '../../game/gameFlow'
-import { hasOneOfEachType } from '../../game/teams'
+import { getDefenseUpgrade, hasOneOfEachType } from '../../game/teams'
 import { getUnseenDefenseCount } from '../../game/battle'
-import { GameText } from '../GameText'
+import { GameText, measureGameText } from '../GameText'
 
 interface CornerButtonProps {
   // Counts from the right edge: 0 is the rightmost button.
@@ -49,12 +50,29 @@ interface CornerButtonProps {
   lockedHint?: string
   // A count to call attention to (e.g. defences not seen yet): a red bubble on the icon when > 0.
   badge?: number
+  // Something to act on: a red "!" on the icon's other corner, and alertHint under the button when set.
+  alert?: boolean
+  alertHint?: string
 }
 
 // The locked button's hint: which button (its slot) and when it was tapped.
 const LOCKED_HINT_DURATION = 2.5 // seconds
 let lockedHintSlot: number | null = null
 let lockedHintAt = 0
+
+// The Defense button's hint that a stronger monster is waiting (getDefenseUpgrade): shown for a while the
+// first time the button is on screen with that monster; the "!" stays until the team is updated.
+const UPGRADE_HINT = 'You have a stronger\nmonster for your team!'
+const UPGRADE_HINT_DURATION = 6 // seconds
+const HINT_PADDING_PX = 4
+let hintedUpgrade: number | null = null
+let upgradeHintAt = -UPGRADE_HINT_DURATION
+
+// How far down the hint pushes the notification feed, which starts right under the buttons (0 = no hint).
+export function getUpgradeHintHeightPx(): number {
+  if (getDefenseUpgrade() === null || elapsedTime - upgradeHintAt >= UPGRADE_HINT_DURATION) return 0
+  return measureGameText(UPGRADE_HINT, CORNER_BUTTON_LABEL_FONT_SIZE_PX).height + 2 * HINT_PADDING_PX + 8
+}
 
 // An icon with its label under it, no frame (V2 mockup). The whole slot is the tap target.
 function CornerButton(props: CornerButtonProps) {
@@ -100,6 +118,17 @@ function CornerButton(props: CornerButtonProps) {
             <GameText text={`${props.badge}`} fontSize={CORNER_BUTTON_BADGE_SIZE_PX * 0.6} />
           </UiEntity>
         )}
+        {props.alert === true && props.locked !== true && (
+          <UiEntity
+            uiTransform={{
+              positionType: 'absolute',
+              position: { top: -6, left: -6 },
+              width: CORNER_BUTTON_BADGE_SIZE_PX,
+              height: CORNER_BUTTON_BADGE_SIZE_PX
+            }}
+            uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: ALERT_ICON_UVS }}
+          />
+        )}
         {(props.onPress === undefined || props.locked === true) && (
           <UiEntity
             uiTransform={{
@@ -117,21 +146,27 @@ function CornerButton(props: CornerButtonProps) {
         fontSize={CORNER_BUTTON_LABEL_FONT_SIZE_PX}
         uiTransform={{ margin: { top: CORNER_BUTTON_LABEL_GAP_PX } }}
       />
-      {props.locked === true && props.lockedHint !== undefined && lockedHintSlot === props.slot && elapsedTime - lockedHintAt < LOCKED_HINT_DURATION && (
-        <UiEntity
-          uiTransform={{
-            positionType: 'absolute',
-            position: { top: CORNER_BUTTON_HEIGHT_PX + 4, right: 0 },
-            padding: { left: 12, right: 12, top: 4, bottom: 4 },
-            borderRadius: MATCH_POPUP_RADIUS_PX,
-            borderWidth: MATCH_POPUP_BORDER_PX,
-            borderColor: MATCH_POPUP_BORDER_COLOR
-          }}
-          uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
-        >
-          <GameText text={props.lockedHint} fontSize={CORNER_BUTTON_LABEL_FONT_SIZE_PX} />
-        </UiEntity>
-      )}
+      {props.locked === true && props.lockedHint !== undefined && lockedHintSlot === props.slot && elapsedTime - lockedHintAt < LOCKED_HINT_DURATION && renderHint(props.lockedHint)}
+      {props.locked !== true && props.alertHint !== undefined && renderHint(props.alertHint)}
+    </UiEntity>
+  )
+}
+
+// A small dark box under the button, its right edge on the button's.
+function renderHint(text: string) {
+  return (
+    <UiEntity
+      uiTransform={{
+        positionType: 'absolute',
+        position: { top: CORNER_BUTTON_HEIGHT_PX + 4, right: 0 },
+        padding: { left: 12, right: 12, top: HINT_PADDING_PX, bottom: HINT_PADDING_PX },
+        borderRadius: MATCH_POPUP_RADIUS_PX,
+        borderWidth: MATCH_POPUP_BORDER_PX,
+        borderColor: MATCH_POPUP_BORDER_COLOR
+      }}
+      uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
+    >
+      <GameText text={text} fontSize={CORNER_BUTTON_LABEL_FONT_SIZE_PX} />
     </UiEntity>
   )
 }
@@ -143,6 +178,11 @@ function CornerButton(props: CornerButtonProps) {
 const CORNER_BUTTON_COUNT = 4
 
 export function CornerNav() {
+  const upgrade = getDefenseUpgrade()
+  if (upgrade !== hintedUpgrade) {
+    hintedUpgrade = upgrade
+    upgradeHintAt = elapsedTime
+  }
   return (
     <UiEntity uiTransform={{ positionType: 'absolute', position: { top: 0, right: 0 }, width: '100%', height: '100%' }}>
       {/* First, so the buttons draw over it. */}
@@ -166,6 +206,8 @@ export function CornerNav() {
         onPress={showBattle}
         locked={!hasOneOfEachType()}
         badge={getUnseenDefenseCount()}
+        alert={upgrade !== null}
+        alertHint={getUpgradeHintHeightPx() > 0 ? UPGRADE_HINT : undefined}
         lockedHint="Catch one monster of each type"
       />
       <CornerButton slot={1} label="Rank" iconUvs={NAV_RANK_ICON_UVS} onPress={showLeaderboard} />

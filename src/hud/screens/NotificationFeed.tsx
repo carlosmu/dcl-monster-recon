@@ -6,14 +6,15 @@ import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { FALLBACK_PROFILE_PIC_IMAGE } from '../atlas'
 import { GameText } from '../GameText'
 import { getNotificationActionText } from '../components'
+import { getUpgradeHintHeightPx } from './CornerNav'
 
 export function NotificationFeed() {
   return (
     <UiEntity
       uiTransform={{
         positionType: 'absolute',
-        // Right edge, under the corner row (CornerNav), aligned with its right margin.
-        position: { top: NOTIFICATION_FEED_TOP_PX, right: getScreenRightMarginPx() },
+        // Right edge, under the corner row (CornerNav) and its hint, aligned with its right margin.
+        position: { top: NOTIFICATION_FEED_TOP_PX + getUpgradeHintHeightPx(), right: getScreenRightMarginPx() },
         width: NOTIFICATION_SIDEBAR_WIDTH_PX,
         minHeight: 100,
         flexDirection: 'column',

@@ -33,6 +33,7 @@ import {
   cancelEditTeam,
   draft,
   editingKind,
+  getDefenseUpgrade,
   getPickerSlots,
   isSavingTeam,
   isTeamComplete,
@@ -191,16 +192,23 @@ function renderRecord(label: string, count: number, color: Color4, sizes: Sizes)
   )
 }
 
-// "Defense team ------ Guards you while you are away", like the challenges' sections.
+// "Defense team ------ Guards you while you are away", like the challenges' sections; or what to fix: the
+// team is incomplete, or a caught monster is stronger than the team's one of its type.
 function renderTeamHeader(sizes: Sizes) {
   const incomplete = savedTeams.defense.length > 0 && !isTeamComplete('defense')
+  const upgrade = getDefenseUpgrade()
+  const warning = incomplete
+    ? 'Incomplete: save it again with 3 monsters'
+    : upgrade !== null
+      ? `Stronger: ${MONSTER_NAMES[upgrade]}, Lv ${getMonsterLevel(upgrade)}`
+      : null
   return (
     <UiEntity key="header" uiTransform={{ width: '100%', height: sizes.header, flexShrink: 0, flexDirection: 'row', alignItems: 'center', margin: { top: sizes.gap, bottom: 4 } }}>
       <GameText text="Defense team" color={TEXT_BROWN} fontSize={sizes.headerFont} align="left" />
       <UiEntity uiTransform={{ width: 0, flexGrow: 1, height: 2, margin: { left: 10, right: 10 } }} uiBackground={{ color: CODEX_LINE }} />
       <GameText
-        text={incomplete ? 'Incomplete: save it again with 3 monsters' : 'Guards you while you are away'}
-        color={incomplete ? TEXT_RED : CODEX_TEXT_SOFT}
+        text={warning ?? 'Guards you while you are away'}
+        color={warning !== null ? TEXT_RED : CODEX_TEXT_SOFT}
         fontSize={sizes.textFont}
         align="right"
       />

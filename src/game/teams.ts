@@ -73,6 +73,17 @@ export function hasOneOfEachType(): boolean {
   return ALL_TYPES.every((type) => types.has(type))
 }
 
+// The strongest caught monster that outlevels the saved defence's one of its type (its slot), or null
+// when none does or there's no full defence yet. The Defense button and window point it out.
+export function getDefenseUpgrade(): number | null {
+  if (!isTeamComplete('defense')) return null
+  const upgrades = getCaughtSlots().filter((slot) => {
+    const current = savedTeams.defense.find((s) => getMonsterType(s) === getMonsterType(slot))
+    return current !== undefined && getMonsterLevel(slot) > getMonsterLevel(current)
+  })
+  return upgrades.length === 0 ? null : upgrades.reduce((best, slot) => (getMonsterLevel(slot) > getMonsterLevel(best) ? slot : best))
+}
+
 export function startEditTeam(kind: TeamKind) {
   editingKind = kind
   draft = savedTeams[kind].length === TEAM_SIZE ? [...savedTeams[kind]] : [EMPTY, EMPTY, EMPTY]
