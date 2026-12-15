@@ -810,7 +810,7 @@ export function debugToggleNotifications() {
   }
   const [first, second, third, fourth] = DEBUG_FAKE_RIVAL_ENTRIES.filter((rival) => rival.faceAddress.startsWith('0x')).map((rival) => rival.faceAddress)
   pushNotification({ playerName: 'Ryumi', address: first, kind: 'points', amount: 23, checkpoint: 0 })
-  pushNotification({ playerName: 'Enteniu m', address: second, kind: 'points', amount: 47, checkpoint: 0 })
+  pushNotification({ playerName: 'Entenium', address: second, kind: 'points', amount: 47, checkpoint: 0 })
   pushNotification({ playerName: 'WWWMMM', address: third, kind: 'captured', amount: 0, checkpoint: 21 })
   pushNotification({ playerName: 'MonsterHunter99#a1b2', address: fourth, kind: 'bestTime', amount: 0, checkpoint: 0 })
 }
