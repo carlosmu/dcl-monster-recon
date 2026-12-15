@@ -23,15 +23,16 @@ import { RANKS, getRankName } from '../../shared/stars'
 import { ATLAS_03_IMAGE, BACK_IMAGE, FALLBACK_PROFILE_PIC_IMAGE, SCORE_ICON_UVS, SELECTOR_PLAY_UVS } from '../atlas'
 import { CODEX_LINE, CODEX_TEXT_SOFT } from '../codex/codexStyle'
 import { GameText, TEXT_BROWN, TEXT_IVORY, TEXT_RED, textIvory } from '../GameText'
-import { getFramePaddingPx, getScreenRightMarginPx } from '../layout'
+import { getFramePaddingPx, getViewportHeightPx } from '../layout'
 import { Window, renderTitlePlank } from '../Window'
 import { renderIcon } from './CheckpointSelectScreen'
 
-// On mobile the panel has to end above the native jump button, which starts 519px down the screen's 720.
+// playerClearance: from the screen's centre, where the player stands, to the panel's left edge: half the
+// avatar's width and some air.
 function getSizes() {
   return isMobile()
-    ? { top: 30, width: 500, gap: 10, filter: 44, filterWidth: 280, filterFont: 21, row: 88, face: 68, nameFont: 23, rankFont: 19, star: 24, attackWidth: 104, attackHeight: 48, attackFont: 23, status: 22, statusFont: 17, pager: 46, pagerFont: 24, arrowFont: 42 }
-    : { top: 60, width: 580, gap: 12, filter: 50, filterWidth: 320, filterFont: 24, row: 108, face: 84, nameFont: 28, rankFont: 23, star: 30, attackWidth: 124, attackHeight: 52, attackFont: 27, status: 28, statusFont: 20, pager: 54, pagerFont: 28, arrowFont: 48 }
+    ? { playerClearance: 110, width: 500, gap: 10, filter: 44, filterWidth: 280, filterFont: 21, row: 88, face: 68, nameFont: 23, rankFont: 19, star: 24, attackWidth: 104, attackHeight: 48, attackFont: 23, status: 22, statusFont: 17, pager: 46, pagerFont: 24, arrowFont: 42 }
+    : { playerClearance: 140, width: 580, gap: 12, filter: 50, filterWidth: 320, filterFont: 24, row: 108, face: 84, nameFont: 28, rankFont: 23, star: 30, attackWidth: 124, attackHeight: 52, attackFont: 27, status: 28, statusFont: 20, pager: 54, pagerFont: 28, arrowFont: 48 }
 }
 type Sizes = ReturnType<typeof getSizes>
 
@@ -45,11 +46,18 @@ const ATTACK_EDGE = Color4.fromHexString('#5E400A')
 // The level selector's brown triangle, turned a quarter to point down.
 const TRIANGLE_DOWN_UVS = [...SELECTOR_PLAY_UVS.slice(6), ...SELECTOR_PLAY_UVS.slice(0, 6)]
 
+// Centred in the screen's height, but on mobile higher: it has to end above the native jump button, which
+// starts 519px down the screen's 720.
+const MOBILE_TOP_PX = 30
+function getTopPx(height: number): number {
+  return isMobile() ? MOBILE_TOP_PX : (getViewportHeightPx() - height) / 2
+}
+
 // The rank filter's list, open over the rivals.
 let filterOpen = false
 
-// The rival selector, opened from a fight table: a panel at the screen's right edge, so the player and
-// the table stay in view. Three rivals at a time, the arrows page through the rest, and a drop-down
+// The rival selector, opened from a fight table: a panel right of the screen's centre, just
+// clear of the player. Three rivals at a time, the arrows page through the rest, and a drop-down
 // filters them by rank. The practice rival comes first, marked "Practice" instead of a rank. One attack
 // per rival a day (the server enforces it; here it just shows).
 export function RivalsPanel() {
@@ -58,7 +66,7 @@ export function RivalsPanel() {
   const rowsHeight = RIVALS_PER_PAGE * sizes.row
   const height = 2 * getFramePaddingPx() + sizes.gap + sizes.filter + rowsHeight + sizes.status + sizes.pager
   return (
-    <UiEntity uiTransform={{ positionType: 'absolute', position: { top: sizes.top, right: getScreenRightMarginPx() }, width: sizes.width, height }}>
+    <UiEntity uiTransform={{ positionType: 'absolute', position: { top: getTopPx(height), left: '50%' }, margin: { left: sizes.playerClearance }, width: sizes.width, height }}>
       <Window onClose={close} closeInsetPx={-8} minHeight="100%">
         {renderTitlePlank('Find a rival', sizes.width, { width: sizes.width * TITLE_WIDTH_FRACTION, height: TITLE_HEIGHT_PX })}
         <UiEntity key="content" uiTransform={{ width: '100%', flexShrink: 0, flexDirection: 'column', alignItems: 'center', margin: { top: sizes.gap } }}>

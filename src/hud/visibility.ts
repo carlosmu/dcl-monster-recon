@@ -35,7 +35,7 @@ export function isFullScreenWindowOpen(): boolean {
   return isMobile() && screen === 'inventory'
 }
 
-// The rival selector (RivalsPanel.tsx) takes the screen's right side, over the corner row and the feed.
+// The rival selector (RivalsPanel.tsx) opens beside the player; the rest of the HUD hides.
 export function isRivalsPanelOpen(): boolean {
   return screen === 'battle' && battleView === 'rivals'
 }
