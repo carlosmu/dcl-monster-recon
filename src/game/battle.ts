@@ -3,8 +3,8 @@ import { room } from '../shared/messages'
 import { getFightTableIndex } from './fightTables'
 import { guard } from '../errorTrap'
 import { collectedMonsters, collectionCounts, elapsedTime } from './gameFlow'
-import { playBoardEndSound, playFailSound, playMatchSound, playPrizeSound, playTimeoutSound } from './audio'
-import { BATTLE_FLIP_DURATION, TABLE_CLASH_DURATION_S } from '../hud/layout'
+import { playBoardEndSound, playFailSound, playLoserFallSound, playMatchSound, playPrizeSound, playTimeoutSound } from './audio'
+import { BATTLE_FLIP_DURATION, CLASH_HIT_S, CLASH_RUSH_S, TABLE_CLASH_DURATION_S } from '../hud/layout'
 import { type FightMonster, type MonsterType, TRAINING_RIVAL } from '../shared/combat'
 import { TOTAL_CHECKPOINTS, getMonsterType } from './collections'
 import { RANKS, getRankIndex } from '../shared/stars'
@@ -334,6 +334,7 @@ function startLiveFight(rivalAddress: string, rivalName: string) {
   abandonedFight = false
   leaveAsked = false
   pickStartedAt = null
+  soundedFalls = 0
   soundedMatchUps = 0
   soundedResult = false
   celebrateResult = true
@@ -555,12 +556,14 @@ export function isFightResultShown(): boolean {
   return getFightResultTime() >= 0
 }
 
-// Sounds for the fight on screen, once each: a match-up's when its cards finish turning over (won:
+// Sounds for the fight on screen, once each: in a live round's clash, the loser's fall from the crash on
+// (draw: none); a match-up's when its cards finish turning over (won:
 // the match sound, lost: the fail sound, draw: none), then the result's (victory: the board-won
 // sound, defeat: the time's-up sound, draw: none). Called every frame from the game loop.
 // A live fight's result also gets the memory match's board-end moment (celebration.ts): a win, the
 // orbiting camera with an emote (disco for an upset, hands in the air otherwise); a loss, the cry
 // emote; a draw, the shrug emote. Not for replays or the tutorial's fight (celebrateResult false).
+let soundedFalls = 0
 let soundedMatchUps = 0
 let soundedResult = false
 let celebrateResult = false
@@ -568,6 +571,11 @@ let celebrateResult = false
 export function updateFightSounds() {
   const fight = currentFight
   if (fight === null || battleView !== 'fight') return
+  const clash = getClash()
+  if (clash !== null && clash.index >= soundedFalls && clash.time >= CLASH_HIT_S + CLASH_RUSH_S) {
+    if (fight.matchUps[clash.index].winner !== 'draw') playLoserFallSound()
+    soundedFalls = clash.index + 1
+  }
   while (soundedMatchUps < 3 && getMatchUpRevealTime(soundedMatchUps) >= BATTLE_FLIP_DURATION) {
     const winner = fight.matchUps[soundedMatchUps].winner
     if (winner === 'attacker') playMatchSound()
@@ -595,6 +603,7 @@ function showFight(fight: ShownFight, returnTo: 'rivals' | 'history') {
   matchUpRevealAt = [0, 1, 2].map((index) => elapsedTime + FIGHT_REVEAL_DELAY + index * FIGHT_REVEAL_STEP + (index === 2 ? extra : 0))
   resultAt = elapsedTime + FIGHT_REVEAL_DELAY + 3 * FIGHT_REVEAL_STEP + extra
   clashAt = []
+  soundedFalls = 0
   soundedMatchUps = 0
   soundedResult = false
   celebrateResult = false

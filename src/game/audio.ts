@@ -15,6 +15,7 @@ export const COUNTDOWN_CLIP = 'assets/audio/countdown.mp3'
 export const FAIL_CLIP = 'assets/audio/fail.mp3'
 export const TICKING_CLIP = 'assets/audio/ticking.mp3'
 export const LOSE_A_CHANCE_CLIP = 'assets/audio/lose_a_chance.mp3'
+export const LOSER_FALL_CLIP = 'assets/audio/loser_fall.wav'
 export let musicMuted = false
 
 export let ambientMusicEntity: Entity
@@ -28,6 +29,7 @@ export let failEntity: Entity
 export let timeoutEntity: Entity
 export let tickingEntity: Entity
 export let loseAChanceEntity: Entity
+export let loserFallEntity: Entity
 
 export function playAmbientMusic() {
   if (musicMuted) return
@@ -95,6 +97,10 @@ export function playLoseAChanceSound() {
   AudioSource.playSound(loseAChanceEntity, LOSE_A_CHANCE_CLIP, true)
 }
 
+export function playLoserFallSound() {
+  AudioSource.playSound(loserFallEntity, LOSER_FALL_CLIP, true)
+}
+
 // Creates every audio entity the game uses. Called once from setupGame().
 export function setupAudio() {
   ambientMusicEntity = engine.addEntity()
@@ -140,6 +146,10 @@ export function setupAudio() {
   loseAChanceEntity = engine.addEntity()
   Transform.create(loseAChanceEntity)
   AudioSource.create(loseAChanceEntity, { audioClipUrl: LOSE_A_CHANCE_CLIP, playing: false, loop: false, volume: 0.8, global: true })
+
+  loserFallEntity = engine.addEntity()
+  Transform.create(loserFallEntity)
+  AudioSource.create(loserFallEntity, { audioClipUrl: LOSER_FALL_CLIP, playing: false, loop: false, volume: 0.8, global: true })
 }
 
 export function toggleMusicMuted() {
