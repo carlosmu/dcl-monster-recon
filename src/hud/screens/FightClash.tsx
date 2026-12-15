@@ -2,10 +2,12 @@ import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import {
   ACCENT_COLOR,
   BATTLE_FLIP_DURATION,
+  CLASH_FALL_S,
   CLASH_HIT_S,
   CLASH_RESULT_S,
   CLASH_REVEAL_S,
   CLASH_RUSH_S,
+  CLASH_SETTLE_S,
   FIGHT_CLASH_CARD_WIDTH_PX,
   HUD_PANEL_RADIUS_PX
 } from '../layout'
@@ -19,14 +21,18 @@ import { PANEL_FILL } from './FightResultPanel'
 
 // A live fight's round played out in the middle of the screen, in step with the one over the fight
 // table (game/tableFightView.ts; timing in layout.ts CLASH_*): the player's monster and the rival's
-// face-down card come up, the rival's turns over, they rush at each other, crash and bounce back, and
-// the score shows: the levels they fought with, the winner's in gold, as the winner grows and the loser
-// shrinks. Under each, its level and, once both are seen, the strong type's bonus. When it ends, the
+// face-down card come up, the rival's turns over, they rush at each other and crash: the winner slides to
+// the middle and the loser is knocked off, falling and spinning off the screen (on a draw both bounce
+// back). Then the winner grows and the score shows: the levels they fought with, the winner's in gold. Under each, its level and, once both are seen, the strong type's bonus. When it ends, the
 // round turns over in the fight HUD at the top (FightHud). The hand (FightHand) steps aside while it plays.
 
-const POP_S = 0.25 // the cards coming up, and growing or shrinking at the end
+const POP_S = 0.25 // the cards coming up, and the winner growing at the end
 const WIN_SCALE = 1.12
-const LOSE_SCALE = 0.85
+// The loser's way out after the crash: pushed back this far, dropping this far (off the screen),
+// turning over this many times.
+const KNOCK_PX = 120
+const FALL_PX = 900
+const SPINS = 3
 const PADDING_PX = 20
 const SIDE_WIDTH_PX = 230 // fits "Lv 20 · Instinct +5"
 const VS_WIDTH_PX = 60
@@ -68,7 +74,7 @@ export function FightClash() {
       <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
         {renderSide('attacker', fight.attackerName, attacker, defender, time, matchUp.winner)}
         <UiEntity uiTransform={{ width: VS_WIDTH_PX, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
-          <GameText text="VS" fontSize={VS_FONT_SIZE_PX} />
+          {(matchUp.winner === 'draw' || time < CLASH_HIT_S + CLASH_RUSH_S) && <GameText text="VS" fontSize={VS_FONT_SIZE_PX} />}
         </UiEntity>
         {renderSide('defender', fight.defenderName, defender, attacker, time, matchUp.winner)}
       </UiEntity>
@@ -107,22 +113,41 @@ function renderSide(side: 'attacker' | 'defender', name: string, monster: FightM
   // Coming up: squashed sideways to nothing and back. The rival's then turns over the same way.
   let squash = Math.min(1, time / POP_S)
   if (side === 'defender' && flip >= 0 && flip < BATTLE_FLIP_DURATION) squash = Math.abs(1 - flip / half)
-  // The rush: towards the other one until their edges meet (easing in), then back (easing out).
-  const meetPx = (SIDE_WIDTH_PX + VS_WIDTH_PX - widthPx) / 2
-  const rush = (time - CLASH_HIT_S) / CLASH_RUSH_S
-  const closeness = rush <= 0 || rush >= 2 ? 0 : rush < 1 ? rush ** 2 : (2 - rush) ** 2
-  const offsetPx = meetPx * closeness * (side === 'attacker' ? 1 : -1)
-  const settle = Math.max(0, Math.min(1, (time - CLASH_RESULT_S) / POP_S))
-  const scale = winner === 'draw' ? 1 : 1 + ((winner === side ? WIN_SCALE : LOSE_SCALE) - 1) * settle
-  const bonus = revealed && fightLevel(monster, rival) > monster.level ? ` · ${monster.type} +${TYPE_BONUS}` : ''
   const faceUp = side === 'attacker' || revealed
+  let cardUp = faceUp
+  // The rush: towards the other one (easing in) until their edges meet. Then the winner slides on to the
+  // middle (easing out), the loser is knocked back, dropping and turning over (squashed sideways and
+  // back, face and back by turns) until it's gone; on a draw both go back.
+  const centerPx = (SIDE_WIDTH_PX + VS_WIDTH_PX) / 2 // from a card's place to the middle
+  const meetPx = centerPx - widthPx / 2
+  const hit = time - CLASH_HIT_S
+  const crash = hit - CLASH_RUSH_S
+  let offsetPx = 0
+  let dropPx = 0
+  let gone = false
+  if (hit >= 0 && crash < 0) offsetPx = meetPx * (hit / CLASH_RUSH_S) ** 2
+  else if (crash >= 0 && winner === 'draw') offsetPx = crash < CLASH_RUSH_S ? meetPx * (1 - crash / CLASH_RUSH_S) ** 2 : 0
+  else if (crash >= 0 && winner === side) offsetPx = meetPx + (centerPx - meetPx) * (1 - (1 - Math.min(1, crash / CLASH_SETTLE_S)) ** 2)
+  else if (crash >= 0) {
+    const fall = crash / CLASH_FALL_S
+    gone = fall >= 1
+    offsetPx = meetPx - KNOCK_PX * fall
+    dropPx = FALL_PX * fall ** 2
+    const turn = Math.cos(SPINS * 2 * Math.PI * fall)
+    squash = Math.abs(turn)
+    cardUp = turn >= 0
+  }
+  offsetPx *= side === 'attacker' ? 1 : -1
+  const settle = Math.max(0, Math.min(1, (time - CLASH_RESULT_S) / POP_S))
+  const scale = winner === side ? 1 + (WIN_SCALE - 1) * settle : 1
+  const bonus = revealed && fightLevel(monster, rival) > monster.level ? ` · ${monster.type} +${TYPE_BONUS}` : ''
   const shown = name.length > NAME_MAX_CHARS ? `${name.slice(0, NAME_MAX_CHARS - 1)}.` : name
   return (
     <UiEntity key={side} uiTransform={{ width: SIDE_WIDTH_PX, flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
       <GameText text={shown} fontSize={NAME_FONT_SIZE_PX} />
       <UiEntity uiTransform={{ width: widthPx * WIN_SCALE, height: widthPx * 1.25 * WIN_SCALE, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
-        <UiEntity uiTransform={{ flexShrink: 0, position: { left: offsetPx } }}>
-          {faceUp ? renderMonsterCard(monster.slot, widthPx * scale, undefined, monster.captures, squash, false, false) : renderCardBack(`clash-${side}`, widthPx, squash)}
+        <UiEntity uiTransform={{ flexShrink: 0, position: { left: offsetPx, top: dropPx }, display: gone ? 'none' : 'flex' }}>
+          {cardUp ? renderMonsterCard(monster.slot, widthPx * scale, undefined, monster.captures, squash, false, false) : renderCardBack(`clash-${side}`, widthPx, squash)}
         </UiEntity>
       </UiEntity>
       <GameText text={faceUp ? `Lv ${monster.level}${bonus}` : ' '} fontSize={LEVEL_FONT_SIZE_PX} />
