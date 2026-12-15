@@ -12,6 +12,7 @@ import {
   CTA_COLOR,
   FIGHT_BUTTON_BORDER_COLOR,
   FIGHT_BUTTON_COLOR,
+  FIGHT_SPINNER_COLOR,
   PLAY_SPINNER_SCALE,
   getCollectButtonLeftPx,
   getPlayButtonBottomPercent
@@ -62,7 +63,7 @@ export function CollectButton(props: { label?: string; onPress?: () => void }) {
       >
         {/* Spinner: shown only for a few seconds right after entering the play area or changing
         between COLLECT and FIGHT, behind everything else, oversized so it overflows symmetrically. */}
-        {showingPlayButtonSpinner() && renderSpinner(pulseWidth * PLAY_SPINNER_SCALE, pulseHeight * PLAY_SPINNER_SCALE)}
+        {showingPlayButtonSpinner() && renderSpinner(pulseWidth * PLAY_SPINNER_SCALE, pulseHeight * PLAY_SPINNER_SCALE, isFight ? FIGHT_SPINNER_COLOR : undefined)}
         {/* The shadow: three see-through layers, each a bit bigger, so it fades out at the edges. */}
         {[2, 5, 8].map((spread) => (
           <UiEntity

@@ -23,11 +23,11 @@ const SPINNER_COLOR = Color4.fromHexString('#FFD23F') // over the sprite's near-
 
 // heightPx defaults to widthPx (square/circular); pass a smaller value to squash it - the UV
 // rotation math doesn't care about the element's own aspect ratio, it just spins elliptically.
-export function renderSpinner(widthPx: number, heightPx: number = widthPx) {
+export function renderSpinner(widthPx: number, heightPx: number = widthPx, color: Color4 = SPINNER_COLOR) {
   return (
     <UiEntity
       uiTransform={{ width: widthPx, height: heightPx, flexShrink: 0 }}
-      uiBackground={{ textureMode: 'stretch', texture: { src: SPINNER_IMAGE, wrapMode: 'clamp' }, uvs: getSpinnerUvs(), color: SPINNER_COLOR }}
+      uiBackground={{ textureMode: 'stretch', texture: { src: SPINNER_IMAGE, wrapMode: 'clamp' }, uvs: getSpinnerUvs(), color }}
     />
   )
 }

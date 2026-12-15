@@ -227,6 +227,7 @@ export const CTA_BORDER_PX = 4
 // The main button when it reads FIGHT: red-orange with ivory text, so the change from COLLECT stands out.
 export const FIGHT_BUTTON_COLOR = Color4.fromHexString('#EB4F14')
 export const FIGHT_BUTTON_BORDER_COLOR = Color4.fromHexString('#FFB083')
+export const FIGHT_SPINNER_COLOR = Color4.fromHexString('#FF6B2C') // its spinner, instead of the yellow one
 export const COLLECT_BUTTON_RADIUS_PX = 26
 export const COLLECT_BUTTON_SHADOW_COLOR = Color4.create(0, 0, 0, 0.16) // three layers deep
 
