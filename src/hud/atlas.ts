@@ -145,6 +145,3 @@ export const WEEKLY_REWARDS_CHECKBOX_ON_UVS = getUvsForBlock(5, 4, 1, 1, BACK_AT
 // fight_result_icons.png. The laurel is the left branch; the right one is the same, mirrored.
 export const LAUREL_LEFT_UVS = getUvsForBlock(0, 0, 1, 1, 2)
 export const LAUREL_RIGHT_UVS = [0.5, 0.5, 0.5, 1, 0, 1, 0, 0.5]
-export const ROUND_WON_UVS = getUvsForBlock(1, 0, 1, 1, 2)
-export const ROUND_LOST_UVS = getUvsForBlock(0, 1, 1, 1, 2)
-export const ROUND_DRAW_UVS = getUvsForBlock(1, 1, 1, 1, 2)
