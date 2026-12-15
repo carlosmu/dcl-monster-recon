@@ -27,7 +27,7 @@ import {
   startCheckpoint,
   stepSelectorCollection
 } from '../../game/gameFlow'
-import { GameText, TEXT_BROWN, TEXT_IVORY } from '../GameText'
+import { GameText, TEXT_BROWN, TEXT_IVORY, textIvory } from '../GameText'
 import { RESOLVED_COLLECTIONS, ResolvedCollection, getPublishedCollectionCount, levelInCollection } from '../../game/collections'
 import { getMonsterCaptures } from '../../game/monsters'
 import { MAX_POWER, monsterPower } from '../../shared/combat'
@@ -84,7 +84,7 @@ export function renderIcon(src: string, uvs: number[], size: number) {
 }
 
 // "<  [previous]  [ the one shown ]  [next]  >". They go round once there are three; with fewer, the
-// same one would show at both sides, so an end has nothing past it.
+// same one would show at both sides, so the first has nothing before it and the last a "Coming soon" card.
 function renderCollections(collection: ResolvedCollection, sizes: Sizes) {
   const count = getPublishedCollectionCount()
   const neighbour = (delta: -1 | 1): ResolvedCollection | undefined => {
@@ -101,7 +101,7 @@ function renderCollections(collection: ResolvedCollection, sizes: Sizes) {
       {renderCollectionArrow(-1, previous !== undefined, sizes)}
       {renderSideCard(-1, previous, sizes)}
       {renderCollectionCard(collection, false, sizes)}
-      {renderSideCard(1, next, sizes)}
+      {next !== undefined ? renderSideCard(1, next, sizes) : renderComingSoonCard(sizes)}
       {renderCollectionArrow(1, next !== undefined, sizes)}
     </UiEntity>
   )
@@ -132,6 +132,49 @@ function renderSideCard(direction: -1 | 1, collection: ResolvedCollection | unde
       onMouseDown={collection && (() => stepSelectorCollection(direction))}
     >
       {collection && renderCollectionCard(collection, true, sizes)}
+    </UiEntity>
+  )
+}
+
+// After the last collection: a side card with a "?" for its monsters, which can't be tapped.
+function renderComingSoonCard(sizes: Sizes) {
+  const width = sizes.sideCard
+  const height = getSideCardHeight(sizes)
+  const plaqueHeight = sizes.sideName * 1.3
+  return (
+    <UiEntity
+      key="coming-soon"
+      uiTransform={{ width, height, flexShrink: 0, borderRadius: 10, borderWidth: 3, borderColor: WOOD_EDGE }}
+      uiBackground={{ color: WOOD }}
+    >
+      <UiEntity
+        key="unknown"
+        uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 }, width: width - 6, height: height - 6 - plaqueHeight, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <GameText text="?" color={textIvory(0.6)} fontSize={height * 0.5} />
+      </UiEntity>
+      <UiEntity
+        key="plaque"
+        uiTransform={{
+          positionType: 'absolute',
+          position: { bottom: 3, left: width * 0.04 },
+          width: width * 0.92 - 6,
+          height: plaqueHeight,
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 6,
+          borderWidth: 2,
+          borderColor: WOOD_EDGE
+        }}
+        uiBackground={{ color: PARCHMENT }}
+      >
+        <GameText text="Coming soon" color={TEXT_BROWN} fontSize={sizes.sideName} />
+      </UiEntity>
+      <UiEntity
+        key="shade"
+        uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 }, width, height, borderRadius: 10 }}
+        uiBackground={{ color: SIDE_CARD_SHADE }}
+      />
     </UiEntity>
   )
 }
