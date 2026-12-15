@@ -8,8 +8,9 @@ import {
   ATLAS_02_IMAGE,
   FALLBACK_PROFILE_PIC_IMAGE,
   FIGHT_HUD_SWORDS_IMAGE,
-  LEADERBOARD_ART_IMAGE,
+  LEADERBOARD_MEDALS_IMAGE,
   LEADERBOARD_MEDAL_UVS,
+  LEADERBOARD_ROWS_IMAGE,
   LEADERBOARD_ROW_UVS,
   LEADERBOARD_TITLE_IMAGE,
   MEMORY_ICON_UVS,
@@ -59,8 +60,6 @@ const MY_ROW = { height: 42, face: 36, fontSize: 22 }
 const MY_ROW_WIDTH_PX = 110 // its "Your position" block
 const MEDAL_SIZE_PX = 36
 
-const TOP_BORDERS = [Color4.fromHexString('#FFE9A0'), Color4.fromHexString('#F4F8FF'), Color4.fromHexString('#FFD2AE')]
-const MY_BORDER = Color4.fromHexString('#3F7A24')
 const ROW_BACKGROUND = Color4.fromHexString('#fff6e033')
 const PILL_BACKGROUND = Color4.fromHexString('#2c180b26')
 
@@ -237,17 +236,18 @@ function renderRow(row: Row, index: number, iconSrc: string, iconUvs: number[], 
         alignItems: 'center',
         margin: { bottom: px(top ? 2 * ROW_GAP_PX : ROW_GAP_PX) },
         padding: { right: px(ROW_PADDING_PX) },
-        borderRadius: px(size.height / 2),
-        borderWidth: top ? 2 : 1,
-        borderColor: top ? TOP_BORDERS[index] : CODEX_LINE
+        // The top three's bar has its round ends and edge drawn in.
+        borderRadius: top ? 0 : px(size.height / 2),
+        borderWidth: top ? 0 : 1,
+        borderColor: CODEX_LINE
       }}
-      uiBackground={top ? { textureMode: 'stretch', texture: { src: LEADERBOARD_ART_IMAGE }, uvs: LEADERBOARD_ROW_UVS[index] } : { color: ROW_BACKGROUND }}
+      uiBackground={top ? { textureMode: 'stretch', texture: { src: LEADERBOARD_ROWS_IMAGE }, uvs: LEADERBOARD_ROW_UVS[index] } : { color: ROW_BACKGROUND }}
     >
       <UiEntity key="position" uiTransform={{ width: px(RANK_WIDTH_PX), height: '100%', flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
         {top ? (
           <UiEntity
             uiTransform={{ width: px(MEDAL_SIZE_PX), height: px(MEDAL_SIZE_PX), flexShrink: 0, alignItems: 'center', justifyContent: 'center', padding: { top: px(MEDAL_SIZE_PX * 0.19) } }}
-            uiBackground={{ textureMode: 'stretch', texture: { src: LEADERBOARD_ART_IMAGE }, uvs: LEADERBOARD_MEDAL_UVS[index] }}
+            uiBackground={{ textureMode: 'stretch', texture: { src: LEADERBOARD_MEDALS_IMAGE }, uvs: LEADERBOARD_MEDAL_UVS[index] }}
           >
             <GameText text={`${index + 1}`} color={TEXT_BROWN} fontSize={px(17)} />
           </UiEntity>
@@ -274,12 +274,9 @@ function renderMyRow(position: number, value: string, level: number | undefined,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: { right: px(ROW_PADDING_PX) },
-          borderRadius: px(10),
-          borderWidth: 2,
-          borderColor: MY_BORDER
+          padding: { right: px(ROW_PADDING_PX) }
         }}
-        uiBackground={{ textureMode: 'stretch', texture: { src: LEADERBOARD_ART_IMAGE }, uvs: LEADERBOARD_ROW_UVS[3] }}
+        uiBackground={{ textureMode: 'stretch', texture: { src: LEADERBOARD_ROWS_IMAGE }, uvs: LEADERBOARD_ROW_UVS[3] }}
       >
         {position === 0 ? (
           <GameText text={hint} color={TEXT_BROWN} fontSize={px(MY_ROW.fontSize)} />

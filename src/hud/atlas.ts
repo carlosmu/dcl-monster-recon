@@ -29,10 +29,12 @@ export const FIGHT_HUD_SWORDS_IMAGE = 'assets/images/fight_hud_swords.png'
 export const FIGHT_HAND_FADE_IMAGE = 'assets/images/fight_hand_fade.png'
 export const FIGHT_HAND_GLOW_IMAGE = 'assets/images/fight_hand_glow.png'
 
-// The leaderboard (LeaderboardScreen.tsx): its title plank, and a 4x4 sheet with the top three's medals
-// and the gradients behind the top three's rows and the player's own.
+// The leaderboard (LeaderboardScreen.tsx): its title plank, the top three's medals (a 2x2 sheet), and the
+// bars behind the top three's rows and the player's own. The bars come with their round ends, edge and
+// gradient drawn in: the Unity explorer doesn't clip a texture to borderRadius, so its corners stuck out.
 export const LEADERBOARD_TITLE_IMAGE = 'assets/images/leaderboard_title.png'
-export const LEADERBOARD_ART_IMAGE = 'assets/images/leaderboard_art.png'
+export const LEADERBOARD_MEDALS_IMAGE = 'assets/images/leaderboard_medals.png'
+export const LEADERBOARD_ROWS_IMAGE = 'assets/images/leaderboard_rows.png'
 
 // Every UI texture in the scene. The renderer only fetches a texture the first time something draws
 // it, so the big sheets (cards_01.png, prizes_01.png) render white for a beat when the board opens
@@ -49,7 +51,8 @@ export const PRELOAD_TEXTURES: string[] = [
   FIGHT_HAND_FADE_IMAGE,
   FIGHT_HAND_GLOW_IMAGE,
   LEADERBOARD_TITLE_IMAGE,
-  LEADERBOARD_ART_IMAGE,
+  LEADERBOARD_MEDALS_IMAGE,
+  LEADERBOARD_ROWS_IMAGE,
   ...COLLECTIONS.flatMap((c) => [c.cardImage, c.prizeImage])
 ]
 
@@ -154,7 +157,12 @@ export const WEEKLY_REWARDS_CHECKBOX_ON_UVS = getUvsForBlock(5, 4, 1, 1, BACK_AT
 // fight_result_icons.png. The laurel is the left branch; the right one is the same, mirrored.
 export const LAUREL_LEFT_UVS = getUvsForBlock(0, 0, 1, 1, 2)
 export const LAUREL_RIGHT_UVS = [0.5, 0.5, 0.5, 1, 0, 1, 0, 0.5]
-// leaderboard_art.png: gold, silver, bronze.
-export const LEADERBOARD_MEDAL_UVS = [0, 1, 2].map((col) => getUvsForBlock(col, 0, 1, 1, 4))
-// The same three, then green (the player's own row). A cell's middle, so its neighbours don't bleed in.
-export const LEADERBOARD_ROW_UVS = [0, 1, 2, 3].map((col) => getUvsForBlock(8 * col + 1, 9, 6, 6, 32))
+// leaderboard_medals.png: gold, silver, bronze.
+export const LEADERBOARD_MEDAL_UVS = [0, 1, 2].map((index) => getUvsForQuadrant(index, 2))
+// leaderboard_rows.png, top to bottom: the same three, then green (the player's own row). Each bar is
+// 2040x120 in the middle of a 2048x128 strip.
+export const LEADERBOARD_ROW_UVS = [0, 1, 2, 3].map((row) => {
+  const [u1, u2] = [4 / 2048, 2044 / 2048]
+  const [v1, v2] = [1 - (128 * row + 124) / 512, 1 - (128 * row + 4) / 512]
+  return [u1, v1, u1, v2, u2, v2, u2, v1]
+})
