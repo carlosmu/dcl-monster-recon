@@ -16,7 +16,7 @@ import { movePlayerTo } from '~system/RestrictedActions'
 import { EntityNames } from '../assets/scene/entity-names'
 import { DEBUG_FREEZE_TUTORIAL_CHASE } from './debugFlags'
 
-// One-time-per-catch tutorial cinematic: plays whenever checkpoint 1's 3 boards are completed, to
+// One-time-per-catch tutorial cinematic: plays whenever the 3 boards of a collection's first level are completed, to
 // teach first-time players the "find and touch the monster" mechanic. All at once: rotates the
 // player to face the scene center, spawns the monster a fixed distance in front of them (instead
 // of a random marker - see prizeChase.ts's tutorialFirstHopPosition param), cuts to an

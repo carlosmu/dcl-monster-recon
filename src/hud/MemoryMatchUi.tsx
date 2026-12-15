@@ -216,7 +216,7 @@ export const MemoryMatchUi = () => (
     {/* The Monster Codex on mobile: over the whole screen, everything else hidden (visibility.ts). */}
     {isFullScreenWindowOpen() && <CodexScreen fullScreen />}
 
-    {/* Cinema-style letterbox bars for the checkpoint-1 tutorial cinematic (see tutorialChase.ts) -
+    {/* Cinema-style letterbox bars for the first-monster tutorial cinematic (see tutorialChase.ts) -
     last sibling so it draws over everything else, full-screen (not just canvas_main). */}
     {isTutorialCinematicActive() && (
       <TutorialLetterbox />

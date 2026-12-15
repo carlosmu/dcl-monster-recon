@@ -691,12 +691,12 @@ export function startGameLoop() {
           stopBoardMusic()
           playTickingSound()
           const wonCollection = getCollectionForSlot(wonMonsterQuadrant)
-          // Checkpoint 1 is every player's first encounter with the catch mechanic, so it gets a
+          // Each collection's first monster may be a player's first encounter with the catch mechanic, so it gets a
           // one-shot tutorial cinematic (rotate to face camp.gltf, fixed monster spot, over-the-
           // shoulder camera + letterbox bars + monster_dialog) alongside the normal chase start -
-          // see tutorialChase.ts. Runs every time checkpoint 1 is completed, not just the player's
+          // see tutorialChase.ts. Runs every time that level is completed, not just the player's
           // first ever run of it.
-          const tutorialMonsterSpawnPos = currentCheckpoint === 1 ? startTutorialCinematic() : null
+          const tutorialMonsterSpawnPos = currentCheckpoint - 1 === wonCollection.start ? startTutorialCinematic() : null
           startPrizeChase(
             currentCheckpoint,
             {

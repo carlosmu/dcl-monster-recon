@@ -418,5 +418,5 @@ export const MONSTER_PULSE_PERIOD = 2
 export const MONSTER_PULSE_MAX_SCALE = 1.15
 
 // Height (raw px, 1920x1080 virtual reference) of each cinema-style letterbox bar shown during the
-// checkpoint-1 tutorial cinematic - see isTutorialCinematicActive() below.
+// first-monster tutorial cinematic - see isTutorialCinematicActive() below.
 export const TUTORIAL_BAR_HEIGHT_PX = 135 // 90 + 50%
