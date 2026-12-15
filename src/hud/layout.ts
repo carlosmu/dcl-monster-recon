@@ -193,30 +193,28 @@ export const CORNER_BUTTON_TOP_PX = 0
 export const NOTIFICATION_FEED_TOP_PX = CORNER_BUTTON_TOP_PX + HUD_PLATE_HEIGHT_PX + NOTIFICATION_FEED_GAP_PX
 
 // Collect button (CollectButton.tsx): the game's main call to action, centred at the bottom of the
-// body while no window is open. Its art is the green claim plank (atlas_02 F7-H7), ~3:1; the context
-// (collection, level, progress) is in the HUD bar above, so the button only says COLLECT.
+// body while no window is open. The context (collection, level, progress) is in the HUD bar above, so
+// the button only says COLLECT.
 export const COLLECT_BUTTON_WIDTH_PX = 400
-export const COLLECT_BUTTON_HEIGHT_PX = 130
+export const COLLECT_BUTTON_HEIGHT_PX = 114
 export const COLLECT_BUTTON_FONT_SIZE_PX = 56
-
-// Glow behind the Collect button: a dedicated glow sprite (PLAY_GLOW_UVS, atlas_01.png A7-D8),
-// stretched to the button's size and scaled up so it visibly sticks out around it.
-// color stays white (no tint), only alpha pulses - same triangle-wave technique as other pulses.
-export const PLAY_GLOW_SCALE = 1.4
-export const PLAY_GLOW_MIN_OPACITY = 0.1
-export const PLAY_GLOW_MAX_OPACITY = 1
+// The call-to-action look, shared with the fight's own Fight! (FightHand.tsx): flat amber, a pale gold
+// edge, brown text; Collect also has round corners and a soft shadow.
+export const CTA_COLOR = Color4.fromHexString('#FDAC28')
+export const CTA_BORDER_COLOR = Color4.fromHexString('#FEDB8F')
+export const CTA_BORDER_PX = 4
+export const COLLECT_BUTTON_RADIUS_PX = 26
+export const COLLECT_BUTTON_SHADOW_COLOR = Color4.create(0, 0, 0, 0.16) // three layers deep
 
 // Loading-style spinner behind the Play button (see showingPlayButtonSpinner) - same renderSpinner
-// used by the Monster Collected toast, scaled off the button's own size like the glow above.
+// used by the Monster Collected toast, scaled off the button's own size.
 export const PLAY_SPINNER_SCALE = 2
 
-// Button+glow group scale (1x -> 1.1x -> 1x) and glow opacity (0.1 -> 1 -> 0.1) share the SAME
-// period below, so max scale always lands exactly on max opacity in time - they just use different
-// curve shapes (confirmed by ear: easeOutBack/easeInBack reads better for the scale pop, plain
-// cosine reads better for the opacity fade). UiTransform has no scale prop, so scale is faked by
-// animating the group's own box width/height - the outer anchor stays fixed at the button's base
-// position/size, and the pulse is applied to a nested wrapper centered on that same point (top/left
-// 50% + negative margin), so it grows/shrinks symmetrically in place rather than drifting.
+// Button group scale (1x -> 1.1x -> 1x), easeOutBack / easeInBack. UiTransform has no scale prop, so
+// scale is faked by animating the group's own box width/height - the outer anchor stays fixed at the
+// button's base position/size, and the pulse is applied to a nested wrapper centered on that same
+// point (top/left 50% + negative margin), so it grows/shrinks symmetrically in place rather than
+// drifting.
 export const PLAY_PULSE_PERIOD = 4 // 2s growing + 2s shrinking
 // Half the pre-V2 pulse (1.2): the larger Collect button read as too jumpy. The easeOutBack /
 // easeInBack overshoot carries the peak ~27% past this, to about 1.13x.
@@ -341,9 +339,9 @@ export const NOTIFICATION_TEXT_MAX_WIDTH_PX = NOTIFICATION_SIDEBAR_WIDTH_PX - 32
 export const SPINNER_SIZE_PX = 80
 // Checkpoint-select grid is just a UI layout choice, independent of any collection's texture grids.
 export const CHECKPOINT_SELECT_COLS = 5
-// The round arrows (components.tsx renderCollectionArrow), and the level selector header's height.
+// The arrows (components.tsx renderArrow), and the level selector header's height.
 export const SELECTOR_ARROW_SIZE_PX = 64
-export const SELECTOR_ARROW_FONT_SIZE_PX = 40
+export const SELECTOR_ARROW_FONT_SIZE_PX = 72
 export const SELECTOR_PROGRESS_HEIGHT_PX = 64
 // Gap between the selector header and the level grid.
 export const SELECTOR_GRID_MARGIN_TOP_PX = 12

@@ -14,6 +14,7 @@ import {
 } from '../layout'
 import { DEBUG_BORDER_GREEN, DEBUG_BORDER_WHITE, DEBUG_LAYOUT_BORDERS } from '../../debugFlags'
 import { ATLAS_02_IMAGE, LOCK_ICON_UVS, getUvsForPrizeQuadrant } from '../atlas'
+import { renderArrow } from '../components'
 import {
   closeCheckpointSelect,
   collectedMonsters,
@@ -26,10 +27,6 @@ import {
 import { GameText, TEXT_BROWN } from '../GameText'
 import { RESOLVED_COLLECTIONS, ResolvedCollection, levelInCollection } from '../../game/collections'
 import { Window } from '../Window'
-
-// The arrows either side of the collection: plain ones, like the fight hand's (FightHand.tsx).
-const ARROW_WIDTH_PX = 76
-const ARROW_FONT_SIZE_PX = 72
 
 // Levels are 1-based checkpoints; checkpoint N's monster is global slot N - 1.
 type LevelState = 'completed' | 'available' | 'locked'
@@ -53,9 +50,9 @@ export function CheckpointSelectScreen() {
   return (
     <Window title="Choose your level" onClose={closeCheckpointSelect} minHeight="80%">
       <UiEntity uiTransform={{ width: '90%', height: SELECTOR_PROGRESS_HEIGHT_PX, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        {renderArrow('<', -1)}
+        {renderArrow(-1, stepSelectorCollection)}
         <GameText text={`${collection.name}: ${caught}/${total} caught`} color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
-        {renderArrow('>', 1)}
+        {renderArrow(1, stepSelectorCollection)}
       </UiEntity>
       <UiEntity
         uiTransform={{
@@ -92,18 +89,6 @@ export function CheckpointSelectScreen() {
         ))}
       </UiEntity>
     </Window>
-  )
-}
-
-function renderArrow(label: string, delta: number) {
-  return (
-    <UiEntity
-      key={label}
-      uiTransform={{ width: ARROW_WIDTH_PX, height: '100%', flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}
-      onMouseDown={() => stepSelectorCollection(delta)}
-    >
-      <GameText text={label} color={TEXT_BROWN} fontSize={ARROW_FONT_SIZE_PX} />
-    </UiEntity>
   )
 }
 

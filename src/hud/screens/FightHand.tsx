@@ -3,9 +3,11 @@ import { Color4 } from '@dcl/sdk/math'
 import { isMobile } from '@dcl/sdk/platform'
 import {
   ACCENT_COLOR,
+  CTA_BORDER_COLOR,
+  CTA_BORDER_PX,
+  CTA_COLOR,
   CANVAS_MAIN_PADDING_PX,
   HUD_PANEL_BACKGROUND,
-  MATCH_POPUP_RADIUS_PX,
   TIMER_BAR_FILL_COLOR,
   TIMER_BAR_LOW_COLOR,
   TIMER_BAR_TRACK_COLOR,
@@ -47,6 +49,8 @@ const TIME_BAR_WIDTH_PX = 320
 const TIME_BAR_LOW_FRACTION = 1 / 3 // red from here: the last 10 seconds
 const FIGHT_WIDTH_PX = 120
 const FIGHT_HEIGHT_PX = 50
+const FIGHT_RADIUS_PX = 12
+const FIGHT_BORDER_PX = 2
 const FIGHT_RIGHT_PX = 412
 // Mobile's Fight!: bigger than the native jump button but centred on it (then shifted left). The jump button's circle is in the mobile client's own layout (godot-explorer,
 // joypad.tscn and hud_margins.tres), which uses the same 1600x720 canvas.
@@ -66,7 +70,8 @@ const INFO_FONT_SIZE_PX = 21
 const INFO_GAP_PX = 12
 const ARROW_FONT_SIZE_PX = 72
 const FIGHT_FONT_SIZE_PX = 28
-const FIGHT_DISABLED_COLOR = Color4.create(ACCENT_COLOR.r, ACCENT_COLOR.g, ACCENT_COLOR.b, 0.35)
+const FIGHT_DISABLED_COLOR = Color4.create(CTA_COLOR.r, CTA_COLOR.g, CTA_COLOR.b, 0.35)
+const FIGHT_DISABLED_BORDER_COLOR = Color4.create(CTA_BORDER_COLOR.r, CTA_BORDER_COLOR.g, CTA_BORDER_COLOR.b, 0.35)
 
 // A live fight's hand, at the bottom of the screen over a dark fade, low enough to leave the player
 // in view: the types not played yet, the player's monsters of the picked type (strongest first) with
@@ -135,9 +140,11 @@ export function MobileFightButton() {
         height: MOBILE_FIGHT_SIZE_PX,
         borderRadius: MOBILE_FIGHT_SIZE_PX / 2,
         alignItems: 'center',
-        justifyContent: 'center'
+        justifyContent: 'center',
+        borderWidth: CTA_BORDER_PX,
+        borderColor: canPlay ? CTA_BORDER_COLOR : FIGHT_DISABLED_BORDER_COLOR
       }}
-      uiBackground={{ color: canPlay ? ACCENT_COLOR : FIGHT_DISABLED_COLOR }}
+      uiBackground={{ color: canPlay ? CTA_COLOR : FIGHT_DISABLED_COLOR }}
       onMouseDown={canPlay ? () => playCard(card.slot) : undefined}
     >
       <GameText text="Fight!" color={canPlay ? TEXT_BROWN : textIvory(0.5)} fontSize={MOBILE_FIGHT_FONT_SIZE_PX} />
@@ -234,8 +241,16 @@ function renderArrow(label: string, delta: number, px: Scale) {
 function renderFightButton(slot: number, canPlay: boolean, px: Scale) {
   return renderCentered('fight', FIGHT_RIGHT_PX - FIGHT_WIDTH_PX / 2, FIGHT_WIDTH_PX, FIGHT_HEIGHT_PX, px, undefined, (
     <UiEntity
-      uiTransform={{ width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', borderRadius: MATCH_POPUP_RADIUS_PX }}
-      uiBackground={{ color: canPlay ? ACCENT_COLOR : FIGHT_DISABLED_COLOR }}
+      uiTransform={{
+        width: '100%',
+        height: '100%',
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: px(FIGHT_RADIUS_PX),
+        borderWidth: FIGHT_BORDER_PX,
+        borderColor: canPlay ? CTA_BORDER_COLOR : FIGHT_DISABLED_BORDER_COLOR
+      }}
+      uiBackground={{ color: canPlay ? CTA_COLOR : FIGHT_DISABLED_COLOR }}
       onMouseDown={canPlay ? () => playCard(slot) : undefined}
     >
       <GameText text="Fight!" color={canPlay ? TEXT_BROWN : textIvory(0.5)} fontSize={px(FIGHT_FONT_SIZE_PX)} />

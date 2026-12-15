@@ -121,7 +121,6 @@ export const BACK_UVS = getUvsForBlock(0, 0, 2, 2, BACK_ATLAS_GRID)
 // Header button icons are 2x2 blocks of atlas_01.png.
 export const LEADERBOARD_BUTTON_UVS = getUvsForBlock(0, 4, 2, 2, BACK_ATLAS_GRID) // A5-B6
 export const CODEX_BUTTON_UVS = getUvsForBlock(0, 2, 2, 2, BACK_ATLAS_GRID) // A3-B4
-export const PLAY_GLOW_UVS = getUvsForBlock(0, 6, 4, 2, BACK_ATLAS_GRID) // A7-D8 - same 4x2 span as the button
 export const SCORE_ICON_UVS = getUvsForBlock(6, 4, 2, 2, BACK_ATLAS_GRID) // G5-H6 - the Battle star
 export const MEMORY_ICON_UVS = getUvsForBlock(6, 0, 2, 2, BACK_ATLAS_GRID) // G1-H2
 export const INSECTS_EMBLEM_UVS = getUvsForBlock(2, 0, 2, 2, BACK_ATLAS_GRID) // atlas_02.png C1-D2
@@ -133,7 +132,6 @@ export const WEEKLY_REWARDS_ICON_UVS = getUvsForBlock(0, 0, 2, 2, BACK_ATLAS_GRI
 export const WEEKLY_REWARDS_GLOW_UVS = getUvsForBlock(4, 5, 4, 1, BACK_ATLAS_GRID) // atlas_02.png E6-H6
 export const WEEKLY_REWARDS_BADGE_UVS = getUvsForBlock(4, 3, 1, 1, BACK_ATLAS_GRID) // atlas_02.png E4
 // Plain purple disc: provisional backing for the level selector's collection arrows.
-export const SELECTOR_ARROW_UVS = getUvsForBlock(5, 3, 1, 1, BACK_ATLAS_GRID) // atlas_02.png F4
 export const WEEKLY_REWARDS_CLAIM_UVS = getUvsForBlock(5, 6, 3, 1, BACK_ATLAS_GRID) // atlas_02.png F7-H7
 export const MUSIC_ON_UVS = getUvsForBlock(4, 2, 1, 1, BACK_ATLAS_GRID) // atlas_02.png E3
 export const MUSIC_OFF_UVS = getUvsForBlock(5, 2, 1, 1, BACK_ATLAS_GRID) // atlas_02.png F3
@@ -147,7 +145,7 @@ export const WEEKLY_REWARDS_EARLY_ICON_UVS = getUvsForBlock(0, 2, 2, 2, BACK_ATL
 // (atlas_02.png) and the calendar (atlas_01.png).
 export const BATTLE_ICON_UVS = WEEKLY_REWARDS_EARLY_ICON_UVS
 export const CHALLENGES_ICON_UVS = CALENDAR_ICON_UVS
-// The Collect button and the HUD level pill: the green claim plank (atlas_02.png F7-H7), no text baked in.
+// The Codex's play button: the green claim plank (atlas_02.png F7-H7), no text baked in.
 export const COLLECT_BUTTON_UVS = WEEKLY_REWARDS_CLAIM_UVS
 export const WEEKLY_REWARDS_CHAMPION_ICON_UVS = getUvsForBlock(0, 4, 2, 2, BACK_ATLAS_GRID) // atlas_02.png A5-B6
 export const WEEKLY_REWARDS_LUCKY_ICON_UVS = getUvsForBlock(0, 6, 2, 2, BACK_ATLAS_GRID) // atlas_02.png A7-B8

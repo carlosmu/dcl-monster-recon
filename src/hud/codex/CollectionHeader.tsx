@@ -1,6 +1,6 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import type { ResolvedCollection } from '../../game/collections'
-import { renderCollectionArrow } from '../components'
+import { renderArrow } from '../components'
 import { ATLAS_02_IMAGE } from '../atlas'
 import { GameText, TEXT_IVORY } from '../GameText'
 import {
@@ -22,10 +22,9 @@ import {
 // Top of the Codex's grid column: "<  [ [icon] Insects Season   15/20 ]  >" - a ribbon in the
 // collection's colour, thin gold edge, the name centred in ivory, the count at its right end, the
 // arrows outside it at both ends - and right under it a bar of how much of the collection is caught.
-// The emblem is the collection's atlas icon (COLLECTION_STYLES emblemUvs). PLACEHOLDER ART: the
-// arrows the level selector's.
-export function CollectionHeader(props: { collection: ResolvedCollection; collectionIndex: number; caught: number; onStep: (delta: number) => void }) {
-  const { collection, collectionIndex, caught, onStep } = props
+// The emblem is the collection's atlas icon (COLLECTION_STYLES emblemUvs).
+export function CollectionHeader(props: { collection: ResolvedCollection; caught: number; onStep: (delta: number) => void }) {
+  const { collection, caught, onStep } = props
   const style = COLLECTION_STYLES[collection.id] ?? DEFAULT_COLLECTION_STYLE
   const total = collection.end - collection.start + 1
   return (
@@ -39,7 +38,7 @@ export function CollectionHeader(props: { collection: ResolvedCollection; collec
           alignItems: 'center'
         }}
       >
-        {renderCollectionArrow(-1, collectionIndex, onStep)}
+        {renderArrow(-1, onStep)}
         <UiEntity
           uiTransform={{
             flexGrow: 1,
@@ -68,7 +67,7 @@ export function CollectionHeader(props: { collection: ResolvedCollection; collec
             uiTransform={{ positionType: 'absolute', position: { right: 14 } }}
           />
         </UiEntity>
-        {renderCollectionArrow(1, collectionIndex, onStep)}
+        {renderArrow(1, onStep)}
       </UiEntity>
       <UiEntity
         uiTransform={{ width: '100%', height: CODEX_PROGRESS_HEIGHT_PX, flexShrink: 0, margin: { top: 2 * CODEX_SPACING_PX, bottom: 2 * CODEX_SPACING_PX }, borderRadius: CODEX_PROGRESS_HEIGHT_PX / 2 }}

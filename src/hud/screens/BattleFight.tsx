@@ -31,7 +31,7 @@ import { type Rival, type ShownFight, FIGHT_TABLE_HINT, attackRival, battleHisto
 import { isAtFightTable } from '../../game/fightTables'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { FALLBACK_PROFILE_PIC_IMAGE } from '../atlas'
-import { renderCollectionArrow } from '../components'
+import { renderArrow } from '../components'
 import type { FightMonster } from '../../shared/combat'
 import { type CornerHighlight, renderCardBack, renderMonsterCard } from '../MonsterCard'
 import { getCollectionForSlot } from '../../game/collections'
@@ -69,13 +69,13 @@ export function renderRivalsView() {
         {RANKS.map((rank, index) => renderRankFilterButton(index, rank.name))}
       </UiEntity>
       <UiEntity uiTransform={{ width: '100%', height: BATTLE_RIVAL_CARD_HEIGHT_PX, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-        {renderCollectionArrow(-1, rivalsPage, stepRivalsPage, getRivalsPageCount(), true)}
+        {renderArrow(-1, stepRivalsPage, getRivalsPageCount() > 1)}
         <UiEntity uiTransform={{ height: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', margin: { left: BATTLE_RIVAL_CARD_GAP_PX, right: BATTLE_RIVAL_CARD_GAP_PX } }}>
           {!rivalsLoaded && <GameText text="Loading rivals..." color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />}
           {rivalsLoaded && shown.length === 0 && <GameText text="No rivals in this rank yet" color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />}
           {rivalsLoaded && shown.map(renderRivalCard)}
         </UiEntity>
-        {renderCollectionArrow(1, rivalsPage, stepRivalsPage, getRivalsPageCount(), true)}
+        {renderArrow(1, stepRivalsPage, getRivalsPageCount() > 1)}
       </UiEntity>
       {renderFightTableHint()}
       {battleMessage !== '' && <GameText text={battleMessage} color={TEXT_RED} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 10 } }} />}

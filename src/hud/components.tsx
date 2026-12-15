@@ -1,10 +1,10 @@
 import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
 import { NotificationEvent } from '../game/gameFlow'
-import { MONSTER_NAMES, getCollectionForSlot, getPublishedCollectionCount } from '../game/collections'
-import { ATLAS_02_IMAGE, PRELOAD_TEXTURES, SELECTOR_ARROW_UVS, SPINNER_IMAGE, getUvsForPrizeQuadrant } from './atlas'
+import { MONSTER_NAMES, getCollectionForSlot } from '../game/collections'
+import { ATLAS_02_IMAGE, PRELOAD_TEXTURES, SPINNER_IMAGE, getUvsForPrizeQuadrant } from './atlas'
 import { getSpinnerUvs } from './anim'
 import { SELECTOR_ARROW_FONT_SIZE_PX, SELECTOR_ARROW_SIZE_PX } from './layout'
-import { TEXT_IVORY } from './GameText'
+import { GameText, TEXT_BROWN } from './GameText'
 
 // Second line of the notification - the action registered for the player named on the first line.
 export function getNotificationActionText(event: NotificationEvent): string {
@@ -47,31 +47,17 @@ export function renderMonsterIcon(slot: number, widthPx: number) {
   )
 }
 
-// Steps to the previous/next collection (the Codex's arrows) - or, with
-// count, any list of that length (the rival selector's pages). Absent (an
-// empty box of the same size, so the line between the arrows stays centred) when there is no
-// collection that way.
-// PLACEHOLDER ART: "<" / ">" on atlas_02's plain purple disc.
-// wrap: the arrows go round (always shown while there's more than one page).
-export function renderCollectionArrow(direction: -1 | 1, currentIndex: number, onStep: (delta: number) => void, count: number = getPublishedCollectionCount(), wrap: boolean = false) {
-  const target = currentIndex + direction
-  if (wrap ? count < 2 : target < 0 || target >= count) {
-    return <UiEntity key={direction} uiTransform={{ width: SELECTOR_ARROW_SIZE_PX, height: SELECTOR_ARROW_SIZE_PX, flexShrink: 0 }} />
-  }
+// A plain "<" / ">" either side of what it steps through (the level selector's and the Codex's
+// collections, the rival selector's pages), like the fight hand's. They go round, so both always
+// show; show false leaves an empty box of the same size, when there's nothing to step to.
+export function renderArrow(direction: -1 | 1, onStep: (delta: number) => void, show: boolean = true) {
   return (
     <UiEntity
       key={direction}
       uiTransform={{ width: SELECTOR_ARROW_SIZE_PX, height: SELECTOR_ARROW_SIZE_PX, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}
-      uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: SELECTOR_ARROW_UVS }}
-      onMouseDown={() => onStep(direction)}
+      onMouseDown={show ? () => onStep(direction) : undefined}
     >
-      <Label
-        value={direction < 0 ? '<' : '>'}
-        fontSize={SELECTOR_ARROW_FONT_SIZE_PX}
-        color={TEXT_IVORY}
-        textAlign="middle-center"
-        uiTransform={{ width: '100%', height: '100%' }}
-      />
+      {show && <GameText text={direction < 0 ? '<' : '>'} color={TEXT_BROWN} fontSize={SELECTOR_ARROW_FONT_SIZE_PX} />}
     </UiEntity>
   )
 }

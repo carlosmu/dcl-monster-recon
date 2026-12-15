@@ -920,7 +920,8 @@ export let codexCollectionIndex = 0
 export let codexSelectedSlot: number | null = null
 
 export function stepCodexCollection(delta: number) {
-  codexCollectionIndex = Math.max(0, Math.min(getPublishedCollectionCount() - 1, codexCollectionIndex + delta))
+  const count = getPublishedCollectionCount()
+  codexCollectionIndex = (codexCollectionIndex + delta + count) % count
   codexSelectedSlot = getDefaultCodexSlot(codexCollectionIndex)
 }
 
