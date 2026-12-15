@@ -1,11 +1,12 @@
 import { engine, Transform, MeshRenderer, Material, MaterialTransparencyMode, type Entity } from '@dcl/sdk/ecs'
 import { syncEntity } from '@dcl/sdk/network'
-import { Vector3, Quaternion, Color3 } from '@dcl/sdk/math'
+import { Vector3, Quaternion, Color3, Color4 } from '@dcl/sdk/math'
 
 // Loading-style ring shown at the player's feet while a checkpoint's boards are in play (see
 // showPlayerFloorSpinner/updatePlayerFloorSpinner/hidePlayerFloorSpinner callers in ui.tsx). Same
 // source art as the 2D loading spinner (ui.tsx's SPINNER_IMAGE), used whole.
 const SPINNER_IMAGE = 'assets/images/spinner.png'
+const SPINNER_COLOR_HEX = '#FFD23F' // over the near-white rays; the 2D spinner's (hud/components.tsx)
 const SPINNER_PLANE_SIZE = 2 // metres
 const SPINNER_FOOT_HEIGHT = -0.05 // just above ground, avoids z-fighting with the floor
 const SPINNER_DEGREES_PER_SECOND = 90
@@ -18,18 +19,19 @@ let spinnerPlaneB: Entity | null = null
 let spinAngleDeg = 0
 
 // Puts the spinner onto the plane's material, with cutout alpha and matching emissive so it reads
-// clearly and glows in its own colors.
+// clearly and glows, both tinted yellow.
 function applySpinnerMaterial(entity: Entity) {
   const texture = Material.Texture.Common({ src: SPINNER_IMAGE })
   Material.setPbrMaterial(entity, {
     texture,
+    albedoColor: Color4.fromHexString(SPINNER_COLOR_HEX),
     alphaTexture: texture,
     // ALPHA_TEST thresholds at 0.5 (fully opaque or fully discarded, no in-between), which flattens
     // the texture's soft alpha into a hard-edged cutout. ALPHA_BLEND reads the alpha channel as an
     // actual blend factor so partial-alpha pixels render partially transparent.
     transparencyMode: MaterialTransparencyMode.MTM_ALPHA_BLEND,
     emissiveTexture: texture,
-    emissiveColor: Color3.White(),
+    emissiveColor: Color3.fromHexString(SPINNER_COLOR_HEX),
     emissiveIntensity: 1
   })
 }
