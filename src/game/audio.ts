@@ -43,32 +43,43 @@ export let roundWonEntity: Entity
 export let drawEntity: Entity
 export let fightWonEntity: Entity
 
+function startMusic(entity: Entity, clip: string) {
+  AudioSource.createOrReplace(entity, { audioClipUrl: clip, playing: true, loop: true, volume: 1, global: true })
+}
+
+// Stopped by taking its AudioSource away, not with playing = false: the mobile client ignores that one
+// when it lands just as the clip is starting over (its player reads as stopped, then loops), and the music
+// went on under the next one.
+function stopMusic(entity: Entity) {
+  AudioSource.deleteFrom(entity)
+}
+
 export function playAmbientMusic() {
   if (musicMuted) return
-  AudioSource.getMutable(ambientMusicEntity).playing = true
+  startMusic(ambientMusicEntity, AMBIENT_MUSIC_CLIP)
 }
 
 export function stopAmbientMusic() {
-  AudioSource.getMutable(ambientMusicEntity).playing = false
+  stopMusic(ambientMusicEntity)
 }
 
 export function playBoardMusic() {
   stopAmbientMusic()
   if (musicMuted) return
-  AudioSource.getMutable(boardMusicEntity).playing = true
+  startMusic(boardMusicEntity, BOARD_MUSIC_CLIP)
 }
 
 export function stopBoardMusic() {
-  AudioSource.getMutable(boardMusicEntity).playing = false
+  stopMusic(boardMusicEntity)
 }
 
 export function playFightMusic() {
   if (musicMuted) return
-  AudioSource.getMutable(fightMusicEntity).playing = true
+  startMusic(fightMusicEntity, FIGHT_MUSIC_CLIP)
 }
 
 export function stopFightMusic() {
-  AudioSource.getMutable(fightMusicEntity).playing = false
+  stopMusic(fightMusicEntity)
 }
 
 // The chase's ticking loop: remembered while muted, so it comes back if unmuted mid-chase.
