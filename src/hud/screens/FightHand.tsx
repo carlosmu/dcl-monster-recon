@@ -48,7 +48,8 @@ const ARROW_CENTER_PX = PICKED_WIDTH_PX / 2 + 2 * (MONSTER_WIDTH_PX + MONSTER_GA
 const TIME_BAR_WIDTH_PX = 320
 const TIME_BAR_LOW_FRACTION = 1 / 3 // red from here: the last 10 seconds
 const FIGHT_SIZE_PX = 140
-const FIGHT_CENTER_PX = ARROW_CENTER_PX + ARROW_WIDTH_PX / 2 + 10 + FIGHT_SIZE_PX / 2
+const FIGHT_GAP_PX = 90 // from the arrow, so a tap meant for one does not land on the other
+const FIGHT_CENTER_PX = ARROW_CENTER_PX + ARROW_WIDTH_PX / 2 + FIGHT_GAP_PX + FIGHT_SIZE_PX / 2
 const FIGHT_FONT_FRACTION = 0.27 // of the circle's size, on both
 // Mobile's Fight!: bigger than the native jump button but centred on it (then shifted left). The jump button's circle is in the mobile client's own layout (godot-explorer,
 // joypad.tscn and hud_margins.tres), which uses the same 1600x720 canvas.
