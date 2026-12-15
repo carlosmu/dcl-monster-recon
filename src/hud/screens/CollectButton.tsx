@@ -29,7 +29,7 @@ const SHADOW_OFFSET_PX = 4
 // The game's main call to action (was "Play"): one verb, COLLECT, beside the season's emblem. What it collects - the collection,
 // the level and how many monsters are still missing - is in the HUD bar above (Header.tsx). Tapping
 // it does what Play did: straight into level 1 for a new player, the level selector otherwise.
-// At a fight table the same button reads FIGHT, in red with the fights' swords, and opens the rival selector (label/onPress).
+// At a fight table the same button reads FIGHT, in red-orange with the fights' swords, and opens the rival selector (label/onPress).
 export function CollectButton(props: { label?: string; onPress?: () => void }) {
   const pulseScale = getPlayButtonPulseScale()
   const pulseWidth = COLLECT_BUTTON_WIDTH_PX * pulseScale
