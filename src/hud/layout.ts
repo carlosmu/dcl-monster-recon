@@ -365,8 +365,6 @@ export const BATTLE_TEXT_FONT_SIZE_PX = 22
 // Count bubble on a corner button's icon (Battle: defences not seen yet).
 export const CORNER_BUTTON_BADGE_SIZE_PX = 26
 export const CORNER_BUTTON_BADGE_COLOR = Color4.fromHexString('#be1e1e')
-// Bar toward the next rank on the Battle screen.
-export const BATTLE_RANK_BAR_WIDTH_PX = 320
 // Rival selector rows (capped: the window doesn't scroll) and the fight view's cards and labels.
 export const BATTLE_RIVAL_ROW_HEIGHT_PX = 56
 // Rival selector cards (three per page, arrows either side): portrait, sized so the window stays

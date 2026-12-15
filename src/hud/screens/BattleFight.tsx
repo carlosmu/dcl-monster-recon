@@ -153,8 +153,7 @@ function renderRivalCard(rival: Rival, index: number) {
 export function renderHistoryView() {
   return (
     <UiEntity key="history" uiTransform={{ width: '90%', flexDirection: 'column', alignItems: 'center' }}>
-      <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-        <GameText text="History" color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
+      <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
         {renderButton('Back', resetBattleView, true)}
       </UiEntity>
       {renderFightTableHint()}

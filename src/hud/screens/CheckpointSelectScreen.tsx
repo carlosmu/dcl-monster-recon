@@ -35,10 +35,11 @@ import { Window, getTitlePlankOverlapPx, renderTitlePlank } from '../Window'
 
 const COLS = 5
 
-const WOOD = Color4.fromHexString('#4A2810')
-const WOOD_EDGE = Color4.fromHexString('#8A5424')
-const PARCHMENT = Color4.fromHexString('#F0D3A0')
-const CELL_BACKGROUND = Color4.fromHexString('#fff6e080')
+// The wooden cards and pale boxes, shared with My Defense (BattleScreen.tsx).
+export const WOOD = Color4.fromHexString('#4A2810')
+export const WOOD_EDGE = Color4.fromHexString('#8A5424')
+export const PARCHMENT = Color4.fromHexString('#F0D3A0')
+export const CELL_BACKGROUND = Color4.fromHexString('#fff6e080')
 const CELL_LOCKED_BACKGROUND = Color4.fromHexString('#2c180b66')
 const SIDE_CARD_SHADE = Color4.fromHexString('#2c180b80')
 
@@ -78,7 +79,7 @@ export function CheckpointSelectScreen() {
   )
 }
 
-function renderIcon(src: string, uvs: number[], size: number) {
+export function renderIcon(src: string, uvs: number[], size: number) {
   return <UiEntity uiTransform={{ width: size, height: size, flexShrink: 0 }} uiBackground={{ textureMode: 'stretch', texture: { src }, uvs }} />
 }
 

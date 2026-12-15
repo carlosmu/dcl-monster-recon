@@ -4,25 +4,26 @@ import { isMobile } from '@dcl/sdk/platform'
 import {
   ACCENT_COLOR,
   BATTLE_BUTTON_FONT_SIZE_PX,
-  BATTLE_ROW_GAP_PX,
-  BATTLE_TEXT_FONT_SIZE_PX,
+  CLOSE_BUTTON_SIZE_PX,
   CTA_BORDER_COLOR,
+  CTA_BORDER_PX,
   CTA_COLOR,
+  GAME_TEXT_CHAR_WIDTH_EM,
   GAME_TEXT_LINE_HEIGHT_EM,
   HUD_PANEL_BACKGROUND,
   MATCH_POPUP_BACKGROUND,
   MATCH_POPUP_BORDER_COLOR,
   MATCH_POPUP_BORDER_PX,
   MATCH_POPUP_RADIUS_PX,
-  SCREEN_SUBTITLE_FONT_SIZE_PX,
-  BATTLE_RANK_BAR_WIDTH_PX,
-  TIMER_BAR_HEIGHT_PX,
-  TIMER_BAR_TRACK_COLOR
+  WINDOW_CLOSE_INSET_PX,
+  getCanvasMainWidthPx,
+  getFramePaddingPx
 } from '../layout'
-import { ATLAS_02_IMAGE, WEEKLY_REWARDS_CHECKBOX_ON_UVS } from '../atlas'
+import { ATLAS_02_IMAGE, BACK_IMAGE, SCORE_ICON_UVS, WEEKLY_REWARDS_CHECKBOX_ON_UVS } from '../atlas'
 import { TypeIcon } from '../codex/TypeIcon'
-import { CODEX_LINE, CODEX_PLAY_DISABLED, CODEX_THUMB_BACKGROUND } from '../codex/codexStyle'
+import { CODEX_LINE, CODEX_PLAY_DISABLED, CODEX_PROGRESS_TRACK, CODEX_TEXT_SOFT, CODEX_THUMB_BACKGROUND, PORTRAIT_ASPECT, TYPE_COLORS } from '../codex/codexStyle'
 import { closeBattle } from '../../game/gameFlow'
+import { CELL_BACKGROUND, PARCHMENT, WOOD, WOOD_EDGE, renderIcon } from './CheckpointSelectScreen'
 import { formatStars, renderHistoryView, renderRivalsView } from './BattleFight'
 import { FightResultPanel } from './FightResultPanel'
 import { FightClash } from './FightClash'
@@ -30,7 +31,6 @@ import { battleStats, battleView, getUnseenDefenseCount, isFightResultShown, ope
 import { getNextRank, getRankName } from '../../shared/stars'
 import {
   ALL_TYPES,
-  TeamKind,
   cancelEditTeam,
   draft,
   editingKind,
@@ -48,14 +48,29 @@ import {
   tapTeamPosition,
   teamMessage
 } from '../../game/teams'
+import { MONSTER_NAMES } from '../../game/collections'
 import { getMonsterCaptures, getMonsterLevel, getMonsterType } from '../../game/monsters'
 import { type MonsterType, monsterPower } from '../../shared/combat'
 import { replayTutorial } from '../../game/tutorial'
 import { renderMonsterCard } from '../MonsterCard'
 import { GameText, TEXT_IVORY, textIvory, TEXT_BROWN, TEXT_RED } from '../GameText'
-import { Window } from '../Window'
+import { Window, renderTitlePlank } from '../Window'
 
-// The defence team and its picker, in mobile's px, where they fill the window; desktop draws them
+// The overview (rank, team, buttons). On mobile it has to fit the 486px of height inside the frame.
+function getSizes() {
+  return isMobile()
+    ? { gap: 8, rank: 76, rankTile: 56, rankFont: 25, textFont: 17, bar: 10, record: 64, recordFont: 28, header: 28, headerFont: 20, cardGap: 10, card: 216, portrait: 118, typeIcon: 24, nameFont: 20, statsFont: 18, button: 54, buttonFont: 22, editFont: 28 }
+    : { gap: 16, rank: 112, rankTile: 84, rankFont: 34, textFont: 22, bar: 14, record: 78, recordFont: 38, header: 36, headerFont: 26, cardGap: 14, card: 336, portrait: 208, typeIcon: 32, nameFont: 26, statsFont: 23, button: 76, buttonFont: 25, editFont: 36 }
+}
+type Sizes = ReturnType<typeof getSizes>
+const WON_COLOR = Color4.fromHexString('#2F6B33') // a finished challenge's green
+
+// The content starts under the part of the close (X) button that reaches into it, clear of the title plank too.
+function getContentTopPx(): number {
+  return WINDOW_CLOSE_INSET_PX + CLOSE_BUTTON_SIZE_PX - getFramePaddingPx() + 4
+}
+
+// The defence team being edited and its picker, in mobile's px, where they fill the window; desktop draws them
 // DESKTOP_SCALE times bigger. The picker fits PICK_ROWS rows whatever the number of monsters.
 const DESKTOP_SCALE = 1.2
 const CONTENT_WIDTH_PX = 640
@@ -87,10 +102,6 @@ const CONFIRM_BUTTON: ButtonColors = { background: CTA_COLOR, border: CTA_BORDER
 const CONFIRM_BUTTON_DISABLED: ButtonColors = { background: CODEX_PLAY_DISABLED, border: CODEX_PLAY_DISABLED, text: DISABLED_TEXT }
 const CANCEL_BUTTON: ButtonColors = { background: Color4.fromHexString('#9C2F22'), border: Color4.fromHexString('#D9745F'), text: TEXT_IVORY }
 
-const TEAM_INFO: Record<TeamKind, { title: string; blurb: string }> = {
-  defense: { title: 'Defense', blurb: 'Guards you while\nyou are away.' }
-}
-
 // Battle screen: the defence team, which guards the player while they're away, three monsters (one
 // of each type) in fight order (attacks pick a card per round instead). Edit opens it, in place of the
 // rank panel: tap a monster to add it (it takes the place of the one of its type), tap it again to take it out, tap
@@ -117,7 +128,9 @@ export function BattleScreen() {
     return isFightResultShown() ? <FightResultPanel /> : <FightClash />
   }
   return (
-    <Window title="My Defense" onClose={closeBattle} minHeight="80%">
+    <Window onClose={closeBattle} minHeight="80%">
+      {renderTitlePlank(battleView === 'history' ? 'Fight History' : 'My Defense')}
+      <UiEntity key="top" uiTransform={{ width: '100%', height: getContentTopPx(), flexShrink: 0 }} />
       {battleView === 'teams' && renderTeamsView()}
       {battleView === 'history' && renderHistoryView()}
     </Window>
@@ -125,97 +138,200 @@ export function BattleScreen() {
 }
 
 function renderTeamsView() {
+  if (editingKind !== null) {
+    return (
+      <UiEntity key="edit" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
+        {renderDraftRow()}
+        {renderPicker()}
+      </UiEntity>
+    )
+  }
+  const sizes = getSizes()
   return (
     <UiEntity key="teams" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
-      {editingKind === null && renderRankPanel()}
-      {renderTeamRow('defense')}
-      {editingKind !== null && renderPicker()}
-      {editingKind === null && teamMessage !== '' && (
-        <GameText text={teamMessage} color={TEXT_RED} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 10 } }} />
-      )}
-      {editingKind === null && (
-        <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', margin: { top: BATTLE_ROW_GAP_PX } }}>
-          <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0 }}>
-            {renderButton(getUnseenDefenseCount() > 0 ? `History (${getUnseenDefenseCount()} new)` : 'History', openHistory, true)}
-            <UiEntity uiTransform={{ width: 16, flexShrink: 0 }} />
-            {renderButton('How to battle', replayTutorial, true)}
-          </UiEntity>
-        </UiEntity>
-      )}
+      {renderRankPanel(sizes)}
+      {renderTeamHeader(sizes)}
+      <UiEntity key="team" uiTransform={{ width: '100%', height: sizes.card, flexShrink: 0, flexDirection: 'row', justifyContent: 'space-between' }}>
+        {[0, 1, 2].map((position) => renderTeamCard(position, savedTeams.defense[position] ?? -1, sizes))}
+      </UiEntity>
+      {teamMessage !== '' && <GameText text={teamMessage} color={TEXT_RED} fontSize={sizes.textFont} uiTransform={{ margin: { top: 6 } }} />}
+      {renderActions(sizes)}
     </UiEntity>
   )
 }
 
-// The player's rank and stars, a bar toward the next rank, and their fight record.
-function renderRankPanel() {
+// The player's rank and stars over a bar toward the next rank, and their fight record.
+function renderRankPanel(sizes: Sizes) {
   const { stars, wins, losses, draws } = battleStats
   const next = getNextRank(stars)
+  const fraction = next === null ? 1 : next.fraction
   return (
     <UiEntity
-      uiTransform={{ width: '90%', flexDirection: 'row', alignItems: 'center', flexShrink: 0, margin: { bottom: BATTLE_ROW_GAP_PX } }}
+      key="rank"
+      uiTransform={{ width: '100%', height: sizes.rank, flexShrink: 0, flexDirection: 'row', alignItems: 'center', padding: { left: 10, right: 10 }, borderRadius: 12, borderWidth: 2, borderColor: CODEX_LINE }}
+      uiBackground={{ color: CELL_BACKGROUND }}
     >
-      <UiEntity uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', alignItems: 'flex-start' }}>
-        <GameText text={`${getRankName(stars)}  ${formatStars(stars)}`} color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} align="left" />
-        <UiEntity
-          uiTransform={{ width: BATTLE_RANK_BAR_WIDTH_PX, height: TIMER_BAR_HEIGHT_PX, flexShrink: 0, margin: { top: 4 }, borderRadius: TIMER_BAR_HEIGHT_PX / 2 }}
-          uiBackground={{ color: TIMER_BAR_TRACK_COLOR }}
-        >
-          <UiEntity
-            uiTransform={{ width: BATTLE_RANK_BAR_WIDTH_PX * (next === null ? 1 : next.fraction), height: '100%', borderRadius: TIMER_BAR_HEIGHT_PX / 2 }}
-            uiBackground={{ color: MATCH_POPUP_BORDER_COLOR }}
-          />
-        </UiEntity>
-        <GameText
-          text={next === null ? 'Top rank' : `${formatStars(next.starsToGo)} to ${next.name}`}
-          color={TEXT_BROWN}
-          fontSize={BATTLE_TEXT_FONT_SIZE_PX}
-          align="left"
-          uiTransform={{ margin: { top: 4 } }}
-        />
+      <UiEntity
+        key="icon"
+        uiTransform={{ width: sizes.rankTile, height: sizes.rankTile, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: 10 }}
+        uiBackground={{ color: HUD_PANEL_BACKGROUND }}
+      >
+        {renderIcon(BACK_IMAGE, SCORE_ICON_UVS, sizes.rankTile * 0.85)}
       </UiEntity>
-      <GameText text={`Won ${wins}   Lost ${losses}   Draws ${draws}`} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} align="right" />
+      <UiEntity key="progress" uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', margin: { left: 14, right: 14 } }}>
+        <UiEntity uiTransform={{ width: '100%', flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <GameText text={getRankName(stars)} color={TEXT_BROWN} fontSize={sizes.rankFont} align="left" />
+          <GameText text={formatStars(stars)} color={TEXT_BROWN} fontSize={sizes.textFont} align="right" />
+        </UiEntity>
+        <UiEntity uiTransform={{ width: '100%', height: sizes.bar, flexShrink: 0, borderRadius: sizes.bar / 2 }} uiBackground={{ color: CODEX_PROGRESS_TRACK }}>
+          {fraction > 0 && <UiEntity uiTransform={{ width: `${100 * fraction}%`, height: '100%', borderRadius: sizes.bar / 2 }} uiBackground={{ color: ACCENT_COLOR }} />}
+        </UiEntity>
+        <GameText text={next === null ? 'Top rank' : `${formatStars(next.starsToGo)} to ${next.name}`} color={CODEX_TEXT_SOFT} fontSize={sizes.textFont} align="left" />
+      </UiEntity>
+      <UiEntity key="divider" uiTransform={{ width: 2, height: '70%', flexShrink: 0 }} uiBackground={{ color: CODEX_LINE }} />
+      {renderRecord('Won', wins, WON_COLOR, sizes)}
+      {renderRecord('Lost', losses, TEXT_RED, sizes)}
+      {renderRecord('Draws', draws, TEXT_BROWN, sizes)}
     </UiEntity>
   )
 }
 
-function renderTeamRow(kind: TeamKind) {
-  const editing = editingKind === kind
-  const slots = editing ? draft : savedTeams[kind]
-  const incomplete = !editing && slots.length > 0 && !isTeamComplete(kind)
+function renderRecord(label: string, count: number, color: Color4, sizes: Sizes) {
   return (
-    <UiEntity key={kind} uiTransform={{ width: px(CONTENT_WIDTH_PX), flexDirection: 'row', alignItems: 'center', flexShrink: 0, margin: { bottom: px(ROW_GAP_PX) } }}>
+    <UiEntity key={label} uiTransform={{ width: sizes.record, height: '100%', flexShrink: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+      <GameText text={`${count}`} color={color} fontSize={sizes.recordFont} />
+      <GameText text={label} color={CODEX_TEXT_SOFT} fontSize={sizes.textFont} />
+    </UiEntity>
+  )
+}
+
+// "Defense team ------ Guards you while you are away", like the challenges' sections.
+function renderTeamHeader(sizes: Sizes) {
+  const incomplete = savedTeams.defense.length > 0 && !isTeamComplete('defense')
+  return (
+    <UiEntity key="header" uiTransform={{ width: '100%', height: sizes.header, flexShrink: 0, flexDirection: 'row', alignItems: 'center', margin: { top: sizes.gap, bottom: 4 } }}>
+      <GameText text="Defense team" color={TEXT_BROWN} fontSize={sizes.headerFont} align="left" />
+      <UiEntity uiTransform={{ width: 0, flexGrow: 1, height: 2, margin: { left: 10, right: 10 } }} uiBackground={{ color: CODEX_LINE }} />
+      <GameText
+        text={incomplete ? 'Incomplete: save it again with 3 monsters' : 'Guards you while you are away'}
+        color={incomplete ? TEXT_RED : CODEX_TEXT_SOFT}
+        fontSize={sizes.textFont}
+        align="right"
+      />
+    </UiEntity>
+  )
+}
+
+// One of the team's monsters on a wooden card like the level selector's, edged in its type's colour:
+// type, portrait, name plaque, level and power. No monster (slot -1): "?".
+function renderTeamCard(position: number, slot: number, sizes: Sizes) {
+  const width = (getCanvasMainWidthPx() - 2 * getFramePaddingPx() - 2 * sizes.cardGap) / 3
+  const empty = slot < 0
+  const name = MONSTER_NAMES[slot] ?? 'Monster'
+  const nameFont = Math.min(sizes.nameFont, (width - 28) / (name.length * GAME_TEXT_CHAR_WIDTH_EM)) // the longest names shrink to fit
+  return (
+    <UiEntity
+      key={`card-${position}`}
+      uiTransform={{
+        width,
+        height: '100%',
+        flexShrink: 0,
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: empty ? 'center' : 'space-between',
+        padding: 6,
+        borderRadius: 14,
+        borderWidth: 4,
+        borderColor: empty ? WOOD_EDGE : TYPE_COLORS[getMonsterType(slot)]
+      }}
+      uiBackground={{ color: WOOD }}
+    >
+      {empty && <GameText text="?" color={textIvory(0.6)} fontSize={sizes.portrait / 2} />}
+      {!empty && (
+        <UiEntity key="type" uiTransform={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
+          <TypeIcon type={getMonsterType(slot)} sizePx={sizes.typeIcon} />
+          <GameText text={getMonsterType(slot)} fontSize={sizes.statsFont} uiTransform={{ margin: { left: 6 } }} />
+        </UiEntity>
+      )}
+      {!empty && renderMonsterCard(slot, sizes.portrait * PORTRAIT_ASPECT, undefined, undefined, 1, false, false)}
+      {!empty && (
+        <UiEntity
+          key="plaque"
+          uiTransform={{ width: '100%', height: sizes.nameFont * 1.3, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: 6, borderWidth: 2, borderColor: WOOD_EDGE }}
+          uiBackground={{ color: PARCHMENT }}
+        >
+          <GameText text={name} color={TEXT_BROWN} fontSize={nameFont} />
+        </UiEntity>
+      )}
+      {!empty && <GameText text={`Lv ${getMonsterLevel(slot)}   Power x${monsterPower(getMonsterCaptures(slot))}`} fontSize={sizes.statsFont} />}
+    </UiEntity>
+  )
+}
+
+// Editing the team is the window's main action, in Collect's amber, between two wooden buttons.
+function renderActions(sizes: Sizes) {
+  const unseen = getUnseenDefenseCount()
+  return (
+    <UiEntity key="actions" uiTransform={{ width: '100%', height: sizes.button, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', margin: { top: sizes.gap } }}>
+      {renderAction('history', unseen > 0 ? `History (${unseen} new)` : 'History', openHistory, false, sizes)}
+      {renderAction('edit', savedTeams.defense.length === 0 ? 'SET TEAM' : 'EDIT TEAM', () => startEditTeam('defense'), true, sizes)}
+      {renderAction('tutorial', 'How to battle', replayTutorial, false, sizes)}
+    </UiEntity>
+  )
+}
+
+function renderAction(key: string, label: string, onPress: () => void, main: boolean, sizes: Sizes) {
+  return (
+    <UiEntity
+      key={key}
+      uiTransform={{
+        width: main ? '40%' : '28.5%',
+        height: main ? '100%' : '80%',
+        flexShrink: 0,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: sizes.button / 4,
+        borderWidth: main ? CTA_BORDER_PX : 3,
+        borderColor: main ? CTA_BORDER_COLOR : WOOD_EDGE
+      }}
+      uiBackground={{ color: main ? CTA_COLOR : WOOD }}
+      onMouseDown={onPress}
+    >
+      <GameText text={label} color={main ? TEXT_BROWN : TEXT_IVORY} fontSize={main ? sizes.editFont : sizes.buttonFont} />
+    </UiEntity>
+  )
+}
+
+// The draft while editing: its three positions, with Save and Cancel.
+function renderDraftRow() {
+  return (
+    <UiEntity key="draft" uiTransform={{ width: px(CONTENT_WIDTH_PX), flexDirection: 'row', alignItems: 'center', flexShrink: 0, margin: { bottom: px(ROW_GAP_PX) } }}>
       <UiEntity uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', alignItems: 'flex-start' }}>
-        <GameText text={TEAM_INFO[kind].title} color={TEXT_BROWN} fontSize={px(22)} align="left" />
-        <GameText
-          text={editing ? 'One of each type,\nin fight order.' : incomplete ? 'Incomplete: save it\nagain with 3 monsters.' : TEAM_INFO[kind].blurb}
-          color={incomplete ? TEXT_RED : TEXT_BROWN}
-          fontSize={px(18)}
-          align="left"
-        />
+        <GameText text="Defense" color={TEXT_BROWN} fontSize={px(22)} align="left" />
+        <GameText text={'One of each type,\nin fight order.'} color={TEXT_BROWN} fontSize={px(18)} align="left" />
       </UiEntity>
       <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0 }}>
-        {[0, 1, 2].map((position) => renderTeamPosition(position, slots[position] ?? -1, editing))}
+        {[0, 1, 2].map((position) => renderTeamPosition(position, draft[position] ?? -1))}
       </UiEntity>
       <UiEntity uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', alignItems: 'flex-end' }}>
-        {editing && renderButton('Save', saveDraft, !isSavingTeam(), 0, 0, isSavingTeam() ? CONFIRM_BUTTON_DISABLED : CONFIRM_BUTTON)}
-        {editing && renderButton('Cancel', cancelEditTeam, true, 8, 0, CANCEL_BUTTON)}
-        {!editing && renderButton(slots.length === 0 ? 'Set' : 'Edit', () => startEditTeam(kind), editingKind === null)}
+        {renderButton('Save', saveDraft, !isSavingTeam(), 0, 0, isSavingTeam() ? CONFIRM_BUTTON_DISABLED : CONFIRM_BUTTON)}
+        {renderButton('Cancel', cancelEditTeam, true, 8, 0, CANCEL_BUTTON)}
       </UiEntity>
     </UiEntity>
   )
 }
 
-// One position in a team: its monster, or an empty box. While editing, tapping it is half a swap
-// and the picked position is framed in gold.
-function renderTeamPosition(position: number, slot: number, editing: boolean) {
+// One position in the draft: its monster, or an empty box. Tapping it is half a swap and the picked
+// position is framed in gold.
+function renderTeamPosition(position: number, slot: number) {
   return renderTile(
     `position-${position}`,
     slot,
     TEAM_IMAGE_WIDTH_PX,
     TEAM_IMAGE_WIDTH_PX + 20,
-    editing && selectedPosition === position,
+    selectedPosition === position,
     true,
-    editing ? () => tapTeamPosition(position) : undefined
+    () => tapTeamPosition(position)
   )
 }
 
