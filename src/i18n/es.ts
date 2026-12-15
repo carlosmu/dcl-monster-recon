@@ -49,9 +49,9 @@ export const es: Strings = {
   'nav.defenseUpgrade': '¡Tienes un monstruo más\nfuerte para tu equipo!',
 
   // Main button, and what shows in its place outside the camp
-  'main.collect': 'COLECCIONAR',
+  'main.collect': 'ATRAPAR',
   'main.fight': 'PELEAR',
-  'main.walkToCamp': 'Entra al campamento para empezar a coleccionar',
+  'main.walkToCamp': 'Entra al campamento para empezar a atrapar monstruos',
 
   // Notification feed (who did it is on the line above)
   'feed.points': 'Ganó {points} puntos',
@@ -234,10 +234,10 @@ export const es: Strings = {
   'tutorial.continue': 'CONTINUAR',
   'tutorial.doneDefense': 'Arma tu equipo de defensa igual:\npiensa a quién enfrentará cada monstruo.',
   'tutorial.doneLoan': 'Estos monstruos eran prestados.\nAtrapa los tuyos: uno de cada tipo desbloquea las peleas.',
-  'tutorial.doneWalk': 'Entra al campamento y toca COLECCIONAR.',
+  'tutorial.doneWalk': 'Entra al campamento y toca ATRAPAR.',
   'tutorial.doneTitle': '¡Ganaste tu primera pelea!',
   'tutorial.backToDefense': 'VOLVER A DEFENSA',
-  'tutorial.startCollecting': 'A COLECCIONAR',
+  'tutorial.startCollecting': 'A ATRAPAR',
   'tutorial.gotIt': 'ENTENDIDO',
 
   // Weekly Rewards
