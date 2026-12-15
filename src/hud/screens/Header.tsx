@@ -17,6 +17,7 @@ import {
   HUD_DIVIDER_WIDTH_PX,
   HUD_MEMORY_SECTION_WIDTH_PX,
   HUD_MUSIC_BUTTON_GAP_PX,
+  HUD_MUSIC_BUTTON_SIZE_PX,
   HUD_MUSIC_ICON_SIZE_PX,
   HUD_SECTION_ICON_GAP_PX,
   HUD_SECTION_TITLE_FONT_SIZE_PX,
@@ -259,24 +260,23 @@ function BoardsPlate() {
   )
 }
 
-// Music on/off: a circle in the bar's look, as tall as the bar, at its left, whenever the bar is up: it silences the ambient music as
+// Music on/off: a circle in the bar's look, 15% shorter than the bar and centred on it, at its left, whenever the bar is up: it silences the ambient music as
 // well as the board music (toggleMusic), so it isn't tied to the board any more.
 function MusicButton() {
   return (
     <UiEntity
       uiTransform={{
         positionType: 'absolute',
-        // Offsets are from inside the bar's border: pull back by it so the circle lines up with the
-        // bar's outer edge, top and bottom.
-        position: { right: '100%', top: 0 },
+        // Centred on the bar's height (the bar has no top border, so its inside starts at its top).
+        position: { right: '100%', top: (HUD_PLATE_HEIGHT_PX - HUD_MUSIC_BUTTON_SIZE_PX) / 2 },
         margin: { right: HUD_MUSIC_BUTTON_GAP_PX + HUD_PANEL_BORDER_PX },
-        width: HUD_PLATE_HEIGHT_PX,
-        height: HUD_PLATE_HEIGHT_PX,
+        width: HUD_MUSIC_BUTTON_SIZE_PX,
+        height: HUD_MUSIC_BUTTON_SIZE_PX,
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: HUD_PANEL_BORDER_PX,
         borderColor: HUD_PANEL_BORDER_COLOR,
-        borderRadius: HUD_PLATE_HEIGHT_PX / 2
+        borderRadius: HUD_MUSIC_BUTTON_SIZE_PX / 2
       }}
       uiBackground={{ color: HUD_PANEL_BACKGROUND }}
       onMouseDown={() => toggleMusic()}
