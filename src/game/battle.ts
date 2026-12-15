@@ -316,6 +316,7 @@ function startLiveFight(rivalAddress: string, rivalName: string) {
   liveFight = true
   pendingRound = false
   abandonedFight = false
+  pickStartedAt = null
   soundedMatchUps = 0
   soundedResult = false
   celebrateResult = true
@@ -358,6 +359,28 @@ export function isPickingCard(): boolean {
   if (!liveFight || pendingRound || fight === null || fight.matchUps.length >= 3) return false
   const last = fight.matchUps.length - 1
   return last < 0 || getMatchUpRevealTime(last) >= BATTLE_FLIP_DURATION
+}
+
+// The player has this long to pick each round's card; then the one the hand shows is played.
+const PICK_TIME_LIMIT_S = 30
+let pickStartedAt: number | null = null
+
+// Whole seconds left to pick, or null when no pick is due.
+export function getPickSecondsLeft(): number | null {
+  if (pickStartedAt === null || !isPickingCard()) return null
+  return Math.max(0, Math.ceil(PICK_TIME_LIMIT_S - (elapsedTime - pickStartedAt)))
+}
+
+// Runs the pick's clock. Called every frame from the game loop.
+export function updatePickTimer() {
+  if (!isPickingCard()) {
+    pickStartedAt = null
+    return
+  }
+  if (pickStartedAt === null) pickStartedAt = elapsedTime
+  if (elapsedTime - pickStartedAt < PICK_TIME_LIMIT_S) return
+  const card = getHandCard()
+  if (card !== null) playCard(card.slot)
 }
 
 const HAND_TYPES: MonsterType[] = ['Strength', 'Instinct', 'Focus']

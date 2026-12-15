@@ -18,7 +18,7 @@ import { prefetchLeaderboardFaces } from '../leaderboardProfileCache'
 import { closePanel as closeWeeklyRewardsPanel, openPanel as openWeeklyRewardsPanel, setupWeeklyRewards } from '../weeklyRewards'
 import { setMaxCritters } from '../critterRain'
 import { cancelEditTeam, hasOneOfEachType, setupTeams } from './teams'
-import { abandonLiveFight, isFightMusicView, openBattleRanking, openRivals, resetBattleView, setupBattle, updateFightSounds } from './battle'
+import { abandonLiveFight, isFightMusicView, openBattleRanking, openRivals, resetBattleView, setupBattle, updateFightSounds, updatePickTimer } from './battle'
 import { setupChallenges } from './challenges'
 import { setupTutorial } from './tutorial'
 import { setupDebugSettings } from './debugSettings'
@@ -590,6 +590,7 @@ export function startGameLoop() {
   const tick = (dt: number) => {
     elapsedTime += dt
     updateFightSounds()
+    updatePickTimer()
     updateFightMusic()
     setMaxCritters(getMaxCritters())
     const wasInPlayArea = playerInPlayArea

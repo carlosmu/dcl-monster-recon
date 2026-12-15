@@ -10,11 +10,11 @@ import {
   MATCH_POPUP_RADIUS_PX,
   getPlayButtonBottomPercent
 } from '../layout'
-import { currentFight, getHandCard, getHandNeighbor, getHandTypes, isPickingCard, playCard, selectHandType, stepHandCard } from '../../game/battle'
+import { currentFight, getHandCard, getHandNeighbor, getHandTypes, getPickSecondsLeft, isPickingCard, playCard, selectHandType, stepHandCard } from '../../game/battle'
 import type { MonsterType } from '../../shared/combat'
 import { MONSTER_NAMES } from '../../game/collections'
 import { renderMonsterCard } from '../MonsterCard'
-import { GameText, TEXT_IVORY, textIvory, measureGameText } from '../GameText'
+import { GameText, TEXT_IVORY, TEXT_RED, textIvory, measureGameText } from '../GameText'
 import { renderButton } from './BattleScreen'
 
 const ARROW_FONT_SIZE_PX = 48
@@ -22,6 +22,8 @@ const ARROW_COLOR = Color4.create(0, 0, 0, 0.5)
 const TYPE_BUTTON_SELECTED_COLOR = Color4.create(0.79, 0.58, 0.21, 1)
 const TYPE_BUTTON_FONT_SIZE_PX = 18
 const NAME_FONT_SIZE_PX = 22
+const TIMER_FONT_SIZE_PX = 24
+const TIMER_WARNING_S = 10 // the clock turns red from here
 const HAND_CARD_FRAME_COLOR = Color4.create(0.18, 0.14, 0.11, 0.95)
 // The name box is as tall as the longest name needs, so the big card keeps one height whichever
 // monster it shows (a long name wraps to more lines).
@@ -30,11 +32,13 @@ const NAME_HEIGHT_PX = Math.max(...MONSTER_NAMES.map((name) => measureGameText(n
 // A live fight's hand, where the Collect / FIGHT button goes: a button per type not played yet,
 // then one big card with big arrows either side to browse the player's monsters of that type
 // (strongest first), and Fight!, which waits while a round is turning over. The rounds themselves
-// show in the fight HUD at the top (FightHud).
+// show in the fight HUD at the top (FightHud). The clock on top counts down the pick; at 0 the big
+// card is played (battle.ts updatePickTimer).
 export function FightHand() {
   const round = currentFight?.matchUps.length ?? 0
   const card = getHandCard()
   const canPlay = isPickingCard()
+  const secondsLeft = getPickSecondsLeft()
   return (
     <UiEntity
       uiTransform={{
@@ -45,6 +49,14 @@ export function FightHand() {
         alignItems: 'center'
       }}
     >
+      {secondsLeft !== null && (
+        <UiEntity
+          uiTransform={{ flexShrink: 0, padding: { left: 14, right: 14, top: 4, bottom: 4 }, margin: { bottom: 8 }, borderRadius: MATCH_POPUP_RADIUS_PX, borderWidth: 2, borderColor: MATCH_POPUP_BORDER_COLOR }}
+          uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
+        >
+          <GameText text={`Pick a card: ${secondsLeft}s`} fontSize={TIMER_FONT_SIZE_PX} color={secondsLeft <= TIMER_WARNING_S ? TEXT_RED : TEXT_IVORY} />
+        </UiEntity>
+      )}
       {round < 3 && card !== null && (
         <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0, margin: { bottom: 10 } }}>
           {getHandTypes().map((type) => renderTypeButton(type, type === card.type))}
