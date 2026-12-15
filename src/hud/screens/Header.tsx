@@ -5,7 +5,9 @@ import {
   BOARD_PROGRESS_PIP_EMPTY_COLOR,
   BOARD_PROGRESS_PIP_GAP_PX,
   BOARD_PROGRESS_PIP_SIZE_PX,
+  ACCENT_COLOR,
   CLOSE_BUTTON_SIZE_PX,
+  CORNER_PANEL_BACKGROUND,
   HEADER_LEFT_BOX_PADDING_PX,
   HEADER_LEFT_BOX_WIDTH_PX,
   HUD_BOARDS_LABEL_FONT_SIZE_PX,
@@ -31,7 +33,6 @@ import {
   ATLAS_02_IMAGE,
   BACK_IMAGE,
   BOARD_PROGRESS_PIP_UVS,
-  COLLECT_BUTTON_UVS,
   HUD_BG_IMAGE,
   HUD_BG_SLICES,
   MUSIC_OFF_UVS,
@@ -224,8 +225,9 @@ function getCurrentCollection(): ResolvedCollection {
   return getFeaturedCollection()
 }
 
-// Collection badge: its emblem (the Codex ribbon's ivory silhouette), its name, and a green
-// "Level N/total" pill - the level to play next out of the collection's levels.
+// Collection badge: its emblem (the Codex ribbon's ivory silhouette), its name, and a
+// "Level N/total" pill - the level to play next out of the collection's levels - dark with an
+// accent border, like the corner panel, so it reads as information rather than a button.
 function CollectionBadge() {
   const collection = getCurrentCollection()
   const emblem = COLLECTION_STYLES[collection.id]?.emblem
@@ -241,8 +243,17 @@ function CollectionBadge() {
       <UiEntity uiTransform={{ flexGrow: 1, height: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
         <GameText text={collection.name} fontSize={HUD_COLLECTION_NAME_FONT_SIZE_PX} />
         <UiEntity
-          uiTransform={{ width: HUD_LEVEL_PILL_WIDTH_PX, height: HUD_LEVEL_PILL_HEIGHT_PX, margin: { top: 4 }, alignItems: 'center', justifyContent: 'center' }}
-          uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: COLLECT_BUTTON_UVS }}
+          uiTransform={{
+            width: HUD_LEVEL_PILL_WIDTH_PX,
+            height: HUD_LEVEL_PILL_HEIGHT_PX,
+            margin: { top: 4 },
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: HUD_LEVEL_PILL_HEIGHT_PX / 2,
+            borderWidth: 2,
+            borderColor: ACCENT_COLOR
+          }}
+          uiBackground={{ color: CORNER_PANEL_BACKGROUND }}
         >
           <GameText text={`Level ${levelInCollection(getNextCheckpoint(collection) - 1)}/${total}`} fontSize={HUD_LEVEL_FONT_SIZE_PX} />
         </UiEntity>
