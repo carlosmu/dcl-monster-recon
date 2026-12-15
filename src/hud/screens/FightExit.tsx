@@ -1,23 +1,25 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
-import { CLOSE_BUTTON_SIZE_PX, HUD_PANEL_RADIUS_PX, MATCH_POPUP_BORDER_COLOR, WINDOW_CLOSE_INSET_PX, getCanvasMainWidthPx, getScreenRightMarginPx } from '../layout'
+import { FIGHT_HUD_BAR_HEIGHT_PX, FIGHT_HUD_WIDTH_PX, HUD_PANEL_RADIUS_PX, MATCH_POPUP_BORDER_COLOR, getCanvasMainWidthPx } from '../layout'
 import { ATLAS_02_IMAGE, CLOSE_BUTTON_UVS } from '../atlas'
 import { answerLeaveFight, askLeaveFight, doesLeavingUseAttack } from '../../game/battle'
 import { GameText } from '../GameText'
 import { getSizes, renderAction } from './BattleScreen'
 import { PANEL_BORDER_PX, PANEL_FILL, PANEL_SIDE_PADDING_PX } from './FightResultPanel'
 
+const EXIT_SIZE_PX = 60
+const EXIT_GAP_PX = 12 // from the scoreboard's end
 const BACKDROP = Color4.create(0, 0, 0, 0.5)
 
-// The windows' X, in the screen's top-right corner, where the corner row is outside a fight.
+// The windows' X, beside the scoreboard's right end (FightHud draws it, so it's placed from the bar).
 export function FightExitButton() {
   return (
     <UiEntity
       uiTransform={{
         positionType: 'absolute',
-        position: { top: WINDOW_CLOSE_INSET_PX, right: getScreenRightMarginPx() },
-        width: CLOSE_BUTTON_SIZE_PX,
-        height: CLOSE_BUTTON_SIZE_PX
+        position: { top: (FIGHT_HUD_BAR_HEIGHT_PX - EXIT_SIZE_PX) / 2 + 4, left: FIGHT_HUD_WIDTH_PX + EXIT_GAP_PX },
+        width: EXIT_SIZE_PX,
+        height: EXIT_SIZE_PX
       }}
       uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: CLOSE_BUTTON_UVS }}
       onMouseDown={askLeaveFight}

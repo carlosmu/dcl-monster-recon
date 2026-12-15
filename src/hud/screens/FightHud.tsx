@@ -14,7 +14,7 @@ import {
   getCanvasMainWidthPx
 } from '../layout'
 import { FALLBACK_PROFILE_PIC_IMAGE, FIGHT_HUD_BAR_IMAGE, FIGHT_HUD_SWORDS_IMAGE } from '../atlas'
-import { currentFight, getMatchUpAnticipation, getMatchUpRevealTime, isAwaitingFinalMatchUp } from '../../game/battle'
+import { canLeaveFight, currentFight, getMatchUpAnticipation, getMatchUpRevealTime, isAwaitingFinalMatchUp } from '../../game/battle'
 import { elapsedTime } from '../../game/gameFlow'
 import { getCollectionForSlot } from '../../game/collections'
 import type { FightMonster } from '../../shared/combat'
@@ -22,6 +22,7 @@ import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { renderMonsterCard } from '../MonsterCard'
 import { GameText, TEXT_IVORY, textIvory } from '../GameText'
 import { getFightCardMotion } from './BattleFight'
+import { FightExitButton } from './FightExit'
 
 const FULL_IMAGE_UVS = [0, 0, 0, 1, 1, 1, 1, 0]
 
@@ -82,6 +83,7 @@ export function FightHud() {
       {/* ShownFight always has the local player as the attacker, even when they were attacked. */}
       {renderPlayer('attacker', myAddress, fight.attackerName)}
       {renderPlayer('defender', fight.rivalAddress, fight.defenderName)}
+      {canLeaveFight() && <FightExitButton />}
     </UiEntity>
   )
 }

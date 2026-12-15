@@ -24,8 +24,8 @@ import { CodexScreen } from './screens/CodexScreen'
 import { LeaderboardScreen } from './screens/LeaderboardScreen'
 import { BattleScreen } from './screens/BattleScreen'
 import { FightHand, MobileFightButton } from './screens/FightHand'
-import { FightExitButton, LeaveFightDialog } from './screens/FightExit'
-import { canLeaveFight, isHandShown, isLeaveAsked } from '../game/battle'
+import { LeaveFightDialog } from './screens/FightExit'
+import { isHandShown, isLeaveAsked } from '../game/battle'
 import { RivalsPanel } from './screens/RivalsPanel'
 import { ChallengesScreen } from './screens/ChallengesScreen'
 import { TutorialScreen } from './screens/TutorialScreen'
@@ -184,7 +184,6 @@ export const MemoryMatchUi = () => (
     </UiEntity>
 
     {screen === 'battle' && isHandShown() && <MobileFightButton />}
-    {screen === 'battle' && canLeaveFight() && <FightExitButton />}
 
     {isRivalsPanelOpen() && <RivalsPanel />}
 

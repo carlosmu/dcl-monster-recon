@@ -16,7 +16,7 @@ import { isBoardWindowVisible } from './anim'
 // | Celebration camera (3s orbit)           |   yes   |     no     |  no  |
 // | Board window up                         |   yes   |     no     |  no  |
 // | Combat tutorial window                  |   yes   |     no     |  yes |
-// | Fight (its exit button goes there)      |   yes   |     no     |  yes |
+// | Fight                                   |   yes   |     no     |  yes |
 // | Win sequence, chase, "Time's up"        |   yes   |     no     |  yes |
 // | Anything else                           |   yes   |     yes    |  yes |
 //
