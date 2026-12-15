@@ -1,24 +1,24 @@
-import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
+import ReactEcs, { UiEntity, type UiBackgroundProps } from '@dcl/sdk/react-ecs'
 import { DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS, DEBUG_SCORE_OVERRIDE } from '../../debugFlags'
 import {
   BOARD_PROGRESS_FONT_SIZE,
   BOARD_PROGRESS_PIP_EMPTY_COLOR,
   BOARD_PROGRESS_PIP_GAP_PX,
   BOARD_PROGRESS_PIP_SIZE_PX,
-  ACCENT_COLOR,
   CLOSE_BUTTON_SIZE_PX,
-  CORNER_PANEL_BACKGROUND,
   HEADER_LEFT_BOX_PADDING_PX,
   HEADER_LEFT_BOX_WIDTH_PX,
   HUD_BOARDS_LABEL_FONT_SIZE_PX,
   HUD_BOARDS_PLATE_WIDTH_PX,
+  HUD_BATTLE_SECTION_WIDTH_PX,
+  HUD_COLLECTION_SECTION_WIDTH_PX,
+  HUD_DIVIDER_COLOR,
+  HUD_DIVIDER_HEIGHT_PX,
+  HUD_DIVIDER_WIDTH_PX,
+  HUD_MEMORY_SECTION_WIDTH_PX,
   HUD_MUSIC_BUTTON_GAP_PX,
-  HUD_COLLECTION_BADGE_WIDTH_PX,
-  HUD_COLLECTION_ICON_SIZE_PX,
-  HUD_COLLECTION_NAME_FONT_SIZE_PX,
-  HUD_LEVEL_FONT_SIZE_PX,
-  HUD_LEVEL_PILL_HEIGHT_PX,
-  HUD_LEVEL_PILL_WIDTH_PX,
+  HUD_SECTION_ICON_GAP_PX,
+  HUD_SECTION_TITLE_FONT_SIZE_PX,
   HUD_PLATE_HEIGHT_PX,
   STAT_FONT_SIZE_PX,
   STAT_ICON_SIZE_PX,
@@ -35,6 +35,7 @@ import {
   BOARD_PROGRESS_PIP_UVS,
   HUD_BG_IMAGE,
   HUD_BG_SLICES,
+  MEMORY_ICON_UVS,
   MUSIC_OFF_UVS,
   MUSIC_ON_UVS,
   SCORE_ICON_UVS,
@@ -46,14 +47,15 @@ import { musicMuted } from '../../game/audio'
 import { ResolvedCollection, getFeaturedCollection, levelInCollection } from '../../game/collections'
 import { getPausedBlinkColor, getShownScore, getTimerColor, getTimerScale, isBoardReached, showingBoardProgress } from '../anim'
 import { getHudVisibility } from '../visibility'
-import { battleView, currentFight } from '../../game/battle'
+import { battleStats, battleView, currentFight } from '../../game/battle'
 import { FightHud } from './FightHud'
-import { COLLECTION_STYLES } from '../codex/codexStyle'
+import { COLLECTION_STYLES, PORTRAIT_ASPECT } from '../codex/codexStyle'
 
 // Top HUD bar, centred at the top of the column: one wooden plank (hud_bg.png, nine-sliced) behind
 // its sections, side by side.
-// Exploring: score | collection badge.
-// On a board (or with a board paused behind a window): score | timer | boards 1-2-3.
+// Exploring: Memory (weekly score) | Battle (stars) | the collection (level to play next), split by
+// thin gold lines.
+// On a board (or with a board paused behind a window): Memory | timer | boards 1-2-3.
 // The music toggle sits to the left of the bar in both modes.
 // During a fight the bar gives way to the fight HUD (FightHud): both players and their cards.
 export function Header() {
@@ -80,9 +82,11 @@ export function Header() {
           uiBackground={{ textureMode: 'nine-slices', texture: { src: HUD_BG_IMAGE }, textureSlices: HUD_BG_SLICES }}
         >
           <MusicButton />
-          <ScorePlate />
-          {onBoard ? <TimerPlate /> : <CollectionBadge />}
-          {onBoard && showingBoardProgress() && <BoardsPlate />}
+          <MemorySection />
+          <Divider />
+          {onBoard ? <TimerPlate /> : <BattleSection />}
+          {(!onBoard || showingBoardProgress()) && <Divider />}
+          {onBoard ? showingBoardProgress() && <BoardsPlate /> : <CollectionSection />}
         </UiEntity>
       )}
     </UiEntity>
@@ -108,14 +112,51 @@ function Plate(props: { width: number; children?: ReactEcs.JSX.ReactNode }) {
   )
 }
 
-function ScorePlate() {
+// Thin gold line between two sections of the bar.
+function Divider() {
+  return <UiEntity uiTransform={{ width: HUD_DIVIDER_WIDTH_PX, height: HUD_DIVIDER_HEIGHT_PX, flexShrink: 0 }} uiBackground={{ color: HUD_DIVIDER_COLOR }} />
+}
+
+// One stat section: its icon, then its title over its value, centred on each other. Every section
+// uses the same two font sizes, so titles and values line up across the bar; the icon is centred
+// on the title + value column.
+function StatSection(props: { width: number; icon: ReactEcs.JSX.ReactNode; title: string; value: string }) {
   return (
-    <Plate width={HEADER_LEFT_BOX_WIDTH_PX}>
-      <UiEntity uiTransform={{ width: STAT_ICON_SIZE_PX, height: STAT_ICON_SIZE_PX, flexShrink: 0 }} uiBackground={{ textureMode: 'stretch', texture: { src: BACK_IMAGE }, uvs: SCORE_ICON_UVS }} />
-      <UiEntity uiTransform={{ flexGrow: 1, height: '100%', justifyContent: 'flex-end', alignItems: 'center' }}>
-        <GameText text={DEBUG_SCORE_OVERRIDE ? '99.999' : `${getShownScore()}`} fontSize={STAT_FONT_SIZE_PX} color={TEXT_IVORY} />
+    <UiEntity uiTransform={{ width: props.width, height: HUD_PLATE_HEIGHT_PX, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+      {props.icon}
+      <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'center', margin: { left: HUD_SECTION_ICON_GAP_PX } }}>
+        <GameText text={props.title} fontSize={HUD_SECTION_TITLE_FONT_SIZE_PX} />
+        <GameText text={props.value} fontSize={STAT_FONT_SIZE_PX} />
       </UiEntity>
-    </Plate>
+    </UiEntity>
+  )
+}
+
+function SectionIcon(props: { width?: number; background: UiBackgroundProps }) {
+  return <UiEntity uiTransform={{ width: props.width ?? STAT_ICON_SIZE_PX, height: STAT_ICON_SIZE_PX, flexShrink: 0 }} uiBackground={props.background} />
+}
+
+// This week's Memory score (the Memory leaderboard's), counted up as boards are won.
+function MemorySection() {
+  return (
+    <StatSection
+      width={HUD_MEMORY_SECTION_WIDTH_PX}
+      icon={<SectionIcon background={{ textureMode: 'stretch', texture: { src: BACK_IMAGE }, uvs: MEMORY_ICON_UVS }} />}
+      title="Memory"
+      value={DEBUG_SCORE_OVERRIDE ? '99.999' : `${getShownScore()}`}
+    />
+  )
+}
+
+// The player's Battle stars (the ones their rank comes from).
+function BattleSection() {
+  return (
+    <StatSection
+      width={HUD_BATTLE_SECTION_WIDTH_PX}
+      icon={<SectionIcon background={{ textureMode: 'stretch', texture: { src: BACK_IMAGE }, uvs: SCORE_ICON_UVS }} />}
+      title="Battle"
+      value={`${battleStats.stars}`}
+    />
   )
 }
 
@@ -225,39 +266,18 @@ function getCurrentCollection(): ResolvedCollection {
   return getFeaturedCollection()
 }
 
-// Collection badge: its emblem (the Codex ribbon's ivory silhouette), its name, and a
-// "Level N/total" pill - the level to play next out of the collection's levels - dark with an
-// accent border, like the corner panel, so it reads as information rather than a button.
-function CollectionBadge() {
+// The collection: its emblem (the Codex ribbon's ivory silhouette), its name, and "Lv N/total" -
+// the level to play next out of the collection's levels.
+function CollectionSection() {
   const collection = getCurrentCollection()
   const emblem = COLLECTION_STYLES[collection.id]?.emblem
   const total = collection.end - collection.start + 1
   return (
-    <Plate width={HUD_COLLECTION_BADGE_WIDTH_PX}>
-      {emblem && (
-        <UiEntity
-          uiTransform={{ width: HUD_COLLECTION_ICON_SIZE_PX, height: HUD_COLLECTION_ICON_SIZE_PX * (collection.prizeGridCols / collection.prizeGridRows), flexShrink: 0 }}
-          uiBackground={{ textureMode: 'stretch', texture: { src: emblem }, color: TEXT_IVORY }}
-        />
-      )}
-      <UiEntity uiTransform={{ flexGrow: 1, height: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <GameText text={collection.name} fontSize={HUD_COLLECTION_NAME_FONT_SIZE_PX} />
-        <UiEntity
-          uiTransform={{
-            width: HUD_LEVEL_PILL_WIDTH_PX,
-            height: HUD_LEVEL_PILL_HEIGHT_PX,
-            margin: { top: 4 },
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderRadius: HUD_LEVEL_PILL_HEIGHT_PX / 2,
-            borderWidth: 2,
-            borderColor: ACCENT_COLOR
-          }}
-          uiBackground={{ color: CORNER_PANEL_BACKGROUND }}
-        >
-          <GameText text={`Level ${levelInCollection(getNextCheckpoint(collection) - 1)}/${total}`} fontSize={HUD_LEVEL_FONT_SIZE_PX} />
-        </UiEntity>
-      </UiEntity>
-    </Plate>
+    <StatSection
+      width={HUD_COLLECTION_SECTION_WIDTH_PX}
+      icon={emblem && <SectionIcon width={STAT_ICON_SIZE_PX * PORTRAIT_ASPECT} background={{ textureMode: 'stretch', texture: { src: emblem }, color: TEXT_IVORY }} />}
+      title={collection.name}
+      value={`Lv ${levelInCollection(getNextCheckpoint(collection) - 1)}/${total}`}
+    />
   )
 }

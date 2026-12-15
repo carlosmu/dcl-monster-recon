@@ -82,15 +82,19 @@ export const CORNER_PANEL_BACKGROUND = Color4.create(0, 0, 0, 0.9)
 // The lock drawn over an icon whose screen isn't built yet.
 export const CORNER_BUTTON_LOCK_SIZE_PX = 26
 
-// Top HUD bar (Header.tsx): wooden plates joined side by side, centred at the top of the column.
-// Exploring: score | collection badge | collection progress. On a board: score | timer | boards.
+// Top HUD bar (Header.tsx): one wooden plank, centred at the top of the column, split into sections
+// by thin gold lines. Exploring: Memory | Battle | collection. On a board: Memory | timer | boards.
 export const HUD_PLATE_HEIGHT_PX = 90
-export const HUD_COLLECTION_BADGE_WIDTH_PX = 280
-export const HUD_COLLECTION_ICON_SIZE_PX = 64
-export const HUD_COLLECTION_NAME_FONT_SIZE_PX = 28
-export const HUD_LEVEL_PILL_WIDTH_PX = 140
-export const HUD_LEVEL_PILL_HEIGHT_PX = 34
-export const HUD_LEVEL_FONT_SIZE_PX = 22
+// Stat sections: icon, then a title over a value (the value at STAT_FONT_SIZE_PX). Widths fit the
+// longest value each shows ("99.999", "Lv 20/20" under "Vegetables") with some air.
+export const HUD_MEMORY_SECTION_WIDTH_PX = 220
+export const HUD_BATTLE_SECTION_WIDTH_PX = 180
+export const HUD_COLLECTION_SECTION_WIDTH_PX = 260
+export const HUD_SECTION_TITLE_FONT_SIZE_PX = 24
+export const HUD_SECTION_ICON_GAP_PX = 12
+export const HUD_DIVIDER_WIDTH_PX = 2
+export const HUD_DIVIDER_HEIGHT_PX = 56
+export const HUD_DIVIDER_COLOR = Color4.fromHexString('#C99535') // the Codex's gold
 export const HUD_BOARDS_PLATE_WIDTH_PX = 200
 export const HUD_BOARDS_LABEL_FONT_SIZE_PX = 20 // "Board", over the 1-2-3 pips
 // Gap between the music toggle and the bar's left edge.
