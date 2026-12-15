@@ -1,4 +1,4 @@
-import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
+import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { NotificationEvent } from '../game/gameFlow'
 import { MONSTER_NAMES, getCollectionForSlot } from '../game/collections'
 import { ATLAS_02_IMAGE, PRELOAD_TEXTURES, SPINNER_IMAGE, getUvsForPrizeQuadrant } from './atlas'

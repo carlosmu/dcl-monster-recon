@@ -3,9 +3,9 @@ import { MONSTER_NAMES, getCollectionForSlot, levelInCollection } from '../../ga
 import { canPlayCodexLevel, isCheckpointUnlocked, playCodexLevel, playerInPlayArea } from '../../game/gameFlow'
 import { getMonsterCaptures, getMonsterLevel, getMonsterType } from '../../game/monsters'
 import { MAX_POWER, type MonsterType, monsterPower, typeBeatenBy, typeBeats } from '../../shared/combat'
-import { ACCENT_COLOR } from '../layout'
-import { ATLAS_02_IMAGE, COLLECT_BUTTON_UVS, LOCKED_PRIZE_TINT, LOCK_ICON_UVS, getUvsForPrizeQuadrant } from '../atlas'
-import { GameText, TEXT_IVORY } from '../GameText'
+import { ACCENT_COLOR, CTA_BORDER_COLOR, CTA_COLOR } from '../layout'
+import { ATLAS_02_IMAGE, LOCKED_PRIZE_TINT, LOCK_ICON_UVS, getUvsForPrizeQuadrant } from '../atlas'
+import { GameText, TEXT_BROWN, TEXT_IVORY } from '../GameText'
 import { isMonsterCaught } from '../MonsterCard'
 import { TypeIcon } from './TypeIcon'
 import {
@@ -126,7 +126,7 @@ function renderPowerBar(power: number) {
   )
 }
 
-// Green plank when the level can be played; grey otherwise - with a padlock while the level is
+// Amber, like Collect, when the level can be played; grey otherwise - with a padlock while the level is
 // locked, or asking to walk into the camp (the Collect button's area) when that's what's missing.
 function renderPlayButton(slot: number) {
   const level = levelInCollection(slot)
@@ -149,9 +149,11 @@ function renderPlayButton(slot: number) {
         alignItems: 'center',
         justifyContent: 'center',
         margin: { top: 2 * CODEX_SPACING_PX },
-        borderRadius: enabled ? 0 : CODEX_PLAY_HEIGHT_PX / 4
+        borderRadius: CODEX_PLAY_HEIGHT_PX / 4,
+        borderWidth: 3,
+        borderColor: enabled ? CTA_BORDER_COLOR : CODEX_PLAY_DISABLED
       }}
-      uiBackground={enabled ? { textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: COLLECT_BUTTON_UVS } : { color: CODEX_PLAY_DISABLED }}
+      uiBackground={{ color: enabled ? CTA_COLOR : CODEX_PLAY_DISABLED }}
       onMouseDown={enabled ? () => playCodexLevel(slot) : undefined}
     >
       {locked && (
@@ -160,7 +162,7 @@ function renderPlayButton(slot: number) {
           uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: LOCK_ICON_UVS }}
         />
       )}
-      <GameText text={label} color={TEXT_IVORY} fontSize={CODEX_PLAY_FONT_PX} />
+      <GameText text={label} color={enabled ? TEXT_BROWN : TEXT_IVORY} fontSize={CODEX_PLAY_FONT_PX} />
     </UiEntity>
   )
 }
