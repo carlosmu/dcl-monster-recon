@@ -67,8 +67,8 @@ export const ACCENT_COLOR = Color4.fromHexString('#F2B33D')
 // top-right corner, side by side with no gap, on one panel as tall as the HUD bar (90% black,
 // accent border). Each slot is a bit wider than its icon so "Challenges" fits.
 export const CORNER_BUTTON_SLOT_WIDTH_PX = 90
-export const CORNER_BUTTON_ICON_SIZE_PX = 54
-export const CORNER_BUTTON_LABEL_FONT_SIZE_PX = 16
+export const CORNER_BUTTON_ICON_SIZE_PX = 38
+export const CORNER_BUTTON_LABEL_FONT_SIZE_PX = 13
 export const CORNER_BUTTON_LABEL_GAP_PX = 2
 export const CORNER_BUTTON_HEIGHT_PX = CORNER_BUTTON_ICON_SIZE_PX + CORNER_BUTTON_LABEL_GAP_PX + CORNER_BUTTON_LABEL_FONT_SIZE_PX
 export const CORNER_BUTTON_GAP_PX = 0
@@ -87,29 +87,29 @@ export const CORNER_BUTTON_LOCK_SIZE_PX = 26
 
 // Top HUD bar (Header.tsx): one wooden plank, centred at the top of the column, split into sections
 // by thin gold lines. Exploring: Memory | Battle | collection. On a board: Memory | timer | boards.
-export const HUD_PLATE_HEIGHT_PX = 90
+export const HUD_PLATE_HEIGHT_PX = 63 // the bar, the corner panel and the music circle
 // Stat sections: icon, then a title over a value (the value at STAT_FONT_SIZE_PX). Widths fit the
 // longest value each shows ("99.999", "Lv 20/20" under "Vegetables") with some air.
 export const HUD_MEMORY_SECTION_WIDTH_PX = 220
 export const HUD_BATTLE_SECTION_WIDTH_PX = 180
 export const HUD_COLLECTION_SECTION_WIDTH_PX = 260
-export const HUD_SECTION_TITLE_FONT_SIZE_PX = 24
+export const HUD_SECTION_TITLE_FONT_SIZE_PX = 17
 export const HUD_SECTION_ICON_GAP_PX = 12
 export const HUD_DIVIDER_WIDTH_PX = 2
-export const HUD_DIVIDER_HEIGHT_PX = 56
+export const HUD_DIVIDER_HEIGHT_PX = 40
 export const HUD_DIVIDER_COLOR = Color4.fromHexString('#C99535') // the Codex's gold
 export const HUD_BOARDS_PLATE_WIDTH_PX = 200
-export const HUD_BOARDS_LABEL_FONT_SIZE_PX = 20 // "Board", over the 1-2-3 pips
+export const HUD_BOARDS_LABEL_FONT_SIZE_PX = 14 // "Board", over the 1-2-3 pips
 // Gap between the music toggle and the bar's left edge.
 export const HUD_MUSIC_BUTTON_GAP_PX = 12
-export const HUD_MUSIC_ICON_SIZE_PX = 60 // the note inside the music circle
+export const HUD_MUSIC_ICON_SIZE_PX = 42 // the note inside the music circle
 // Distance from the screen's right edge to the corner row and the notification feed; more on mobile.
 export function getScreenRightMarginPx(): number {
   return isMobile() ? 32 : 16
 }
 
 // Board 1/2/3 pips in the HUD bar's boards plate (Header.tsx), while playing a level's 3 boards.
-export const BOARD_PROGRESS_PIP_GAP_PX = 14
+export const BOARD_PROGRESS_PIP_GAP_PX = 10
 // A dark circle for a board not reached yet, so the three read as slots before they fill green.
 // Also needed because the background has to be overwritten rather than omitted - see the pip's
 // uiBackground for why.
@@ -118,9 +118,9 @@ export const BOARD_PROGRESS_PIP_EMPTY_COLOR = Color4.create(0, 0, 0, 0.35)
 // BOARD_PROGRESS_FONT_SIZE, which is virtual-canvas px, so a vh-sized circle drifted out of
 // proportion with the digit inside it on any screen whose height ratio differs from desktop's -
 // on mobile the circle shrank while the number kept its size. Same unit for both now.
-export const BOARD_PROGRESS_PIP_SIZE_PX = 44
+export const BOARD_PROGRESS_PIP_SIZE_PX = 32
 // Shared by the "Board progression:" label and the pip numbers, which used to be 20 and 31.5.
-export const BOARD_PROGRESS_FONT_SIZE = 26
+export const BOARD_PROGRESS_FONT_SIZE = 19
 // Height of the visible screen in virtual px. The renderer scales the virtual canvas to fit inside
 // the real one (scale = min(canvasW / virtualW, canvasH / virtualH), see @dcl/react-ecs
 // system.js), so a screen taller than the virtual aspect shows more than getVirtualHeightPx().
@@ -183,10 +183,10 @@ export const WINDOW_CLOSE_INSET_PX = 8
 export const WINDOW_TITLE_MARGIN_BOTTOM_PX = 12
 // HUD bar stat plates (score, timer, progress): width, icon and number size, raw px.
 export const HEADER_LEFT_BOX_WIDTH_PX = 180
-export const STAT_ICON_SIZE_PX = 60
-// Score and timer/"Paused" text share this one size now (bitmap font, header stat boxes) - the
-// midpoint of the old separate score (30px) and timer (45px) sizes.
-export const STAT_FONT_SIZE_PX = 37.5
+export const STAT_ICON_SIZE_PX = 42
+// The HUD bar's values and the timer/"Paused" text. Title (HUD_SECTION_TITLE_FONT_SIZE_PX) over value
+// fits the 63px bar inside its border.
+export const STAT_FONT_SIZE_PX = 26
 export const HEADER_LEFT_BOX_PADDING_PX = 22
 
 // Corner row top: same top as the HUD bar (canvas_main's top padding).
