@@ -7,7 +7,7 @@ import { GameText, TEXT_BROWN, TEXT_IVORY } from '../GameText'
 import { Window } from '../Window'
 import { BOARD_CARD_GAP_FRACTION, BOARD_CLOSE_INSET_PX, MATCH_POPUP_BACKGROUND, MATCH_POPUP_BORDER_COLOR, MATCH_POPUP_BORDER_PX, MATCH_POPUP_GAP_PX, MATCH_POPUP_POINTS_FONT_SIZE_PX, MATCH_POPUP_RADIUS_PX, MATCH_POPUP_RISE_PX, MATCH_POPUP_STREAK_FONT_SIZE_PX, getBoardCellSizePx, getBoardGridWidthPx, getBoardPlates, getBoardTitleOverlapPx, getBoardTopMarginPx, getCanvasMainWidthPx } from '../layout'
 import { getCollectionForCheckpoint, levelInCollection } from '../../game/collections'
-import { getCardFeedback } from '../anim'
+import { getCardFeedback, getCardFlip } from '../anim'
 
 // The stats plate tucks this much over the window's bottom edge, so they read as one piece.
 const STATS_PLATE_TUCK_PX = 4
@@ -49,25 +49,38 @@ export function BoardScreen() {
                 const mismatch = feedback?.kind === 'mismatch' ? feedback : null
                 const cellSize = getBoardCellSizePx(COLS, ROWS)
                 const gap = cellSize * BOARD_CARD_GAP_FRACTION
+                const cardSize = cellSize - gap
+                // The flip narrows a face drawn inside the card, which keeps its size: resizing the
+                // card itself would move it within its row (see renderMatchPops).
+                const { faceUp, widthScale } = getCardFlip(cell)
                 return (
                 <UiEntity
                   key={rowIndex * COLS + colIndex}
                   uiTransform={{
-                    width: cellSize - gap,
-                    height: cellSize - gap,
+                    width: cardSize,
+                    height: cardSize,
                     flexShrink: 0,
                     margin: gap / 2,
-                    position: { left: mismatch?.offsetX ?? 0 },
-                    borderWidth: mismatch?.borderWidth ?? (DEBUG_LAYOUT_BORDERS ? 2 : 0),
-                    borderColor: mismatch?.borderColor ?? DEBUG_BORDER_BLUE
+                    position: { left: mismatch?.offsetX ?? 0 }
                   }}
-                  uiBackground={
-                    cell.revealed
-                      ? { textureMode: 'stretch', texture: { src: currentCardImage }, uvs: getUvsForQuadrant(cell.frontQuadrant, currentCardGrid) }
-                      : { textureMode: 'stretch', texture: { src: BACK_IMAGE }, uvs: BACK_UVS }
-                  }
                   onMouseDown={() => flipCell(cell)}
                 >
+                  <UiEntity
+                    key="face"
+                    uiTransform={{
+                      positionType: 'absolute',
+                      position: { top: 0, left: (cardSize * (1 - widthScale)) / 2 },
+                      width: cardSize * widthScale,
+                      height: cardSize,
+                      borderWidth: mismatch?.borderWidth ?? (DEBUG_LAYOUT_BORDERS ? 2 : 0),
+                      borderColor: mismatch?.borderColor ?? DEBUG_BORDER_BLUE
+                    }}
+                    uiBackground={
+                      faceUp
+                        ? { textureMode: 'stretch', texture: { src: currentCardImage }, uvs: getUvsForQuadrant(cell.frontQuadrant, currentCardGrid) }
+                        : { textureMode: 'stretch', texture: { src: BACK_IMAGE }, uvs: BACK_UVS }
+                    }
+                  />
                   {DEBUG_CELL_LABELS && (
                     <Label
                       value={`${String.fromCharCode(65 + colIndex)}${rowIndex + 1}`}

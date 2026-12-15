@@ -292,8 +292,10 @@ export const LEVEL_COMPLETE_COUNT = 0.4
 // width/colour and a relative offset, which all work on mobile (unlike tinting a texture with
 // uiBackground.color).
 export const CARD_FEEDBACK_BORDER_PX = 6
+// Seconds a board card takes to turn over, either way. The match / mismatch effects wait for it.
+export const CARD_FLIP_DURATION = 0.25
 export const CARD_MATCH_BORDER_PX = 12
-export const CARD_MATCH_FLASH_DURATION = 0.9 // seconds, whole match effect
+export const CARD_MATCH_FLASH_DURATION = 0.9 // seconds from the pair's second tap: its flip, then the match effect
 export const CARD_MATCH_BORDER_HOLD = 0.35 // seconds the green frame stays at full width
 export const CARD_MATCH_POP_DURATION = 0.45 // seconds to grow and settle back
 export const CARD_MATCH_POP_SCALE = 1.22 // peak size, as a multiple of the card

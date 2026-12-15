@@ -116,6 +116,8 @@ export interface CellState {
   revealed: boolean
   matched: boolean
   flippedAt: number | null
+  // When this card was last turned back face-down, for the flip animation (anim.ts).
+  hiddenAt: number | null
   // How many times this card has been turned face-up, counting the flip in progress. A card's first
   // reveal is information the player couldn't have had, so picking one as the second card of a pair
   // doesn't count as a mismatch (see flipCell) - picking a card already seen does.
@@ -290,12 +292,13 @@ export function buildCells(): CellState[] {
   shuffle(pool)
   const values = [...pool.slice(0, pairCount), ...pool.slice(0, pairCount)]
   shuffle(values)
-  return values.map((frontQuadrant) => ({ frontQuadrant, revealed: false, matched: false, flippedAt: null, timesFlipped: 0, matchedAt: null, mismatchedAt: null }))
+  return values.map((frontQuadrant) => ({ frontQuadrant, revealed: false, matched: false, flippedAt: null, hiddenAt: null, timesFlipped: 0, matchedAt: null, mismatchedAt: null }))
 }
 
 export function hideCell(cell: CellState) {
   cell.revealed = false
   cell.flippedAt = null
+  cell.hiddenAt = elapsedTime
   cell.mismatchedAt = null
 }
 

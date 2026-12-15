@@ -1,7 +1,7 @@
 import { isMobile } from '@dcl/sdk/platform'
 import { Color4 } from '@dcl/sdk/math'
 import { CellState, TOAST_EXIT_DURATION, TOAST_SHAKE_DURATION, countdownStart, currentBoardIndex, elapsedTime, gameOver, playButtonSpinnerUntil, screen, timeRemaining, toastExitStartedAt, toastPhase, toastPhaseStartedAt, toastShakeStartedAt, totalScore, won, wonAt } from '../game/gameFlow'
-import { CARD_FEEDBACK_BORDER_PX, CARD_MATCH_BORDER_HOLD, CARD_MATCH_BORDER_PX, CARD_MATCH_COLOR, CARD_MATCH_FLASH_DURATION, CARD_MATCH_POP_DURATION, CARD_MATCH_POP_SCALE, CARD_MISMATCH_COLOR, CARD_MISMATCH_SHAKE_DURATION, CARD_MISMATCH_SHAKE_OSCILLATIONS, CARD_MISMATCH_SHAKE_PX, MONSTER_PULSE_MAX_SCALE, MONSTER_PULSE_PERIOD, PAUSED_BLINK_PERIOD, PLAY_BUTTON_BOTTOM_PERCENT_DESKTOP, PLAY_BUTTON_BOTTOM_PERCENT_MOBILE, PLAY_BUTTON_PULSE_MAX_SCALE, PLAY_PULSE_PERIOD, SCORE_COUNT_RATE, TIMER_BEAT_MAX_SCALE, TIMER_BLINK_PERIOD, TIMER_LOW_TIME_THRESHOLD, TOAST_ENTER_DURATION, TOAST_OFFSCREEN_BOTTOM_PERCENT, TOAST_SHAKE_MAGNITUDE_PX, TOAST_SHAKE_OSCILLATIONS } from './layout'
+import { CARD_FEEDBACK_BORDER_PX, CARD_FLIP_DURATION, CARD_MATCH_BORDER_HOLD, CARD_MATCH_BORDER_PX, CARD_MATCH_COLOR, CARD_MATCH_FLASH_DURATION, CARD_MATCH_POP_DURATION, CARD_MATCH_POP_SCALE, CARD_MISMATCH_COLOR, CARD_MISMATCH_SHAKE_DURATION, CARD_MISMATCH_SHAKE_OSCILLATIONS, CARD_MISMATCH_SHAKE_PX, MONSTER_PULSE_MAX_SCALE, MONSTER_PULSE_PERIOD, PAUSED_BLINK_PERIOD, PLAY_BUTTON_BOTTOM_PERCENT_DESKTOP, PLAY_BUTTON_BOTTOM_PERCENT_MOBILE, PLAY_BUTTON_PULSE_MAX_SCALE, PLAY_PULSE_PERIOD, SCORE_COUNT_RATE, TIMER_BEAT_MAX_SCALE, TIMER_BLINK_PERIOD, TIMER_LOW_TIME_THRESHOLD, TOAST_ENTER_DURATION, TOAST_OFFSCREEN_BOTTOM_PERCENT, TOAST_SHAKE_MAGNITUDE_PX, TOAST_SHAKE_OSCILLATIONS } from './layout'
 import { SPINNER_BASE_UVS, SPINNER_DEGREES_PER_SECOND, rotateUvsAroundCenter } from './atlas'
 import { TEXT_IVORY, textIvory } from './GameText'
 
@@ -129,6 +129,14 @@ export function getMonsterPulseScale(): number {
   return 1 + triangle * (MONSTER_PULSE_MAX_SCALE - 1)
 }
 
+// A board card turning over: which side shows (it swaps halfway, edge-on) and its width as a share of
+// the full one, following a real turn's cosine. Never 0, so the card always has a size to draw.
+export function getCardFlip(cell: CellState): { faceUp: boolean; widthScale: number } {
+  const startedAt = cell.revealed ? cell.flippedAt : cell.hiddenAt
+  const t = startedAt === null ? 1 : Math.min(1, (elapsedTime - startedAt) / CARD_FLIP_DURATION)
+  return { faceUp: t >= 0.5 ? cell.revealed : !cell.revealed, widthScale: Math.max(0.02, Math.abs(Math.cos(t * Math.PI))) }
+}
+
 export interface CardFeedback {
   // 'mismatch' is drawn on the card itself; 'match' as a copy in a layer over the grid (BoardScreen),
   // so the card can grow over its neighbours without touching the grid's layout or sibling order.
@@ -141,10 +149,12 @@ export interface CardFeedback {
   scale: number
 }
 
-// Match / mismatch feedback for one card (see CARD_* in layout.ts). null when there's nothing to show.
+// Match / mismatch feedback for one card (see CARD_* in layout.ts), from when the pair's second card
+// has turned over. null when there's nothing to show.
 export function getCardFeedback(cell: CellState): CardFeedback | null {
   if (cell.mismatchedAt !== null && cell.revealed) {
-    const t = elapsedTime - cell.mismatchedAt
+    const t = elapsedTime - cell.mismatchedAt - CARD_FLIP_DURATION
+    if (t < 0) return null
     const offsetX =
       t < CARD_MISMATCH_SHAKE_DURATION
         ? Math.sin((t / CARD_MISMATCH_SHAKE_DURATION) * CARD_MISMATCH_SHAKE_OSCILLATIONS * Math.PI * 2) *
@@ -154,13 +164,14 @@ export function getCardFeedback(cell: CellState): CardFeedback | null {
     return { kind: 'mismatch', borderWidth: CARD_FEEDBACK_BORDER_PX, borderColor: CARD_MISMATCH_COLOR, offsetX, scale: 1 }
   }
   if (cell.matchedAt !== null) {
-    const t = elapsedTime - cell.matchedAt
-    if (t < CARD_MATCH_FLASH_DURATION) {
+    const t = elapsedTime - cell.matchedAt - CARD_FLIP_DURATION
+    const duration = CARD_MATCH_FLASH_DURATION - CARD_FLIP_DURATION
+    if (t >= 0 && t < duration) {
       // Pop: up to CARD_MATCH_POP_SCALE and back with an overshoot, over CARD_MATCH_POP_DURATION.
       const popT = Math.min(1, t / CARD_MATCH_POP_DURATION)
       const scale = 1 + (CARD_MATCH_POP_SCALE - 1) * Math.sin(popT * Math.PI) * (1 - 0.3 * popT)
       // Frame: full width for CARD_MATCH_BORDER_HOLD, then shrinks to nothing by the end.
-      const fadeT = Math.max(0, (t - CARD_MATCH_BORDER_HOLD) / (CARD_MATCH_FLASH_DURATION - CARD_MATCH_BORDER_HOLD))
+      const fadeT = Math.max(0, (t - CARD_MATCH_BORDER_HOLD) / (duration - CARD_MATCH_BORDER_HOLD))
       const width = Math.max(1, Math.round(CARD_MATCH_BORDER_PX * (1 - fadeT)))
       return { kind: 'match', borderWidth: width, borderColor: CARD_MATCH_COLOR, offsetX: 0, scale }
     }
