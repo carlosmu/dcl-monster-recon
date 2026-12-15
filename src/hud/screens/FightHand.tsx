@@ -17,7 +17,7 @@ import { ATLAS_04_IMAGE, FIGHT_HAND_FADE_UVS, FIGHT_HAND_GLOW_UVS } from '../atl
 import { currentFight, getHandCard, getHandNeighbor, getHandTypes, getPickTimeFraction, isPickingCard, playCard, selectHandType, stepHandCard } from '../../game/battle'
 import { type MonsterType, monsterPower } from '../../shared/combat'
 import { getMonsterLevel } from '../../game/monsters'
-import { renderMonsterCard } from '../MonsterCard'
+import { renderCardFront } from '../MonsterCard'
 import { GameText, ShadowText, TEXT_BROWN, TEXT_IVORY, textIvory } from '../GameText'
 import { TypeIcon } from '../codex/TypeIcon'
 import { t, monsterName, typeName } from '../../i18n'
@@ -28,7 +28,7 @@ import { t, monsterName, typeName } from '../../i18n'
 const DESKTOP_SCALE = 1.2
 // Down: the types, the monsters, the pick's time bar, the picked one's line, and a margin to the screen's edge.
 const TYPES_HEIGHT_PX = 36
-const MONSTERS_HEIGHT_PX = 148 // the picked one sticks out 6px above and below: its sprite's margin
+const MONSTERS_HEIGHT_PX = 148 // the picked card fits inside, clear of the types and the time bar
 const TIME_BAR_MARGIN_PX = 4
 const TIME_BAR_HEIGHT_PX = 5
 const INFO_HEIGHT_PX = 26
@@ -39,7 +39,7 @@ const FADE_WIDTH_PX = 1100
 // the right, a rounded rectangle (on mobile it's a circle, MobileFightButton).
 const MAX_MONSTERS = 5
 const MONSTER_WIDTH_PX = 61
-const PICKED_SCALE = 2.1
+const PICKED_SCALE = 1.9
 const PICKED_WIDTH_PX = MONSTER_WIDTH_PX * PICKED_SCALE
 const MONSTER_GAP_PX = 10
 const GLOW_SIZE_PX = 225
@@ -220,14 +220,14 @@ function renderType(type: MonsterType, selected: boolean, px: Scale) {
   )
 }
 
-// One monster, `offset` places from the picked one (0); tapping it picks it.
+// One monster's card, `offset` places from the picked one (0); tapping it picks it.
 function renderMonster(offset: number, px: Scale) {
   const monster = getHandNeighbor(offset)
   if (monster === null) return null
   const widthPx = offset === 0 ? PICKED_WIDTH_PX : MONSTER_WIDTH_PX
   const centerPx = offset === 0 ? 0 : Math.sign(offset) * (PICKED_WIDTH_PX / 2 - MONSTER_WIDTH_PX / 2) + offset * (MONSTER_WIDTH_PX + MONSTER_GAP_PX)
   const onPress = offset === 0 ? undefined : () => stepHandCard(offset)
-  return renderCentered(`monster-${offset}`, centerPx, widthPx, MONSTERS_HEIGHT_PX, px, onPress, renderMonsterCard(monster.slot, px(widthPx), undefined, monster.captures, 1, false, false))
+  return renderCentered(`monster-${offset}`, centerPx, widthPx, MONSTERS_HEIGHT_PX, px, onPress, renderCardFront(monster.slot, px(widthPx), monster.captures))
 }
 
 // The time left to pick, emptying: green, then red for the last third. While no pick is due only its
