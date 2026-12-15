@@ -13,7 +13,7 @@ import {
   MATCH_POPUP_BORDER_COLOR,
   getCanvasMainWidthPx
 } from '../layout'
-import { ATLAS_02_IMAGE, FALLBACK_PROFILE_PIC_IMAGE, FIGHT_HUD_BAR_IMAGE, FIGHT_HUD_SWORDS_IMAGE, WEEKLY_REWARDS_CHAMPION_ICON_UVS } from '../atlas'
+import { FALLBACK_PROFILE_PIC_IMAGE, FIGHT_HUD_BAR_IMAGE, FIGHT_HUD_SWORDS_IMAGE } from '../atlas'
 import { currentFight, getMatchUpAnticipation, getMatchUpRevealTime, isAwaitingFinalMatchUp } from '../../game/battle'
 import { elapsedTime } from '../../game/gameFlow'
 import { getCollectionForSlot } from '../../game/collections'
@@ -36,13 +36,11 @@ const CARD_BOX_WIDTH_PX = FIGHT_HUD_CARD_WIDTH_PX + 2 * CARD_FRAME_PX
 const CARDS_WIDTH_PX = 3 * CARD_BOX_WIDTH_PX + 2 * CARD_GAP_PX
 const CARDS_INSET_PX = FACE_INSET_PX + FIGHT_HUD_FACE_SIZE_PX + 4
 const SCORE_WIDTH_PX = FIGHT_HUD_WIDTH_PX - 2 * (CARDS_INSET_PX + CARDS_WIDTH_PX)
-// Down: the name, then the cards, which hang out of the bar's bottom edge. The gap between the two
-// is the half of a winner's crown that sticks out of its card.
+// Down: the name, then the cards, which hang out of the bar's bottom edge.
 const NAME_FONT_SIZE_PX = 21
 const NAME_HEIGHT_PX = 27
 const NAME_MAX_CHARS = 18
 const CARDS_TOP_PX = 38
-const CROWN_SIZE_PX = 28
 
 const SCORE_FONT_SIZE_PX = 42
 const SCORE_DIGIT_WIDTH_PX = 30
@@ -63,7 +61,7 @@ const UNPLAYED_CARD: FightMonster = { slot: 0, type: 'Strength', level: 0, captu
 // The top HUD during a fight, in place of the score / collection bar: a scoreboard hanging from the
 // screen's top edge. The player on the left and the rival on the right, each with their face at the
 // bar's end and their name over three round cards; the rounds each has won in the middle. A round's
-// cards turn over when it's played: the winner's gets a bright frame and a crown, the loser's goes
+// cards turn over when it's played: the winner's gets a bright frame, the loser's goes
 // dark; on a draw both stay plain. The cards carry no type, level or captures: just the monster.
 export function FightHud() {
   const fight = currentFight
@@ -233,13 +231,6 @@ function renderCard(side: 'attacker' | 'defender', index: number, leftPx: number
           <UiEntity key="shade" uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 }, width: '100%', height: '100%' }} uiBackground={{ color: LOSER_SHADE }} />
         )}
       </UiEntity>
-      {settled && won && (
-        <UiEntity
-          key="crown"
-          uiTransform={{ positionType: 'absolute', position: { top: -CROWN_SIZE_PX / 2, left: (CARD_BOX_WIDTH_PX - CROWN_SIZE_PX) / 2 }, width: CROWN_SIZE_PX, height: CROWN_SIZE_PX }}
-          uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: WEEKLY_REWARDS_CHAMPION_ICON_UVS }}
-        />
-      )}
     </UiEntity>
   )
 }
