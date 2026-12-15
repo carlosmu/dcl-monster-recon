@@ -3,7 +3,7 @@ import { getPlayer } from '@dcl/sdk/players'
 import { timers } from '@dcl-sdk/utils'
 import { movePlayerTo } from '~system/RestrictedActions'
 import { CHECKPOINTS, COLLECTIONS, RESOLVED_COLLECTIONS, TOTAL_CHECKPOINTS, type ResolvedCollection, getCollectionForCheckpoint, getCollectionForSlot, getFeaturedCollection, getPublishedCollectionCount } from './collections'
-import { DEBUG_DUMP_BEST_TIMES, DEBUG_FAKE_LEADERBOARD, DEBUG_FAKE_LEADERBOARD_ENTRIES, DEBUG_TRIGGER_BACKUP, DEBUG_TRIGGER_TUTORIAL_CHASE, DEBUG_UNLOCK_ALL_CHECKPOINTS } from '../debugFlags'
+import { DEBUG_DUMP_BEST_TIMES, DEBUG_FAKE_LEADERBOARD, DEBUG_FAKE_LEADERBOARD_ENTRIES, DEBUG_FAKE_RIVAL_ENTRIES, DEBUG_TRIGGER_BACKUP, DEBUG_TRIGGER_TUTORIAL_CHASE, DEBUG_UNLOCK_ALL_CHECKPOINTS } from '../debugFlags'
 import { playAmbientMusic, playBoardEndSound, playBoardMusic, playFightMusic, stopFightMusic, playCountdownSound, playFailSound, playLoseAChanceSound, playMatchSound, playPointsCountSound, playPrizeSound, playTickingSound, playTimeoutSound, setupAudio, stopAmbientMusic, stopBoardMusic, stopTickingSound, musicMuted, sfxMuted, toggleMusicMuted, toggleSfxMuted } from './audio'
 import { setupCelebrationCamera, triggerCelebrationCamera, triggerDefeatEmote, updateCelebrationCamera } from '../celebration'
 import { hidePlayerFloorSpinner, showPlayerFloorSpinner, updatePlayerFloorSpinner } from '../floorSpinner'
@@ -561,19 +561,13 @@ export function setupGame() {
     // events, this feed is meant to show what other players are doing.
     const myAddress = getPlayer()?.userId
     if (myAddress && data.address.toLowerCase() === myAddress.toLowerCase()) return
-    prefetchLeaderboardFaces([data.address])
-    notificationStack.push({
-      id: notificationIdCounter++,
-      event: {
-        playerName: data.playerName,
-        address: data.address,
-        kind: data.kind as NotificationKind,
-        amount: data.amount,
-        checkpoint: data.checkpoint
-      },
-      enteredAt: elapsedTime
+    pushNotification({
+      playerName: data.playerName,
+      address: data.address,
+      kind: data.kind as NotificationKind,
+      amount: data.amount,
+      checkpoint: data.checkpoint
     })
-    if (notificationStack.length > NOTIFICATION_MAX_VISIBLE) notificationStack.shift()
   }))
 
   room.onMessage('progressUpdate', (data) => guard('progressUpdate', () => {
@@ -799,6 +793,26 @@ export function startGameLoop() {
     }
   }
   engine.addSystem((dt: number) => guard('uiSystem', () => tick(dt)))
+}
+
+function pushNotification(event: NotificationEvent) {
+  prefetchLeaderboardFaces([event.address])
+  notificationStack.push({ id: notificationIdCounter++, event, enteredAt: elapsedTime })
+  if (notificationStack.length > NOTIFICATION_MAX_VISIBLE) notificationStack.shift()
+}
+
+// Debug panel: fills the activity feed with made-up events, on this client only (or empties it). Short
+// names with wide letters, one as long as names get, and the longest kind of second line.
+export function debugToggleNotifications() {
+  if (notificationStack.length > 0) {
+    notificationStack.length = 0
+    return
+  }
+  const [first, second, third, fourth] = DEBUG_FAKE_RIVAL_ENTRIES.filter((rival) => rival.faceAddress.startsWith('0x')).map((rival) => rival.faceAddress)
+  pushNotification({ playerName: 'Ryumi', address: first, kind: 'points', amount: 23, checkpoint: 0 })
+  pushNotification({ playerName: 'Enteniu m', address: second, kind: 'points', amount: 47, checkpoint: 0 })
+  pushNotification({ playerName: 'WWWMMM', address: third, kind: 'captured', amount: 0, checkpoint: 21 })
+  pushNotification({ playerName: 'MonsterHunter99#a1b2', address: fourth, kind: 'bestTime', amount: 0, checkpoint: 0 })
 }
 
 export function showCheckpointSelect() {

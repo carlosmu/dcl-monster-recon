@@ -3,7 +3,7 @@ import { Color4 } from '@dcl/sdk/math'
 import { isMobile } from '@dcl/sdk/platform'
 import { ATLAS_02_IMAGE, WEEKLY_REWARDS_CHECKBOX_OFF_UVS, WEEKLY_REWARDS_CHECKBOX_ON_UVS } from '../atlas'
 import { closeTutorial, debugShowWelcome } from '../../game/tutorial'
-import { screen } from '../../game/gameFlow'
+import { debugToggleNotifications, notificationStack, screen } from '../../game/gameFlow'
 import {
   debugAllMonsters,
   debugFakeRivals,
@@ -62,6 +62,7 @@ export function DebugPanel() {
       <DebugCheckbox label="Tutorial" checked={screen === 'tutorial'} onToggle={() => (screen === 'tutorial' ? closeTutorial() : debugShowWelcome())} />
       <DebugCheckbox label="Give all monsters" checked={debugAllMonsters} onToggle={() => setDebugAllMonsters(!debugAllMonsters)} />
       <DebugCheckbox label="Fake rivals" checked={debugFakeRivals} onToggle={() => setDebugFakeRivals(!debugFakeRivals)} />
+      <DebugCheckbox label="Sample notifications" checked={notificationStack.length > 0} onToggle={debugToggleNotifications} />
     </UiEntity>
   )
 }
