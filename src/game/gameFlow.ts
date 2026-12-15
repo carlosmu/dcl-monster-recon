@@ -142,7 +142,7 @@ export let leaderboard: LeaderboardEntry[] = DEBUG_FAKE_LEADERBOARD ? DEBUG_FAKE
 // All-time (never resets) counterpart to `leaderboard` above, feeding only the LBoard_All_Time 3D
 // panel - the 2D leaderboard screen stays weekly-only.
 export let leaderboardAllTime: LeaderboardEntry[] = DEBUG_FAKE_LEADERBOARD ? DEBUG_FAKE_LEADERBOARD_ENTRIES : []
-// The current season's Memory Match points (shared/seasons.ts), for the Rankings window's Season tab.
+// The current season's Memory Match points (shared/seasons.ts), for the Rankings window's Memory tab.
 export let leaderboardSeason: LeaderboardEntry[] = DEBUG_FAKE_LEADERBOARD ? DEBUG_FAKE_LEADERBOARD_ENTRIES : []
 // UTC date of the current week's Monday, as reported by the server. Only used to detect a rollover
 // while connected - see adoptLeaderboardScore.
@@ -949,9 +949,9 @@ export function showLeaderboard() {
   leaderboardTab = 'memory'
 }
 
-// The Rankings window's tab: the weekly Memory Match leaderboard, the season's Memory Match
-// leaderboard, or the weekly battle ranking (one table per rank).
-export type LeaderboardTab = 'memory' | 'season' | 'battle'
+// The Rankings window's tab: the season's Memory Match leaderboard, or the weekly battle ranking (one
+// table per rank).
+export type LeaderboardTab = 'memory' | 'battle'
 export let leaderboardTab: LeaderboardTab = 'memory'
 
 export function setLeaderboardTab(tab: LeaderboardTab) {

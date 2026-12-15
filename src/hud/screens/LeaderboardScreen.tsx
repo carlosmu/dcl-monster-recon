@@ -16,7 +16,8 @@ import {
 } from '../layout'
 import { DEBUG_BORDER_GREEN, DEBUG_BORDER_WHITE, DEBUG_LAYOUT_BORDERS } from '../../debugFlags'
 import { FALLBACK_PROFILE_PIC_IMAGE } from '../atlas'
-import { type LeaderboardEntry, type LeaderboardTab, closeLeaderboard, leaderboard, leaderboardSeason, leaderboardTab, setLeaderboardTab } from '../../game/gameFlow'
+import { type LeaderboardEntry, type LeaderboardTab, closeLeaderboard, leaderboardSeason, leaderboardTab, setLeaderboardTab } from '../../game/gameFlow'
+import { getFeaturedCollection } from '../../game/collections'
 import { seasonFor, seasonStartMs } from '../../shared/seasons'
 import { battleRanking, battleStats, rankingRankIndex, stepRankingRank } from '../../game/battle'
 import { RANKS, getRankIndex } from '../../shared/stars'
@@ -28,28 +29,25 @@ import { Window } from '../Window'
 const TAB_FONT_SIZE_PX = 26
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-// Rankings, in tabs: Memory Match (weekly points, as in V1), Season (the same points over the
-// season, from Season 1 on) and Battle (stars gained since Monday, one table per rank, opened on the
-// player's own rank). The weekly ones reset every Monday 10:00 UTC; the season's when it ends.
+// The season's rankings, in tabs: Memory (Memory Match points over the season; the week's are on the
+// in-world board, leaderboard3d.ts) and Battle (stars gained since Monday, one table per rank, opened
+// on the player's own rank). Memory resets when the season ends, Battle every Monday 10:00 UTC.
 export function LeaderboardScreen() {
-  const season = seasonFor(Date.now())
-  const tab = leaderboardTab === 'season' && season === 0 ? 'memory' : leaderboardTab
+  const seasonName = `${getFeaturedCollection().name} Season`
   let note = '*Resets every Monday at 10AM UTC.'
-  if (tab === 'season') {
-    const end = new Date(seasonStartMs(season + 1))
+  if (leaderboardTab === 'memory') {
+    const end = new Date(seasonStartMs(seasonFor(Date.now()) + 1))
     // Past its end with no next season prepared yet, the last one just goes on.
-    note = end.getTime() > Date.now() ? `*Season ${season} ends ${MONTHS[end.getUTCMonth()]} ${end.getUTCDate()} at 10AM UTC.` : `*Season ${season} goes on until the next one.`
+    note = end.getTime() > Date.now() ? `*${seasonName} ends ${MONTHS[end.getUTCMonth()]} ${end.getUTCDate()} at 10AM UTC.` : `*${seasonName} goes on until the next one.`
   }
   return (
-    <Window title="Leaderboard" onClose={closeLeaderboard} minHeight="80%">
+    <Window title={`${seasonName} Leaderboard`} onClose={closeLeaderboard} minHeight="80%">
       <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0, margin: { bottom: 12 } }}>
-        {renderTab('Memory Match', 'memory')}
-        {season > 0 && <UiEntity uiTransform={{ width: 12, flexShrink: 0 }} />}
-        {season > 0 && renderTab(`Season ${season}`, 'season')}
+        {renderTab('Memory', 'memory')}
         <UiEntity uiTransform={{ width: 12, flexShrink: 0 }} />
         {renderTab('Battle', 'battle')}
       </UiEntity>
-      {tab === 'battle' ? renderBattleTable() : renderMemoryMatchTable(tab === 'season' ? leaderboardSeason : leaderboard)}
+      {leaderboardTab === 'battle' ? renderBattleTable() : renderMemoryMatchTable(leaderboardSeason)}
       <Label
         value={note}
         fontSize={LEADERBOARD_RESET_NOTE_FONT_SIZE_PX}
