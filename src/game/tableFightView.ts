@@ -15,7 +15,7 @@ import { Color3, Color4, Quaternion, Vector2, Vector3 } from '@dcl/sdk/math'
 import { timers } from '@dcl-sdk/utils'
 import { room } from '../shared/messages'
 import { getCollectionForSlot, getMonsterType } from './collections'
-import { monsterLevel } from '../shared/combat'
+import { explainLevels, fightLevel, monsterLevel } from '../shared/combat'
 import { fightTables, setFightTableMarkerVisible } from './fightTables'
 import { getLeaderboardFaceUrl, prefetchLeaderboardFaces } from '../leaderboardProfileCache'
 import { CLASH_FALL_S, CLASH_HIT_S, CLASH_RESULT_S, CLASH_REVEAL_S, CLASH_RUSH_S, CLASH_SETTLE_S, TABLE_CLASH_DURATION_S } from '../hud/layout'
@@ -29,7 +29,7 @@ import { CLASH_FALL_S, CLASH_HIT_S, CLASH_RESULT_S, CLASH_REVEAL_S, CLASH_RUSH_S
 //   attacker's card and the defender's face-down one come up, the defender's turns over, they rush
 //   at each other and crash: the winner slides to the middle and grows, the loser is knocked off,
 //   falling and spinning out of sight (on a draw both bounce back), WIN / LOSE under them and why under that
-//   ("Strength beats Instinct", "Same type: Lv12 beats Lv5"...). Only then does the round
+//   ("Strength +5: Lv13 beats Lv12", "Same type: Lv12 beats Lv5"...). Only then does the round
 //   go up to the top row - and the player's own UI turns its cards over at the same moment
 //   (battle.ts waits TABLE_CLASH_DURATION_S).
 // At the end the result shows in the centre for a few seconds, then it all goes.
@@ -333,10 +333,10 @@ function showClashSide(card: Entity, label: Entity, slot: number, winner: string
 // out again here (shared/combat.ts resolveMatchUp); captures aren't sent, so that case has no numbers.
 function explain(round: Round): string {
   if (round.attacker === -1 || round.defender === -1) return ''
-  const [best, worst] = round.winner === 'defender' ? [round.defender, round.attacker] : [round.attacker, round.defender]
-  if (getMonsterType(best) !== getMonsterType(worst)) return `${getMonsterType(best)} beats ${getMonsterType(worst)}`
-  if (monsterLevel(best) !== monsterLevel(worst)) return `Same type: Lv${monsterLevel(best)} beats Lv${monsterLevel(worst)}`
-  return round.winner === 'draw' ? 'Same level: draw' : 'Same level: more power'
+  const slots = round.winner === 'defender' ? [round.defender, round.attacker] : [round.attacker, round.defender]
+  const [best, worst] = slots.map((slot) => ({ type: getMonsterType(slot), level: monsterLevel(slot) }))
+  if (fightLevel(best, worst) !== fightLevel(worst, best)) return explainLevels(best, worst)
+  return `Tied at Lv${fightLevel(best, worst)}: ${round.winner === 'draw' ? 'draw' : 'more power'}`
 }
 
 // The clash's loser knocked back, dropping and spinning, hidden once it's out of sight.

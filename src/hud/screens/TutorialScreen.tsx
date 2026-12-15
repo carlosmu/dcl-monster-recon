@@ -25,7 +25,7 @@ import {
   tutorialStep
 } from '../../game/tutorial'
 import { getMonsterType } from '../../game/collections'
-import { TRAINING_RIVAL } from '../../shared/combat'
+import { TRAINING_RIVAL, TYPE_BONUS } from '../../shared/combat'
 import { renderMonsterCard } from '../MonsterCard'
 import { GameText, TEXT_BROWN, TEXT_RED } from '../GameText'
 import { Window } from '../Window'
@@ -71,7 +71,7 @@ function renderTypes() {
     <UiEntity key="types" uiTransform={{ width: '90%', flexDirection: 'column', alignItems: 'center' }}>
       {renderParagraph('Every monster has a type.')}
       {renderCardRow('types', LOANED, true)}
-      {renderParagraph('Strength beats Instinct.\nInstinct beats Focus.\nFocus beats Strength.\nSame type? The higher level wins.')}
+      {renderParagraph(`Strength is strong against Instinct,\nInstinct against Focus, and Focus against Strength.\nThe stronger type fights with +${TYPE_BONUS} levels.\nThe higher level wins.`)}
       {renderButton('Next', showTutorialOrder, true, BATTLE_ROW_GAP_PX)}
     </UiEntity>
   )

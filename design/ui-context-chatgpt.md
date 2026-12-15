@@ -24,7 +24,7 @@ Bucle principal:
 4. **Battle (PvP asíncrono):** con al menos un monstruo de cada tipo se desbloquea Battle. El jugador
    arma un **equipo de defensa** de 3 monstruos (uno de cada tipo, en orden) que lo defiende cuando no está.
    Para atacar, camina hasta una **mesa de pelea** en el mundo, elige un rival y juega 3 rondas: en cada
-   ronda elige una carta de su mano; la del rival se revela y gana por tipo, luego nivel, luego capturas.
+   ronda elige una carta de su mano; la del rival se revela y gana el mayor nivel (+5 para el tipo fuerte), luego capturas.
    Ganar da estrellas (+3), perder resta (−1). Las estrellas definen el rango (Beginner / Intermediate / Advanced).
    La pelea también se ve en 3D sobre la mesa para los jugadores cercanos.
 5. **Rankings:** leaderboard semanal (reset lunes 10:00 UTC) con dos pestañas: Memory Match (puntos) y

@@ -24,9 +24,9 @@ export interface MatchUp {
   attacker: FightMonster
   defender: FightMonster
   winner: Side | 'draw'
-  // 'type': the type triangle decided it; 'level': same type, higher level; 'captures': same type
-  // and level (the same monster, or its peer in another collection), more power (monsterPower);
-  // 'draw': same type, level and power.
+  // Levels count the type bonus (fightLevel). 'type': the winner had the bonus; 'level': it won on
+  // its own level, same type or against the bonus; 'captures': levels tied, more power
+  // (monsterPower); 'draw': levels and power tied.
   reason: 'type' | 'level' | 'captures' | 'draw'
 }
 
@@ -62,7 +62,10 @@ export const TRAINING_RIVAL = {
   captures: 1
 }
 
-// Strength beats Instinct, Instinct beats Focus, Focus beats Strength.
+// Strength is strong against Instinct, Instinct against Focus, Focus against Strength. The strong
+// side fights with TYPE_BONUS extra levels instead of always winning (decided 2026-12-14).
+// PROVISIONAL value, to tune in playtests.
+export const TYPE_BONUS = 5
 const BEATS: Record<MonsterType, MonsterType> = {
   Strength: 'Instinct',
   Instinct: 'Focus',
@@ -78,12 +81,29 @@ export function typeBeatenBy(type: MonsterType): MonsterType {
   return (Object.keys(BEATS) as MonsterType[]).find((other) => BEATS[other] === type) ?? type
 }
 
+type TypeAndLevel = Pick<FightMonster, 'type' | 'level'>
+
+// The level a monster fights a rival with: its own, plus TYPE_BONUS when its type is the strong one.
+export function fightLevel(monster: TypeAndLevel, rival: TypeAndLevel): number {
+  return monster.level + (BEATS[monster.type] === rival.type ? TYPE_BONUS : 0)
+}
+
+// Why `best` beat `worst` on level, with the type bonus already in the numbers.
+export function explainLevels(best: TypeAndLevel, worst: TypeAndLevel): string {
+  const bestLevel = fightLevel(best, worst)
+  const worstLevel = fightLevel(worst, best)
+  if (best.type === worst.type) return `Same type: Lv${bestLevel} beats Lv${worstLevel}`
+  if (BEATS[best.type] === worst.type) return `${best.type} +${TYPE_BONUS}: Lv${bestLevel} beats Lv${worstLevel}`
+  return `${worst.type} +${TYPE_BONUS}: Lv${worstLevel} loses to Lv${bestLevel}`
+}
+
 export function resolveMatchUp(attacker: FightMonster, defender: FightMonster): MatchUp {
-  if (attacker.type !== defender.type) {
-    return { attacker, defender, winner: BEATS[attacker.type] === defender.type ? 'attacker' : 'defender', reason: 'type' }
-  }
-  if (attacker.level !== defender.level) {
-    return { attacker, defender, winner: attacker.level > defender.level ? 'attacker' : 'defender', reason: 'level' }
+  const attackerLevel = fightLevel(attacker, defender)
+  const defenderLevel = fightLevel(defender, attacker)
+  if (attackerLevel !== defenderLevel) {
+    const attackerWins = attackerLevel > defenderLevel
+    const [best, worst] = attackerWins ? [attacker, defender] : [defender, attacker]
+    return { attacker, defender, winner: attackerWins ? 'attacker' : 'defender', reason: BEATS[best.type] === worst.type ? 'type' : 'level' }
   }
   const attackerPower = monsterPower(attacker.captures)
   const defenderPower = monsterPower(defender.captures)
@@ -95,7 +115,7 @@ export function resolveMatchUp(attacker: FightMonster, defender: FightMonster): 
 
 // 1st vs 1st, 2nd vs 2nd, 3rd vs 3rd; whoever wins more match-ups wins. Provisional tie-breaks
 // (GDD, final rules set in week 3): match-ups tied -> the higher sum of the trio's levels; equal
-// sums -> nobody wins.
+// sums -> nobody wins. The sums are of plain levels, without the type bonus.
 export function resolveFight(attackerTeam: FightTeam, defenderTeam: FightTeam): FightOutcome {
   const matchUps = attackerTeam.map((attacker, index) => resolveMatchUp(attacker, defenderTeam[index]))
   const attackerWins = matchUps.filter((m) => m.winner === 'attacker').length

@@ -121,8 +121,9 @@ interface FightRecord {
 - **Una sola función pura** `resolveFight(attackerTeam, defenderTeam)` → `matchUps`, `winner`,
   `decidedBy`. Sin azar: el mismo par de equipos da siempre el mismo resultado. La usan el PvP
   asíncrono y el presencial.
-- Reglas (GDD): Strength > Instinct > Focus > Strength; mismo tipo → mayor nivel; mismo tipo y nivel
-  → empate; gana quien gana más enfrentamientos; empate del combate → mayor suma de niveles; sumas
+- Reglas: Strength > Instinct > Focus > Strength; el tipo fuerte pelea con **+5 niveles** (decidido el
+  2026-12-14, antes ganaba siempre; valor provisorio); gana el mayor nivel; a igual nivel, más Power
+  (capturas, hasta 10); a igual Power → empate; gana quien gana más enfrentamientos; empate del combate → mayor suma de niveles; sumas
   iguales → nadie gana. **[decidir]** desempates definitivos (semana 3).
 - Se calcula una vez y se guarda; el replay solo lee el `FightRecord`.
 

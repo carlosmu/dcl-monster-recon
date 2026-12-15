@@ -16,7 +16,7 @@ import {
   MATCH_POPUP_RADIUS_PX
 } from '../layout'
 import { currentFight, getClash } from '../../game/battle'
-import { monsterPower, type FightMonster, type MonsterType } from '../../shared/combat'
+import { explainLevels, fightLevel, monsterPower, type FightMonster, type MonsterType } from '../../shared/combat'
 import { type CornerHighlight, renderCardBack, renderMonsterCard } from '../MonsterCard'
 import { GameText, TEXT_IVORY } from '../GameText'
 
@@ -26,8 +26,8 @@ import { GameText, TEXT_IVORY } from '../GameText'
 // slides to the middle and grows, the loser is knocked off, falling and spinning off the screen,
 // and WIN / LOSE shows under each (on a draw both bounce back). When it ends, the round turns over in the
 // fight HUD at the top (FightHud). The hand (FightHand) steps aside while it plays.
-// Why it went that way shows three ways once it's decided: a line under the cards ("Strength beats
-// Instinct", "Same type: Lv12 beats Lv5"...), the deciding corner of each card lit (gold on the
+// Why it went that way shows three ways once it's decided: a line under the cards ("Strength +5:
+// Lv13 beats Lv12", "Same type: Lv12 beats Lv5"...), the deciding corner of each card lit (gold on the
 // winner, red on the loser), and the type triangle under it all with the rule used lit.
 
 const POP_S = 0.25 // the cards coming up
@@ -173,10 +173,10 @@ function renderSide(side: 'attacker' | 'defender', name: string, monster: FightM
 // The rule that decided the round, with the winner's value first. The replay (BattleFight) uses it too.
 export function explainMatchUp(attacker: FightMonster, defender: FightMonster, winner: string, reason: string): string {
   const [best, worst] = winner === 'defender' ? [defender, attacker] : [attacker, defender]
-  if (reason === 'type') return `${best.type} beats ${worst.type}`
-  if (reason === 'level') return `Same type: Lv${best.level} beats Lv${worst.level}`
-  if (reason === 'captures') return `Same level: power ${monsterPower(best.captures)} beats ${monsterPower(worst.captures)}`
-  return 'Same level, same power: draw'
+  if (reason === 'type' || reason === 'level') return explainLevels(best, worst)
+  const tied = `Tied at Lv${fightLevel(best, worst)}`
+  if (reason === 'captures') return `${tied}: power ${monsterPower(best.captures)} beats ${monsterPower(worst.captures)}`
+  return `${tied}, same power: draw`
 }
 
 // The type triangle. Before the round is decided (no monsters given) it's all dim; then both

@@ -21,7 +21,7 @@ export let tutorialOrder: number[] = []
 export let tutorialSelectedPosition: number | null = null
 export let tutorialMessage = ''
 // The rival's trio in fight order: Instinct, Focus, Strength. Only Strength, Instinct, Focus against
-// it wins all three match-ups; every other order draws or loses.
+// it wins all three match-ups (levels 1-3, so the type bonus always decides); every other order draws or loses.
 export const TUTORIAL_RIVAL_ORDER = [TRAINING_RIVAL.defense[1], TRAINING_RIVAL.defense[2], TRAINING_RIVAL.defense[0]]
 // The loaned trio's starting order: loses all three match-ups, so the player has to think.
 const START_ORDER = [TRAINING_RIVAL.defense[2], TRAINING_RIVAL.defense[0], TRAINING_RIVAL.defense[1]]
@@ -126,7 +126,7 @@ export function startTutorialFight() {
         tutorialStep = 'done'
       } else {
         tutorialStep = 'order'
-        tutorialMessage = 'Almost! Put each monster under one it beats.'
+        tutorialMessage = 'Almost! Put each monster under one it is strong against.'
       }
     }
   )

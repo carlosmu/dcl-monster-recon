@@ -161,7 +161,7 @@ function renderRound(fight: ShownFight, index: number, shown: boolean) {
   const { winner, reason } = fight.matchUps[index]
   const outcome = winner === 'attacker' ? 'Won' : winner === 'defender' ? 'Lost' : 'Draw'
   const iconUvs = winner === 'attacker' ? ROUND_WON_UVS : winner === 'defender' ? ROUND_LOST_UVS : ROUND_DRAW_UVS
-  const why = reason === 'type' ? `${outcome} by type` : reason === 'level' ? `${outcome} by level` : reason === 'captures' ? `${outcome} by power` : 'Same monster'
+  const why = reason === 'type' ? `${outcome} by type` : reason === 'level' ? `${outcome} by level` : reason === 'captures' ? `${outcome} by power` : 'Draw'
   return (
     <UiEntity key={`round-${index}`} uiTransform={{ width: '100%', height: getSizes().rowHeightPx, flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
       <UiEntity uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 }, width: '100%', height: SEPARATOR_PX }} uiBackground={{ color: SEPARATOR_COLOR }} />
