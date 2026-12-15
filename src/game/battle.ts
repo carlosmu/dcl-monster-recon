@@ -105,7 +105,7 @@ let resultAt: number | null = null
 // When each live round's clash started (elapsedTime; the server's answer). Replays have none.
 let clashAt: number[] = []
 // A fight being played round by round: the player picks a card each round from the hand
-// (getHandCard) against the rival's, all three known from the start (rivalTeam; empty in a replay).
+// (getHandCard) against the rival's, shown one round at a time (getRivalCard; rivalTeam is empty in a replay).
 // pendingRound while a pick (playedSlot) waits for its answer.
 let liveFight = false
 let pendingRound = false
@@ -383,9 +383,16 @@ export function getClash(): { index: number; time: number } | null {
   return null
 }
 
-// The rival's monster for round `index` of a live fight, played or not; null in a replay.
+// Seconds since the rival's card for round `index` of a live fight started turning face up: the first one
+// is up from the start, each other one turns over with the cards of the round before it.
+export function getRivalCardTime(index: number): number {
+  return index === 0 ? Infinity : getMatchUpRevealTime(index - 1)
+}
+
+// The rival's monster for round `index` of a live fight, played or not; null while that round hasn't
+// come yet, and in a replay.
 export function getRivalCard(index: number): FightMonster | null {
-  return rivalTeam[index] ?? null
+  return getRivalCardTime(index) >= 0 ? (rivalTeam[index] ?? null) : null
 }
 
 // The round being picked, as it would go with the monster in the middle of the hand (or the one just

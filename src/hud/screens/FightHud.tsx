@@ -17,7 +17,7 @@ import {
   getCanvasMainWidthPx
 } from '../layout'
 import { ATLAS_03_IMAGE, FALLBACK_PROFILE_PIC_IMAGE, SWORDS_ICON_UVS } from '../atlas'
-import { canLeaveFight, currentFight, getMatchUpAnticipation, getMatchUpRevealTime, getRivalCard, isAwaitingFinalMatchUp } from '../../game/battle'
+import { canLeaveFight, currentFight, getMatchUpAnticipation, getMatchUpRevealTime, getRivalCard, getRivalCardTime, isAwaitingFinalMatchUp } from '../../game/battle'
 import { elapsedTime } from '../../game/gameFlow'
 import { getCollectionForSlot } from '../../game/collections'
 import type { FightMonster } from '../../shared/combat'
@@ -74,9 +74,9 @@ const UNPLAYED_CARD: FightMonster = { slot: 0, type: 'Strength', level: 0, captu
 // screen's top edge. The player on the left and the rival on the right, each with their face at the
 // bar's end and their name over three round cards; the rounds each has won in the middle. A round's
 // result shows when it's played: the winner's card gets a bright frame, the loser's goes
-// dark; on a draw both stay plain. In a live fight the rival's three are face up from the start, so
-// the player can plan; the player's, and both sides' in a replay, turn over round by round. Under each
-// one face up, its type and level. Its children are the HUD bar's buttons (Header.tsx).
+// dark; on a draw both stay plain. In a live fight the rival's card turns face up when its round
+// comes, before the player picks, and the ones after it stay face down; the player's, and both sides' in a
+// replay, turn over once the round is played. Under each one face up, its type and level. Its children are the HUD bar's buttons (Header.tsx).
 export function FightHud(props: { children?: ReactEcs.JSX.ReactNode }) {
   const fight = currentFight
   if (fight === null) return null
@@ -219,7 +219,8 @@ function renderCard(side: 'attacker' | 'defender', index: number, leftPx: number
   const won = winner === side
   const lost = winner !== '' && winner !== 'draw' && !won
   const turning = getFightCardMotion(getMatchUpRevealTime(index), getMatchUpAnticipation(index), won, lost)
-  const motion = known !== null ? { ...turning, faceUp: true, squash: 1 } : turning
+  const opening = getFightCardMotion(getRivalCardTime(index), 0, false, false)
+  const motion = known !== null ? { ...turning, faceUp: opening.faceUp, squash: opening.squash } : turning
   const settled = motion.settled >= 0
   const active = index === getActiveRound()
   const pulse = 0.5 + 0.5 * Math.sin((elapsedTime / PULSE_PERIOD_S) * 2 * Math.PI)

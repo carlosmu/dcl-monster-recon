@@ -172,7 +172,7 @@ export const Messages = {
   }),
   // Round-by-round attack (design/roadmap-v2.md, "Pelea por rondas"). Client -> Server: start a
   // fight against a rival's saved defence; the server claims the daily attack and
-  // answers with the whole defence in fight order, so the player picks knowing what they face. table is the fight table the attacker stands at (its index in
+  // answers with the whole defence in fight order, which the client shows one round at a time. table is the fight table the attacker stands at (its index in
   // fight_tables, by entity number). Server -> Client: fightStarted (error '' unless refused).
   startFight: Schemas.Map({ playerName: Schemas.String, defender: Schemas.String, table: Schemas.Number }),
   fightStarted: Schemas.Map({ error: Schemas.String, defenderAddress: Schemas.String, defenderName: Schemas.String, defenderTeam: Schemas.Array(FightMonsterSchema) }),

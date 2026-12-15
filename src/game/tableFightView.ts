@@ -26,7 +26,7 @@ import { t, playerLabel } from '../i18n'
 // The 3D side of a fight, seen by everyone around the table, laid out like the fight HUD (FightHud)
 // and turned with the table like a screen (no billboard):
 // - on top, the attacker's face, name and three cards on the left, VS, then the defender's cards,
-//   name and face on the right. The defender's are face up from the start, the attacker's once their
+//   name and face on the right. The defender's turn face up when their round comes, the attacker's once their
 //   round is over; then the round's winner grows and the loser dims.
 // - below, where the table's cone floats when it's free, each round is played out (the clash): the
 //   attacker's card and the defender's come up, they rush at each other and crash: the winner slides to the middle and grows, the loser is knocked off,
@@ -119,6 +119,7 @@ interface TableView {
   attacker: Side
   defender: Side
   cards: CardView[] // top row: 0-2 attacker, 3-5 defender
+  defence: number[] // the defender's three slots, shown one round at a time
   clash: Entity // the clash's group, hidden between rounds
   clashAttacker: Card
   clashDefender: Card
@@ -163,17 +164,14 @@ export function setupTableFightView() {
     }
     setSide(view.attacker, data.attackerAddress, data.attackerName)
     setSide(view.defender, data.defenderAddress, data.defenderName)
+    view.defence = [...data.defender]
+    revealDefender(view, 0)
     for (let i = view.knownRounds; i < data.attacker.length; i++) {
       const round: Round = { index: i, attacker: data.attacker[i], defender: data.defender[i] ?? -1, winner: data.winners[i] ?? '' }
       if (fresh) showInRow(view, round)
       else view.queue.push(round)
     }
     view.knownRounds = data.attacker.length
-    // The defence, face up from the start.
-    data.defender.forEach((slot, i) => {
-      const card = view?.cards[3 + i]
-      if (card !== undefined && card.slot === -1) updateCard(card, slot, '', 'defender')
-    })
     if (data.result !== '') view.resultText = data.result === 'draw' ? t('fight.draw') : t('fight.wins', { name: playerLabel(data.result === 'attacker' ? data.attackerName : data.defenderName) })
     setFightTableMarkerVisible(table, false)
     playNext(index, table, view)
@@ -213,6 +211,7 @@ function createView(table: Entity): TableView {
     attacker: createSide(hud, -faceX),
     defender: createSide(hud, faceX),
     cards,
+    defence: [],
     clash,
     clashAttacker: createClashCard(clash, -CLASH_X),
     clashDefender: createClashCard(clash, CLASH_X),
@@ -372,10 +371,19 @@ function fall(view: TableView, falling: Falling, dt: number) {
   view.falling = null
 }
 
-// A round over: the attacker's card turns over in the top row, the winner's grows, the loser's dims.
+// The defender's card for a round turns face up in the top row, if it wasn't yet.
+function revealDefender(view: TableView, index: number) {
+  const card = view.cards[3 + index]
+  const slot = view.defence[index]
+  if (card !== undefined && slot !== undefined && card.slot === -1) updateCard(card, slot, '', 'defender')
+}
+
+// A round over: the attacker's card turns over in the top row, the winner's grows, the loser's dims, and
+// the defender's next one turns over.
 function showInRow(view: TableView, round: Round) {
   updateCard(view.cards[round.index], round.attacker, round.winner, 'attacker')
   updateCard(view.cards[3 + round.index], round.defender, round.winner, 'defender')
+  revealDefender(view, round.index + 1)
 }
 
 function updateCard(card: CardView, slot: number, winner: string, side: 'attacker' | 'defender') {

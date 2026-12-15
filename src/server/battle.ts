@@ -217,8 +217,8 @@ function practiceDefense(rival: PracticeRival): FightTeam {
   return [monster(0), monster(1), monster(2)]
 }
 
-// A fight being played round by round. The attacker sees the whole defence, in order, from the start
-// (decided 2026-12-15, after playtest 1: picking blind felt like luck). Practice fights (the Training Scout, debug rivals) aren't stored
+// A fight being played round by round. The attacker sees the defence's card for each round
+// before picking theirs, and the later ones face down (decided 2026-12-15; the client hides them). Practice fights (the Training Scout, debug rivals) aren't stored
 // and have no daily limit.
 interface OpenFight {
   attackerAddress: string

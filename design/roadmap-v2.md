@@ -311,7 +311,7 @@ Decidido el 2026-12-13: el combate pasa de a poco a las mesas de `fight_tables` 
 Decidido el 2026-12-13 (sale de "Fuera del scope: ataques manuales"):
 
 - Se elige la carta en cada una de las 3 rondas, sin equipo de ataque guardado. Cada pelea usa un monstruo de cada tipo, de cualquiera de los capturados (con varios Instinct se elige cuál).
-- Las tres cartas del rival se ven, en orden, desde el principio, y antes de jugar cada ronda se muestra cómo saldría (decidido el 2026-12-15 tras el playtest 1: elegir a ciegas se sentía como azar; antes se revelaban después de elegir).
+- Las cartas del rival se ven de a una: la de la ronda actual, antes de elegir, con cómo saldría; las siguientes quedan boca abajo del todo (decidido el 2026-12-15 tras el playtest 1: elegir a ciegas se sentía como azar, pero ver las tres de entrada quitaba la sorpresa).
 - El selector dice si cada rival es fácil, parejo, difícil o imposible para los mejores monstruos del jugador (uno de cada tipo): de los 6 órdenes posibles, cuántos ganan y cuántos pierden.
 - Mínimo para pelear y para defender: 3 monstruos, uno de cada tipo. Un monstruo puede estar en la defensa y también usarse para atacar.
 - Mano de cartas abajo (donde está FIGHT), rondas en la ventana de arriba. UI 2D.
