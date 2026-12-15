@@ -4,11 +4,12 @@ import { timers } from '@dcl-sdk/utils'
 import { movePlayerTo } from '~system/RestrictedActions'
 import { CHECKPOINTS, COLLECTIONS, RESOLVED_COLLECTIONS, TOTAL_CHECKPOINTS, type ResolvedCollection, getCollectionForCheckpoint, getCollectionForSlot, getFeaturedCollection, getPublishedCollectionCount } from './collections'
 import { DEBUG_DUMP_BEST_TIMES, DEBUG_FAKE_LEADERBOARD, DEBUG_FAKE_LEADERBOARD_ENTRIES, DEBUG_TRIGGER_BACKUP, DEBUG_TRIGGER_TUTORIAL_CHASE, DEBUG_UNLOCK_ALL_CHECKPOINTS } from '../debugFlags'
-import { playAmbientMusic, playBoardEndSound, playBoardMusic, playFightMusic, stopFightMusic, playCountdownSound, playFailSound, playLoseAChanceSound, playMatchSound, playPrizeSound, playTickingSound, playTimeoutSound, setupAudio, stopAmbientMusic, stopBoardMusic, stopTickingSound, musicMuted, toggleMusicMuted } from './audio'
+import { playAmbientMusic, playBoardEndSound, playBoardMusic, playFightMusic, stopFightMusic, playCountdownSound, playFailSound, playLoseAChanceSound, playMatchSound, playPointsCountSound, playPrizeSound, playTickingSound, playTimeoutSound, setupAudio, stopAmbientMusic, stopBoardMusic, stopTickingSound, musicMuted, toggleMusicMuted } from './audio'
 import { setupCelebrationCamera, triggerCelebrationCamera, triggerDefeatEmote, updateCelebrationCamera } from '../celebration'
 import { hidePlayerFloorSpinner, showPlayerFloorSpinner, updatePlayerFloorSpinner } from '../floorSpinner'
 import { room } from '../shared/messages'
 import { PRELOAD_TEXTURES } from '../hud/atlas'
+import { CARD_MATCH_FLASH_DURATION, LEVEL_COMPLETE_STEP } from '../hud/layout'
 import { attachMonsterDialog, setupTutorialChase, startTutorialCinematic, updateTutorialChase } from '../tutorialChase'
 import { getCurrentBobAnchor, getPrizeChaseSecondsRemaining, startPrizeChase, stopPrizeChase, updatePrizeChase } from '../prizeChase'
 import { setupLeaderboard3d, updateLeaderboard3d } from '../leaderboard3d'
@@ -37,10 +38,23 @@ export function isPlayerInPlayArea(): boolean {
 }
 export const TOAST_EXIT_DURATION = 0.25 // seconds - quick slide down
 
+// The ticks as each part of the "Board complete!" points counts up (LevelCompletePanel.tsx: pairs, time
+// bonus, errors), once each; none for a part worth 0. Called every frame from the game loop.
+let soundedScoreParts = 0
+
+function updateScoreCountSounds() {
+  if (toastPhase !== 'boardComplete' || toastPhaseStartedAt === null || soundedScoreParts >= 3) return
+  const partStart = CARD_MATCH_FLASH_DURATION + (soundedScoreParts + 1) * LEVEL_COMPLETE_STEP
+  if (elapsedTime - toastPhaseStartedAt < partStart) return
+  if ([lastPairPoints, lastTimeBonus, lastErrorPenalty][soundedScoreParts] > 0) playPointsCountSound()
+  soundedScoreParts++
+}
+
 // Swaps in a new toast phase and (re)starts its entrance animation.
 export function showToast(phase: 'boardComplete' | 'findMonster' | 'monsterCollected' | 'monsterNotCollected' | 'rewardClaimed') {
   toastPhase = phase
   toastPhaseStartedAt = elapsedTime
+  soundedScoreParts = 0
   toastExitStartedAt = null
   toastExitCallback = null
 }
@@ -601,6 +615,7 @@ export function startGameLoop() {
   const tick = (dt: number) => {
     elapsedTime += dt
     updateFightSounds()
+    updateScoreCountSounds()
     updatePickTimer()
     updateFightMusic()
     setMaxCritters(getMaxCritters())

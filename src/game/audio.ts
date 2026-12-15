@@ -16,6 +16,7 @@ export const FAIL_CLIP = 'assets/audio/fail.mp3'
 export const TICKING_CLIP = 'assets/audio/ticking.mp3'
 export const LOSE_A_CHANCE_CLIP = 'assets/audio/lose_a_chance.mp3'
 export const LOSER_FALL_CLIP = 'assets/audio/loser_fall.wav'
+export const POINTS_COUNT_CLIP = 'assets/audio/points_count.wav'
 export const ROUND_LOST_CLIP = 'assets/audio/round_lost.wav'
 export const ROUND_WON_CLIP = 'assets/audio/get_points.mp3'
 export const FIGHT_WON_CLIP = 'assets/audio/wingame.mp3'
@@ -33,6 +34,7 @@ export let timeoutEntity: Entity
 export let tickingEntity: Entity
 export let loseAChanceEntity: Entity
 export let loserFallEntity: Entity
+export let pointsCountEntity: Entity
 export let roundLostEntity: Entity
 export let roundWonEntity: Entity
 export let fightWonEntity: Entity
@@ -107,6 +109,10 @@ export function playLoserFallSound() {
   AudioSource.playSound(loserFallEntity, LOSER_FALL_CLIP, true)
 }
 
+export function playPointsCountSound() {
+  AudioSource.playSound(pointsCountEntity, POINTS_COUNT_CLIP, true)
+}
+
 export function playRoundLostSound() {
   AudioSource.playSound(roundLostEntity, ROUND_LOST_CLIP, true)
 }
@@ -168,6 +174,10 @@ export function setupAudio() {
   loserFallEntity = engine.addEntity()
   Transform.create(loserFallEntity)
   AudioSource.create(loserFallEntity, { audioClipUrl: LOSER_FALL_CLIP, playing: false, loop: false, volume: 0.8, global: true })
+
+  pointsCountEntity = engine.addEntity()
+  Transform.create(pointsCountEntity)
+  AudioSource.create(pointsCountEntity, { audioClipUrl: POINTS_COUNT_CLIP, playing: false, loop: false, volume: 0.6, global: true })
 
   roundLostEntity = engine.addEntity()
   Transform.create(roundLostEntity)
