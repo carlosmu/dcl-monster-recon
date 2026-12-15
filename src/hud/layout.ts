@@ -111,6 +111,9 @@ export const BOARD_PROGRESS_PIP_GAP_PX = 12
 // Also needed because the background has to be overwritten rather than omitted - see the pip's
 // uiBackground for why.
 export const BOARD_PROGRESS_PIP_EMPTY_COLOR = Color4.create(0, 0, 0, 0.35)
+// Their edge: the filled circle's green.
+export const BOARD_PROGRESS_PIP_EMPTY_BORDER_COLOR = Color4.fromHexString('#2A9600')
+export const BOARD_PROGRESS_PIP_EMPTY_BORDER_PX = 3
 // Raw px on the 1920x1080 virtual canvas, deliberately NOT vh: the pip number uses
 // BOARD_PROGRESS_FONT_SIZE, which is virtual-canvas px, so a vh-sized circle drifted out of
 // proportion with the digit inside it on any screen whose height ratio differs from desktop's -

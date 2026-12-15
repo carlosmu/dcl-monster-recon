@@ -3,6 +3,8 @@ import { DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS, DEBUG_SCORE_OVERRIDE } from '..
 import {
   ACCENT_COLOR,
   BOARD_PROGRESS_FONT_SIZE,
+  BOARD_PROGRESS_PIP_EMPTY_BORDER_COLOR,
+  BOARD_PROGRESS_PIP_EMPTY_BORDER_PX,
   BOARD_PROGRESS_PIP_EMPTY_COLOR,
   BOARD_PROGRESS_PIP_GAP_PX,
   BOARD_PROGRESS_PIP_SIZE_PX,
@@ -228,7 +230,7 @@ function TimerBar() {
   )
 }
 
-// Board 1/2/3 of the current level, under a "Board" label: a dark circle per board, filled green
+// Board 1/2/3 of the current level, under a "Board" label: a dark circle with a green edge per board, filled green
 // once that board is on screen (isBoardReached).
 function BoardsPlate() {
   return (
@@ -245,6 +247,8 @@ function BoardsPlate() {
               flexShrink: 0,
               margin: { left: boardIndex === 0 ? 0 : BOARD_PROGRESS_PIP_GAP_PX },
               borderRadius: BOARD_PROGRESS_PIP_SIZE_PX / 2,
+              borderWidth: isBoardReached(boardIndex) ? 0 : BOARD_PROGRESS_PIP_EMPTY_BORDER_PX,
+              borderColor: BOARD_PROGRESS_PIP_EMPTY_BORDER_COLOR,
               alignItems: 'center',
               justifyContent: 'center'
             }}
