@@ -7,6 +7,7 @@ import { getCollectionForSlot } from '../game/collections'
 import { collectedMonsters } from '../game/gameFlow'
 import { getMonsterCaptures, getMonsterLevel, getMonsterType } from '../game/monsters'
 import { DEBUG_CODEX_SHOW_ALL_MONSTERS } from '../debugFlags'
+import { t, typeName } from '../i18n'
 
 export function isMonsterCaught(slot: number): boolean {
   return DEBUG_CODEX_SHOW_ALL_MONSTERS || collectedMonsters[slot] === true
@@ -41,8 +42,8 @@ export function renderMonsterCard(slot: number, widthPx: number, onPress?: () =>
       }}
       onMouseDown={onPress}
     >
-      {caught && showBadges && showType && renderCorner('type', getMonsterType(slot).charAt(0), badgeFontPx, { top: 0, left: 0 })}
-      {caught && showBadges && renderCorner('level', `Lv${getMonsterLevel(slot)}`, badgeFontPx, { bottom: 0, left: 0 })}
+      {caught && showBadges && showType && renderCorner('type', typeName(getMonsterType(slot)).charAt(0), badgeFontPx, { top: 0, left: 0 })}
+      {caught && showBadges && renderCorner('level', t('level.tight', { level: getMonsterLevel(slot) }), badgeFontPx, { bottom: 0, left: 0 })}
       {caught && showBadges && renderCorner('captures', `x${monsterPower(captures)}`, badgeFontPx, { bottom: 0, right: 0 })}
     </UiEntity>
   )

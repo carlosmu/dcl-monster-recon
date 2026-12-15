@@ -29,6 +29,8 @@ import { type Sizes, getSizes, getSwapWidthPx, renderAction, renderSwap, renderW
 import { CELL_BACKGROUND, WOOD, WOOD_EDGE, renderIcon } from './CheckpointSelectScreen'
 import { getFightCardMotion } from './BattleFight'
 import { explainMatchUp } from './FightClash'
+import { messageText, t, typeName } from '../../i18n'
+import type { StringKey } from '../../i18n/en'
 
 // The order and fight steps' two rows of cards, sized so both fit on mobile with what goes under them.
 // label: the column saying whose row it is. outcome, why: each match-up's result between the rows of the fight.
@@ -44,9 +46,12 @@ type FighterMotion = ReturnType<typeof getFightCardMotion>
 // The loaned trio in collection order (Strength, Instinct, Focus), for the welcome, types and end.
 const LOANED = TRAINING_RIVAL.defense
 
-const RIVAL_LABEL = TRAINING_RIVAL.playerName.replace(' ', '\n')
+// The rival's name over two lines.
+function getRivalLabel(): string {
+  return t('rival.training').replace(' ', '\n')
+}
 
-const TITLES: Record<string, string> = { welcome: 'Welcome!', done: 'Well done!' }
+const TITLES: Record<string, StringKey> = { welcome: 'tutorial.welcome', done: 'tutorial.wellDone' }
 
 // The welcome panel and combat tutorial (game/tutorial.ts), one step at a time in one window. The X
 // skips it from any step. It looks like My Defense (BattleScreen.tsx), whose cards and buttons it uses.
@@ -54,7 +59,7 @@ export function TutorialScreen() {
   const sizes = getSizes()
   return (
     <Window onClose={closeTutorial} minHeight="80%">
-      {renderTitlePlank(TITLES[tutorialStep] ?? 'How to battle')}
+      {renderTitlePlank(t(TITLES[tutorialStep] ?? 'common.howToBattle'))}
       <UiEntity key="top" uiTransform={{ width: '100%', height: getPlankContentTopPx(), flexShrink: 0 }} />
       {tutorialStep === 'welcome' && renderWelcome(sizes)}
       {tutorialStep === 'types' && renderTypes(sizes)}
@@ -68,13 +73,13 @@ export function TutorialScreen() {
 function renderWelcome(sizes: Sizes) {
   return (
     <UiEntity key="welcome" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
-      {renderHeading('Catch monsters, win battles', sizes)}
+      {renderHeading(t('tutorial.intro'), sizes)}
       {renderLoaned(false, sizes)}
-      {renderPanel('Match cards to catch monsters.\nThen use them to battle other players!', sizes)}
+      {renderPanel(t('tutorial.introText'), sizes)}
       <UiEntity uiTransform={{ width: '100%', height: sizes.button, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', margin: { top: sizes.gap } }}>
-        {renderAction('skip', 'Skip', closeTutorial, false, sizes)}
+        {renderAction('skip', t('tutorial.skip'), closeTutorial, false, sizes)}
         <UiEntity uiTransform={{ width: sizes.gap, flexShrink: 0 }} />
-        {renderAction('lesson', 'TRY A BATTLE', startTutorialLesson, true, sizes)}
+        {renderAction('lesson', t('tutorial.try'), startTutorialLesson, true, sizes)}
       </UiEntity>
     </UiEntity>
   )
@@ -84,10 +89,10 @@ function renderWelcome(sizes: Sizes) {
 function renderTypes(sizes: Sizes) {
   return (
     <UiEntity key="types" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
-      {renderHeading('Every monster has a type', sizes)}
+      {renderHeading(t('tutorial.types'), sizes)}
       {renderLoaned(true, sizes)}
-      {renderPanel(`The stronger type fights with +${TYPE_BONUS} levels.\nThe higher level wins.`, sizes)}
-      {renderMainButton('NEXT', showTutorialOrder, sizes)}
+      {renderPanel(t('tutorial.typesText', { bonus: TYPE_BONUS }), sizes)}
+      {renderMainButton(t('tutorial.next'), showTutorialOrder, sizes)}
     </UiEntity>
   )
 }
@@ -99,17 +104,17 @@ function renderOrder(sizes: Sizes) {
   const gap = <UiEntity uiTransform={{ width: getSwapWidthPx(), flexShrink: 0 }} />
   return (
     <UiEntity key="order" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
-      {renderTrioRow('rival', RIVAL_LABEL, TUTORIAL_RIVAL_ORDER.map((slot, index) => renderFighter(index, slot)), gap, gap)}
+      {renderTrioRow('rival', getRivalLabel(), TUTORIAL_RIVAL_ORDER.map((slot, index) => renderFighter(index, slot)), gap, gap)}
       <UiEntity uiTransform={{ width: '100%', height: sizes.gap, flexShrink: 0 }} />
-      {renderTrioRow('player', 'You', tutorialOrder.map((slot, index) => renderFighter(index, slot)), renderSwap(0, row, swapTutorialWithNext), renderSwap(1, row, swapTutorialWithNext))}
+      {renderTrioRow('player', t('common.you'), tutorialOrder.map((slot, index) => renderFighter(index, slot)), renderSwap(0, row, swapTutorialWithNext), renderSwap(1, row, swapTutorialWithNext))}
       <GameText
-        text={'Each monster fights the one above it. Win more match-ups to win.\nUse the arrows to swap your monsters.'}
+        text={t('tutorial.orderText')}
         color={TEXT_BROWN}
         fontSize={sizes.textFont}
         uiTransform={{ margin: { top: sizes.gap / 2 } }}
       />
-      {tutorialMessage !== '' && <GameText text={tutorialMessage} color={TEXT_RED} fontSize={sizes.textFont} />}
-      {renderMainButton('FIGHT!', startTutorialFight, sizes)}
+      {tutorialMessage !== '' && <GameText text={messageText(tutorialMessage)} color={TEXT_RED} fontSize={sizes.textFont} />}
+      {renderMainButton(t('tutorial.fight'), startTutorialFight, sizes)}
     </UiEntity>
   )
 }
@@ -132,23 +137,23 @@ function renderFight(sizes: Sizes) {
   const outcome = (index: number) => {
     const { winner, reason } = fight.matchUps[index]
     const revealed = getMatchUpRevealTime(index) >= BATTLE_FLIP_DURATION
-    const [text, color] = winner === 'draw' ? ['DRAW', TEXT_BROWN] as const : winner === 'attacker' ? ['WIN', WIN_COLOR] as const : ['LOSE', TEXT_RED] as const
+    const [text, color] = winner === 'draw' ? [t('fight.drawCaps'), TEXT_BROWN] as const : winner === 'attacker' ? [t('fight.win'), WIN_COLOR] as const : [t('fight.lose'), TEXT_RED] as const
     return (
       <UiEntity key={`outcome-${index}`} uiTransform={{ width: getFighterWidthPx(), height: '100%', flexShrink: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        {index === 2 && isAwaitingFinalMatchUp() && <GameText text="Final match-up!" color={TEXT_RED} fontSize={sizes.textFont} />}
+        {index === 2 && isAwaitingFinalMatchUp() && <GameText text={t('tutorial.finalMatchUp')} color={TEXT_RED} fontSize={sizes.textFont} />}
         {revealed && <GameText text={text} color={color} fontSize={outcomeFont} />}
         {revealed && <GameText text={explainMatchUp(fight.attackerTeam[index], fight.defenderTeam[index], winner, reason)} color={TEXT_BROWN} fontSize={whyFont} />}
       </UiEntity>
     )
   }
   const count = (side: string) => fight.matchUps.filter((m) => m.winner === side).length
-  const [title, titleColor] = fight.winner === 'attacker' ? ['Victory!', WIN_COLOR] as const : fight.winner === 'defender' ? ['Defeat', TEXT_RED] as const : ['Draw', TEXT_BROWN] as const
+  const [title, titleColor] = fight.winner === 'attacker' ? [t('fight.victory'), WIN_COLOR] as const : fight.winner === 'defender' ? [t('fight.defeat'), TEXT_RED] as const : [t('fight.draw'), TEXT_BROWN] as const
   // The title pops in: starts RESULT_POP_SCALE times bigger and settles.
   const pop = BATTLE_RESULT_POP_SCALE - (BATTLE_RESULT_POP_SCALE - 1) * Math.min(1, getFightResultTime() / BATTLE_RESULT_POP_DURATION)
   const shown = isFightResultShown()
   return (
     <UiEntity key="fight" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
-      {renderTrioRow('rival', RIVAL_LABEL, fight.defenderTeam.map(fighter('defender')), gap, gap)}
+      {renderTrioRow('rival', getRivalLabel(), fight.defenderTeam.map(fighter('defender')), gap, gap)}
       <UiEntity key="outcomes" uiTransform={{ width: '100%', height: (outcomeFont + whyFont) * 1.25, flexShrink: 0, flexDirection: 'row', padding: { left: label } }}>
         {outcome(0)}
         {gap}
@@ -156,11 +161,11 @@ function renderFight(sizes: Sizes) {
         {gap}
         {outcome(2)}
       </UiEntity>
-      {renderTrioRow('player', 'You', fight.attackerTeam.map(fighter('attacker')), gap, gap)}
+      {renderTrioRow('player', t('common.you'), fight.attackerTeam.map(fighter('attacker')), gap, gap)}
       <UiEntity key="result" uiTransform={{ width: '100%', height: sizes.editFont * 1.25, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
         {shown && <GameText text={`${title}   ${count('attacker')} - ${count('defender')}`} color={titleColor} fontSize={sizes.editFont * pop} />}
       </UiEntity>
-      {shown ? renderMainButton('CONTINUE', leaveFight, sizes) : <UiEntity key="main" uiTransform={{ width: '100%', height: sizes.button, flexShrink: 0, margin: { top: sizes.gap } }} />}
+      {shown ? renderMainButton(t('tutorial.continue'), leaveFight, sizes) : <UiEntity key="main" uiTransform={{ width: '100%', height: sizes.button, flexShrink: 0, margin: { top: sizes.gap } }} />}
     </UiEntity>
   )
 }
@@ -218,9 +223,9 @@ function renderFighter(position: number, slot: number, motion: FighterMotion = S
         {faceUp && (
           <UiEntity key="type" uiTransform={{ width: '100%', height: typeIcon, flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
             {flat && <TypeIcon type={type} sizePx={typeIcon} />}
-            {flat && <GameText text={type} fontSize={font} align="left" uiTransform={{ margin: { left: 5 } }} />}
+            {flat && <GameText text={typeName(type)} fontSize={font} align="left" uiTransform={{ margin: { left: 5 } }} />}
             {flat && <UiEntity uiTransform={{ width: 0, flexGrow: 1 }} />}
-            {flat && <GameText text={`Lv ${monsterLevel(slot)}`} fontSize={font} align="right" />}
+            {flat && <GameText text={t('level.short', { level: monsterLevel(slot) })} fontSize={font} align="right" />}
           </UiEntity>
         )}
         {faceUp && renderMonsterCard(slot, portrait * PORTRAIT_ASPECT * scale, undefined, TUTORIAL_CAPTURES, squash, false, false)}
@@ -241,18 +246,18 @@ function renderFighter(position: number, slot: number, motion: FighterMotion = S
 function renderDone(sizes: Sizes) {
   const fromBattle = isTutorialFromBattle()
   const text = fromBattle
-    ? 'Set your defense team the same way:\nthink about who each monster will face.'
-    : `These monsters were on loan.\nCatch your own in Memory Match: one of each type unlocks Battle.${playerInPlayArea ? '' : '\nWalk into the camp and press COLLECT.'}`
+    ? t('tutorial.doneDefense')
+    : `${t('tutorial.doneLoan')}${playerInPlayArea ? '' : `\n${t('tutorial.doneWalk')}`}`
   return (
     <UiEntity key="done" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
-      {renderHeading('You won your first battle!', sizes)}
+      {renderHeading(t('tutorial.doneTitle'), sizes)}
       {renderLoaned(false, sizes)}
       {renderPanel(text, sizes)}
       {fromBattle
-        ? renderMainButton('BACK TO DEFENSE', closeTutorial, sizes)
+        ? renderMainButton(t('tutorial.backToDefense'), closeTutorial, sizes)
         : playerInPlayArea
-          ? renderMainButton('START COLLECTING', startCollecting, sizes)
-          : renderMainButton('GOT IT', closeTutorial, sizes)}
+          ? renderMainButton(t('tutorial.startCollecting'), startCollecting, sizes)
+          : renderMainButton(t('tutorial.gotIt'), closeTutorial, sizes)}
     </UiEntity>
   )
 }
@@ -282,7 +287,7 @@ function renderLoaned(versus: boolean, sizes: Sizes) {
   const gap = versus ? getSwapWidthPx() : sizes.cardGap
   const width = (getInnerWidthPx() - 2 * gap) / 3
   const card = (slot: number) =>
-    renderWoodCard(`loaned-${slot}`, slot, width, '', versus ? `Beats ${typeBeats(getMonsterType(slot))}` : `Lv ${monsterLevel(slot)}`, sizes, TUTORIAL_CAPTURES)
+    renderWoodCard(`loaned-${slot}`, slot, width, '', versus ? t('tutorial.beats', { type: typeName(typeBeats(getMonsterType(slot))) }) : t('level.short', { level: monsterLevel(slot) }), sizes, TUTORIAL_CAPTURES)
   const between = (
     <UiEntity uiTransform={{ width: gap, height: '100%', flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
       {versus && renderIcon(ATLAS_03_IMAGE, SELECTOR_ARROW_RIGHT_UVS, gap)}

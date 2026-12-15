@@ -13,11 +13,13 @@ import {
 } from '../layout'
 import { ATLAS_03_IMAGE, LEAF_UVS, LEAF_MIRRORED_UVS } from '../atlas'
 import { currentFight, getClash } from '../../game/battle'
-import { TYPE_BONUS, explainLevels, fightLevel, monsterPower, type FightMonster } from '../../shared/combat'
+import { TYPE_BONUS, fightLevel, monsterPower, type FightMonster } from '../../shared/combat'
+import { explainLevels } from '../../game/explainRound'
 import { renderCardBack, renderMonsterCard } from '../MonsterCard'
 import { GameText } from '../GameText'
 import { WOOD_EDGE } from './CheckpointSelectScreen'
 import { PANEL_FILL } from './FightResultPanel'
+import { t, playerLabel, typeName } from '../../i18n'
 
 // A live fight's round played out in the middle of the screen, in step with the one over the fight
 // table (game/tableFightView.ts; timing in layout.ts CLASH_*): the player's monster and the rival's
@@ -68,7 +70,7 @@ export function FightClash() {
     >
       <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
         {renderLeaf(LEAF_UVS)}
-        <GameText text={`Round ${index + 1}`} color={ACCENT_COLOR} fontSize={TITLE_FONT_SIZE_PX} uiTransform={{ margin: { left: 8, right: 8 } }} />
+        <GameText text={t('common.round', { round: index + 1 })} color={ACCENT_COLOR} fontSize={TITLE_FONT_SIZE_PX} uiTransform={{ margin: { left: 8, right: 8 } }} />
         {renderLeaf(LEAF_MIRRORED_UVS)}
       </UiEntity>
       <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
@@ -76,7 +78,7 @@ export function FightClash() {
         <UiEntity uiTransform={{ width: VS_WIDTH_PX, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
           {(matchUp.winner === 'draw' || time < CLASH_HIT_S + CLASH_RUSH_S) && <GameText text="VS" fontSize={VS_FONT_SIZE_PX} />}
         </UiEntity>
-        {renderSide('defender', fight.defenderName, defender, attacker, time, matchUp.winner)}
+        {renderSide('defender', playerLabel(fight.defenderName), defender, attacker, time, matchUp.winner)}
       </UiEntity>
       <UiEntity uiTransform={{ height: SCORE_FONT_SIZE_PX * 1.25, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
         {time >= CLASH_RESULT_S && renderScore(attacker, defender, matchUp.winner, matchUp.reason)}
@@ -92,7 +94,7 @@ function renderLeaf(uvs: number[]) {
 // "8 - 7": the levels with the type bonus in. On a tie, what settled it: "Power 3 - 1", or "Draw 8 - 8".
 function renderScore(attacker: FightMonster, defender: FightMonster, winner: string, reason: string) {
   const byPower = reason === 'captures'
-  const label = byPower ? 'Power  ' : winner === 'draw' ? 'Draw  ' : ''
+  const label = byPower ? `${t('common.power')}  ` : winner === 'draw' ? `${t('fight.draw')}  ` : ''
   const mine = byPower ? monsterPower(attacker.captures) : fightLevel(attacker, defender)
   const theirs = byPower ? monsterPower(defender.captures) : fightLevel(defender, attacker)
   return [
@@ -140,7 +142,7 @@ function renderSide(side: 'attacker' | 'defender', name: string, monster: FightM
   offsetPx *= side === 'attacker' ? 1 : -1
   const settle = Math.max(0, Math.min(1, (time - CLASH_RESULT_S) / POP_S))
   const scale = winner === side ? 1 + (WIN_SCALE - 1) * settle : 1
-  const bonus = revealed && fightLevel(monster, rival) > monster.level ? ` · ${monster.type} +${TYPE_BONUS}` : ''
+  const bonus = revealed && fightLevel(monster, rival) > monster.level ? ` · ${typeName(monster.type)} +${TYPE_BONUS}` : ''
   const shown = name.length > NAME_MAX_CHARS ? `${name.slice(0, NAME_MAX_CHARS - 1)}.` : name
   return (
     <UiEntity key={side} uiTransform={{ width: SIDE_WIDTH_PX, flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
@@ -150,7 +152,7 @@ function renderSide(side: 'attacker' | 'defender', name: string, monster: FightM
           {cardUp ? renderMonsterCard(monster.slot, widthPx * scale, undefined, monster.captures, squash, false, false) : renderCardBack(`clash-${side}`, widthPx, squash)}
         </UiEntity>
       </UiEntity>
-      <GameText text={faceUp ? `Lv ${monster.level}${bonus}` : ' '} fontSize={LEVEL_FONT_SIZE_PX} />
+      <GameText text={faceUp ? `${t('level.short', { level: monster.level })}${bonus}` : ' '} fontSize={LEVEL_FONT_SIZE_PX} />
     </UiEntity>
   )
 }
@@ -160,7 +162,7 @@ function renderSide(side: 'attacker' | 'defender', name: string, monster: FightM
 export function explainMatchUp(attacker: FightMonster, defender: FightMonster, winner: string, reason: string): string {
   const [best, worst] = winner === 'defender' ? [defender, attacker] : [attacker, defender]
   if (reason === 'type' || reason === 'level') return explainLevels(best, worst)
-  const tied = `Tied at Lv${fightLevel(best, worst)}`
-  if (reason === 'captures') return `${tied}: power ${monsterPower(best.captures)} beats ${monsterPower(worst.captures)}`
-  return `${tied}, same power: draw`
+  const level = fightLevel(best, worst)
+  if (reason === 'captures') return t('explain.power', { level, best: monsterPower(best.captures), worst: monsterPower(worst.captures) })
+  return t('explain.samePower', { level })
 }

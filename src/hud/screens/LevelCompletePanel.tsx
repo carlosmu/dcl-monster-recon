@@ -29,6 +29,7 @@ import {
 import { ATLAS_03_IMAGE, BACK_IMAGE, CROSS_ICON_UVS, LAUREL_LEFT_UVS, LAUREL_RIGHT_UVS, MEMORY_ICON_UVS, TIMER_ICON_UVS } from '../atlas'
 import { GameText, TEXT_IVORY, textIvory } from '../GameText'
 import { LAUREL_SIZE_PX, LIGHT_RED, PANEL_BORDER_PX, PANEL_FILL, PANEL_SIDE_PADDING_PX, ROUND_BORDER, ROUND_BORDER_PX, ROUND_FILL, ROUND_GAP_PX, renderIcon } from './FightResultPanel'
+import { t } from '../../i18n'
 
 const WIDTH_PX = 640
 const TITLE_WIDTH_PX = 410
@@ -66,10 +67,10 @@ function countUp(index: number, value: number): number {
 // own with the boardComplete toast phase (BOARD_COMPLETE_STAY_DURATION, gameFlow).
 export function LevelCompletePanel() {
   if (toastPhaseStartedAt === null || toastExitStartedAt !== null) return null
-  const t = panelElapsed()
-  if (t < 0) return null
+  const time = panelElapsed()
+  if (time < 0) return null
   const sizes = getSizes()
-  const popProgress = Math.min(1, t / BATTLE_RESULT_POP_DURATION)
+  const popProgress = Math.min(1, time / BATTLE_RESULT_POP_DURATION)
   const titleFontPx = sizes.titleFontPx * (BATTLE_RESULT_POP_SCALE - (BATTLE_RESULT_POP_SCALE - 1) * popProgress)
   const pairs = countUp(0, lastPairPoints)
   const bonus = countUp(1, lastTimeBonus)
@@ -104,22 +105,22 @@ export function LevelCompletePanel() {
         <UiEntity uiTransform={{ height: sizes.titleFontPx * GAME_TEXT_LINE_HEIGHT_EM, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
           {popProgress === 1 && renderIcon('laurel-left', ATLAS_03_IMAGE, LAUREL_LEFT_UVS, LAUREL_SIZE_PX)}
           <UiEntity key="title" uiTransform={{ width: TITLE_WIDTH_PX, height: '100%', flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
-            <GameText text="Board complete!" color={ACCENT_COLOR} fontSize={titleFontPx} />
+            <GameText text={t('complete.title')} color={ACCENT_COLOR} fontSize={titleFontPx} />
           </UiEntity>
           {popProgress === 1 && renderIcon('laurel-right', ATLAS_03_IMAGE, LAUREL_RIGHT_UVS, LAUREL_SIZE_PX)}
         </UiEntity>
         <UiEntity uiTransform={{ flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
           <GameText text={`${Math.round(score * totalProgress)}`} fontSize={sizes.scoreFontPx} />
-          <GameText text="pts" color={textIvory(0.75)} fontSize={sizes.scoreFontPx * 0.45} uiTransform={{ margin: { left: 12, top: sizes.scoreFontPx * 0.25 } }} />
+          <GameText text={t('complete.points')} color={textIvory(0.75)} fontSize={sizes.scoreFontPx * 0.45} uiTransform={{ margin: { left: 12, top: sizes.scoreFontPx * 0.25 } }} />
         </UiEntity>
         <UiEntity uiTransform={{ flexShrink: 0, flexDirection: 'row', justifyContent: 'center', margin: { top: 8 } }}>
-          {renderPart(0, BACK_IMAGE, MEMORY_ICON_UVS, 'Pairs', `+${pairs}`, TEXT_IVORY)}
-          {renderPart(1, BACK_IMAGE, TIMER_ICON_UVS, 'Time bonus', `+${bonus}`, TEXT_IVORY)}
-          {renderPart(2, ATLAS_03_IMAGE, CROSS_ICON_UVS, `Errors (${errors})`, penalty > 0 ? `-${penalty}` : '0', lastErrorPenalty > 0 ? LIGHT_RED : TEXT_IVORY)}
+          {renderPart(0, BACK_IMAGE, MEMORY_ICON_UVS, t('complete.pairs'), `+${pairs}`, TEXT_IVORY)}
+          {renderPart(1, BACK_IMAGE, TIMER_ICON_UVS, t('complete.timeBonus'), `+${bonus}`, TEXT_IVORY)}
+          {renderPart(2, ATLAS_03_IMAGE, CROSS_ICON_UVS, t('complete.errors', { errors }), penalty > 0 ? `-${penalty}` : '0', lastErrorPenalty > 0 ? LIGHT_RED : TEXT_IVORY)}
         </UiEntity>
         {isNewBestTime && (
           <UiEntity uiTransform={{ height: BEST_TIME_FONT_SIZE_PX * GAME_TEXT_LINE_HEIGHT_EM, flexShrink: 0, margin: { top: 10 } }}>
-            {partElapsed(3) >= 0 && <GameText text={`New best time: ${lastBoardTime.toFixed(1)}s`} color={ACCENT_COLOR} fontSize={BEST_TIME_FONT_SIZE_PX} />}
+            {partElapsed(3) >= 0 && <GameText text={t('complete.bestTime', { time: lastBoardTime.toFixed(1) })} color={ACCENT_COLOR} fontSize={BEST_TIME_FONT_SIZE_PX} />}
           </UiEntity>
         )}
       </UiEntity>

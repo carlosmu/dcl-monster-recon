@@ -26,6 +26,7 @@ import { renderMonsterCard } from '../MonsterCard'
 import { GameText, TEXT_IVORY, textIvory } from '../GameText'
 import { getFightCardMotion } from './BattleFight'
 import { FightExitButton } from './FightExit'
+import { t, playerLabel } from '../../i18n'
 
 const FULL_IMAGE_UVS = [0, 0, 0, 1, 1, 1, 1, 0]
 
@@ -98,7 +99,7 @@ export function FightHud() {
       {renderScore()}
       {/* ShownFight always has the local player as the attacker, even when they were attacked. */}
       {renderPlayer('attacker', myAddress, fight.attackerName)}
-      {renderPlayer('defender', fight.rivalAddress, fight.defenderName)}
+      {renderPlayer('defender', fight.rivalAddress, playerLabel(fight.defenderName))}
       {canLeaveFight() && <FightExitButton />}
     </UiEntity>
   )
@@ -148,7 +149,7 @@ function renderScore() {
           uiTransform={{ positionType: 'absolute', position: { top: FIGHT_HUD_BAR_HEIGHT_PX + 6, left: 0 }, width: '100%', justifyContent: 'center' }}
         >
           <UiEntity uiTransform={{ flexShrink: 0, padding: { left: 10, right: 10, top: 2, bottom: 2 }, borderRadius: 8 }} uiBackground={{ color: HUD_PANEL_BACKGROUND }}>
-            <GameText text="Final!" color={ACCENT_COLOR} fontSize={FINAL_FONT_SIZE_PX} />
+            <GameText text={t('fight.final')} color={ACCENT_COLOR} fontSize={FINAL_FONT_SIZE_PX} />
           </UiEntity>
         </UiEntity>
       )}

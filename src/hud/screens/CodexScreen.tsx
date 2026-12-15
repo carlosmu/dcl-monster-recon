@@ -21,6 +21,7 @@ import {
   getCodexThumbSizePx,
   getCodexWidthPx
 } from '../codex/codexStyle'
+import { t } from '../../i18n'
 
 // Monster Codex (CodexWindow), one collection at a time: "Monster Codex" on the title plank, then two
 // columns:
@@ -64,7 +65,7 @@ export function CodexScreen(props: { fullScreen?: boolean }) {
     >
       <UiEntity uiTransform={{ width: widthPx, flexShrink: 0 }}>
         <Window onClose={closeInventory} minHeight="0%">
-          {renderTitlePlank('Monster Codex', NAV_CODEX_ICON_UVS, widthPx)}
+          {renderTitlePlank(t('codex.title'), NAV_CODEX_ICON_UVS, widthPx)}
           <UiEntity key="top" uiTransform={{ width: '100%', height: getPlankContentTopPx(), flexShrink: 0 }} />
           <UiEntity uiTransform={{ width: '100%', height: contentHeightPx, flexDirection: 'row', flexShrink: 0 }}>
             <UiEntity uiTransform={{ width: getCodexDetailsWidthPx(), height: '100%', flexShrink: 0 }}>

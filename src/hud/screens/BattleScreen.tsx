@@ -23,7 +23,7 @@ import { TypeIcon } from '../codex/TypeIcon'
 import { CODEX_LINE, CODEX_PLAY_DISABLED, CODEX_PROGRESS_TRACK, CODEX_TEXT_SOFT, CODEX_THUMB_BACKGROUND, PORTRAIT_ASPECT, TYPE_COLORS } from '../codex/codexStyle'
 import { closeBattle } from '../../game/gameFlow'
 import { CELL_BACKGROUND, PARCHMENT, WOOD, WOOD_EDGE, renderIcon } from './CheckpointSelectScreen'
-import { formatStars, renderHistoryView } from './BattleFight'
+import { renderHistoryView } from './BattleFight'
 import { FightResultPanel } from './FightResultPanel'
 import { FightClash } from './FightClash'
 import { battleStats, battleView, getUnseenDefenseCount, isFightResultShown, openHistory } from '../../game/battle'
@@ -48,13 +48,13 @@ import {
   tapTeamPosition,
   teamMessage
 } from '../../game/teams'
-import { MONSTER_NAMES } from '../../game/collections'
 import { getMonsterCaptures, getMonsterLevel, getMonsterType } from '../../game/monsters'
 import { type MonsterType, monsterPower } from '../../shared/combat'
 import { replayTutorial } from '../../game/tutorial'
 import { renderMonsterCard } from '../MonsterCard'
 import { GameText, TEXT_IVORY, textIvory, TEXT_BROWN, TEXT_RED } from '../GameText'
 import { Window, renderTitlePlank } from '../Window'
+import { t, messageText, monsterName, rankName, starsText, typeName } from '../../i18n'
 
 // The overview (rank, team, buttons), and the tutorial. On mobile it has to fit the 486px of height inside the frame.
 export function getSizes() {
@@ -116,7 +116,7 @@ export function BattleScreen() {
   }
   return (
     <Window onClose={closeBattle} minHeight="80%">
-      {renderTitlePlank(battleView === 'history' ? 'Fight History' : 'My Defense', NAV_DEFENSE_ICON_UVS)}
+      {renderTitlePlank(t(battleView === 'history' ? 'history.title' : 'defense.title'), NAV_DEFENSE_ICON_UVS)}
       <UiEntity key="top" uiTransform={{ width: '100%', height: getPlankContentTopPx(), flexShrink: 0 }} />
       {battleView === 'teams' && renderTeamsView()}
       {battleView === 'history' && renderHistoryView()}
@@ -141,7 +141,7 @@ function renderTeamsView() {
       <UiEntity key="team" uiTransform={{ width: '100%', height: sizes.card, flexShrink: 0, flexDirection: 'row', justifyContent: 'space-between' }}>
         {[0, 1, 2].map((position) => renderTeamCard(position, savedTeams.defense[position] ?? -1, sizes))}
       </UiEntity>
-      {teamMessage !== '' && <GameText text={teamMessage} color={TEXT_RED} fontSize={sizes.textFont} uiTransform={{ margin: { top: 6 } }} />}
+      {teamMessage !== '' && <GameText text={messageText(teamMessage)} color={TEXT_RED} fontSize={sizes.textFont} uiTransform={{ margin: { top: 6 } }} />}
       {renderActions(sizes)}
     </UiEntity>
   )
@@ -167,18 +167,18 @@ function renderRankPanel(sizes: Sizes) {
       </UiEntity>
       <UiEntity key="progress" uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', margin: { left: 14, right: 14 } }}>
         <UiEntity uiTransform={{ width: '100%', flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <GameText text={getRankName(stars)} color={TEXT_BROWN} fontSize={sizes.rankFont} align="left" />
-          <GameText text={formatStars(stars)} color={TEXT_BROWN} fontSize={sizes.textFont} align="right" />
+          <GameText text={rankName(getRankName(stars))} color={TEXT_BROWN} fontSize={sizes.rankFont} align="left" />
+          <GameText text={starsText(stars)} color={TEXT_BROWN} fontSize={sizes.textFont} align="right" />
         </UiEntity>
         <UiEntity uiTransform={{ width: '100%', height: sizes.bar, flexShrink: 0, borderRadius: sizes.bar / 2 }} uiBackground={{ color: CODEX_PROGRESS_TRACK }}>
           {fraction > 0 && <UiEntity uiTransform={{ width: `${100 * fraction}%`, height: '100%', borderRadius: sizes.bar / 2 }} uiBackground={{ color: ACCENT_COLOR }} />}
         </UiEntity>
-        <GameText text={next === null ? 'Top rank' : `${formatStars(next.starsToGo)} to ${next.name}`} color={CODEX_TEXT_SOFT} fontSize={sizes.textFont} align="left" />
+        <GameText text={next === null ? t('defense.topRank') : t('defense.toRank', { stars: starsText(next.starsToGo), rank: rankName(next.name) })} color={CODEX_TEXT_SOFT} fontSize={sizes.textFont} align="left" />
       </UiEntity>
       <UiEntity key="divider" uiTransform={{ width: 2, height: '70%', flexShrink: 0 }} uiBackground={{ color: CODEX_LINE }} />
-      {renderRecord('Won', wins, WON_COLOR, sizes)}
-      {renderRecord('Lost', losses, TEXT_RED, sizes)}
-      {renderRecord('Draws', draws, TEXT_BROWN, sizes)}
+      {renderRecord(t('defense.won'), wins, WON_COLOR, sizes)}
+      {renderRecord(t('defense.lost'), losses, TEXT_RED, sizes)}
+      {renderRecord(t('defense.draws'), draws, TEXT_BROWN, sizes)}
     </UiEntity>
   )
 }
@@ -198,16 +198,16 @@ function renderTeamHeader(sizes: Sizes) {
   const incomplete = savedTeams.defense.length > 0 && !isTeamComplete('defense')
   const upgrade = getDefenseUpgrade()
   const warning = incomplete
-    ? 'Incomplete: save it again with 3 monsters'
+    ? t('defense.incomplete')
     : upgrade !== null
-      ? `Stronger: ${MONSTER_NAMES[upgrade]}, Lv ${getMonsterLevel(upgrade)}`
+      ? t('defense.stronger', { monster: monsterName(upgrade), level: getMonsterLevel(upgrade) })
       : null
   return (
     <UiEntity key="header" uiTransform={{ width: '100%', height: sizes.header, flexShrink: 0, flexDirection: 'row', alignItems: 'center', margin: { top: sizes.gap, bottom: 4 } }}>
-      <GameText text="Defense team" color={TEXT_BROWN} fontSize={sizes.headerFont} align="left" />
+      <GameText text={t('defense.team')} color={TEXT_BROWN} fontSize={sizes.headerFont} align="left" />
       <UiEntity uiTransform={{ width: 0, flexGrow: 1, height: 2, margin: { left: 10, right: 10 } }} uiBackground={{ color: CODEX_LINE }} />
       <GameText
-        text={warning ?? 'Guards you while you are away'}
+        text={warning ?? t('defense.guards')}
         color={warning !== null ? TEXT_RED : CODEX_TEXT_SOFT}
         fontSize={sizes.textFont}
         align="right"
@@ -219,8 +219,8 @@ function renderTeamHeader(sizes: Sizes) {
 // One of the team's monsters: its round, level and power.
 function renderTeamCard(position: number, slot: number, sizes: Sizes) {
   const width = (getCanvasMainWidthPx() - 2 * getFramePaddingPx() - 2 * sizes.cardGap) / 3
-  const stats = slot < 0 ? '' : `Lv ${getMonsterLevel(slot)}   Power x${monsterPower(getMonsterCaptures(slot))}`
-  return renderWoodCard(`card-${position}`, slot, width, `Round ${position + 1}`, stats, sizes)
+  const stats = slot < 0 ? '' : t('defense.stats', { level: getMonsterLevel(slot), power: monsterPower(getMonsterCaptures(slot)) })
+  return renderWoodCard(`card-${position}`, slot, width, t('common.round', { round: position + 1 }), stats, sizes)
 }
 
 // A monster on a wooden card like the level selector's, edged in its type's colour: its type and a note
@@ -228,7 +228,7 @@ function renderTeamCard(position: number, slot: number, sizes: Sizes) {
 // renderMonsterCard, for the tutorial's loaned monsters.
 export function renderWoodCard(key: string, slot: number, width: number, note: string, footer: string, sizes: Sizes, captures?: number) {
   const empty = slot < 0
-  const name = MONSTER_NAMES[slot] ?? 'Monster'
+  const name = monsterName(slot)
   const nameFont = Math.min(sizes.nameFont, (width - 28) / (name.length * GAME_TEXT_CHAR_WIDTH_EM)) // the longest names shrink to fit
   return (
     <UiEntity
@@ -251,7 +251,7 @@ export function renderWoodCard(key: string, slot: number, width: number, note: s
       {!empty && (
         <UiEntity key="type" uiTransform={{ width: '100%', flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
           <TypeIcon type={getMonsterType(slot)} sizePx={sizes.typeIcon} />
-          <GameText text={getMonsterType(slot)} fontSize={sizes.statsFont} align="left" uiTransform={{ margin: { left: 6 } }} />
+          <GameText text={typeName(getMonsterType(slot))} fontSize={sizes.statsFont} align="left" uiTransform={{ margin: { left: 6 } }} />
           <UiEntity uiTransform={{ width: 0, flexGrow: 1 }} />
           <GameText text={note} color={ACCENT_COLOR} fontSize={sizes.statsFont} align="right" />
         </UiEntity>
@@ -276,9 +276,9 @@ function renderActions(sizes: Sizes) {
   const unseen = getUnseenDefenseCount()
   return (
     <UiEntity key="actions" uiTransform={{ width: '100%', height: sizes.button, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', margin: { top: sizes.gap } }}>
-      {renderAction('history', unseen > 0 ? `History (${unseen} new)` : 'History', openHistory, false, sizes)}
-      {renderAction('edit', savedTeams.defense.length === 0 ? 'SET TEAM' : 'EDIT TEAM', () => startEditTeam('defense'), true, sizes)}
-      {renderAction('tutorial', 'How to battle', replayTutorial, false, sizes)}
+      {renderAction('history', unseen > 0 ? t('defense.historyNew', { count: unseen }) : t('defense.history'), openHistory, false, sizes)}
+      {renderAction('edit', t(savedTeams.defense.length === 0 ? 'defense.setTeam' : 'defense.editTeam'), () => startEditTeam('defense'), true, sizes)}
+      {renderAction('tutorial', t('common.howToBattle'), replayTutorial, false, sizes)}
     </UiEntity>
   )
 }
@@ -311,8 +311,8 @@ function renderDraftRow() {
   return (
     <UiEntity key="draft" uiTransform={{ width: px(CONTENT_WIDTH_PX), flexDirection: 'row', alignItems: 'center', flexShrink: 0, margin: { bottom: px(ROW_GAP_PX) } }}>
       <UiEntity uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', alignItems: 'flex-start' }}>
-        <GameText text="Defense" color={TEXT_BROWN} fontSize={px(22)} align="left" />
-        <GameText text={'Use the arrows\nto swap rounds.'} color={TEXT_BROWN} fontSize={px(18)} align="left" />
+        <GameText text={t('defense.edit')} color={TEXT_BROWN} fontSize={px(22)} align="left" />
+        <GameText text={t('defense.swapHint')} color={TEXT_BROWN} fontSize={px(18)} align="left" />
       </UiEntity>
       <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'flex-end', flexShrink: 0 }}>
         {renderTeamPosition(0)}
@@ -322,8 +322,8 @@ function renderDraftRow() {
         {renderTeamPosition(2)}
       </UiEntity>
       <UiEntity uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', alignItems: 'flex-end' }}>
-        {renderButton('Save', saveDraft, !isSavingTeam(), 0, 0, isSavingTeam() ? CONFIRM_BUTTON_DISABLED : CONFIRM_BUTTON, EDIT_BUTTON_WIDTH_PX)}
-        {renderButton('Cancel', cancelEditTeam, true, 8, 0, CANCEL_BUTTON, EDIT_BUTTON_WIDTH_PX)}
+        {renderButton(t('defense.save'), saveDraft, !isSavingTeam(), 0, 0, isSavingTeam() ? CONFIRM_BUTTON_DISABLED : CONFIRM_BUTTON, EDIT_BUTTON_WIDTH_PX)}
+        {renderButton(t('defense.cancel'), cancelEditTeam, true, 8, 0, CANCEL_BUTTON, EDIT_BUTTON_WIDTH_PX)}
       </UiEntity>
     </UiEntity>
   )
@@ -336,7 +336,7 @@ function renderTeamPosition(position: number) {
   const lit = slot >= 0 && getMonsterType(slot) === pickerType
   return (
     <UiEntity key={`round-${position}`} uiTransform={{ flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
-      <GameText text={`Round ${position + 1}`} color={TEXT_BROWN} fontSize={px(18)} />
+      <GameText text={t('common.round', { round: position + 1 })} color={TEXT_BROWN} fontSize={px(18)} />
       {renderTile(`position-${position}`, slot, TEAM_IMAGE_WIDTH_PX, TEAM_IMAGE_WIDTH_PX + 20, lit, true, () => tapTeamPosition(position))}
     </UiEntity>
   )
@@ -383,7 +383,7 @@ function renderPicker() {
         ))}
       </UiEntity>
       <GameText
-        text={teamMessage !== '' ? teamMessage : 'Tap a monster to add it to the team, or again to take it out.'}
+        text={teamMessage !== '' ? messageText(teamMessage) : t('defense.pickHint')}
         color={teamMessage !== '' ? TEXT_RED : TEXT_BROWN}
         fontSize={px(18)}
       />
@@ -410,7 +410,7 @@ function renderTypeTab(type: MonsterType) {
       onMouseDown={() => setPickerType(type)}
     >
       <TypeIcon type={type} sizePx={px(22)} />
-      <GameText text={type} fontSize={px(20)} color={selected ? ACCENT_COLOR : TEXT_IVORY} uiTransform={{ margin: { left: px(8) } }} />
+      <GameText text={typeName(type)} fontSize={px(20)} color={selected ? ACCENT_COLOR : TEXT_IVORY} uiTransform={{ margin: { left: px(8) } }} />
       {isTypeInDraft(type) && (
         <UiEntity
           uiTransform={{ width: px(22), height: px(22), flexShrink: 0, margin: { left: px(8) } }}
@@ -443,7 +443,7 @@ function renderTile(key: string, slot: number, imageWidth: number, width: number
       onMouseDown={onPress}
     >
       {slot >= 0 && renderMonsterCard(slot, px(imageWidth), undefined, undefined, 1, false, false)}
-      {slot >= 0 && <GameText text={`Lv ${getMonsterLevel(slot)}  x${monsterPower(getMonsterCaptures(slot))}`} color={TEXT_BROWN} fontSize={px(TILE_FONT_SIZE_PX)} />}
+      {slot >= 0 && <GameText text={`${t('level.short', { level: getMonsterLevel(slot) })}  x${monsterPower(getMonsterCaptures(slot))}`} color={TEXT_BROWN} fontSize={px(TILE_FONT_SIZE_PX)} />}
       {slot >= 0 && showType && (
         <UiEntity uiTransform={{ positionType: 'absolute', position: { top: px(3), left: px(3) } }}>
           <TypeIcon type={getMonsterType(slot)} sizePx={px(22)} />

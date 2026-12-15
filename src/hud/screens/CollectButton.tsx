@@ -24,6 +24,7 @@ import { getFeaturedCollection } from '../../game/collections'
 import { handlePlayPressed } from '../../game/gameFlow'
 import { GameText, TEXT_BROWN, TEXT_IVORY } from '../GameText'
 import { renderIcon } from './CheckpointSelectScreen'
+import { t } from '../../i18n'
 
 const SHADOW_OFFSET_PX = 4
 
@@ -96,7 +97,7 @@ export function CollectButton(props: { label?: string; onPress?: () => void }) {
         >
           {iconUvs && renderIcon(isFight ? ATLAS_03_IMAGE : ATLAS_02_IMAGE, iconUvs, COLLECT_BUTTON_ICON_SIZE_PX)}
           <GameText
-            text={props.label ?? 'COLLECT'}
+            text={props.label ?? t('main.collect')}
             color={isFight ? TEXT_IVORY : TEXT_BROWN}
             fontSize={COLLECT_BUTTON_FONT_SIZE_PX}
             uiTransform={{ margin: { left: iconUvs ? 12 : 0 } }}

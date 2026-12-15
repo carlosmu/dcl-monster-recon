@@ -44,6 +44,7 @@ import { CODEX_LINE, CODEX_TEXT_SOFT } from '../codex/codexStyle'
 import { GameText, TEXT_BROWN, TEXT_IVORY, TEXT_RED, textIvory } from '../GameText'
 import { WON_COLOR } from './BattleScreen'
 import { CELL_BACKGROUND, WOOD, WOOD_EDGE, renderIcon } from './CheckpointSelectScreen'
+import { t, messageText, playerLabel } from '../../i18n'
 
 // The history's sizes. On mobile it has to fit the 486px of height inside the frame.
 function getHistorySizes() {
@@ -72,15 +73,15 @@ export function renderHistoryView() {
     <UiEntity key="history" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
       <UiEntity key="rows" uiTransform={{ width: '100%', height: sizes.rows * (sizes.row + sizes.gap), flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
         {shown.length === 0 && (
-          <GameText text={historyLoaded ? 'No fights yet' : 'Loading...'} color={TEXT_BROWN} fontSize={sizes.nameFont} uiTransform={{ margin: { top: sizes.row } }} />
+          <GameText text={t(historyLoaded ? 'history.empty' : 'common.loading')} color={TEXT_BROWN} fontSize={sizes.nameFont} uiTransform={{ margin: { top: sizes.row } }} />
         )}
         {shown.map((fight) => renderHistoryRow(fight, canRevenge, sizes))}
       </UiEntity>
       <UiEntity key="status" uiTransform={{ width: '100%', height: sizes.status, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
-        {status !== '' && <GameText text={status} color={battleMessage !== '' ? TEXT_RED : TEXT_BROWN} fontSize={sizes.textFont} />}
+        {status !== '' && <GameText text={messageText(status)} color={battleMessage !== '' ? TEXT_RED : TEXT_BROWN} fontSize={sizes.textFont} />}
       </UiEntity>
       <UiEntity key="footer" uiTransform={{ width: '100%', height: sizes.footer, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        {renderRowButton('Back', resetBattleView, true, false, sizes)}
+        {renderRowButton(t('history.back'), resetBattleView, true, false, sizes)}
         <UiEntity key="pager" uiTransform={{ height: '100%', flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
           {pages > 1 && renderPagerArrow('left', -1, pages, sizes)}
           {pages > 1 && <GameText text={`${page + 1} / ${pages}`} color={TEXT_BROWN} fontSize={sizes.nameFont} uiTransform={{ width: 90 }} />}
@@ -97,7 +98,8 @@ function renderHistoryRow(fight: ShownFight, canRevenge: boolean, sizes: History
   const won = fight.winner === 'attacker'
   const lost = fight.winner === 'defender'
   const color = won ? WON_COLOR : lost ? TEXT_RED : TEXT_BROWN
-  const name = fight.defenderName.length > NAME_MAX_CHARS ? `${fight.defenderName.slice(0, NAME_MAX_CHARS - 1)}.` : fight.defenderName
+  const rival = playerLabel(fight.defenderName)
+  const name = rival.length > NAME_MAX_CHARS ? `${rival.slice(0, NAME_MAX_CHARS - 1)}.` : rival
   return (
     <UiEntity
       key={`${fight.at}-${fight.rivalAddress}`}
@@ -128,7 +130,7 @@ function renderHistoryRow(fight: ShownFight, canRevenge: boolean, sizes: History
         ))}
       </UiEntity>
       <UiEntity key="result" uiTransform={{ width: sizes.result, flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
-        <GameText text={won ? 'Victory' : lost ? 'Defeat' : 'Draw'} color={color} fontSize={sizes.resultFont} />
+        <GameText text={t(won ? 'history.victory' : lost ? 'fight.defeat' : 'fight.draw')} color={color} fontSize={sizes.resultFont} />
         {fight.playerStars !== 0 && (
           <UiEntity key="stars" uiTransform={{ height: sizes.star, flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
             {renderIcon(BACK_IMAGE, SCORE_ICON_UVS, sizes.star)}
@@ -138,17 +140,17 @@ function renderHistoryRow(fight: ShownFight, canRevenge: boolean, sizes: History
       </UiEntity>
       {canRevenge && (
         <UiEntity key="revenge" uiTransform={{ width: sizes.buttonWidth, flexShrink: 0, margin: { right: BUTTON_GAP_PX } }}>
-          {!fight.playerAttacked && renderRowButton('Revenge', () => revenge(fight), !isAttacking() && isAtFightTable(), true, sizes)}
+          {!fight.playerAttacked && renderRowButton(t('history.revenge'), () => revenge(fight), !isAttacking() && isAtFightTable(), true, sizes)}
         </UiEntity>
       )}
-      {renderRowButton('Replay', () => replayFight(fight), true, false, sizes)}
+      {renderRowButton(t('history.replay'), () => replayFight(fight), true, false, sizes)}
     </UiEntity>
   )
 }
 
 function getHistoryNote(fight: ShownFight): string {
-  if (fight.decidedBy === 'forfeit') return fight.playerAttacked ? 'You left' : 'Rival left'
-  return fight.playerAttacked ? 'You attacked' : 'Attacked you'
+  if (fight.decidedBy === 'forfeit') return t(fight.playerAttacked ? 'history.youLeft' : 'history.rivalLeft')
+  return t(fight.playerAttacked ? 'history.youAttacked' : 'history.attackedYou')
 }
 
 // The rival's round profile picture; a defence not seen before has a NEW tag on it.
@@ -179,7 +181,7 @@ function renderFace(fight: ShownFight, sizes: HistorySizes) {
           }}
           uiBackground={{ color: ACCENT_COLOR }}
         >
-          <GameText text="NEW" color={TEXT_BROWN} fontSize={sizes.textFont * 0.9} />
+          <GameText text={t('history.new')} color={TEXT_BROWN} fontSize={sizes.textFont * 0.9} />
         </UiEntity>
       )}
     </UiEntity>
@@ -218,11 +220,6 @@ function renderPagerArrow(key: string, delta: number, pages: number, sizes: Hist
   )
 }
 
-// "12 stars", "1 star".
-export function formatStars(stars: number): string {
-  return `${stars} ${stars === 1 ? 'star' : 'stars'}`
-}
-
 // "+3", "-1".
 function formatStarChange(change: number): string {
   return change > 0 ? `+${change}` : `${change}`
@@ -231,11 +228,11 @@ function formatStarChange(change: number): string {
 // "just now", "5m ago", "3h ago", "2d ago".
 function formatAgo(at: number): string {
   const minutes = Math.floor((Date.now() - at) / 60000)
-  if (minutes < 1) return 'just now'
-  if (minutes < 60) return `${minutes}m ago`
+  if (minutes < 1) return t('history.justNow')
+  if (minutes < 60) return t('history.minutesAgo', { count: minutes })
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h ago`
-  return `${Math.floor(hours / 24)}d ago`
+  if (hours < 24) return t('history.hoursAgo', { count: hours })
+  return t('history.daysAgo', { count: Math.floor(hours / 24) })
 }
 
 // Where a fight card is in its animation (the fight HUD's and the tutorial's): face down, it turns over, then the winner pops and the loser shakes: which side is up, how squashed it is

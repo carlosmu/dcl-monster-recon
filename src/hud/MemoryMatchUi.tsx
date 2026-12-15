@@ -9,7 +9,7 @@ import { getCapturedError } from '../errorTrap'
 import { ErrorOverlay } from './screens/ErrorOverlay'
 import { DEBUG_BORDER_GREEN, DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS, isDebugPanelEnabled } from '../debugFlags'
 import { DebugPanel } from './screens/DebugPanel'
-import { Header } from './screens/Header'
+import { Header, HudLanguageList } from './screens/Header'
 import { CollectButton } from './screens/CollectButton'
 import { WalkToCampHint } from './screens/WalkToCampHint'
 import { CornerNav } from './screens/CornerNav'
@@ -37,6 +37,7 @@ import { TutorialLetterbox } from './screens/TutorialLetterbox'
 import { SpiderRain } from '../spider'
 import { BatRain } from '../bat'
 import { Splash, isSplashActive } from '../splash'
+import { t } from '../i18n'
 
 // Shared by the Weekly Rewards entry button (WeeklyRewardsUi) and its panel (WeeklyRewardsPanel),
 // which render in different places.
@@ -123,7 +124,7 @@ export const MemoryMatchUi = () => (
         {/* Also hidden for the whole Weekly Rewards claim celebration (its toast's lifetime). */}
         {/* At a fight table (once Battle is unlocked) the button reads FIGHT instead. */}
         {screen === 'hidden' && playerInPlayArea && !isWeeklyRewardsPanelOpen() && toastPhase !== 'rewardClaimed' &&
-          (mainButtonIsFight ? <CollectButton label="FIGHT" onPress={showBattleRivals} /> : <CollectButton />)}
+          (mainButtonIsFight ? <CollectButton label={t('main.fight')} onPress={showBattleRivals} /> : <CollectButton />)}
         {screen === 'hidden' && !playerInPlayArea && !isWeeklyRewardsPanelOpen() && toastPhase !== 'rewardClaimed' && !isSplashActive() &&
           <WalkToCampHint />}
 
@@ -209,6 +210,8 @@ export const MemoryMatchUi = () => (
     )}
 
     {WEEKLY_REWARDS_ENABLED && !isFullScreenWindowOpen() && <WeeklyRewardsUi {...getWeeklyRewardsUiProps()} />}
+
+    <HudLanguageList />
 
     {/* Over the hand and Fight!, which it covers. */}
     {screen === 'battle' && isLeaveAsked() && <LeaveFightDialog />}

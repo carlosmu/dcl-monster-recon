@@ -1,21 +1,22 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { NotificationEvent } from '../game/gameFlow'
-import { MONSTER_NAMES, getCollectionForSlot } from '../game/collections'
+import { getCollectionForSlot } from '../game/collections'
 import { ATLAS_02_IMAGE, PRELOAD_TEXTURES, SPINNER_IMAGE, getUvsForPrizeQuadrant } from './atlas'
 import { getSpinnerUvs } from './anim'
 import { Color4 } from '@dcl/sdk/math'
 import { SELECTOR_ARROW_FONT_SIZE_PX, SELECTOR_ARROW_SIZE_PX } from './layout'
 import { GameText, TEXT_BROWN } from './GameText'
+import { t, monsterName } from '../i18n'
 
 // Second line of the notification - the action registered for the player named on the first line.
 export function getNotificationActionText(event: NotificationEvent): string {
   switch (event.kind) {
     case 'points':
-      return `Earned ${event.amount} points`
+      return t('feed.points', { points: event.amount })
     case 'captured':
-      return `Caught the ${MONSTER_NAMES[event.checkpoint - 1] ?? 'monster'}`
+      return t('feed.caught', { monster: monsterName(event.checkpoint - 1) })
     case 'bestTime':
-      return 'Achieved a new Best Time'
+      return t('feed.bestTime')
   }
 }
 

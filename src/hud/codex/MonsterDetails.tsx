@@ -1,5 +1,5 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
-import { MONSTER_NAMES, getCollectionForSlot, levelInCollection } from '../../game/collections'
+import { getCollectionForSlot, levelInCollection } from '../../game/collections'
 import { canPlayCodexLevel, isCheckpointUnlocked, playCodexLevel, playerInPlayArea } from '../../game/gameFlow'
 import { getMonsterCaptures, getMonsterLevel, getMonsterType } from '../../game/monsters'
 import { MAX_POWER, type MonsterType, monsterPower, typeBeatenBy, typeBeats } from '../../shared/combat'
@@ -30,6 +30,7 @@ import {
   PORTRAIT_ASPECT,
   getCodexPortraitHeightPx
 } from './codexStyle'
+import { t, monsterName, typeName } from '../../i18n'
 
 // The Codex's details column, always open on the selected monster: big portrait, name, type, level and power, what its type beats and loses to, and PLAY LEVEL N for the Memory
 // Match level that awards it. A monster not caught yet shows its silhouette, "???", "Not collected
@@ -66,28 +67,28 @@ export function MonsterDetails(props: { slot: number }) {
           uvs: getUvsForPrizeQuadrant(slot - collection.start, collection.prizeGridCols, collection.prizeGridRows)
         }}
       />
-      <GameText text={caught ? (MONSTER_NAMES[slot] ?? 'Monster') : '???'} color={CODEX_TEXT} fontSize={CODEX_NAME_FONT_PX} uiTransform={{ margin: { top: CODEX_SPACING_PX } }} />
+      <GameText text={caught ? monsterName(slot) : '???'} color={CODEX_TEXT} fontSize={CODEX_NAME_FONT_PX} uiTransform={{ margin: { top: CODEX_SPACING_PX } }} />
       <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', margin: { top: CODEX_SPACING_PX } }}>
         <TypeIcon type={type} sizePx={CODEX_TYPE_ICON_PX} />
-        <GameText text={type} color={CODEX_TEXT} fontSize={CODEX_INFO_FONT_PX} uiTransform={{ margin: { left: 6 } }} />
+        <GameText text={typeName(type)} color={CODEX_TEXT} fontSize={CODEX_INFO_FONT_PX} uiTransform={{ margin: { left: 6 } }} />
       </UiEntity>
       {caught ? (
         <UiEntity uiTransform={{ width: '100%', flexDirection: 'column', margin: { top: CODEX_SPACING_PX } }}>
-          <GameText text={`Level ${getMonsterLevel(slot)}`} color={CODEX_TEXT} fontSize={CODEX_INFO_FONT_PX} align="left" />
+          <GameText text={t('level.name', { level: getMonsterLevel(slot) })} color={CODEX_TEXT} fontSize={CODEX_INFO_FONT_PX} align="left" />
           {renderPowerBar(monsterPower(captures))}
         </UiEntity>
       ) : (
         <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', margin: { top: CODEX_SPACING_PX } }}>
-          <GameText text="Not collected yet" color={CODEX_TEXT} fontSize={CODEX_INFO_FONT_PX} />
-          <GameText text={`Catch it on level ${levelInCollection(slot)}`} color={CODEX_TEXT_SOFT} fontSize={CODEX_INFO_FONT_PX} uiTransform={{ margin: { top: CODEX_SPACING_PX } }} />
+          <GameText text={t('codex.notCollected')} color={CODEX_TEXT} fontSize={CODEX_INFO_FONT_PX} />
+          <GameText text={t('codex.catchOn', { level: levelInCollection(slot) })} color={CODEX_TEXT_SOFT} fontSize={CODEX_INFO_FONT_PX} uiTransform={{ margin: { top: CODEX_SPACING_PX } }} />
         </UiEntity>
       )}
       <UiEntity
         uiTransform={{ width: '100%', height: CODEX_DIVIDER_PX, flexShrink: 0, margin: { top: 2 * CODEX_SPACING_PX, bottom: CODEX_SPACING_PX } }}
         uiBackground={{ color: CODEX_LINE }}
       />
-      {renderMatchup('Strong against', typeBeats(type))}
-      {renderMatchup('Weak against', typeBeatenBy(type))}
+      {renderMatchup(t('codex.strong'), typeBeats(type))}
+      {renderMatchup(t('codex.weak'), typeBeatenBy(type))}
       <UiEntity uiTransform={{ flexGrow: 1 }} />
       {renderPlayButton(slot)}
     </UiEntity>
@@ -100,7 +101,7 @@ function renderMatchup(label: string, type: MonsterType) {
       <GameText text={label} color={CODEX_TEXT_SOFT} fontSize={CODEX_INFO_FONT_PX} />
       <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center' }}>
         <TypeIcon type={type} sizePx={CODEX_TYPE_ICON_PX} />
-        <GameText text={type} color={CODEX_TEXT} fontSize={CODEX_INFO_FONT_PX} uiTransform={{ margin: { left: 6 } }} />
+        <GameText text={typeName(type)} color={CODEX_TEXT} fontSize={CODEX_INFO_FONT_PX} uiTransform={{ margin: { left: 6 } }} />
       </UiEntity>
     </UiEntity>
   )
@@ -111,7 +112,7 @@ function renderMatchup(label: string, type: MonsterType) {
 function renderPowerBar(power: number) {
   return (
     <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', alignItems: 'center', margin: { top: CODEX_SPACING_PX } }}>
-      <GameText text="Power" color={CODEX_TEXT} fontSize={CODEX_INFO_FONT_PX} />
+      <GameText text={t('common.power')} color={CODEX_TEXT} fontSize={CODEX_INFO_FONT_PX} />
       <UiEntity uiTransform={{ flexGrow: 1, height: CODEX_POWER_BAR_HEIGHT_PX, flexDirection: 'row', margin: { left: 10, right: 10 } }}>
         {Array.from({ length: MAX_POWER }, (_, i) => (
           <UiEntity
@@ -134,11 +135,11 @@ function renderPlayButton(slot: number) {
   const locked = !isCheckpointUnlocked(slot + 1)
   // Caught already: replaying catches it again, one more point of power until it's full.
   const play = !isMonsterCaught(slot)
-    ? `PLAY LEVEL ${level}`
+    ? t('level.play', { level })
     : monsterPower(getMonsterCaptures(slot)) < MAX_POWER
-      ? 'REPLAY TO POWER UP'
-      : `REPLAY LEVEL ${level}`
-  const label = !locked && !playerInPlayArea ? 'GO TO THE CAMP TO PLAY' : play
+      ? t('codex.replayPower')
+      : t('codex.replay', { level })
+  const label = !locked && !playerInPlayArea ? t('codex.goToCamp') : play
   return (
     <UiEntity
       uiTransform={{

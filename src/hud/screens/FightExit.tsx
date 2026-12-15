@@ -6,6 +6,7 @@ import { answerLeaveFight, askLeaveFight, doesLeavingCountAsDefeat } from '../..
 import { GameText } from '../GameText'
 import { getSizes, renderAction } from './BattleScreen'
 import { PANEL_BORDER_PX, PANEL_FILL, PANEL_SIDE_PADDING_PX } from './FightResultPanel'
+import { t } from '../../i18n'
 
 const EXIT_SIZE_PX = 60
 const EXIT_GAP_PX = 12 // from the scoreboard's end
@@ -49,20 +50,16 @@ export function LeaveFightDialog() {
         }}
         uiBackground={{ color: PANEL_FILL }}
       >
-        <GameText text="Leave the fight?" fontSize={sizes.rankFont} />
+        <GameText text={t('leave.title')} fontSize={sizes.rankFont} />
         <GameText
-          text={
-            doesLeavingCountAsDefeat()
-              ? 'It counts as a defeat: you lose 1 star,\nand 1 power on each monster that lost its round.'
-              : "You won't win or lose anything."
-          }
+          text={t(doesLeavingCountAsDefeat() ? 'leave.defeat' : 'leave.free')}
           fontSize={sizes.statsFont}
           uiTransform={{ margin: { top: sizes.gap / 2 } }}
         />
         <UiEntity uiTransform={{ width: '100%', height: sizes.button, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', margin: { top: sizes.gap } }}>
-          {renderAction('leave', 'Leave', () => answerLeaveFight(true), false, sizes)}
+          {renderAction('leave', t('leave.leave'), () => answerLeaveFight(true), false, sizes)}
           <UiEntity uiTransform={{ width: sizes.gap, flexShrink: 0 }} />
-          {renderAction('stay', 'STAY', () => answerLeaveFight(false), true, sizes)}
+          {renderAction('stay', t('leave.stay'), () => answerLeaveFight(false), true, sizes)}
         </UiEntity>
       </UiEntity>
     </UiEntity>

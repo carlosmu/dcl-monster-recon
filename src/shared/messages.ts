@@ -91,7 +91,7 @@ export const Messages = {
   reportMonsterCaught: Schemas.Map({ playerName: Schemas.String, checkpoint: Schemas.Number }),
   // Server -> Client (broadcast to everyone): a notable event just happened, for the "activity feed"
   // sidebar. amount is only meaningful for kind 'points' (points earned); checkpoint is only
-  // meaningful for kind 'captured' (1-based, indexes MONSTER_NAMES client-side) - unused fields are
+  // meaningful for kind 'captured' (1-based, the monster's number) - unused fields are
   // sent as 0 since Schemas.Map has no optional fields. kind is 'points' | 'captured' | 'bestTime'.
   playerNotification: Schemas.Map({
     playerName: Schemas.String,
@@ -130,7 +130,7 @@ export const Messages = {
   }),
   // Client -> Server: try to claim this week's reward. The server validates progress/claimed.
   claimWeeklyReward: Schemas.Map({ playerName: Schemas.String }),
-  // Server -> Client: outcome of claimWeeklyReward, message is shown as-is.
+  // Server -> Client: outcome of claimWeeklyReward, message is the key of the text to show (src/i18n).
   weeklyRewardClaimResult: Schemas.Map({ success: Schemas.Boolean, claimed: Schemas.Boolean, message: Schemas.String }),
   // TEMP (duration calibration): Client -> Server, ask for every bestTime-* entry the caller has
   // recorded, so they can be dumped to console after a full playthrough and used to recalibrate
@@ -148,7 +148,7 @@ export const Messages = {
   // one of each type.
   saveTeam: Schemas.Map({ playerName: Schemas.String, kind: Schemas.String, slots: Schemas.Array(Schemas.Number) }),
   // Server -> Client: the caller's defence ([] = not set, -1 = a hole left by the old attack team).
-  // error is '' unless the last saveTeam was rejected, then it's shown as-is and nothing changed.
+  // error is '' unless the last saveTeam was rejected, then it's the key of the text to show (src/i18n) and nothing changed.
   teamsUpdate: Schemas.Map({ defense: Schemas.Array(Schemas.Number), error: Schemas.String }),
   // Client -> Server: ask for the players the caller can attack (everyone with a defence team but
   // the caller). Server -> Client: them, by stars (the client derives the rank, shared/stars.ts);
@@ -225,6 +225,11 @@ export const Messages = {
   // only the first time for an account with no saved progress; asking marks it shown.
   requestTutorial: Schemas.Map({}),
   tutorialUpdate: Schemas.Map({ show: Schemas.Boolean }),
+  // The language picked in the HUD, kept per account. Client -> Server: ask for it / save it.
+  // Server -> Client: the saved one ('' = never picked).
+  requestLanguage: Schemas.Map({}),
+  setLanguage: Schemas.Map({ language: Schemas.String }),
+  languageUpdate: Schemas.Map({ language: Schemas.String }),
   // Preview debug panel options, kept per account so they survive a scene reload. Client -> Server:
   // ask for them / save them. Server -> Client: the saved ones (server/debugSettings.ts DEFAULTS when
   // never saved). starterMonsters / allMonsters add monsters to the progress the game sees, unsaved.

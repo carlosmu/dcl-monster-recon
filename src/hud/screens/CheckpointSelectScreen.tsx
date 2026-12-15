@@ -32,6 +32,7 @@ import { RESOLVED_COLLECTIONS, ResolvedCollection, getFeaturedCollection, getPub
 import { getMonsterCaptures } from '../../game/monsters'
 import { MAX_POWER, monsterPower } from '../../shared/combat'
 import { Window, getTitlePlankOverlapPx, renderTitlePlank } from '../Window'
+import { t, collectionName } from '../../i18n'
 
 const COLS = 5
 
@@ -61,7 +62,7 @@ export function CheckpointSelectScreen() {
   const rows = Math.ceil(collection.size / COLS)
   return (
     <Window onClose={closeCheckpointSelect} minHeight="80%">
-      {renderTitlePlank('Catch Monsters', COLLECTION_STYLES[getFeaturedCollection().id]?.emblemUvs, undefined, undefined, ATLAS_02_IMAGE)}
+      {renderTitlePlank(t('levels.title'), COLLECTION_STYLES[getFeaturedCollection().id]?.emblemUvs, undefined, undefined, ATLAS_02_IMAGE)}
       {renderCollections(collection, sizes)}
       {renderStats(collection, sizes)}
       {Array.from({ length: rows }, (_, row) => (
@@ -168,7 +169,7 @@ function renderComingSoonCard(sizes: Sizes) {
         }}
         uiBackground={{ color: PARCHMENT }}
       >
-        <GameText text="Coming soon" color={TEXT_BROWN} fontSize={sizes.sideName} />
+        <GameText text={t('levels.comingSoon')} color={TEXT_BROWN} fontSize={sizes.sideName} />
       </UiEntity>
       <UiEntity
         key="shade"
@@ -224,7 +225,7 @@ function renderCollectionCard(collection: ResolvedCollection, side: boolean, siz
         }}
         uiBackground={{ color: PARCHMENT }}
       >
-        <GameText text={collection.name} color={TEXT_BROWN} fontSize={fontSize} />
+        <GameText text={collectionName(collection)} color={TEXT_BROWN} fontSize={fontSize} />
       </UiEntity>
       {side && (
         <UiEntity
@@ -251,9 +252,9 @@ function renderStats(collection: ResolvedCollection, sizes: Sizes) {
       uiTransform={{ width: '100%', height: sizes.stats, flexShrink: 0, flexDirection: 'row', alignItems: 'center', margin: { top: sizes.gap }, borderRadius: 10, borderWidth: 2, borderColor: CODEX_LINE }}
       uiBackground={{ color: CELL_BACKGROUND }}
     >
-      {renderStat('Monsters caught', `${caught}/${collection.size}`, WEEKLY_REWARDS_CHAMPION_ICON_UVS, sizes)}
+      {renderStat(t('levels.caught'), `${caught}/${collection.size}`, WEEKLY_REWARDS_CHAMPION_ICON_UVS, sizes)}
       <UiEntity key="divider" uiTransform={{ width: 2, height: '60%', flexShrink: 0 }} uiBackground={{ color: CODEX_LINE }} />
-      {renderStat('Total power', `${power}/${collection.size * MAX_POWER}`, WEEKLY_REWARDS_EARLY_ICON_UVS, sizes)}
+      {renderStat(t('levels.totalPower'), `${power}/${collection.size * MAX_POWER}`, WEEKLY_REWARDS_EARLY_ICON_UVS, sizes)}
     </UiEntity>
   )
 }
@@ -319,7 +320,7 @@ function renderLevel(collection: ResolvedCollection, checkpoint: number, col: nu
 // Plays the level picked, and says what for.
 function renderPlayButton(selected: number, sizes: Sizes) {
   const power = monsterPower(getMonsterCaptures(selected - 1))
-  const hint = !collectedMonsters[selected - 1] ? 'Catch a new monster' : power < MAX_POWER ? `Replay to power up (${power}/${MAX_POWER})` : 'Replay for points'
+  const hint = !collectedMonsters[selected - 1] ? t('levels.catchNew') : power < MAX_POWER ? t('levels.replayPower', { power, max: MAX_POWER }) : t('levels.replayPoints')
   return (
     <UiEntity
       key="play"
@@ -340,7 +341,7 @@ function renderPlayButton(selected: number, sizes: Sizes) {
     >
       {renderIcon(ATLAS_03_IMAGE, SELECTOR_PLAY_UVS, sizes.playFont * 1.3)}
       <UiEntity key="text" uiTransform={{ flexDirection: 'column', alignItems: 'center' }}>
-        <GameText text={`PLAY LEVEL ${levelInCollection(selected - 1)}`} color={TEXT_BROWN} fontSize={sizes.playFont} />
+        <GameText text={t('level.play', { level: levelInCollection(selected - 1) })} color={TEXT_BROWN} fontSize={sizes.playFont} />
         <GameText text={hint} color={TEXT_BROWN} fontSize={sizes.hintFont} />
       </UiEntity>
     </UiEntity>

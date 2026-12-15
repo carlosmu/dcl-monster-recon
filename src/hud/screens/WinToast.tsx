@@ -20,7 +20,8 @@ import { collectionCounts, currentCheckpoint, toastPhase, wonMonsterQuadrant } f
 import { GameText } from '../GameText'
 import { renderMonsterIcon } from '../components'
 import { PRIZE_CHASE_MAX_ATTEMPTS, getPrizeChaseChancesRemaining, getPrizeChaseDistance, getPrizeChaseHopFraction } from '../../prizeChase'
-import { MONSTER_NAMES, levelInCollection } from '../../game/collections'
+import { levelInCollection } from '../../game/collections'
+import { t, monsterName } from '../../i18n'
 
 // The hop bar turns red in its last quarter.
 const HOP_BAR_LOW_FRACTION = 0.25
@@ -60,7 +61,7 @@ export function WinToast() {
         {toastPhase === 'findMonster' && renderMonsterIcon(wonMonsterQuadrant, 64)}
         {toastPhase === 'findMonster' && (
           <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'flex-start', margin: { left: 16 } }}>
-            <GameText text="Collect the monster!" fontSize={28} align="left" />
+            <GameText text={t('chase.collect')} fontSize={28} align="left" />
             <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0, margin: { top: 8 } }}>
               {renderChancePips()}
               {renderDistance()}
@@ -70,18 +71,18 @@ export function WinToast() {
         )}
         {toastPhase === 'monsterCollected' && (
           <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center' }}>
-            <GameText text={`${MONSTER_NAMES[currentCheckpoint - 1] ?? 'Monster'} Collected!`} fontSize={28} />
+            <GameText text={t('chase.collected', { monster: monsterName(currentCheckpoint - 1) })} fontSize={28} />
             {renderPowerGain()}
           </UiEntity>
         )}
         {toastPhase === 'monsterNotCollected' && (
           <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center' }}>
-            <GameText text="Monster Not Collected" fontSize={28} />
-            <GameText text={`Replay level ${levelInCollection(currentCheckpoint - 1)} to try again`} fontSize={20} uiTransform={{ margin: { top: 6 } }} />
+            <GameText text={t('chase.notCollected')} fontSize={28} />
+            <GameText text={t('chase.replay', { level: levelInCollection(currentCheckpoint - 1) })} fontSize={20} uiTransform={{ margin: { top: 6 } }} />
           </UiEntity>
         )}
         {toastPhase === 'rewardClaimed' && (
-          <GameText text="Reward Claimed" fontSize={28} />
+          <GameText text={t('chase.rewardClaimed')} fontSize={28} />
         )}
       </UiEntity>
     </UiEntity>
@@ -97,7 +98,7 @@ function renderPowerGain() {
   const captures = collectionCounts[currentCheckpoint - 1] ?? 0
   const power = monsterPower(captures)
   const grew = captures > 1 && power > monsterPower(captures - 1)
-  const title = captures <= 1 ? 'Power' : grew ? 'Power up!' : 'Max power'
+  const title = t(captures <= 1 ? 'common.power' : grew ? 'chase.powerUp' : 'chase.maxPower')
   return (
     <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', margin: { top: 6 } }}>
       <GameText text={`${title}  ${power}/${MAX_POWER}`} fontSize={20} color={ACCENT_COLOR} />

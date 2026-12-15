@@ -26,6 +26,7 @@ import { GameText, TEXT_BROWN, TEXT_IVORY, TEXT_RED, textIvory } from '../GameTe
 import { getFramePaddingPx, getViewportHeightPx } from '../layout'
 import { Window, renderTitlePlank } from '../Window'
 import { renderIcon } from './CheckpointSelectScreen'
+import { t, messageText, playerLabel, rankName } from '../../i18n'
 
 // playerClearance: from the screen's centre, where the player stands, to the panel's left edge: half the
 // avatar's width and some air.
@@ -68,12 +69,12 @@ export function RivalsPanel() {
   return (
     <UiEntity uiTransform={{ positionType: 'absolute', position: { top: getTopPx(height), left: '50%' }, margin: { left: sizes.playerClearance }, width: sizes.width, height }}>
       <Window onClose={close} closeInsetPx={-8} minHeight="100%">
-        {renderTitlePlank('Find a rival', SWORDS_ICON_UVS, sizes.width, { width: sizes.width * TITLE_WIDTH_FRACTION, height: TITLE_HEIGHT_PX })}
+        {renderTitlePlank(t('rivals.title'), SWORDS_ICON_UVS, sizes.width, { width: sizes.width * TITLE_WIDTH_FRACTION, height: TITLE_HEIGHT_PX })}
         <UiEntity key="content" uiTransform={{ width: '100%', flexShrink: 0, flexDirection: 'column', alignItems: 'center', margin: { top: sizes.gap } }}>
           <UiEntity key="filter-space" uiTransform={{ width: '100%', height: sizes.filter, flexShrink: 0 }} />
           <UiEntity key="rows" uiTransform={{ width: '100%', height: rowsHeight, flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
-            {!rivalsLoaded && renderEmpty('Loading rivals...', sizes)}
-            {rivalsLoaded && shown.length === 0 && renderEmpty('No rivals here yet', sizes)}
+            {!rivalsLoaded && renderEmpty(t('rivals.loading'), sizes)}
+            {rivalsLoaded && shown.length === 0 && renderEmpty(t('rivals.empty'), sizes)}
             {rivalsLoaded && shown.map((rival) => renderRival(rival, sizes))}
           </UiEntity>
           {renderStatus(sizes)}
@@ -97,7 +98,8 @@ function renderEmpty(text: string, sizes: Sizes) {
 
 // One rival: face, name over rank and stars, and Attack. A line under each.
 function renderRival(rival: Rival, sizes: Sizes) {
-  const name = rival.playerName.length > NAME_MAX_CHARS ? `${rival.playerName.slice(0, NAME_MAX_CHARS - 1)}.` : rival.playerName
+  const label = playerLabel(rival.playerName)
+  const name = label.length > NAME_MAX_CHARS ? `${label.slice(0, NAME_MAX_CHARS - 1)}.` : label
   return (
     <UiEntity
       key={rival.address}
@@ -124,7 +126,7 @@ function renderRival(rival: Rival, sizes: Sizes) {
       <UiEntity key="info" uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', alignItems: 'flex-start', margin: { left: 14 } }}>
         <GameText text={name} color={TEXT_BROWN} fontSize={sizes.nameFont} align="left" />
         <UiEntity uiTransform={{ height: sizes.star, flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
-          <GameText text={rival.practice ? 'Practice' : getRankName(rival.stars)} color={CODEX_TEXT_SOFT} fontSize={sizes.rankFont} align="left" />
+          <GameText text={rival.practice ? t('rivals.practice') : rankName(getRankName(rival.stars))} color={CODEX_TEXT_SOFT} fontSize={sizes.rankFont} align="left" />
           {!rival.practice && (
             <UiEntity key="stars" uiTransform={{ flexShrink: 0, flexDirection: 'row', alignItems: 'center', margin: { left: 8 } }}>
               {renderIcon(BACK_IMAGE, SCORE_ICON_UVS, sizes.star)}
@@ -134,7 +136,7 @@ function renderRival(rival: Rival, sizes: Sizes) {
         </UiEntity>
       </UiEntity>
       {rival.attackedToday ? (
-        <GameText text={'Attacked\ntoday'} color={CODEX_TEXT_SOFT} fontSize={sizes.statusFont} uiTransform={{ width: sizes.attackWidth }} />
+        <GameText text={t('rivals.attackedToday')} color={CODEX_TEXT_SOFT} fontSize={sizes.statusFont} uiTransform={{ width: sizes.attackWidth }} />
       ) : (
         renderAttack(rival, sizes)
       )}
@@ -167,18 +169,18 @@ function renderAttack(rival: Rival, sizes: Sizes) {
           : undefined
       }
     >
-      <GameText text="Attack" color={enabled ? TEXT_IVORY : textIvory(0.4)} fontSize={sizes.attackFont} />
+      <GameText text={t('rivals.attack')} color={enabled ? TEXT_IVORY : textIvory(0.4)} fontSize={sizes.attackFont} />
     </UiEntity>
   )
 }
 
 // A refused attack's reason, or why Attack is disabled away from a table. Its space always stays.
 function renderStatus(sizes: Sizes) {
-  const hint = isAtFightTable() ? '' : FIGHT_TABLE_HINT
+  const hint = isAtFightTable() ? '' : t(FIGHT_TABLE_HINT)
   return (
     <UiEntity key="status" uiTransform={{ width: '100%', height: sizes.status, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
       {battleMessage !== '' ? (
-        <GameText text={battleMessage} color={TEXT_RED} fontSize={sizes.statusFont} />
+        <GameText text={messageText(battleMessage)} color={TEXT_RED} fontSize={sizes.statusFont} />
       ) : (
         hint !== '' && <GameText text={hint} color={TEXT_BROWN} fontSize={sizes.statusFont} />
       )}
@@ -212,7 +214,7 @@ function renderPagerArrow(label: string, delta: number, sizes: Sizes) {
 
 // The rank filter: a box with the picked one that opens the list of all of them under it.
 function renderFilter(sizes: Sizes) {
-  const label = (index: number) => (index === -1 ? 'All difficulties' : RANKS[index].name)
+  const label = (index: number) => (index === -1 ? t('rivals.all') : rankName(RANKS[index].name))
   const options = [-1, ...RANKS.map((_, index) => index)]
   return (
     <UiEntity

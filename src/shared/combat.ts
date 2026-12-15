@@ -95,15 +95,6 @@ export function fightLevel(monster: TypeAndLevel, rival: TypeAndLevel): number {
   return monster.level + (BEATS[monster.type] === rival.type ? TYPE_BONUS : 0)
 }
 
-// Why `best` beat `worst` on level, with the type bonus already in the numbers.
-export function explainLevels(best: TypeAndLevel, worst: TypeAndLevel): string {
-  const bestLevel = fightLevel(best, worst)
-  const worstLevel = fightLevel(worst, best)
-  if (best.type === worst.type) return `Same type: Lv${bestLevel} beats Lv${worstLevel}`
-  if (BEATS[best.type] === worst.type) return `${best.type} +${TYPE_BONUS}: Lv${bestLevel} beats Lv${worstLevel}`
-  return `${worst.type} +${TYPE_BONUS}: Lv${worstLevel} loses to Lv${bestLevel}`
-}
-
 export function resolveMatchUp(attacker: FightMonster, defender: FightMonster): MatchUp {
   const attackerLevel = fightLevel(attacker, defender)
   const defenderLevel = fightLevel(defender, attacker)

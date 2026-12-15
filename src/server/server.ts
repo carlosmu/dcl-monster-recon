@@ -9,6 +9,7 @@ import { RESOLVED_COLLECTIONS, getCollectionForCheckpoint } from '../game/collec
 import { capturesAfterLoss } from '../shared/combat'
 import { PLAYTEST_STARTER_MONSTERS } from '../debugFlags'
 import { setupBattle } from './battle'
+import { setupLanguage } from './language'
 import { countChallenge, setupChallenges } from './challenges'
 import { setupTutorial } from './tutorial'
 import { getDebugMonsters, setupDebugSettings } from './debugSettings'
@@ -354,6 +355,7 @@ export async function startServer() {
 
   setupTeams(async (address) => (await getShownProgress(address)).collectedMonsters, trackPlayer)
   setupChallenges(trackPlayer)
+  setupLanguage(trackPlayer)
   setupTutorial(async (address) => ((await Storage.player.get<PlayerProgress>(address, PROGRESS_KEY)) ?? null) !== null, trackPlayer)
   setupDebugSettings(async (address) => room.send('progressUpdate', await getShownProgress(address), { to: [address] }))
   setupBattle({

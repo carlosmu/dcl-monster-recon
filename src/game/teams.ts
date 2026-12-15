@@ -131,7 +131,7 @@ export function tapTeamPosition(position: number) {
 export function saveDraft() {
   if (editingKind === null || saving) return
   if (draft.includes(EMPTY)) {
-    teamMessage = 'Pick one Strength, one Instinct and one Focus.'
+    teamMessage = 'error.team.pick'
     return
   }
   saving = true

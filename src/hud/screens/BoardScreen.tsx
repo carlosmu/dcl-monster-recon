@@ -9,6 +9,7 @@ import { ACCENT_COLOR, BATTLE_RESULT_POP_DURATION, BATTLE_RESULT_POP_SCALE, BOAR
 import { getCollectionForCheckpoint, levelInCollection } from '../../game/collections'
 import { getCardFeedback, getCardFlip } from '../anim'
 import { PANEL_FILL, renderIcon } from './FightResultPanel'
+import { t, collectionName } from '../../i18n'
 
 // The stats plate tucks this much over the window's bottom edge, so they read as one piece.
 const STATS_PLATE_TUCK_PX = 4
@@ -147,7 +148,7 @@ function renderMatchPopup(start: number) {
   const elapsed = elapsedTime - start
   const progress = Math.min(1, elapsed / MATCH_ANIM_DURATION)
   const popScale = BATTLE_RESULT_POP_SCALE - (BATTLE_RESULT_POP_SCALE - 1) * Math.min(1, elapsed / BATTLE_RESULT_POP_DURATION)
-  const streakText = matchStreak >= 3 ? 'COMBO!' : matchStreak === 2 ? 'DOUBLE!' : null
+  const streakText = matchStreak >= 3 ? t('board.combo') : matchStreak === 2 ? t('board.double') : null
   const { pointsFontPx, streakFontPx } = getMatchPopupSizes()
   const points = `+${Math.round(BASE_POINTS_PER_PAIR * SCORE_MULTIPLIER)}`
   const laurelPx = streakText !== null ? pointsFontPx : 0
@@ -247,7 +248,7 @@ function renderTitlePlate() {
       }}
       uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_04_IMAGE }, uvs: BOARD_TITLE_UVS }}
     >
-      <GameText text={`${getCollectionForCheckpoint(currentCheckpoint).name} · Level ${levelInCollection(currentCheckpoint - 1)}`} color={TEXT_BROWN} fontSize={titleFont} />
+      <GameText text={`${collectionName(getCollectionForCheckpoint(currentCheckpoint))} · ${t('level.name', { level: levelInCollection(currentCheckpoint - 1) })}`} color={TEXT_BROWN} fontSize={titleFont} />
     </UiEntity>
   )
 }
@@ -256,7 +257,7 @@ function renderTitlePlate() {
 function StatsPlate() {
   const { statsWidth, statsHeight, statsFont } = getBoardPlates()
   const best = personalBests[bestTimeKey(currentCheckpoint, currentBoardIndex)]
-  const bestText = best === undefined || best === NO_BEST_TIME ? 'Best Time: --' : `Best Time: ${best.toFixed(1)}s`
+  const bestText = t('board.bestTime', { time: best === undefined || best === NO_BEST_TIME ? '--' : `${best.toFixed(1)}s` })
   return (
     <UiEntity
       uiTransform={{
@@ -271,7 +272,7 @@ function StatsPlate() {
       uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_04_IMAGE }, uvs: BOARD_STATS_UVS }}
     >
       <UiEntity uiTransform={{ width: 0, flexGrow: 1, height: '100%', alignItems: 'center', justifyContent: 'center' }}>
-        <GameText text={`Mismatches: ${errors}`} fontSize={statsFont} />
+        <GameText text={t('board.mismatches', { errors })} fontSize={statsFont} />
       </UiEntity>
       <UiEntity uiTransform={{ width: 2, height: '45%', flexShrink: 0 }} uiBackground={{ color: TEXT_IVORY }} />
       <UiEntity uiTransform={{ width: 0, flexGrow: 1, height: '100%', alignItems: 'center', justifyContent: 'center' }}>

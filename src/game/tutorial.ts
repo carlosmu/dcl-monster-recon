@@ -6,6 +6,7 @@ import { type FightMonster, type FightTeam, TRAINING_RIVAL, monsterLevel, resolv
 import { getMonsterType } from './collections'
 import { showLocalFight } from './battle'
 import { closeTutorialScreen, screen, showTutorialScreen, toastPhase } from './gameFlow'
+import { t } from '../i18n'
 
 // First-session experience: a welcome panel for new players, then a short combat tutorial with
 // three loaned monsters (the first three of the first collection, one of each type, the first ones
@@ -101,7 +102,7 @@ export function startTutorialFight() {
       at: Date.now(),
       playerAttacked: true,
       rivalAddress: TRAINING_RIVAL.address,
-      attackerName: 'You',
+      attackerName: t('common.you'),
       defenderName: TRAINING_RIVAL.playerName,
       attackerTeam: playerTeam,
       defenderTeam: rivalTeam,
@@ -116,7 +117,7 @@ export function startTutorialFight() {
         tutorialStep = 'done'
       } else {
         tutorialStep = 'order'
-        tutorialMessage = 'Almost! Put each monster under one it is strong against.'
+        tutorialMessage = 'tutorial.almost'
       }
     }
   )

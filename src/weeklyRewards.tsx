@@ -7,6 +7,7 @@ import { room } from './shared/messages'
 import { guard } from './errorTrap'
 import { GameText, TEXT_IVORY, TEXT_BROWN, TEXT_RED } from './hud/GameText'
 import { DEBUG_FORCE_WEEKLY_REWARDS_HINTS } from './debugFlags'
+import { t, messageText } from './i18n'
 
 // Weekly Rewards MVP: codex frame + bitmap font, solid-color buttons. All validation
 // lives on the server (src/server/weeklyRewards.ts) - this side only shows what the server says.
@@ -121,7 +122,7 @@ function claim() {
   timers.setTimeout(() => {
     if (!claiming) return
     claiming = false
-    message = 'Could not reach the server. Try again.'
+    message = 'error.server'
     messageIsError = true
   }, LOAD_TIMEOUT_MS)
   room.send('claimWeeklyReward', { playerName: getPlayer()?.name ?? 'Unknown' })
@@ -178,12 +179,12 @@ function getEntryGlowOpacity(): number {
 // claimOrder 0 = claimed before claim positions were tracked, so there's no position to show.
 function getClaimedText(): string {
   if (claimOrder > 0 && claimOrder <= earlySlots) {
-    return `You're #${claimOrder}! You'll receive your ${EARLY_REWARD_CREDITS} credits over the course of next week, and you're in the Lucky Player raffle.`
+    return t('weekly.early', { order: claimOrder, credits: EARLY_REWARD_CREDITS })
   }
   if (claimOrder > earlySlots) {
-    return `The first ${earlySlots} spots are taken, but you're in the Lucky Player raffle! Winners receive their credits over the course of next week.`
+    return t('weekly.late', { slots: earlySlots })
   }
-  return "You're in the Lucky Player raffle! Credits are paid out over the course of next week."
+  return t('weekly.raffle')
 }
 
 // Display only - the checkboxes mirror the server's progress and can't be toggled.
@@ -193,7 +194,7 @@ const DayCheckbox = (props: { day: number; checked: boolean; on: UiBackgroundPro
       uiTransform={{ width: CHECKBOX_SIZE_PX, height: CHECKBOX_SIZE_PX, flexShrink: 0, margin: { right: 8 } }}
       uiBackground={props.checked ? props.on : props.off}
     />
-    <Label value={`Day ${props.day}`} fontSize={DESCRIPTION_FONT_SIZE_PX} color={TEXT_COLOR} textAlign="middle-left" />
+    <Label value={t('weekly.day', { day: props.day })} fontSize={DESCRIPTION_FONT_SIZE_PX} color={TEXT_COLOR} textAlign="middle-left" />
   </UiEntity>
 )
 
@@ -309,7 +310,7 @@ export const WeeklyRewardsUi = (props: WeeklyRewardsUiProps) => (
         props.renderSpinner(props.hudHeight * ENTRY_BUTTON_ASPECT * ENTRY_SPINNER_SCALE, props.hudHeight * ENTRY_SPINNER_SCALE)}
       <UiEntity uiTransform={{ positionType: 'absolute', position: { top: 0, left: 0 } }}>
         <Button
-          label={'Weekly\nRewards'}
+          label={t('weekly.button')}
           background={props.entryButtonBackground}
           width={props.hudHeight * ENTRY_BUTTON_ASPECT}
           height={props.hudHeight}
@@ -366,7 +367,7 @@ export const WeeklyRewardsPanel = (props: WeeklyRewardsUiProps) => (
       uiBackground={props.closeButtonBackground}
       onMouseDown={closePanel}
     />
-    <GameText text="Weekly Rewards" color={TEXT_BROWN} fontSize={40} />
+    <GameText text={t('weekly.title')} color={TEXT_BROWN} fontSize={40} />
     <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', margin: { top: 16 } }}>
       <UiEntity
         uiTransform={{ width: CALENDAR_ICON_SIZE_PX, height: CALENDAR_ICON_SIZE_PX, flexShrink: 0, margin: { right: 16 } }}
@@ -374,20 +375,20 @@ export const WeeklyRewardsPanel = (props: WeeklyRewardsUiProps) => (
       />
       <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'flex-start' }}>
         <Label
-          value="Complete 1 level on 2 different days."
+          value={t('weekly.mission')}
           fontSize={MISSION_FONT_SIZE_PX}
           color={TEXT_COLOR}
           textAlign="middle-left"
         />
         <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', margin: { top: 12 } }}>
           {state === 'loading' ? (
-            <Label value="Loading..." fontSize={DESCRIPTION_FONT_SIZE_PX} color={TEXT_COLOR} textAlign="middle-left" />
+            <Label value={t('common.loading')} fontSize={DESCRIPTION_FONT_SIZE_PX} color={TEXT_COLOR} textAlign="middle-left" />
           ) : state === 'error' ? (
             <UiEntity
               uiTransform={{ padding: { top: 2, bottom: 2, left: 8, right: 8 }, borderRadius: OFFLINE_BADGE_RADIUS_PX }}
               uiBackground={{ color: OFFLINE_BADGE_COLOR }}
             >
-              <Label value="Server is offline" fontSize={OFFLINE_BADGE_FONT_SIZE_PX} color={TEXT_IVORY} textAlign="middle-center" />
+              <Label value={t('weekly.offline')} fontSize={OFFLINE_BADGE_FONT_SIZE_PX} color={TEXT_IVORY} textAlign="middle-center" />
             </UiEntity>
           ) : (
             Array.from({ length: requiredDays }, (_, i) => (
@@ -415,14 +416,14 @@ export const WeeklyRewardsPanel = (props: WeeklyRewardsUiProps) => (
       }}
       uiBackground={{ color: REWARD_BOX_COLOR }}
     >
-      <Label value="Credit Rewards" fontSize={SECTION_HEADING_FONT_SIZE_PX} color={TEXT_COLOR} textAlign="middle-left" />
-      <RewardRow icon={props.earlyRewardIconBackground} label={`First ${earlySlots} Players`} credits={EARLY_REWARD_CREDITS} creditsIcon={props.creditsIconBackground} />
-      <RewardRow icon={props.championIconBackground} label="Weekly Champion" credits={CHAMPION_CREDITS} creditsIcon={props.creditsIconBackground} />
-      <RewardRow icon={props.luckyPlayerIconBackground} label="Lucky Player" credits={LUCKY_PLAYER_CREDITS} creditsIcon={props.creditsIconBackground} />
+      <Label value={t('weekly.credits')} fontSize={SECTION_HEADING_FONT_SIZE_PX} color={TEXT_COLOR} textAlign="middle-left" />
+      <RewardRow icon={props.earlyRewardIconBackground} label={t('weekly.first', { count: earlySlots })} credits={EARLY_REWARD_CREDITS} creditsIcon={props.creditsIconBackground} />
+      <RewardRow icon={props.championIconBackground} label={t('weekly.champion')} credits={CHAMPION_CREDITS} creditsIcon={props.creditsIconBackground} />
+      <RewardRow icon={props.luckyPlayerIconBackground} label={t('weekly.lucky')} credits={LUCKY_PLAYER_CREDITS} creditsIcon={props.creditsIconBackground} />
     </UiEntity>
     {message !== null && (
       <GameText
-        text={message}
+        text={messageText(message)}
         color={messageIsError ? TEXT_RED : TEXT_BROWN}
         fontSize={22}
         maxWidth={600}
@@ -436,7 +437,7 @@ export const WeeklyRewardsPanel = (props: WeeklyRewardsUiProps) => (
         // player earned (credits are paid out manually from the weekly-rewards report).
         <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center' }}>
           <GameText
-            text="Claimed!"
+            text={t('weekly.claimed')}
             color={TEXT_BROWN}
             fontSize={40}
             uiTransform={{ margin: { top: 8, bottom: 16 } }}
@@ -454,14 +455,14 @@ export const WeeklyRewardsPanel = (props: WeeklyRewardsUiProps) => (
         // Always pressable once loaded - the server answers with why a claim isn't allowed yet.
         <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center' }}>
           <Button
-            label={claiming ? 'Claiming...' : 'Claim Reward'}
+            label={t(claiming ? 'weekly.claiming' : 'weekly.claim')}
             background={props.claimButtonBackground}
             width={CLAIM_BUTTON_WIDTH_PX}
             height={CLAIM_BUTTON_HEIGHT_PX}
             onPress={claim}
           />
           <Label
-            value="Resets Monday · 10:00 UTC"
+            value={t('weekly.resets')}
             fontSize={FOOTER_FONT_SIZE_PX}
             color={TEXT_COLOR}
             textAlign="middle-center"

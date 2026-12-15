@@ -16,10 +16,10 @@ import {
 import { ATLAS_04_IMAGE, FIGHT_HAND_FADE_UVS, FIGHT_HAND_GLOW_UVS } from '../atlas'
 import { currentFight, getHandCard, getHandNeighbor, getHandTypes, getPickTimeFraction, isPickingCard, playCard, selectHandType, stepHandCard } from '../../game/battle'
 import { type MonsterType, monsterPower } from '../../shared/combat'
-import { MONSTER_NAMES } from '../../game/collections'
 import { getMonsterLevel } from '../../game/monsters'
 import { renderMonsterCard } from '../MonsterCard'
 import { GameText, ShadowText, TEXT_BROWN, TEXT_IVORY, textIvory } from '../GameText'
+import { t, monsterName } from '../../i18n'
 
 
 // Sizes on mobile, where the hand is 223 of the screen's 720 virtual px (31%). Desktop (1080 tall)
@@ -111,8 +111,8 @@ export function FightHand() {
       </UiEntity>
       {renderTimeBar(px)}
       <UiEntity key="info" uiTransform={{ height: px(INFO_HEIGHT_PX), flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
-        <GameText text={MONSTER_NAMES[card.slot] ?? 'Monster'} fontSize={px(INFO_FONT_SIZE_PX)} />
-        <GameText text={`Lv ${getMonsterLevel(card.slot)}`} fontSize={px(INFO_FONT_SIZE_PX)} color={ACCENT_COLOR} uiTransform={{ margin: { left: px(INFO_GAP_PX) } }} />
+        <GameText text={monsterName(card.slot)} fontSize={px(INFO_FONT_SIZE_PX)} />
+        <GameText text={t('level.short', { level: getMonsterLevel(card.slot) })} fontSize={px(INFO_FONT_SIZE_PX)} color={ACCENT_COLOR} uiTransform={{ margin: { left: px(INFO_GAP_PX) } }} />
         <GameText text={`x${monsterPower(card.captures)}`} fontSize={px(INFO_FONT_SIZE_PX)} color={ACCENT_COLOR} uiTransform={{ margin: { left: px(INFO_GAP_PX) } }} />
       </UiEntity>
     </UiEntity>
@@ -158,7 +158,7 @@ function renderFightCircle(slot: number, sizePx: number) {
       uiBackground={{ color: canPlay ? CTA_COLOR : FIGHT_DISABLED_COLOR }}
       onMouseDown={canPlay ? () => playCard(slot) : undefined}
     >
-      <GameText text="Fight!" color={canPlay ? TEXT_BROWN : textIvory(0.5)} fontSize={sizePx * FIGHT_FONT_FRACTION} />
+      <GameText text={t('fight.play')} color={canPlay ? TEXT_BROWN : textIvory(0.5)} fontSize={sizePx * FIGHT_FONT_FRACTION} />
     </UiEntity>
   )
 }

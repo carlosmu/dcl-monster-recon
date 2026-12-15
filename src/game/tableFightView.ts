@@ -15,10 +15,12 @@ import { Color3, Color4, Quaternion, Vector2, Vector3 } from '@dcl/sdk/math'
 import { timers } from '@dcl-sdk/utils'
 import { room } from '../shared/messages'
 import { getCollectionForSlot, getMonsterType } from './collections'
-import { explainLevels, fightLevel, monsterLevel } from '../shared/combat'
+import { fightLevel, monsterLevel } from '../shared/combat'
+import { explainLevels } from './explainRound'
 import { fightTables, setFightTableMarkerVisible } from './fightTables'
 import { getLeaderboardFaceUrl, prefetchLeaderboardFaces } from '../leaderboardProfileCache'
 import { CLASH_FALL_S, CLASH_HIT_S, CLASH_RESULT_S, CLASH_REVEAL_S, CLASH_RUSH_S, CLASH_SETTLE_S, HUD_PANEL_BACKGROUND, TABLE_CLASH_DURATION_S } from '../hud/layout'
+import { t, playerLabel } from '../i18n'
 
 // The 3D side of a fight, seen by everyone around the table, laid out like the fight HUD (FightHud)
 // and turned with the table like a screen (no billboard):
@@ -165,7 +167,7 @@ export function setupTableFightView() {
       else view.queue.push(round)
     }
     view.knownRounds = data.attacker.length
-    if (data.result !== '') view.resultText = data.result === 'draw' ? 'Draw' : `${data.result === 'attacker' ? data.attackerName : data.defenderName} wins!`
+    if (data.result !== '') view.resultText = data.result === 'draw' ? t('fight.draw') : t('fight.wins', { name: playerLabel(data.result === 'attacker' ? data.attackerName : data.defenderName) })
     setFightTableMarkerVisible(table, false)
     playNext(index, table, view)
   })
@@ -334,13 +336,13 @@ function playNext(index: number, table: Entity, view: TableView) {
 }
 
 function showClashSide(card: Entity, label: Sign, slot: number, winner: string, side: 'attacker' | 'defender') {
-  if (winner === 'draw') return setSign(label, 'DRAW', Color4.White())
+  if (winner === 'draw') return setSign(label, t('fight.drawCaps'), Color4.White())
   if (winner === side) {
     popTo(card, CLASH_CARD_SCALE * WIN_SCALE, false)
-    setSign(label, 'WIN', GOLD)
+    setSign(label, t('fight.win'), GOLD)
   } else {
     if (slot !== -1) setMonster(card, slot, LOSER_GLOW)
-    setSign(label, 'LOSE', RED)
+    setSign(label, t('fight.lose'), RED)
   }
 }
 
@@ -351,7 +353,7 @@ function explain(round: Round): string {
   const slots = round.winner === 'defender' ? [round.defender, round.attacker] : [round.attacker, round.defender]
   const [best, worst] = slots.map((slot) => ({ type: getMonsterType(slot), level: monsterLevel(slot) }))
   if (fightLevel(best, worst) !== fightLevel(worst, best)) return explainLevels(best, worst)
-  return `Tied at Lv${fightLevel(best, worst)}: ${round.winner === 'draw' ? 'draw' : 'more power'}`
+  return t(round.winner === 'draw' ? 'explain.tableDraw' : 'explain.tablePower', { level: fightLevel(best, worst) })
 }
 
 // The clash's loser knocked back, dropping and spinning, hidden once it's out of sight.

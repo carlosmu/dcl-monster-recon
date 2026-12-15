@@ -11,6 +11,8 @@ import { RANKS, getRankIndex } from '../shared/stars'
 import { isAtFightTable } from './fightTables'
 import { prefetchLeaderboardFaces } from '../leaderboardProfileCache'
 import { triggerCelebrationCamera, triggerDefeatEmote, triggerDrawEmote } from '../celebration'
+import { t } from '../i18n'
+import type { StringKey } from '../i18n/en'
 
 // Async PvP on the client: the Battle screen's views (teams, rival selector, fight), the rivals the
 // server sent, and the fight being shown. The server resolves every fight; this only asks and shows.
@@ -321,7 +323,7 @@ function startLiveFight(rivalAddress: string, rivalName: string) {
     at: Date.now(),
     playerAttacked: true,
     rivalAddress,
-    attackerName: getPlayer()?.name ?? 'You',
+    attackerName: getPlayer()?.name ?? t('common.you'),
     defenderName: rivalName,
     attackerTeam: [],
     defenderTeam: [],
@@ -512,7 +514,7 @@ export function doesLeavingCountAsDefeat(): boolean {
   return fight.matchUps.length > 0 || pendingRound
 }
 
-export const FIGHT_TABLE_HINT = 'Walk to a fight table to attack.'
+export const FIGHT_TABLE_HINT: StringKey = 'rivals.walkToTable'
 
 export function isAttacking(): boolean {
   return attacking

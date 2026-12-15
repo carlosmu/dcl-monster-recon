@@ -61,18 +61,20 @@ import { getPausedBlinkColor, getShownScore, getTimerColor, getTimerScale, isBoa
 import { getHudVisibility } from '../visibility'
 import { battleStats, battleView, currentFight } from '../../game/battle'
 import { FightHud } from './FightHud'
+import { LanguageButton, LanguageList } from './LanguageButton'
 import { COLLECTION_STYLES } from '../codex/codexStyle'
+import { t, collectionName } from '../../i18n'
 
 // Top HUD bar, centred at the top of the column: one dark brown, cream-edged panel (the corner panel's look) behind
 // its sections, side by side.
 // Exploring: Memory (weekly score) | Battle (stars) | the collection (level to play next), split by
 // thin gold lines.
 // On a board (or with a board paused behind a window): Memory | timer | boards 1-2-3.
-// The effects and music toggles sit to the left of the bar in both modes.
+// The language, effects and music buttons sit to the left of the bar in both modes.
 // During a fight the bar gives way to the fight HUD (FightHud): both players and their cards.
 export function Header() {
-  const onBoard = screen === 'board' || previousScreen === 'board'
-  const fighting = screen === 'battle' && battleView === 'fight' && currentFight !== null
+  const onBoard = isOnBoard()
+  const fighting = isFighting()
   return (
     <UiEntity
       uiTransform={{
@@ -104,6 +106,7 @@ export function Header() {
           }}
           uiBackground={{ color: HUD_PANEL_BACKGROUND }}
         >
+          <LanguageButton place={LANGUAGE_PLACE} />
           <SoundButton place={1} uvs={sfxMuted ? SFX_OFF_UVS : SFX_ON_UVS} onPress={toggleSfx} />
           <SoundButton place={0} uvs={musicMuted ? MUSIC_OFF_UVS : MUSIC_ON_UVS} onPress={toggleMusic} />
           <MemorySection />
@@ -115,6 +118,27 @@ export function Header() {
       )}
     </UiEntity>
   )
+}
+
+function isOnBoard(): boolean {
+  return screen === 'board' || previousScreen === 'board'
+}
+
+function isFighting(): boolean {
+  return screen === 'battle' && battleView === 'fight' && currentFight !== null
+}
+
+const LANGUAGE_PLACE = 2 // the third button from the bar
+
+// The language button's open list, while the button is up. Its own piece so MemoryMatchUi draws it over the windows.
+export function HudLanguageList() {
+  if (isFighting() || !getHudVisibility().hudBar) return null
+  // The bar's sections, as Header draws them.
+  const widths = isOnBoard()
+    ? [HUD_MEMORY_SECTION_WIDTH_PX, HEADER_LEFT_BOX_WIDTH_PX, ...(showingBoardProgress() ? [HUD_BOARDS_PLATE_WIDTH_PX] : [])]
+    : [HUD_MEMORY_SECTION_WIDTH_PX, HUD_BATTLE_SECTION_WIDTH_PX, HUD_COLLECTION_SECTION_WIDTH_PX]
+  const barWidthPx = widths.reduce((sum, width) => sum + width, 0) + (widths.length - 1) * HUD_DIVIDER_WIDTH_PX + 2 * HUD_PANEL_BORDER_PX
+  return <LanguageList place={LANGUAGE_PLACE} barWidthPx={barWidthPx} />
 }
 
 // One section of the bar, over the shared plank (no background of its own).
@@ -167,7 +191,7 @@ function MemorySection() {
     <StatSection
       width={HUD_MEMORY_SECTION_WIDTH_PX}
       icon={<SectionIcon background={{ textureMode: 'stretch', texture: { src: BACK_IMAGE }, uvs: MEMORY_ICON_UVS }} />}
-      title="Memory"
+      title={t('common.memory')}
       value={DEBUG_SCORE_OVERRIDE ? '99.999' : `${getShownScore()}`}
     />
   )
@@ -179,7 +203,7 @@ function BattleSection() {
     <StatSection
       width={HUD_BATTLE_SECTION_WIDTH_PX}
       icon={<SectionIcon background={{ textureMode: 'stretch', texture: { src: ATLAS_03_IMAGE }, uvs: SWORDS_ICON_UVS }} />}
-      title="Battle"
+      title={t('common.battle')}
       value={`${battleStats.stars}`}
     />
   )
@@ -203,7 +227,7 @@ function TimerPlate() {
         </UiEntity>
       ) : (
         <GameText
-          text="Paused"
+          text={t('hud.paused')}
           fontSize={STAT_FONT_SIZE_PX}
           color={getPausedBlinkColor()}
           uiTransform={{ width: '100%', flexGrow: 1, height: '100%', justifyContent: 'center' }}
@@ -239,7 +263,7 @@ function BoardsPlate() {
   return (
     <Plate width={HUD_BOARDS_PLATE_WIDTH_PX}>
       <UiEntity uiTransform={{ width: '100%', height: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <GameText text="Board" fontSize={HUD_SECTION_TITLE_FONT_SIZE_PX} uiTransform={{ margin: { bottom: 2 } }} />
+        <GameText text={t('hud.board')} fontSize={HUD_SECTION_TITLE_FONT_SIZE_PX} uiTransform={{ margin: { bottom: 2 } }} />
         <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
         {[0, 1, 2].map((boardIndex) => (
           <UiEntity
@@ -316,8 +340,8 @@ function CollectionSection() {
     <StatSection
       width={HUD_COLLECTION_SECTION_WIDTH_PX}
       icon={emblemUvs && <SectionIcon background={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: emblemUvs }} />}
-      title={`${collection.name} Season`}
-      value={`Lv ${levelInCollection(getNextCheckpoint(collection) - 1)}/${total}`}
+      title={t('season.name', { collection: collectionName(collection) })}
+      value={`${t('level.short', { level: levelInCollection(getNextCheckpoint(collection) - 1) })}/${total}`}
     />
   )
 }

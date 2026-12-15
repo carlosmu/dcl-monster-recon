@@ -36,6 +36,7 @@ import { elapsedTime, showBattle, showChallenges, showInventory, showLeaderboard
 import { getDefenseUpgrade, hasOneOfEachType } from '../../game/teams'
 import { getUnseenDefenseCount } from '../../game/battle'
 import { GameText, measureGameText } from '../GameText'
+import { t } from '../../i18n'
 
 interface CornerButtonProps {
   // Counts from the right edge: 0 is the rightmost button.
@@ -62,7 +63,6 @@ let lockedHintAt = 0
 
 // The Defense button's hint that a stronger monster is waiting (getDefenseUpgrade): shown for a while the
 // first time the button is on screen with that monster; the "!" stays until the team is updated.
-const UPGRADE_HINT = 'You have a stronger\nmonster for your team!'
 const UPGRADE_HINT_DURATION = 6 // seconds
 const HINT_PADDING_PX = 4
 let hintedUpgrade: number | null = null
@@ -71,7 +71,7 @@ let upgradeHintAt = -UPGRADE_HINT_DURATION
 // How far down the hint pushes the notification feed, which starts right under the buttons (0 = no hint).
 export function getUpgradeHintHeightPx(): number {
   if (getDefenseUpgrade() === null || elapsedTime - upgradeHintAt >= UPGRADE_HINT_DURATION) return 0
-  return measureGameText(UPGRADE_HINT, CORNER_BUTTON_LABEL_FONT_SIZE_PX).height + 2 * HINT_PADDING_PX + 8
+  return measureGameText(t('nav.defenseUpgrade'), CORNER_BUTTON_LABEL_FONT_SIZE_PX).height + 2 * HINT_PADDING_PX + 8
 }
 
 // An icon with its label under it, no frame (V2 mockup). The whole slot is the tap target.
@@ -198,20 +198,20 @@ export function CornerNav() {
         }}
         uiBackground={{ color: HUD_PANEL_BACKGROUND }}
       />
-      <CornerButton slot={3} label="Codex" iconUvs={NAV_CODEX_ICON_UVS} onPress={showInventory} />
+      <CornerButton slot={3} label={t('nav.codex')} iconUvs={NAV_CODEX_ICON_UVS} onPress={showInventory} />
       <CornerButton
         slot={2}
-        label="Defense"
+        label={t('nav.defense')}
         iconUvs={NAV_DEFENSE_ICON_UVS}
         onPress={showBattle}
         locked={!hasOneOfEachType()}
         badge={getUnseenDefenseCount()}
         alert={upgrade !== null}
-        alertHint={getUpgradeHintHeightPx() > 0 ? UPGRADE_HINT : undefined}
-        lockedHint="Catch one monster of each type"
+        alertHint={getUpgradeHintHeightPx() > 0 ? t('nav.defenseUpgrade') : undefined}
+        lockedHint={t('nav.defenseLocked')}
       />
-      <CornerButton slot={1} label="Rank" iconUvs={NAV_RANK_ICON_UVS} onPress={showLeaderboard} />
-      <CornerButton slot={0} label="Challenges" iconUvs={NAV_CHALLENGES_ICON_UVS} onPress={showChallenges} />
+      <CornerButton slot={1} label={t('nav.rank')} iconUvs={NAV_RANK_ICON_UVS} onPress={showLeaderboard} />
+      <CornerButton slot={0} label={t('nav.challenges')} iconUvs={NAV_CHALLENGES_ICON_UVS} onPress={showChallenges} />
     </UiEntity>
   )
 }

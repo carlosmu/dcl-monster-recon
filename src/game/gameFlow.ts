@@ -20,6 +20,7 @@ import { closePanel as closeWeeklyRewardsPanel, openPanel as openWeeklyRewardsPa
 import { setMaxCritters } from '../critterRain'
 import { cancelEditTeam, hasOneOfEachType, setupTeams } from './teams'
 import { abandonLiveFight, isFightMusicView, openBattleRanking, openRivalsAtOwnRank, resetBattleView, setupBattle, updateFightSounds, updatePickTimer } from './battle'
+import { setupLanguage } from '../i18n'
 import { setupChallenges } from './challenges'
 import { setupTutorial } from './tutorial'
 import { setupDebugSettings } from './debugSettings'
@@ -101,7 +102,7 @@ export const MATCH_ANIM_DURATION = 0.9
 export const COUNTDOWN_TOTAL_DURATION = 3
 
 // Mirrors the server's playerNotification message (see shared/messages.ts) - amount only means
-// something for 'points', checkpoint only for 'captured' (1-based, indexes MONSTER_NAMES above).
+// something for 'points', checkpoint only for 'captured' (1-based, the monster's number).
 export type NotificationKind = 'points' | 'captured' | 'bestTime'
 export interface NotificationEvent {
   playerName: string
@@ -580,6 +581,7 @@ export function setupGame() {
   setupFightTables()
   setupTableFightView()
   setupChallenges()
+  setupLanguage()
   setupTutorial()
   setupDebugSettings()
 

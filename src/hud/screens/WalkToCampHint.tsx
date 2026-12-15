@@ -7,6 +7,7 @@ import {
   getPlayButtonBottomPercent
 } from '../layout'
 import { GameText } from '../GameText'
+import { t } from '../../i18n'
 
 const HINT_FONT_SIZE_PX = 32
 const HINT_HEIGHT_PX = 64
@@ -39,7 +40,7 @@ export function WalkToCampHint() {
         }}
         uiBackground={{ color: MATCH_POPUP_BACKGROUND }}
       >
-        <GameText text="Walk into the camp to start collecting" fontSize={HINT_FONT_SIZE_PX} />
+        <GameText text={t('main.walkToCamp')} fontSize={HINT_FONT_SIZE_PX} />
       </UiEntity>
     </UiEntity>
   )

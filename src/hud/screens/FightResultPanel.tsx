@@ -29,6 +29,7 @@ import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { GameText, TEXT_BROWN, TEXT_IVORY, textIvory } from '../GameText'
 import { renderMonsterCard } from '../MonsterCard'
 import { explainMatchUp } from './FightClash'
+import { t, playerLabel, starsText } from '../../i18n'
 
 // After the title pops in with the score: the stars, then the rounds, then Continue.
 const STARS_DELAY_S = 0.4
@@ -37,7 +38,7 @@ const CONTINUE_DELAY_S = 1
 
 export const PANEL_SIDE_PADDING_PX = 28
 export const PANEL_BORDER_PX = 3
-const TITLE_WIDTH_PX = 230
+const TITLE_WIDTH_PX = 260
 export const LAUREL_SIZE_PX = 76
 const SCORE_WIDTH_PX = 220
 const PLAYER_NAME_FONT_SIZE_PX = 24
@@ -85,11 +86,11 @@ function getSizes() {
 export function FightResultPanel() {
   const fight = currentFight
   if (fight === null) return null
-  const t = getFightResultTime()
+  const time = getFightResultTime()
   const sizes = getSizes()
   const won = fight.winner === 'attacker'
   const lost = fight.winner === 'defender'
-  const popProgress = Math.min(1, t / BATTLE_RESULT_POP_DURATION)
+  const popProgress = Math.min(1, time / BATTLE_RESULT_POP_DURATION)
   const titleFontPx = sizes.titleFontPx * (BATTLE_RESULT_POP_SCALE - (BATTLE_RESULT_POP_SCALE - 1) * popProgress)
   const showLaurels = won && popProgress === 1
   const detail = getDetail(fight)
@@ -114,28 +115,28 @@ export function FightResultPanel() {
       <UiEntity uiTransform={{ height: sizes.titleFontPx * GAME_TEXT_LINE_HEIGHT_EM, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
         {showLaurels && renderIcon('laurel-left', ATLAS_03_IMAGE, LAUREL_LEFT_UVS, LAUREL_SIZE_PX)}
         <UiEntity key="title" uiTransform={{ width: TITLE_WIDTH_PX, height: '100%', flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
-          <GameText text={won ? 'Victory!' : lost ? 'Defeat' : 'Draw'} color={won ? GOLD : lost ? LIGHT_RED : TEXT_IVORY} fontSize={titleFontPx} />
+          <GameText text={t(won ? 'fight.victory' : lost ? 'fight.defeat' : 'fight.draw')} color={won ? GOLD : lost ? LIGHT_RED : TEXT_IVORY} fontSize={titleFontPx} />
         </UiEntity>
         {showLaurels && renderIcon('laurel-right', ATLAS_03_IMAGE, LAUREL_RIGHT_UVS, LAUREL_SIZE_PX)}
       </UiEntity>
       {renderScore(fight)}
       <UiEntity uiTransform={{ height: STAR_ICON_SIZE_PX, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', margin: { top: 4 } }}>
-        {t >= STARS_DELAY_S && renderStars(fight)}
+        {time >= STARS_DELAY_S && renderStars(fight)}
       </UiEntity>
       <UiEntity uiTransform={{ width: '100%', height: getRoundHeightPx(), flexShrink: 0, flexDirection: 'row', justifyContent: 'center', margin: { top: 10 } }}>
-        {t >= ROUNDS_DELAY_S && fight.matchUps.map((_, index) => renderRound(fight, index))}
+        {time >= ROUNDS_DELAY_S && fight.matchUps.map((_, index) => renderRound(fight, index))}
       </UiEntity>
       <UiEntity uiTransform={{ height: DETAIL_FONT_SIZE_PX * GAME_TEXT_LINE_HEIGHT_EM, flexShrink: 0, justifyContent: 'center', margin: { top: 4 } }}>
-        {t >= ROUNDS_DELAY_S && <GameText text={detail.text} color={detail.color} fontSize={DETAIL_FONT_SIZE_PX} />}
+        {time >= ROUNDS_DELAY_S && <GameText text={detail.text} color={detail.color} fontSize={DETAIL_FONT_SIZE_PX} />}
       </UiEntity>
       <UiEntity uiTransform={{ height: BUTTON_HEIGHT_PX, flexShrink: 0, margin: { top: 8 } }}>
-        {t >= CONTINUE_DELAY_S && (
+        {time >= CONTINUE_DELAY_S && (
           <UiEntity
             uiTransform={{ width: BUTTON_WIDTH_PX, height: BUTTON_HEIGHT_PX, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: MATCH_POPUP_RADIUS_PX }}
             uiBackground={{ color: GOLD }}
             onMouseDown={leaveFight}
           >
-            <GameText text="Continue" color={TEXT_BROWN} fontSize={BUTTON_FONT_SIZE_PX} />
+            <GameText text={t('result.continue')} color={TEXT_BROWN} fontSize={BUTTON_FONT_SIZE_PX} />
           </UiEntity>
         )}
       </UiEntity>
@@ -160,7 +161,7 @@ function renderScore(fight: ShownFight) {
         <GameText text="-" fontSize={scoreFontPx * 0.7} />
         {digit('defender')}
       </UiEntity>
-      {renderPlayer('defender', fight.rivalAddress, fight.defenderName)}
+      {renderPlayer('defender', fight.rivalAddress, playerLabel(fight.defenderName))}
     </UiEntity>
   )
 }
@@ -190,14 +191,14 @@ function renderPlayer(side: string, address: string, name: string) {
 function renderStars(fight: ShownFight) {
   const stars = fight.playerStars
   if (fight.rivalAddress === TRAINING_RIVAL.address || (fight.winner === 'attacker' && stars === 0)) {
-    return <GameText text="Practice Mode" color={textIvory(0.75)} fontSize={DETAIL_FONT_SIZE_PX} />
+    return <GameText text={t('result.practice')} color={textIvory(0.75)} fontSize={DETAIL_FONT_SIZE_PX} />
   }
-  if (stars === 0) return <GameText text={fight.winner === 'defender' ? 'No stars lost' : 'No star change'} color={textIvory(0.75)} fontSize={DETAIL_FONT_SIZE_PX} />
+  if (stars === 0) return <GameText text={t(fight.winner === 'defender' ? 'result.noStarsLost' : 'result.noStarChange')} color={textIvory(0.75)} fontSize={DETAIL_FONT_SIZE_PX} />
   return (
     <UiEntity uiTransform={{ flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
       {renderIcon('star', BACK_IMAGE, SCORE_ICON_UVS, STAR_ICON_SIZE_PX)}
       <GameText
-        text={`${stars > 0 ? '+' : ''}${stars} ${Math.abs(stars) === 1 ? 'star' : 'stars'}`}
+        text={starsText(stars, stars > 0 ? '+' : '')}
         color={stars > 0 ? GOLD : LIGHT_RED}
         fontSize={STARS_FONT_SIZE_PX}
         uiTransform={{ margin: { left: 8 } }}
@@ -265,7 +266,7 @@ function renderMonster(side: 'attacker' | 'defender', monster: FightMonster, win
             uiTransform={{ positionType: 'absolute', position: { bottom: 0, left: 0 }, width: '100%', height: POWER_LOST_FONT_SIZE_PX * 1.3, alignItems: 'center', justifyContent: 'center', borderRadius: 6 }}
             uiBackground={{ color: PANEL_FILL }}
           >
-            <GameText text="-1 power" color={LIGHT_RED} fontSize={POWER_LOST_FONT_SIZE_PX} />
+            <GameText text={t('result.powerLost')} color={LIGHT_RED} fontSize={POWER_LOST_FONT_SIZE_PX} />
           </UiEntity>
         )}
         {won && (
@@ -276,7 +277,7 @@ function renderMonster(side: 'attacker' | 'defender', monster: FightMonster, win
           />
         )}
       </UiEntity>
-      <GameText text={`Lv ${monster.level}`} color={lost ? textIvory(0.5) : TEXT_IVORY} fontSize={LEVEL_FONT_SIZE_PX} />
+      <GameText text={t('level.short', { level: monster.level })} color={lost ? textIvory(0.5) : TEXT_IVORY} fontSize={LEVEL_FONT_SIZE_PX} />
     </UiEntity>
   )
 }
@@ -294,12 +295,12 @@ function getDetail(fight: ShownFight): { text: string; color: Color4 } {
     const { winner, reason } = fight.matchUps[index]
     return { text: explainMatchUp(fight.attackerTeam[index], fight.defenderTeam[index], winner, reason), color: TEXT_IVORY }
   }
-  if (fight.decidedBy === 'forfeit') return { text: fight.playerAttacked ? 'You left the fight' : 'Your rival left the fight', color: TEXT_IVORY }
-  if (isUpsetWin(fight)) return { text: 'Upset! You beat a stronger team', color: GOLD }
+  if (fight.decidedBy === 'forfeit') return { text: t(fight.playerAttacked ? 'result.youLeft' : 'result.rivalLeft'), color: TEXT_IVORY }
+  if (isUpsetWin(fight)) return { text: t('result.upset'), color: GOLD }
   if (fight.decidedBy === 'levelSum') {
     const levelSum = (team: FightMonster[]) => team.reduce((sum, m) => sum + m.level, 0)
-    return { text: `Rounds tied. Level sum ${levelSum(fight.attackerTeam)} vs ${levelSum(fight.defenderTeam)}`, color: TEXT_IVORY }
+    return { text: t('result.levelSum', { mine: levelSum(fight.attackerTeam), theirs: levelSum(fight.defenderTeam) }), color: TEXT_IVORY }
   }
-  if (fight.powerLost.length > 0) return { text: 'Catch a monster again to get its power back', color: TEXT_IVORY }
-  return { text: 'Tap a round to see why', color: textIvory(0.55) }
+  if (fight.powerLost.length > 0) return { text: t('result.powerBack'), color: TEXT_IVORY }
+  return { text: t('result.tapRound'), color: textIvory(0.55) }
 }

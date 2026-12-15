@@ -18,6 +18,7 @@ import {
   DEFAULT_COLLECTION_STYLE,
   getCodexCollectionNameFontPx
 } from './codexStyle'
+import { t, collectionName } from '../../i18n'
 
 // Top of the Codex's grid column: "<  [ [icon] Insects Season   15/20 ]  >" - a ribbon in the
 // collection's colour, thin gold edge, the name centred in ivory, the count at its right end, the
@@ -59,7 +60,7 @@ export function CollectionHeader(props: { collection: ResolvedCollection; caught
               uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: style.emblemUvs }}
             />
           )}
-          <GameText text={`${collection.name} Season`} color={TEXT_IVORY} fontSize={getCodexCollectionNameFontPx()} />
+          <GameText text={t('season.name', { collection: collectionName(collection) })} color={TEXT_IVORY} fontSize={getCodexCollectionNameFontPx()} />
           <GameText
             text={`${caught}/${total}`}
             color={TEXT_IVORY}

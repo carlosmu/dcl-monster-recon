@@ -5,6 +5,7 @@ export const BACK_IMAGE = 'assets/images/atlas_01.png'
 export const ATLAS_02_IMAGE = 'assets/images/atlas_02.png'
 export const ATLAS_03_IMAGE = 'assets/images/atlas_03.png' // the small icons, a 4x4 sheet of 128px cells
 export const ATLAS_04_IMAGE = 'assets/images/atlas_04.png' // the wide plates and bars, and the fight hand's fade and glow
+export const FLAGS_IMAGE = 'assets/images/flags.png' // the languages' flags, a 2x2 sheet of 64px cells in LANGUAGES order (src/i18n)
 export const SPINNER_IMAGE = 'assets/images/spinner.png'
 // The wooden plank (copied from Claim Bite) behind the HUD bar (Header.tsx), nine-sliced: the frame and corners keep their shape, only the middle stretches.
 // Frame background shared by the memory-match board, checkpoint select, codex, and leaderboard
@@ -27,6 +28,7 @@ export const PRELOAD_TEXTURES: string[] = [
   ATLAS_02_IMAGE,
   ATLAS_03_IMAGE,
   ATLAS_04_IMAGE,
+  FLAGS_IMAGE,
   SPINNER_IMAGE,
   BOARD_FRAME_IMAGE,
   FALLBACK_PROFILE_PIC_IMAGE,

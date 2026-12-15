@@ -17,7 +17,7 @@ export function getMonsterCaptures(slot: number): number {
   return collectionCounts[slot] ?? 0
 }
 
-// One line per monster, in slot order (index 0 = checkpoint 1), matching MONSTER_NAMES.
+// One line per monster, in slot order (index 0 = checkpoint 1).
 export const MONSTER_DESCRIPTIONS = [
   'Bursts out of the camp crates at night, red with rage and ripe for a fight.',
   'Burrows under the paths and bites ankles. Its leafy top gives it away.',

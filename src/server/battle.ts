@@ -9,6 +9,7 @@ import { resetDayIdFor, weekIdFor } from '../shared/weeks'
 import { countChallenge } from './challenges'
 import { showsFakeRivals } from './debugSettings'
 import { DEBUG_FAKE_RIVALS, DEBUG_FAKE_RIVAL_ENTRIES, DEBUG_RIVAL_PREFIX } from '../debugFlags'
+import type { StringKey } from '../i18n/en'
 
 // Async PvP (design/data-v2.md, section 4): the rival selector, the attack against a saved defence,
 // the one-attack-per-rival-a-day limit and both players' fight history.
@@ -348,16 +349,16 @@ export function setupBattle(deps: BattleDeps) {
     const attacker = context.from
     const defender = data.defender
     deps.trackPlayer(attacker)
-    const refuse = (error: string) => room.send('fightStarted', { error, defenderAddress: '', defenderName: '' }, { to: [attacker] })
-    if (defender === attacker) return refuse("You can't attack yourself.")
+    const refuse = (error: StringKey) => room.send('fightStarted', { error, defenderAddress: '', defenderName: '' }, { to: [attacker] })
+    if (defender === attacker) return refuse('error.fight.self')
     const table = Number.isInteger(data.table) && data.table >= 0 && data.table < MAX_FIGHT_TABLES ? data.table : -1
     // A fight left open (the scene reloaded mid-fight) is cancelled first.
     if (openFights.has(attacker)) await cancelFight(attacker)
     // One fight per table, so its 3D cards show one fight.
     for (const [other, fight] of openFights) {
-      if (other !== attacker && table >= 0 && fight.table === table) return refuse('This table is busy. Try another one.')
+      if (other !== attacker && table >= 0 && fight.table === table) return refuse('error.fight.tableBusy')
     }
-    if (!hasOneOfEachType(await deps.getCollectedMonsters(attacker))) return refuse('Catch one monster of each type first.')
+    if (!hasOneOfEachType(await deps.getCollectedMonsters(attacker))) return refuse('error.fight.needTypes')
     const practiceRival = getPracticeRivals().find((rival) => rival.address === defender)
     if (practiceRival !== undefined) {
       openFights.set(attacker, { attackerAddress: attacker, playerName: data.playerName, defenderAddress: defender, defenderName: practiceRival.playerName, defenderTeam: practiceDefense(practiceRival), picks: [], practice: true, table, winners: [] })
@@ -367,9 +368,9 @@ export function setupBattle(deps: BattleDeps) {
     }
     const defenderTeams = await getPlayerTeams(defender)
     const defenders = await getDefenders()
-    if (!isTeamComplete(defenderTeams.defense) || defenders[defender] === undefined) return refuse('This rival has no defence team.')
+    if (!isTeamComplete(defenderTeams.defense) || defenders[defender] === undefined) return refuse('error.fight.noDefense')
     const daily = await getDailyAttacks(attacker)
-    if (daily.targets.includes(defender)) return refuse('You already attacked this rival today.')
+    if (daily.targets.includes(defender)) return refuse('error.fight.attackedToday')
     // Claimed before any await below, so a second start sent at once is refused too.
     daily.targets.push(defender)
     await Storage.player.set(attacker, DAILY_KEY, daily)
@@ -392,12 +393,12 @@ export function setupBattle(deps: BattleDeps) {
     if (!context) return
     const attacker = context.from
     const fight = openFights.get(attacker)
-    const refuse = (error: string) => room.send('roundResult', { error, round: -1, attacker: NO_MONSTER, defender: NO_MONSTER, winner: '', reason: '' }, { to: [attacker] })
-    if (fight === undefined) return refuse('No fight in progress.')
+    const refuse = (error: StringKey) => room.send('roundResult', { error, round: -1, attacker: NO_MONSTER, defender: NO_MONSTER, winner: '', reason: '' }, { to: [attacker] })
+    if (fight === undefined) return refuse('error.fight.none')
     const slot = data.slot
     const collected = await deps.getCollectedMonsters(attacker)
-    if (!Number.isInteger(slot) || collected[slot] !== true) return refuse('You can only play monsters you caught.')
-    if (fight.picks.some((pick) => pick.type === getMonsterType(slot))) return refuse('You already played that type.')
+    if (!Number.isInteger(slot) || collected[slot] !== true) return refuse('error.fight.notCaught')
+    if (fight.picks.some((pick) => pick.type === getMonsterType(slot))) return refuse('error.fight.typePlayed')
     if (fight.picks.length >= 3) return
     const pick: FightMonster = { slot, type: getMonsterType(slot), level: monsterLevel(slot), captures: (await deps.getCollectionCounts(attacker))[slot] ?? 0 }
     if (openFights.get(attacker) !== fight) return // left while this was loading

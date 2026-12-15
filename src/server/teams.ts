@@ -1,6 +1,7 @@
 import { Storage } from '@dcl/sdk/server'
 import { room } from '../shared/messages'
 import { TOTAL_CHECKPOINTS, getMonsterType } from '../game/collections'
+import type { StringKey } from '../i18n/en'
 
 // The defence team (design/data-v2.md, section 3). Attacks pick a card per round instead of a
 // saved team; an attack team saved before that is ignored.
@@ -46,19 +47,19 @@ export function getDefenders(): Promise<DefenderIndex> {
 }
 
 // Why a team can't be saved, or null if it can. collectedMonsters is the player's progress.
-function validateTeam(slots: number[], collectedMonsters: boolean[]): string | null {
-  if (slots.length !== 3) return 'A team needs 3 monsters.'
-  if (new Set(slots).size !== 3) return 'A monster can only be once in a team.'
+function validateTeam(slots: number[], collectedMonsters: boolean[]): StringKey | null {
+  if (slots.length !== 3) return 'error.team.size'
+  if (new Set(slots).size !== 3) return 'error.team.repeated'
   for (const slot of slots) {
     if (!Number.isInteger(slot) || slot < 0 || slot >= TOTAL_CHECKPOINTS || collectedMonsters[slot] !== true) {
-      return 'You can only use monsters you caught.'
+      return 'error.team.notCaught'
     }
   }
-  if (new Set(slots.map(getMonsterType)).size !== 3) return 'A team needs one Strength, one Instinct and one Focus.'
+  if (new Set(slots.map(getMonsterType)).size !== 3) return 'error.team.types'
   return null
 }
 
-function sendTeams(address: string, teams: PlayerTeams, error: string) {
+function sendTeams(address: string, teams: PlayerTeams, error: StringKey | '') {
   room.send('teamsUpdate', { defense: teams.defense ?? [], error }, { to: [address] })
 }
 
@@ -88,7 +89,7 @@ export function setupTeams(getCollectedMonsters: (address: string) => Promise<bo
     if (!(await Storage.player.set(address, TEAMS_KEY, teams))) {
       teams.defense = previous.team
       teams.updatedAt = previous.updatedAt
-      sendTeams(address, teams, 'Could not save the team. Try again.')
+      sendTeams(address, teams, 'error.team.save')
       return
     }
     // Listed as a rival only with a complete defence.

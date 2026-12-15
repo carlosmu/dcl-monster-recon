@@ -25,9 +25,9 @@ import { RANKS, getRankIndex } from '../../shared/stars'
 import { GameText, TEXT_BROWN, TEXT_IVORY, textIvory } from '../GameText'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { Window, getTitlePlankOverlapPx, renderTitlePlank } from '../Window'
+import { t, collectionName, rankName } from '../../i18n'
 
 const FULL_IMAGE_UVS = [0, 0, 0, 1, 1, 1, 1, 0]
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 // Sizes on mobile, where the ten rows and the player's own fill the window; desktop draws them
 // DESKTOP_SCALE times bigger.
@@ -74,7 +74,7 @@ export function LeaderboardScreen() {
   const px = (size: number) => size * scale
   return (
     <Window onClose={closeLeaderboard} minHeight="80%">
-      {renderTitlePlank(`${getFeaturedCollection().name} Season Leaderboard`, NAV_RANK_ICON_UVS)}
+      {renderTitlePlank(t('leaderboard.title', { collection: collectionName(getFeaturedCollection()) }), NAV_RANK_ICON_UVS)}
       <UiEntity
         key="tabs"
         uiTransform={{
@@ -87,8 +87,8 @@ export function LeaderboardScreen() {
           margin: { top: getTitlePlankOverlapPx() }
         }}
       >
-        {renderTab('Memory', 'memory', BACK_IMAGE, MEMORY_ICON_UVS, px)}
-        {renderTab('Battle', 'battle', ATLAS_03_IMAGE, SWORDS_ICON_UVS, px)}
+        {renderTab(t('common.memory'), 'memory', BACK_IMAGE, MEMORY_ICON_UVS, px)}
+        {renderTab(t('common.battle'), 'battle', ATLAS_03_IMAGE, SWORDS_ICON_UVS, px)}
       </UiEntity>
       {leaderboardTab === 'battle' ? renderBattleTable(px) : renderMemoryTable(px)}
     </Window>
@@ -139,14 +139,14 @@ function renderSubtitle(note: string, justifyContent: 'center' | 'flex-start', p
 function renderMemoryTable(px: Scale) {
   const end = new Date(seasonStartMs(seasonFor(Date.now()) + 1))
   // Past its end with no next season prepared yet, the last one just goes on.
-  const note = end.getTime() > Date.now() ? `Ends ${MONTHS[end.getUTCMonth()]} ${end.getUTCDate()}, 10AM UTC` : ''
+  const note = end.getTime() > Date.now() ? t('leaderboard.ends', { month: t('leaderboard.months').split(',')[end.getUTCMonth()], day: end.getUTCDate() }) : ''
   const rows = leaderboardSeason.map((entry) => ({ address: entry.address, playerName: entry.playerName, value: formatPoints(entry.score), level: entry.level }))
   return (
     <UiEntity key="memory" uiTransform={{ width: '100%', flexGrow: 1, flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
-      {renderSubtitle(note, 'center', px, <GameText text="Global ranking" color={TEXT_BROWN} fontSize={px(SUBTITLE_FONT_SIZE_PX)} />)}
-      {rows.length === 0 ? renderMessage('No scores yet', px) : rows.map((row, index) => renderRow(row, index, BACK_IMAGE, MEMORY_ICON_UVS, px))}
+      {renderSubtitle(note, 'center', px, <GameText text={t('leaderboard.global')} color={TEXT_BROWN} fontSize={px(SUBTITLE_FONT_SIZE_PX)} />)}
+      {rows.length === 0 ? renderMessage(t('leaderboard.empty'), px) : rows.map((row, index) => renderRow(row, index, BACK_IMAGE, MEMORY_ICON_UVS, px))}
       {mySeasonRank !== null &&
-        renderMyRow(mySeasonRank.position, formatPoints(mySeasonRank.score), mySeasonRank.level, 'Win a board to enter the ranking', BACK_IMAGE, MEMORY_ICON_UVS, px)}
+        renderMyRow(mySeasonRank.position, formatPoints(mySeasonRank.score), mySeasonRank.level, t('leaderboard.winToEnter'), BACK_IMAGE, MEMORY_ICON_UVS, px)}
     </UiEntity>
   )
 }
@@ -157,16 +157,16 @@ function renderBattleTable(px: Scale) {
   const isMyRank = rankingRankIndex === getRankIndex(battleStats.stars)
   return (
     <UiEntity key="battle" uiTransform={{ width: '100%', flexGrow: 1, flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
-      {renderSubtitle('Resets Mon, 10AM UTC', 'flex-start', px, RANKS.map((_, index) => renderRankTab(index, px)))}
+      {renderSubtitle(t('leaderboard.resets'), 'flex-start', px, RANKS.map((_, index) => renderRankTab(index, px)))}
       {ranking === null
-        ? renderMessage('Loading...', px)
+        ? renderMessage(t('common.loading'), px)
         : ranking.entries.length === 0
-          ? renderMessage('No fights in this rank yet', px)
+          ? renderMessage(t('leaderboard.noFights'), px)
           : ranking.entries.map((entry, index) =>
               renderRow({ address: entry.address, playerName: entry.playerName, value: formatStarsGained(entry.starsGained) }, index, BACK_IMAGE, SCORE_ICON_UVS, px)
             )}
       {ranking !== null && isMyRank &&
-        renderMyRow(ranking.myPosition, formatStarsGained(ranking.myStarsGained), undefined, 'Fight this week to enter the ranking', BACK_IMAGE, SCORE_ICON_UVS, px)}
+        renderMyRow(ranking.myPosition, formatStarsGained(ranking.myStarsGained), undefined, t('leaderboard.fightToEnter'), BACK_IMAGE, SCORE_ICON_UVS, px)}
     </UiEntity>
   )
 }
@@ -181,7 +181,7 @@ function renderRankTab(index: number, px: Scale) {
       uiBackground={{ color: selected ? HUD_PANEL_BACKGROUND : ROW_BACKGROUND }}
       onMouseDown={() => showRankingRank(index)}
     >
-      <GameText text={RANKS[index].name} color={selected ? TEXT_IVORY : TEXT_BROWN} fontSize={px(RANK_TAB_FONT_SIZE_PX)} />
+      <GameText text={rankName(RANKS[index].name)} color={selected ? TEXT_IVORY : TEXT_BROWN} fontSize={px(RANK_TAB_FONT_SIZE_PX)} />
     </UiEntity>
   )
 }
@@ -242,7 +242,7 @@ function renderRow(row: Row, index: number, iconSrc: string, iconUvs: number[], 
 // Where the player stands, at the bottom of the window, in green; `hint` when they aren't ranked yet.
 function renderMyRow(position: number, value: string, level: number | undefined, hint: string, iconSrc: string, iconUvs: number[], px: Scale) {
   const player = getPlayer()
-  const row: Row = { address: player?.userId ?? '', playerName: player?.name ?? 'You', value, level }
+  const row: Row = { address: player?.userId ?? '', playerName: player?.name ?? t('common.you'), value, level }
   return (
     <UiEntity key="mine" uiTransform={{ width: '100%', flexGrow: 1, flexShrink: 0, flexDirection: 'column', justifyContent: 'flex-end', padding: { top: px(4) } }}>
       <UiEntity
@@ -262,7 +262,7 @@ function renderMyRow(position: number, value: string, level: number | undefined,
         ) : (
           [
             <UiEntity key="position" uiTransform={{ width: px(MY_ROW_WIDTH_PX), height: '100%', flexShrink: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-              <GameText text="Your position" color={TEXT_BROWN} fontSize={px(13)} />
+              <GameText text={t('leaderboard.yourPosition')} color={TEXT_BROWN} fontSize={px(13)} />
               <GameText text={`#${position}`} color={TEXT_BROWN} fontSize={px(19)} />
             </UiEntity>,
             ...renderPlayer(row, MY_ROW, iconSrc, iconUvs, px)
@@ -303,7 +303,7 @@ function renderLevel(level: number, size: { height: number; fontSize: number }, 
       uiBackground={{ color: PILL_BACKGROUND }}
     >
       {emblemUvs && renderIcon(ATLAS_02_IMAGE, emblemUvs, px(size.fontSize + 2))}
-      <GameText text={`Lv ${level > 0 ? levelInCollection(level - 1) : 0}`} color={TEXT_BROWN} fontSize={px(size.fontSize - 2)} uiTransform={{ margin: { left: px(4) } }} />
+      <GameText text={t('level.short', { level: level > 0 ? levelInCollection(level - 1) : 0 })} color={TEXT_BROWN} fontSize={px(size.fontSize - 2)} uiTransform={{ margin: { left: px(4) } }} />
     </UiEntity>
   )
 }

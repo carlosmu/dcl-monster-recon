@@ -13,6 +13,7 @@ import { Color4, Vector3 } from '@dcl/sdk/math'
 import { EntityNames } from '../assets/scene/entity-names'
 import { getLeaderboardFaceUrl } from './leaderboardProfileCache'
 import { RESOLVED_COLLECTIONS, getCollectionForSlot, levelInCollection } from './game/collections'
+import { t, getLanguage } from './i18n'
 
 // In-world copy of the leaderboard's rows only - no title, no frame. Everything hangs off an
 // anchor entity placed in the Creator Hub (LBoard_Weekly, LBoard_All_Time), so moving/rotating/
@@ -107,6 +108,8 @@ interface Row3d {
 interface Panel {
   anchorName: EntityNames
   rows: Row3d[] | null
+  headers: Entity[] // the level and score columns' titles
+  entries: Leaderboard3dEntry[] // the last ones shown, to write them again in another language
 }
 
 const panels = new Map<EntityNames, Panel>()
@@ -114,7 +117,7 @@ const panels = new Map<EntityNames, Panel>()
 function getPanel(anchorName: EntityNames): Panel {
   let panel = panels.get(anchorName)
   if (panel === undefined) {
-    panel = { anchorName, rows: null }
+    panel = { anchorName, rows: null, headers: [], entries: [] }
     panels.set(anchorName, panel)
   }
   return panel
@@ -187,18 +190,17 @@ function createRow(parent: Entity, index: number): Row3d {
 function formatLevel(level: number): string {
   if (level <= 0) return '0'
   const slot = level - 1
-  return `C${RESOLVED_COLLECTIONS.indexOf(getCollectionForSlot(slot)) + 1} L${levelInCollection(slot)}`
+  return t('board3d.levelOf', { collection: RESOLVED_COLLECTIONS.indexOf(getCollectionForSlot(slot)) + 1, level: levelInCollection(slot) })
 }
 
 // Column titles, only over the two numeric columns - rank, face and name read fine without one.
 // Sits one row above row 1 (see createRow).
-function createHeader(parent: Entity) {
+function createHeader(parent: Entity): Entity[] {
   const y = 0.5 * ROW_HEIGHT_M - TOP_OFFSET_M
-  TextShape.getMutable(
-    createText(parent, LEFT + LEVEL_CENTER_PX * PX_TO_M, y, TextAlignMode.TAM_MIDDLE_CENTER, TEXT_COLOR)
-  ).text = 'LvL'
-  TextShape.getMutable(createText(parent, LEFT + PANEL_WIDTH_M, y, TextAlignMode.TAM_MIDDLE_RIGHT, TEXT_COLOR)).text =
-    'Score'
+  return [
+    createText(parent, LEFT + LEVEL_CENTER_PX * PX_TO_M, y, TextAlignMode.TAM_MIDDLE_CENTER, TEXT_COLOR),
+    createText(parent, LEFT + PANEL_WIDTH_M, y, TextAlignMode.TAM_MIDDLE_RIGHT, TEXT_COLOR)
+  ]
 }
 
 // Built on the first update rather than at setup: the anchor comes from the scene composite, so
@@ -207,7 +209,7 @@ function ensureRows(panel: Panel): Row3d[] | null {
   if (panel.rows !== null) return panel.rows
   const anchor = engine.getEntityOrNullByName(panel.anchorName)
   if (anchor === null) return null
-  createHeader(anchor)
+  panel.headers = createHeader(anchor)
   panel.rows = Array.from({ length: ROWS }, (_, index) => createRow(anchor, index))
   return panel.rows
 }
@@ -229,8 +231,12 @@ function truncateName(name: string): string {
 }
 
 export function updateLeaderboard3d(anchorName: EntityNames, entries: Leaderboard3dEntry[]) {
-  const built = ensureRows(getPanel(anchorName))
+  const panel = getPanel(anchorName)
+  const built = ensureRows(panel)
   if (built === null) return
+  panel.entries = entries
+  TextShape.getMutable(panel.headers[0]).text = t('board3d.level')
+  TextShape.getMutable(panel.headers[1]).text = t('board3d.score')
   built.forEach((row, index) => {
     const entry = entries[index]
     row.address = entry?.address ?? ''
@@ -243,7 +249,12 @@ export function updateLeaderboard3d(anchorName: EntityNames, entries: Leaderboar
 }
 
 export function setupLeaderboard3d() {
+  let language = getLanguage()
   engine.addSystem((dt: number) => {
+    if (language !== getLanguage()) {
+      language = getLanguage()
+      for (const panel of panels.values()) if (panel.rows !== null) updateLeaderboard3d(panel.anchorName, panel.entries)
+    }
     sinceFaceRefresh += dt
     if (sinceFaceRefresh < FACE_REFRESH_INTERVAL) return
     sinceFaceRefresh = 0
