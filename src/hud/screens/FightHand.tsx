@@ -35,7 +35,7 @@ const BOTTOM_MARGIN_PX = 4
 const HAND_HEIGHT_PX = TYPES_HEIGHT_PX + MONSTERS_HEIGHT_PX + TIME_BAR_MARGIN_PX + TIME_BAR_HEIGHT_PX + INFO_HEIGHT_PX + BOTTOM_MARGIN_PX
 const FADE_WIDTH_PX = 1100
 // Across, from the middle: the picked monster, two on each side, an arrow, and on desktop Fight! on
-// the right, a circle as tall as the row allows (on mobile it's MobileFightButton).
+// the right, a rounded rectangle (on mobile it's a circle, MobileFightButton).
 const MAX_MONSTERS = 5
 const MONSTER_WIDTH_PX = 61
 const PICKED_SCALE = 2.1
@@ -46,16 +46,19 @@ const ARROW_WIDTH_PX = 76
 const ARROW_CENTER_PX = PICKED_WIDTH_PX / 2 + 2 * (MONSTER_WIDTH_PX + MONSTER_GAP_PX) + ARROW_WIDTH_PX / 2
 const TIME_BAR_WIDTH_PX = 320
 const TIME_BAR_LOW_FRACTION = 1 / 3 // red from here: the last 10 seconds
-const FIGHT_SIZE_PX = 140
+const FIGHT_WIDTH_PX = 160
+const FIGHT_HEIGHT_PX = 64
+const FIGHT_RADIUS_PX = 14
+const FIGHT_FONT_SIZE_PX = 38
 const FIGHT_GAP_PX = 90 // from the arrow, so a tap meant for one does not land on the other
-const FIGHT_CENTER_PX = ARROW_CENTER_PX + ARROW_WIDTH_PX / 2 + FIGHT_GAP_PX + FIGHT_SIZE_PX / 2
-const FIGHT_FONT_FRACTION = 0.27 // of the circle's size, on both
+const FIGHT_CENTER_PX = ARROW_CENTER_PX + ARROW_WIDTH_PX / 2 + FIGHT_GAP_PX + FIGHT_WIDTH_PX / 2
 // Mobile's Fight!: bigger than the native jump button but centred on it (then shifted left). The jump button's circle is in the mobile client's own layout (godot-explorer,
 // joypad.tscn and hud_margins.tres), which uses the same 1600x720 canvas.
 const JUMP_BUTTON_SIZE_PX = 156
 const JUMP_BUTTON_RIGHT_PX = 108
 const JUMP_BUTTON_BOTTOM_PX = 45
 const MOBILE_FIGHT_SIZE_PX = 200
+const MOBILE_FIGHT_FONT_SIZE_PX = 54
 // How far left of the jump button's exact spot it sits.
 const MOBILE_FIGHT_SHIFT_LEFT_PX = 40
 
@@ -107,7 +110,7 @@ export function FightHand() {
         {Array.from({ length: shown }, (_, i) => renderMonster(firstOffset + i, px))}
         {card.count > 1 && renderArrow('<', -1, px)}
         {card.count > 1 && renderArrow('>', 1, px)}
-        {!isMobile() && renderCentered('fight', FIGHT_CENTER_PX, FIGHT_SIZE_PX, FIGHT_SIZE_PX, px, undefined, renderFightCircle(card.slot, px(FIGHT_SIZE_PX)))}
+        {!isMobile() && renderCentered('fight', FIGHT_CENTER_PX, FIGHT_WIDTH_PX, FIGHT_HEIGHT_PX, px, undefined, renderFightButton(card.slot, px(FIGHT_WIDTH_PX), px(FIGHT_HEIGHT_PX), px(FIGHT_RADIUS_PX), px(FIGHT_FONT_SIZE_PX)))}
       </UiEntity>
       {renderTimeBar(px)}
       <UiEntity key="info" uiTransform={{ height: px(INFO_HEIGHT_PX), flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
@@ -135,21 +138,21 @@ export function MobileFightButton() {
         height: MOBILE_FIGHT_SIZE_PX
       }}
     >
-      {renderFightCircle(card.slot, MOBILE_FIGHT_SIZE_PX)}
+      {renderFightButton(card.slot, MOBILE_FIGHT_SIZE_PX, MOBILE_FIGHT_SIZE_PX, MOBILE_FIGHT_SIZE_PX / 2, MOBILE_FIGHT_FONT_SIZE_PX)}
     </UiEntity>
   )
 }
 
-// Fight! itself, the same gold circle on desktop and mobile; dimmed while a round is turning over.
-function renderFightCircle(slot: number, sizePx: number) {
+// Fight! itself, gold: a rounded rectangle on desktop, a circle on mobile; dimmed while a round is turning over.
+function renderFightButton(slot: number, widthPx: number, heightPx: number, radiusPx: number, fontSizePx: number) {
   const canPlay = isPickingCard()
   return (
     <UiEntity
       uiTransform={{
-        width: sizePx,
-        height: sizePx,
+        width: widthPx,
+        height: heightPx,
         flexShrink: 0,
-        borderRadius: sizePx / 2,
+        borderRadius: radiusPx,
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: CTA_BORDER_PX,
@@ -158,7 +161,7 @@ function renderFightCircle(slot: number, sizePx: number) {
       uiBackground={{ color: canPlay ? CTA_COLOR : FIGHT_DISABLED_COLOR }}
       onMouseDown={canPlay ? () => playCard(slot) : undefined}
     >
-      <GameText text={t('fight.play')} color={canPlay ? TEXT_BROWN : textIvory(0.5)} fontSize={sizePx * FIGHT_FONT_FRACTION} />
+      <GameText text={t('fight.play')} color={canPlay ? TEXT_BROWN : textIvory(0.5)} fontSize={fontSizePx} />
     </UiEntity>
   )
 }
