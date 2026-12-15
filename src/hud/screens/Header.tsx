@@ -294,7 +294,7 @@ function getCurrentCollection(): ResolvedCollection {
   return getFeaturedCollection()
 }
 
-// The collection: its emblem (the Codex ribbon's), its name, and "Lv N/total" -
+// The collection: its emblem (the Codex ribbon's), its name as the season's, and "Lv N/total" -
 // the level to play next out of the collection's levels.
 function CollectionSection() {
   const collection = getCurrentCollection()
@@ -304,7 +304,7 @@ function CollectionSection() {
     <StatSection
       width={HUD_COLLECTION_SECTION_WIDTH_PX}
       icon={emblemUvs && <SectionIcon background={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: emblemUvs }} />}
-      title={collection.name}
+      title={`${collection.name} Season`}
       value={`Lv ${levelInCollection(getNextCheckpoint(collection) - 1)}/${total}`}
     />
   )
