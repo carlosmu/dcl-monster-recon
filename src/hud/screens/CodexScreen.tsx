@@ -1,5 +1,5 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
-import { BODY_PADDING_PX, getCanvasMainWidthPx, getPlankContentTopPx } from '../layout'
+import { BODY_PADDING_PX, FULL_SCREEN_MARGIN_PX, getCanvasMainWidthPx, getPlankContentTopPx } from '../layout'
 import { closeInventory, codexCollectionIndex, codexSelectedSlot, getDefaultCodexSlot, selectCodexSlot, stepCodexCollection } from '../../game/gameFlow'
 import { RESOLVED_COLLECTIONS } from '../../game/collections'
 import { getMonsterType } from '../../game/monsters'
@@ -11,7 +11,6 @@ import { MonsterDetails } from '../codex/MonsterDetails'
 import { MonsterTypeRow } from '../codex/MonsterTypeRow'
 import {
   CODEX_COLUMN_GAP_PX,
-  CODEX_FULL_SCREEN_MARGIN_PX,
   CODEX_DIVIDER_PX,
   CODEX_LINE,
   CODEX_TYPE_ORDER,
@@ -50,7 +49,7 @@ export function CodexScreen(props: { fullScreen?: boolean }) {
   const thumbSizePx = getCodexThumbSizePx(Math.max(...slotsByType.map((row) => row.slots.length)))
   const widthPx = getCodexWidthPx()
   const contentHeightPx = getCodexContentHeightPx()
-  const margin = props.fullScreen === true ? CODEX_FULL_SCREEN_MARGIN_PX : BODY_PADDING_PX
+  const margin = props.fullScreen === true ? FULL_SCREEN_MARGIN_PX : BODY_PADDING_PX
   return (
     <UiEntity
       uiTransform={{

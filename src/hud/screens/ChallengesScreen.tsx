@@ -21,11 +21,17 @@ import { challengeProgress, getTimeUntilResetText } from '../../game/challenges'
 import { type ChallengeDef, type ChallengeMetric, WEEKLY_CHALLENGES } from '../../shared/challenges'
 import { GameText, TEXT_BROWN } from '../GameText'
 import { Window, renderTitlePlank } from '../Window'
+import { isFullScreenWindowOpen } from '../visibility'
 import { t, challengeTitle } from '../../i18n'
 
-// Sizes on mobile, where the four challenges fill the window; desktop draws them DESKTOP_SCALE
-// times bigger.
+// Desktop draws these sizes DESKTOP_SCALE times bigger. Mobile, full screen, FULL_SCREEN_SCALE, with the
+// two sections side by side and taller cards.
 const DESKTOP_SCALE = 1.4
+const FULL_SCREEN_SCALE = 1.25
+const FULL_SCREEN_PRIZE_HEIGHT_PX = 96
+const FULL_SCREEN_CARD_HEIGHT_PX = 124
+const FULL_SCREEN_ICON_TILE_SIZE_PX = 72
+const FULL_SCREEN_SECTION_WIDTH = '49%'
 const CONTENT_WIDTH = '96%' // of the window's inside, clear of the parchment's torn edge
 const SUMMARY_FONT_SIZE_PX = 22
 const HOURGLASS_SIZE_PX = 28
@@ -40,7 +46,7 @@ const CARD_PADDING_PX = 8
 const CARD_RADIUS_PX = 10
 const CARD_BORDER_PX = 2
 const ICON_TILE_SIZE_PX = 48
-const ICON_SIZE_PX = 40
+const ICON_SIZE_FRACTION = 40 / 48 // of its tile
 const TITLE_FONT_SIZE_PX = 24
 const BAR_HEIGHT_PX = 10
 const COUNT_WIDTH_PX = 64
@@ -64,14 +70,15 @@ type Scale = (size: number) => number
 // collection ones (Memory Match) and the battle ones apart, a card each. Progress only: there's no
 // reward yet, so the panel on the top row's left half says prizes are coming.
 export function ChallengesScreen() {
-  const scale = isMobile() ? 1 : DESKTOP_SCALE
+  const fullScreen = isFullScreenWindowOpen()
+  const scale = isMobile() ? FULL_SCREEN_SCALE : DESKTOP_SCALE
   const px = (size: number) => size * scale
   const doneCount = WEEKLY_CHALLENGES.filter((challenge, index) => getProgress(index) >= challenge.target).length
   return (
-    <Window onClose={closeChallenges} minHeight="80%">
+    <Window onClose={closeChallenges} minHeight={fullScreen ? '100%' : '80%'}>
       {renderTitlePlank(t('challenges.title'), NAV_CHALLENGES_ICON_UVS)}
       <UiEntity key="top" uiTransform={{ width: '100%', height: getPlankContentTopPx(), flexShrink: 0 }} />
-      <UiEntity key="summary" uiTransform={{ width: CONTENT_WIDTH, height: px(PRIZE_HEIGHT_PX), flexShrink: 0, flexDirection: 'row', margin: { top: px(4) } }}>
+      <UiEntity key="summary" uiTransform={{ width: CONTENT_WIDTH, height: px(fullScreen ? FULL_SCREEN_PRIZE_HEIGHT_PX : PRIZE_HEIGHT_PX), flexShrink: 0, flexDirection: 'row', margin: { top: px(4) } }}>
         <UiEntity
           key="prizes"
           uiTransform={{ width: '50%', height: '100%', flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: px(CARD_RADIUS_PX) }}
@@ -88,8 +95,10 @@ export function ChallengesScreen() {
           </UiEntity>
         </UiEntity>
       </UiEntity>
-      {renderSection(t('challenges.collection'), 'collection', px)}
-      {renderSection(t('common.battle'), 'battle', px)}
+      <UiEntity key="sections" uiTransform={{ width: CONTENT_WIDTH, flexShrink: 0, flexDirection: fullScreen ? 'row' : 'column', justifyContent: 'space-between', margin: { top: fullScreen ? px(CARD_GAP_PX) : 0 } }}>
+        {renderSection(t('challenges.collection'), 'collection', px)}
+        {renderSection(t('common.battle'), 'battle', px)}
+      </UiEntity>
     </Window>
   )
 }
@@ -105,7 +114,7 @@ function renderIcon(src: string, uvs: number[], size: number) {
 // The section's name with a line out to the right edge, over its cards.
 function renderSection(title: string, kind: ChallengeDef['kind'], px: Scale) {
   return (
-    <UiEntity key={kind} uiTransform={{ width: CONTENT_WIDTH, flexDirection: 'column', flexShrink: 0, margin: { top: px(CARD_GAP_PX) } }}>
+    <UiEntity key={kind} uiTransform={{ width: isFullScreenWindowOpen() ? FULL_SCREEN_SECTION_WIDTH : '100%', flexDirection: 'column', flexShrink: 0, margin: { top: px(CARD_GAP_PX) } }}>
       <UiEntity key="title" uiTransform={{ width: '100%', height: px(SECTION_HEIGHT_PX), flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
         <GameText text={title} color={CODEX_TEXT_SOFT} fontSize={px(SECTION_FONT_SIZE_PX)} align="left" />
         <UiEntity uiTransform={{ width: 0, flexGrow: 1, height: 2, margin: { left: px(10) } }} uiBackground={{ color: CODEX_LINE }} />
@@ -120,12 +129,13 @@ function renderSection(title: string, kind: ChallengeDef['kind'], px: Scale) {
 function renderChallenge(challenge: ChallengeDef, progress: number, px: Scale) {
   const done = progress >= challenge.target
   const icon = METRIC_ICONS[challenge.metric]
+  const tileSizePx = isFullScreenWindowOpen() ? FULL_SCREEN_ICON_TILE_SIZE_PX : ICON_TILE_SIZE_PX
   return (
     <UiEntity
       key={challenge.id}
       uiTransform={{
         width: '100%',
-        height: px(CARD_HEIGHT_PX),
+        height: px(isFullScreenWindowOpen() ? FULL_SCREEN_CARD_HEIGHT_PX : CARD_HEIGHT_PX),
         flexShrink: 0,
         flexDirection: 'row',
         alignItems: 'center',
@@ -139,10 +149,10 @@ function renderChallenge(challenge: ChallengeDef, progress: number, px: Scale) {
     >
       <UiEntity
         key="icon"
-        uiTransform={{ width: px(ICON_TILE_SIZE_PX), height: px(ICON_TILE_SIZE_PX), flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: px(CARD_RADIUS_PX) }}
+        uiTransform={{ width: px(tileSizePx), height: px(tileSizePx), flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: px(CARD_RADIUS_PX) }}
         uiBackground={{ color: HUD_PANEL_BACKGROUND }}
       >
-        {renderIcon(icon.src, icon.uvs, px(ICON_SIZE_PX))}
+        {renderIcon(icon.src, icon.uvs, px(tileSizePx * ICON_SIZE_FRACTION))}
       </UiEntity>
       <UiEntity key="progress" uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', margin: { left: px(14), right: px(14) } }}>
         <GameText text={challengeTitle(challenge)} color={TEXT_BROWN} fontSize={px(TITLE_FONT_SIZE_PX)} align="left" />

@@ -1,7 +1,8 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { isMobile } from '@dcl/sdk/platform'
 import { ATLAS_02_IMAGE, ATLAS_03_IMAGE, ATLAS_04_IMAGE, BOARD_FRAME_IMAGE, CLOSE_BUTTON_UVS, FRAME_SLICE, TITLE_PLANK_UVS } from './atlas'
-import { CLOSE_BUTTON_SIZE_PX, WINDOW_CLOSE_INSET_PX, getCanvasMainWidthPx, getFramePaddingPx } from './layout'
+import { CLOSE_BUTTON_SIZE_PX, FULL_SCREEN_MARGIN_PX, WINDOW_CLOSE_INSET_PX, getCanvasMainWidthPx, getFramePaddingPx, getFullScreenWidthPx } from './layout'
+import { isFullScreenWindowOpen } from './visibility'
 import { DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS } from '../debugFlags'
 import { GameText } from './GameText'
 
@@ -22,11 +23,16 @@ export function getTitlePlankOverlapPx(): number {
   return PLANK_TOP_PX + PLANK_HEIGHT_PX * getPlankScale() - getFramePaddingPx()
 }
 
+// How wide the open window is: canvas_main's column or, full screen (mobile), almost the whole screen.
+export function getWindowWidthPx(): number {
+  return isFullScreenWindowOpen() ? getFullScreenWidthPx() : getCanvasMainWidthPx()
+}
+
 // iconUvs: an icon left of the text, that of the button that opens the window; from atlas_03.png unless
 // iconSrc says otherwise.
-// windowWidthPx: for a window that isn't canvas_main's width (the Codex, the rivals' panel); plank: its
+// windowWidthPx: for a window that isn't getWindowWidthPx() wide (the Codex, the rivals' panel); plank: its
 // own size, for one too narrow for the usual plank.
-export function renderTitlePlank(text: string, iconUvs?: number[], windowWidthPx: number = getCanvasMainWidthPx(), plank?: { width: number; height: number }, iconSrc: string = ATLAS_03_IMAGE) {
+export function renderTitlePlank(text: string, iconUvs?: number[], windowWidthPx: number = getWindowWidthPx(), plank?: { width: number; height: number }, iconSrc: string = ATLAS_03_IMAGE) {
   const scale = getPlankScale()
   const { width, height } = plank ?? { width: PLANK_WIDTH_PX * scale, height: PLANK_HEIGHT_PX * scale }
   return (
@@ -63,6 +69,26 @@ export interface WindowProps {
   // Smallest share of the body's height the frame takes, so short windows don't collapse to a strip.
   minHeight: `${number}%`
   children?: ReactEcs.JSX.ReactNode
+}
+
+// Where a full-screen window goes (mobile): centred over the whole screen, inside its margins. Its
+// Window fills it with minHeight 100%.
+export function FullScreenArea(props: { children?: ReactEcs.JSX.ReactNode }) {
+  return (
+    <UiEntity
+      uiTransform={{
+        positionType: 'absolute',
+        position: { top: 0, left: 0 },
+        width: '100%',
+        height: '100%',
+        padding: { top: FULL_SCREEN_MARGIN_PX, bottom: FULL_SCREEN_MARGIN_PX },
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}
+    >
+      <UiEntity uiTransform={{ width: getFullScreenWidthPx(), height: '100%', flexShrink: 0 }}>{props.children}</UiEntity>
+    </UiEntity>
+  )
 }
 
 // The parchment frame every screen opens in: nine-sliced frame_02.png and the close (X) button

@@ -14,8 +14,8 @@ import {
   MATCH_POPUP_BORDER_COLOR,
   MATCH_POPUP_BORDER_PX,
   MATCH_POPUP_RADIUS_PX,
-  getCanvasMainWidthPx,
   getFramePaddingPx,
+  getFullScreenContentHeightPx,
   getPlankContentTopPx
 } from '../layout'
 import { ATLAS_02_IMAGE, ATLAS_03_IMAGE, BACK_IMAGE, NAV_DEFENSE_ICON_UVS, SCORE_ICON_UVS, SELECTOR_ARROW_LEFT_UVS, SELECTOR_ARROW_RIGHT_UVS, WEEKLY_REWARDS_CHECKBOX_ON_UVS } from '../atlas'
@@ -53,11 +53,16 @@ import { type MonsterType, monsterPower } from '../../shared/combat'
 import { replayTutorial } from '../../game/tutorial'
 import { renderMonsterCard } from '../MonsterCard'
 import { GameText, TEXT_IVORY, textIvory, TEXT_BROWN, TEXT_RED } from '../GameText'
-import { Window, renderTitlePlank } from '../Window'
+import { Window, getWindowWidthPx, renderTitlePlank } from '../Window'
+import { isFullScreenWindowOpen } from '../visibility'
 import { t, messageText, monsterName, rankName, starsText, typeName } from '../../i18n'
 
-// The overview (rank, team, buttons), and the tutorial. On mobile it has to fit the 486px of height inside the frame.
+// The overview (rank, team, buttons), and the tutorial. On mobile the tutorial has to fit the 486px of height
+// inside the frame; the overview is full screen, in two columns (renderFullScreenTeams).
 export function getSizes() {
+  if (isFullScreenWindowOpen()) {
+    return { gap: 12, rank: 0, rankTile: 84, rankFont: 30, textFont: 20, bar: 14, record: 100, recordFont: 38, header: 34, headerFont: 25, cardGap: 12, card: Math.min(getFullScreenContentHeightPx() - 70, 540), portrait: 264, typeIcon: 30, nameFont: 28, statsFont: 22, button: 84, buttonFont: 27, editFont: 34 }
+  }
   return isMobile()
     ? { gap: 8, rank: 76, rankTile: 56, rankFont: 25, textFont: 17, bar: 10, record: 64, recordFont: 28, header: 28, headerFont: 20, cardGap: 10, card: 216, portrait: 118, typeIcon: 24, nameFont: 20, statsFont: 18, button: 54, buttonFont: 22, editFont: 28 }
     : { gap: 16, rank: 112, rankTile: 84, rankFont: 34, textFont: 22, bar: 14, record: 78, recordFont: 38, header: 36, headerFont: 26, cardGap: 14, card: 336, portrait: 208, typeIcon: 32, nameFont: 26, statsFont: 23, button: 76, buttonFont: 25, editFont: 36 }
@@ -65,14 +70,21 @@ export function getSizes() {
 export type Sizes = ReturnType<typeof getSizes>
 export const WON_COLOR = Color4.fromHexString('#2F6B33') // a finished challenge's green
 
-// The defence team being edited and its picker, in mobile's px, where they fill the window; desktop draws them
-// DESKTOP_SCALE times bigger. The picker fits PICK_ROWS rows whatever the number of monsters.
+// The full-screen overview's right column: the rank and the buttons.
+const SIDE_WIDTH_PX = 340
+const SIDE_GAP_PX = 24
+
+// The defence team being edited and its picker, drawn DESKTOP_SCALE times bigger on desktop and
+// FULL_SCREEN_SCALE on mobile, where it's also wider, with more monsters a row. The picker fits PICK_ROWS rows whatever the number of monsters.
 const DESKTOP_SCALE = 1.2
+const FULL_SCREEN_SCALE = 1.25
 const CONTENT_WIDTH_PX = 640
+const FULL_SCREEN_CONTENT_WIDTH_PX = 860
 const ROW_GAP_PX = 8
 const TEAM_IMAGE_WIDTH_PX = 72
 const PICK_IMAGE_WIDTH_PX = 60
 const PICK_COLS = 7
+const FULL_SCREEN_PICK_COLS = 9
 const PICK_ROWS = 2
 const TYPE_TAB_HEIGHT_PX = 34
 const TILE_GAP_PX = 6
@@ -83,7 +95,11 @@ const TILE_BORDER_PX = 2
 const TILE_FONT_SIZE_PX = 17
 const TILE_LIT_BACKGROUND = Color4.create(ACCENT_COLOR.r, ACCENT_COLOR.g, ACCENT_COLOR.b, 0.45)
 function px(size: number): number {
+  if (isFullScreenWindowOpen()) return size * FULL_SCREEN_SCALE
   return isMobile() ? size : size * DESKTOP_SCALE
+}
+function getContentWidthPx(): number {
+  return isFullScreenWindowOpen() ? FULL_SCREEN_CONTENT_WIDTH_PX : CONTENT_WIDTH_PX
 }
 
 // Text colour, not uiTransform opacity, so it dims the same on mobile.
@@ -115,7 +131,7 @@ export function BattleScreen() {
     return isFightResultShown() ? <FightResultPanel /> : <FightClash />
   }
   return (
-    <Window onClose={closeBattle} minHeight="80%">
+    <Window onClose={closeBattle} minHeight={isFullScreenWindowOpen() ? '100%' : '80%'}>
       {renderTitlePlank(t(battleView === 'history' ? 'history.title' : 'defense.title'), NAV_DEFENSE_ICON_UVS)}
       <UiEntity key="top" uiTransform={{ width: '100%', height: getPlankContentTopPx(), flexShrink: 0 }} />
       {battleView === 'teams' && renderTeamsView()}
@@ -134,15 +150,98 @@ function renderTeamsView() {
     )
   }
   const sizes = getSizes()
+  if (isFullScreenWindowOpen()) return renderFullScreenTeams(sizes)
   return (
     <UiEntity key="teams" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
       {renderRankPanel(sizes)}
+      {renderTeam(getWindowWidthPx() - 2 * getFramePaddingPx(), sizes)}
+      {renderActions(sizes)}
+    </UiEntity>
+  )
+}
+
+// The defence team: its header, the three cards and what went wrong, if anything.
+function renderTeam(widthPx: number, sizes: Sizes) {
+  return (
+    <UiEntity key="defense" uiTransform={{ width: widthPx, flexShrink: 0, flexDirection: 'column', alignItems: 'center' }}>
       {renderTeamHeader(sizes)}
       <UiEntity key="team" uiTransform={{ width: '100%', height: sizes.card, flexShrink: 0, flexDirection: 'row', justifyContent: 'space-between' }}>
-        {[0, 1, 2].map((position) => renderTeamCard(position, savedTeams.defense[position] ?? -1, sizes))}
+        {[0, 1, 2].map((position) => renderTeamCard(position, savedTeams.defense[position] ?? -1, (widthPx - 2 * sizes.cardGap) / 3, sizes))}
       </UiEntity>
       {teamMessage !== '' && <GameText text={messageText(teamMessage)} color={TEXT_RED} fontSize={sizes.textFont} uiTransform={{ margin: { top: 6 } }} />}
-      {renderActions(sizes)}
+    </UiEntity>
+  )
+}
+
+// On mobile, over the whole screen: the team, as tall as it allows, and on its right the rank over the
+// buttons, where the thumb taps.
+function renderFullScreenTeams(sizes: Sizes) {
+  const unseen = getUnseenDefenseCount()
+  const teamWidthPx = getWindowWidthPx() - 2 * getFramePaddingPx() - SIDE_WIDTH_PX - SIDE_GAP_PX
+  const secondary = { width: '100%' as const, height: sizes.button * 0.8 }
+  return (
+    <UiEntity key="teams" uiTransform={{ width: '100%', flexShrink: 0, flexDirection: 'row', justifyContent: 'space-between' }}>
+      {renderTeam(teamWidthPx, sizes)}
+      {/* As tall as the team's header and cards. */}
+      <UiEntity key="side" uiTransform={{ width: SIDE_WIDTH_PX, height: sizes.gap + sizes.header + 4 + sizes.card, flexShrink: 0, flexDirection: 'column', justifyContent: 'space-between', padding: { top: sizes.gap } }}>
+        {renderRankColumn(sizes)}
+        {renderAction('edit', getEditLabel(), () => startEditTeam('defense'), true, sizes, { width: '100%', height: sizes.button })}
+        {renderAction('history', getHistoryLabel(unseen), openHistory, false, sizes, secondary)}
+        {renderAction('tutorial', t('common.howToBattle'), replayTutorial, false, sizes, secondary)}
+      </UiEntity>
+    </UiEntity>
+  )
+}
+
+// renderRankPanel as a column: the rank, the bar toward the next one and, under a line, the fight record.
+function renderRankColumn(sizes: Sizes) {
+  const { stars, wins, losses, draws } = battleStats
+  return (
+    <UiEntity
+      key="rank"
+      uiTransform={{ width: '100%', flexShrink: 0, flexDirection: 'column', alignItems: 'center', padding: 12, borderRadius: 12, borderWidth: 2, borderColor: CODEX_LINE }}
+      uiBackground={{ color: CELL_BACKGROUND }}
+    >
+      <UiEntity key="top" uiTransform={{ width: '100%', flexShrink: 0, flexDirection: 'row', alignItems: 'center', margin: { bottom: 8 } }}>
+        {renderRankTile(sizes)}
+        <UiEntity uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', alignItems: 'flex-start', margin: { left: 12 } }}>
+          <GameText text={rankName(getRankName(stars))} color={TEXT_BROWN} fontSize={sizes.rankFont} align="left" />
+          <GameText text={starsText(stars)} color={TEXT_BROWN} fontSize={sizes.textFont} align="left" />
+        </UiEntity>
+      </UiEntity>
+      {renderRankBar(sizes)}
+      <UiEntity key="divider" uiTransform={{ width: '100%', height: 2, flexShrink: 0, margin: { top: 8, bottom: 6 } }} uiBackground={{ color: CODEX_LINE }} />
+      <UiEntity key="record" uiTransform={{ width: '100%', height: sizes.recordFont * GAME_TEXT_LINE_HEIGHT_EM + sizes.textFont * GAME_TEXT_LINE_HEIGHT_EM, flexShrink: 0, flexDirection: 'row', justifyContent: 'space-between' }}>
+        {renderRecord(t('defense.won'), wins, WON_COLOR, sizes)}
+        {renderRecord(t('defense.lost'), losses, TEXT_RED, sizes)}
+        {renderRecord(t('defense.draws'), draws, TEXT_BROWN, sizes)}
+      </UiEntity>
+    </UiEntity>
+  )
+}
+
+function renderRankTile(sizes: Sizes) {
+  return (
+    <UiEntity
+      key="icon"
+      uiTransform={{ width: sizes.rankTile, height: sizes.rankTile, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: 10 }}
+      uiBackground={{ color: HUD_PANEL_BACKGROUND }}
+    >
+      {renderIcon(BACK_IMAGE, SCORE_ICON_UVS, sizes.rankTile * 0.85)}
+    </UiEntity>
+  )
+}
+
+// How far the next rank is: the bar and, under it, the stars to go.
+function renderRankBar(sizes: Sizes) {
+  const next = getNextRank(battleStats.stars)
+  const fraction = next === null ? 1 : next.fraction
+  return (
+    <UiEntity key="bar" uiTransform={{ width: '100%', flexShrink: 0, flexDirection: 'column' }}>
+      <UiEntity uiTransform={{ width: '100%', height: sizes.bar, flexShrink: 0, borderRadius: sizes.bar / 2 }} uiBackground={{ color: CODEX_PROGRESS_TRACK }}>
+        {fraction > 0 && <UiEntity uiTransform={{ width: `${100 * fraction}%`, height: '100%', borderRadius: sizes.bar / 2 }} uiBackground={{ color: ACCENT_COLOR }} />}
+      </UiEntity>
+      <GameText text={next === null ? t('defense.topRank') : t('defense.toRank', { stars: starsText(next.starsToGo), rank: rankName(next.name) })} color={CODEX_TEXT_SOFT} fontSize={sizes.textFont} align="left" />
     </UiEntity>
   )
 }
@@ -150,30 +249,19 @@ function renderTeamsView() {
 // The player's rank and stars over a bar toward the next rank, and their fight record.
 function renderRankPanel(sizes: Sizes) {
   const { stars, wins, losses, draws } = battleStats
-  const next = getNextRank(stars)
-  const fraction = next === null ? 1 : next.fraction
   return (
     <UiEntity
       key="rank"
       uiTransform={{ width: '100%', height: sizes.rank, flexShrink: 0, flexDirection: 'row', alignItems: 'center', padding: { left: 10, right: 10 }, borderRadius: 12, borderWidth: 2, borderColor: CODEX_LINE }}
       uiBackground={{ color: CELL_BACKGROUND }}
     >
-      <UiEntity
-        key="icon"
-        uiTransform={{ width: sizes.rankTile, height: sizes.rankTile, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: 10 }}
-        uiBackground={{ color: HUD_PANEL_BACKGROUND }}
-      >
-        {renderIcon(BACK_IMAGE, SCORE_ICON_UVS, sizes.rankTile * 0.85)}
-      </UiEntity>
+      {renderRankTile(sizes)}
       <UiEntity key="progress" uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', margin: { left: 14, right: 14 } }}>
         <UiEntity uiTransform={{ width: '100%', flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <GameText text={rankName(getRankName(stars))} color={TEXT_BROWN} fontSize={sizes.rankFont} align="left" />
           <GameText text={starsText(stars)} color={TEXT_BROWN} fontSize={sizes.textFont} align="right" />
         </UiEntity>
-        <UiEntity uiTransform={{ width: '100%', height: sizes.bar, flexShrink: 0, borderRadius: sizes.bar / 2 }} uiBackground={{ color: CODEX_PROGRESS_TRACK }}>
-          {fraction > 0 && <UiEntity uiTransform={{ width: `${100 * fraction}%`, height: '100%', borderRadius: sizes.bar / 2 }} uiBackground={{ color: ACCENT_COLOR }} />}
-        </UiEntity>
-        <GameText text={next === null ? t('defense.topRank') : t('defense.toRank', { stars: starsText(next.starsToGo), rank: rankName(next.name) })} color={CODEX_TEXT_SOFT} fontSize={sizes.textFont} align="left" />
+        {renderRankBar(sizes)}
       </UiEntity>
       <UiEntity key="divider" uiTransform={{ width: 2, height: '70%', flexShrink: 0 }} uiBackground={{ color: CODEX_LINE }} />
       {renderRecord(t('defense.won'), wins, WON_COLOR, sizes)}
@@ -217,8 +305,7 @@ function renderTeamHeader(sizes: Sizes) {
 }
 
 // One of the team's monsters: its round, level and power.
-function renderTeamCard(position: number, slot: number, sizes: Sizes) {
-  const width = (getCanvasMainWidthPx() - 2 * getFramePaddingPx() - 2 * sizes.cardGap) / 3
+function renderTeamCard(position: number, slot: number, width: number, sizes: Sizes) {
   const stats = slot < 0 ? '' : t('defense.stats', { level: getMonsterLevel(slot), power: monsterPower(getMonsterCaptures(slot)) })
   return renderWoodCard(`card-${position}`, slot, width, t('common.round', { round: position + 1 }), stats, sizes)
 }
@@ -271,25 +358,34 @@ export function renderWoodCard(key: string, slot: number, width: number, note: s
   )
 }
 
+function getHistoryLabel(unseen: number): string {
+  return unseen > 0 ? t('defense.historyNew', { count: unseen }) : t('defense.history')
+}
+
+function getEditLabel(): string {
+  return t(savedTeams.defense.length === 0 ? 'defense.setTeam' : 'defense.editTeam')
+}
+
 // Editing the team is the window's main action, in Collect's amber, between two wooden buttons.
 function renderActions(sizes: Sizes) {
   const unseen = getUnseenDefenseCount()
   return (
     <UiEntity key="actions" uiTransform={{ width: '100%', height: sizes.button, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', margin: { top: sizes.gap } }}>
-      {renderAction('history', unseen > 0 ? t('defense.historyNew', { count: unseen }) : t('defense.history'), openHistory, false, sizes)}
-      {renderAction('edit', t(savedTeams.defense.length === 0 ? 'defense.setTeam' : 'defense.editTeam'), () => startEditTeam('defense'), true, sizes)}
+      {renderAction('history', getHistoryLabel(unseen), openHistory, false, sizes)}
+      {renderAction('edit', getEditLabel(), () => startEditTeam('defense'), true, sizes)}
       {renderAction('tutorial', t('common.howToBattle'), replayTutorial, false, sizes)}
     </UiEntity>
   )
 }
 
-export function renderAction(key: string, label: string, onPress: () => void, main: boolean, sizes: Sizes) {
+// box: its size, when it isn't one of a row's.
+export function renderAction(key: string, label: string, onPress: () => void, main: boolean, sizes: Sizes, box?: { width: '100%'; height: number }) {
   return (
     <UiEntity
       key={key}
       uiTransform={{
-        width: main ? '40%' : '28.5%',
-        height: main ? '100%' : '80%',
+        width: box?.width ?? (main ? '40%' : '28.5%'),
+        height: box?.height ?? (main ? '100%' : '80%'),
         flexShrink: 0,
         alignItems: 'center',
         justifyContent: 'center',
@@ -309,7 +405,7 @@ export function renderAction(key: string, label: string, onPress: () => void, ma
 function renderDraftRow() {
   const tileHeight = px(getTileHeight(TEAM_IMAGE_WIDTH_PX))
   return (
-    <UiEntity key="draft" uiTransform={{ width: px(CONTENT_WIDTH_PX), flexDirection: 'row', alignItems: 'center', flexShrink: 0, margin: { bottom: px(ROW_GAP_PX) } }}>
+    <UiEntity key="draft" uiTransform={{ width: px(getContentWidthPx()), flexDirection: 'row', alignItems: 'center', flexShrink: 0, margin: { bottom: px(ROW_GAP_PX) } }}>
       <UiEntity uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', alignItems: 'flex-start' }}>
         <GameText text={t('defense.edit')} color={TEXT_BROWN} fontSize={px(22)} align="left" />
         <GameText text={t('defense.swapHint')} color={TEXT_BROWN} fontSize={px(18)} align="left" />
@@ -364,11 +460,11 @@ export function renderSwap(position: number, heightPx: number, onSwap: (position
 // caught monsters of that type, strongest first. In the draft: gold.
 function renderPicker() {
   const slots = getPickerSlots()
-  const cols = Math.max(PICK_COLS, Math.ceil(slots.length / PICK_ROWS)) // more monsters: smaller tiles
-  const cellWidth = CONTENT_WIDTH_PX / cols - TILE_GAP_PX
+  const cols = Math.max(isFullScreenWindowOpen() ? FULL_SCREEN_PICK_COLS : PICK_COLS, Math.ceil(slots.length / PICK_ROWS)) // more monsters: smaller tiles
+  const cellWidth = getContentWidthPx() / cols - TILE_GAP_PX
   const imageWidth = Math.min(PICK_IMAGE_WIDTH_PX, cellWidth - 8)
   return (
-    <UiEntity key="picker" uiTransform={{ width: px(CONTENT_WIDTH_PX), flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
+    <UiEntity key="picker" uiTransform={{ width: px(getContentWidthPx()), flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
       <UiEntity key="types" uiTransform={{ width: '100%', height: px(TYPE_TAB_HEIGHT_PX), flexShrink: 0, flexDirection: 'row', justifyContent: 'space-between', margin: { bottom: px(6) } }}>
         {ALL_TYPES.map(renderTypeTab)}
       </UiEntity>

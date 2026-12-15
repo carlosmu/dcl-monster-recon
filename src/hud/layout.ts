@@ -198,6 +198,20 @@ export const WINDOW_CLOSE_INSET_PX = 8
 export function getPlankContentTopPx(): number {
   return WINDOW_CLOSE_INSET_PX + CLOSE_BUTTON_SIZE_PX - getFramePaddingPx() + 4
 }
+// A window over the whole screen (mobile, hud/visibility.ts isFullScreenWindowOpen): a thin margin top
+// and bottom and a wider one on each side, kept clear for the client's own buttons (profile, emotes),
+// which no scene can hide: 1188 wide.
+export const FULL_SCREEN_MARGIN_PX = 24
+const FULL_SCREEN_SIDE_MARGIN_PX = 206
+export function getFullScreenWidthPx(): number {
+  return getVirtualWidthPx() - 2 * FULL_SCREEN_SIDE_MARGIN_PX
+}
+// Slack left under the content, so it never pushes the window off the screen.
+export const WINDOW_HEIGHT_SAFETY_PX = 8
+// The height left for its content under the title plank: 533 on a 720 screen, more on a taller one.
+export function getFullScreenContentHeightPx(): number {
+  return getViewportHeightPx() - 2 * FULL_SCREEN_MARGIN_PX - 2 * getFramePaddingPx() - getPlankContentTopPx() - WINDOW_HEIGHT_SAFETY_PX
+}
 // HUD bar stat plates (score, timer, progress): width, icon and number size, raw px.
 export const HEADER_LEFT_BOX_WIDTH_PX = 221
 export const STAT_ICON_SIZE_PX = 51

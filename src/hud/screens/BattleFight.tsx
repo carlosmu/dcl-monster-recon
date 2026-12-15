@@ -46,10 +46,10 @@ import { WON_COLOR } from './BattleScreen'
 import { CELL_BACKGROUND, WOOD, WOOD_EDGE, renderIcon } from './CheckpointSelectScreen'
 import { t, messageText, playerLabel } from '../../i18n'
 
-// The history's sizes. On mobile it has to fit the 486px of height inside the frame.
+// The history's sizes. On mobile, full screen, it has to fit the 533px of height under the title.
 function getHistorySizes() {
   return isMobile()
-    ? { rows: 5, row: 66, gap: 6, face: 52, faceGap: 10, nameFont: 22, textFont: 17, mark: 24, result: 100, resultFont: 22, star: 22, buttonWidth: 92, buttonHeight: 46, buttonFont: 20, status: 22, footer: 48, arrow: 36 }
+    ? { rows: 5, row: 80, gap: 7, face: 64, faceGap: 16, nameFont: 28, textFont: 21, mark: 36, result: 170, resultFont: 28, star: 28, buttonWidth: 140, buttonHeight: 60, buttonFont: 26, status: 28, footer: 62, arrow: 46 }
     : { rows: 6, row: 94, gap: 8, face: 74, faceGap: 14, nameFont: 26, textFont: 20, mark: 30, result: 116, resultFont: 27, star: 28, buttonWidth: 104, buttonHeight: 52, buttonFont: 23, status: 30, footer: 56, arrow: 42 }
 }
 type HistorySizes = ReturnType<typeof getHistorySizes>

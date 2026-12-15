@@ -7,7 +7,10 @@ import {
   CANVAS_MAIN_PADDING_PX,
   GAME_TEXT_LINE_HEIGHT_EM,
   HUD_PLATE_HEIGHT_PX,
+  WINDOW_HEIGHT_SAFETY_PX,
   getFramePaddingPx,
+  getFullScreenContentHeightPx,
+  getFullScreenWidthPx,
   getPlankContentTopPx,
   getViewportHeightPx,
   getVirtualWidthPx
@@ -86,15 +89,12 @@ export const CODEX_SPACING_PX = 6 // between lines in the details panel
 export const PORTRAIT_ASPECT = 0.8
 
 // The Codex is wider than canvas_main (the column every other window opens in): this much of the
-// virtual width, up to a cap (desktop 1275). On mobile it takes the whole screen (hud/visibility.ts
-// isFullScreenWindowOpen) but a thin margin top and bottom and a wider one on each side, kept clear
-// for the client's own buttons (profile, emotes), which no scene can hide: 1188 wide.
+// virtual width, up to a cap (desktop 1275). On mobile it takes the whole screen (layout.ts
+// getFullScreenWidthPx).
 const CODEX_SIDE_MARGIN_PX = 80
 const CODEX_MAX_WIDTH_PX = 1275
-export const CODEX_FULL_SCREEN_MARGIN_PX = 24
-export const CODEX_FULL_SCREEN_SIDE_MARGIN_PX = 206
 export function getCodexWidthPx(): number {
-  if (isFullScreenWindowOpen()) return getVirtualWidthPx() - 2 * CODEX_FULL_SCREEN_SIDE_MARGIN_PX
+  if (isFullScreenWindowOpen()) return getFullScreenWidthPx()
   return Math.min(getVirtualWidthPx() - 2 * CODEX_SIDE_MARGIN_PX, CODEX_MAX_WIDTH_PX)
 }
 
@@ -112,8 +112,6 @@ export function getCodexDetailsWidthPx(): number {
   return getInnerWidthPx() * (1 - CODEX_GRID_SHARE) - CODEX_COLUMN_GAP_PX - CODEX_DIVIDER_PX / 2
 }
 
-// Slack left under the window, so a header a few px taller than HUD_PLATE_HEIGHT_PX doesn't push it off.
-const CODEX_HEIGHT_SAFETY_PX = 8
 // Desktop: the grid needs about 510, its thumbnails being limited by the width; the rest is for the portrait.
 const CODEX_MAX_CONTENT_HEIGHT_PX = 560
 
@@ -121,11 +119,10 @@ const CODEX_MAX_CONTENT_HEIGHT_PX = 560
 // the body's padding (or, full screen, its margin), the frame's padding and the room under the title plank.
 // In a window (desktop) no more than CODEX_MAX_CONTENT_HEIGHT_PX.
 export function getCodexContentHeightPx(): number {
-  const outside = isFullScreenWindowOpen()
-    ? 2 * CODEX_FULL_SCREEN_MARGIN_PX
-    : 2 * CANVAS_MAIN_PADDING_PX + HUD_PLATE_HEIGHT_PX + 2 * BODY_PADDING_PX
-  const available = getViewportHeightPx() - outside - 2 * getFramePaddingPx() - getPlankContentTopPx() - CODEX_HEIGHT_SAFETY_PX
-  return isFullScreenWindowOpen() ? available : Math.min(available, CODEX_MAX_CONTENT_HEIGHT_PX)
+  if (isFullScreenWindowOpen()) return getFullScreenContentHeightPx()
+  const outside = 2 * CANVAS_MAIN_PADDING_PX + HUD_PLATE_HEIGHT_PX + 2 * BODY_PADDING_PX
+  const available = getViewportHeightPx() - outside - 2 * getFramePaddingPx() - getPlankContentTopPx() - WINDOW_HEIGHT_SAFETY_PX
+  return Math.min(available, CODEX_MAX_CONTENT_HEIGHT_PX)
 }
 
 // One square thumbnail, outer border included: as big as lets the longest row (maxPerRow cards) fit

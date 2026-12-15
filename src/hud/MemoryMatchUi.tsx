@@ -14,6 +14,7 @@ import { CollectButton } from './screens/CollectButton'
 import { WalkToCampHint } from './screens/WalkToCampHint'
 import { CornerNav } from './screens/CornerNav'
 import { isBoardWindowVisible } from './anim'
+import { FullScreenArea } from './Window'
 import { getHudVisibility, isFullScreenWindowOpen, isRivalsPanelOpen } from './visibility'
 import { Countdown } from './screens/Countdown'
 import { BoardScreen } from './screens/BoardScreen'
@@ -144,16 +145,16 @@ export const MemoryMatchUi = () => (
           <CodexScreen />
         )}
 
-        {screen === 'leaderboard' && (
+        {screen === 'leaderboard' && !isFullScreenWindowOpen() && (
           <LeaderboardScreen />
         )}
 
-        {screen === 'battle' && !isRivalsPanelOpen() && (
+        {screen === 'battle' && !isRivalsPanelOpen() && !isFullScreenWindowOpen() && (
           <BattleScreen />
         )}
         {screen === 'battle' && isHandShown() && <FightHand />}
 
-        {screen === 'challenges' && (
+        {screen === 'challenges' && !isFullScreenWindowOpen() && (
           <ChallengesScreen />
         )}
 
@@ -216,8 +217,13 @@ export const MemoryMatchUi = () => (
     {/* Over the hand and Fight!, which it covers. */}
     {screen === 'battle' && isLeaveAsked() && <LeaveFightDialog />}
 
-    {/* The Monster Codex on mobile: over the whole screen, everything else hidden (visibility.ts). */}
-    {isFullScreenWindowOpen() && <CodexScreen fullScreen />}
+    {/* The corner row's windows on mobile: over the whole screen, everything else hidden (visibility.ts). */}
+    {isFullScreenWindowOpen() && screen === 'inventory' && <CodexScreen fullScreen />}
+    {isFullScreenWindowOpen() && screen !== 'inventory' && (
+      <FullScreenArea>
+        {screen === 'leaderboard' ? <LeaderboardScreen /> : screen === 'challenges' ? <ChallengesScreen /> : <BattleScreen />}
+      </FullScreenArea>
+    )}
 
     {/* Cinema-style letterbox bars for the first-monster tutorial cinematic (see tutorialChase.ts) -
     last sibling so it draws over everything else, full-screen (not just canvas_main). */}

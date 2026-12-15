@@ -25,13 +25,15 @@ import { RANKS, getRankIndex } from '../../shared/stars'
 import { GameText, TEXT_BROWN, TEXT_IVORY, textIvory } from '../GameText'
 import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { Window, getTitlePlankOverlapPx, renderTitlePlank } from '../Window'
+import { isFullScreenWindowOpen } from '../visibility'
 import { t, collectionName, rankName } from '../../i18n'
 
 const FULL_IMAGE_UVS = [0, 0, 0, 1, 1, 1, 1, 0]
 
-// Sizes on mobile, where the ten rows and the player's own fill the window; desktop draws them
-// DESKTOP_SCALE times bigger.
+// Desktop draws these sizes DESKTOP_SCALE times bigger; mobile, full screen, FULL_SCREEN_SCALE: the ten
+// rows and the player's own fill the height.
 const DESKTOP_SCALE = 1.35
+const FULL_SCREEN_SCALE = 1.25
 const TABS_HEIGHT_PX = 40
 const TAB_FONT_SIZE_PX = 24
 const TAB_ICON_SIZE_PX = 30
@@ -70,10 +72,10 @@ interface Row {
 // on the player's own rank). The top ten, medals for the first three, and under them where the player
 // stands. Memory resets when the season ends, Battle every Monday 10:00 UTC.
 export function LeaderboardScreen() {
-  const scale = isMobile() ? 1 : DESKTOP_SCALE
+  const scale = isMobile() ? FULL_SCREEN_SCALE : DESKTOP_SCALE
   const px = (size: number) => size * scale
   return (
-    <Window onClose={closeLeaderboard} minHeight="80%">
+    <Window onClose={closeLeaderboard} minHeight={isFullScreenWindowOpen() ? '100%' : '80%'}>
       {renderTitlePlank(t('leaderboard.title', { collection: collectionName(getFeaturedCollection()) }), NAV_RANK_ICON_UVS)}
       <UiEntity
         key="tabs"

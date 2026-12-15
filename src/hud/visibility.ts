@@ -11,7 +11,7 @@ import { isBoardWindowVisible } from './anim'
 //
 // | Moment                                  | HUD bar | Corner row | Feed |
 // | Splash / tutorial cinematic             |   no    |     no     |  no  |
-// | Full-screen window (Codex on mobile)    |   no    |     no     |  no  |
+// | Full-screen window (mobile, see below)  |   no    |     no     |  no  |
 // | Rival selector (right-hand panel)       |   no    |     no     |  no  |
 // | Celebration camera (3s orbit)           |   yes   |     no     |  no  |
 // | Board window up                         |   yes   |     no     |  no  |
@@ -28,11 +28,14 @@ export interface HudVisibility {
   notificationFeed: boolean
 }
 
-// On mobile the Monster Codex takes the whole screen: the rest of the scene's UI goes (the HUD
+// On mobile the corner row's windows (Codex, My Defense and its fight history, Leaderboard, Challenges)
+// take the whole screen: the rest of the scene's UI goes (the HUD
 // above, the Weekly Rewards button and the debug panel in MemoryMatchUi.tsx) and so do the native
 // touch controls (touchControls.ts).
 export function isFullScreenWindowOpen(): boolean {
-  return isMobile() && screen === 'inventory'
+  if (!isMobile()) return false
+  if (screen === 'battle') return battleView === 'teams' || battleView === 'history'
+  return screen === 'inventory' || screen === 'leaderboard' || screen === 'challenges'
 }
 
 // The rival selector (RivalsPanel.tsx) opens beside the player; the rest of the HUD hides.
