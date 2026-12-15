@@ -1,79 +1,148 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
+import { Color4 } from '@dcl/sdk/math'
+import { isMobile } from '@dcl/sdk/platform'
 import {
-  BATTLE_TEXT_FONT_SIZE_PX,
-  MATCH_POPUP_BORDER_COLOR,
-  SCREEN_SUBTITLE_FONT_SIZE_PX,
-  SCREEN_TEXT_COLOR,
-  TIMER_BAR_HEIGHT_PX,
-  TIMER_BAR_TRACK_COLOR
-} from '../layout'
+  ATLAS_02_IMAGE,
+  BACK_IMAGE,
+  CODEX_BUTTON_UVS,
+  FIGHT_HUD_SWORDS_IMAGE,
+  LEADERBOARD_BUTTON_UVS,
+  MEMORY_ICON_UVS,
+  TIMER_ICON_UVS,
+  WEEKLY_REWARDS_CHECKBOX_ON_UVS
+} from '../atlas'
+import { CODEX_DETAILS_BACKGROUND, CODEX_LINE, CODEX_PROGRESS_TRACK, CODEX_TEXT_SOFT } from '../codex/codexStyle'
+import { ACCENT_COLOR, HUD_PANEL_BACKGROUND } from '../layout'
 import { closeChallenges } from '../../game/gameFlow'
 import { challengeProgress, getTimeUntilResetText } from '../../game/challenges'
-import { type ChallengeDef, WEEKLY_CHALLENGES } from '../../shared/challenges'
+import { type ChallengeDef, type ChallengeMetric, WEEKLY_CHALLENGES } from '../../shared/challenges'
 import { GameText, TEXT_BROWN } from '../GameText'
 import { Window } from '../Window'
 
-const BAR_WIDTH_PX = 260
-const ROW_HEIGHT_PX = 64
+// Sizes on mobile, where the four challenges fill the window; desktop draws them DESKTOP_SCALE
+// times bigger.
+const DESKTOP_SCALE = 1.4
+const CONTENT_WIDTH = '96%' // of the window's inside, clear of the parchment's torn edge
+const SUMMARY_HEIGHT_PX = 34
+const SUMMARY_FONT_SIZE_PX = 22
+const HOURGLASS_SIZE_PX = 28
+const SECTION_FONT_SIZE_PX = 22
+const SECTION_HEIGHT_PX = 30
+const CARD_HEIGHT_PX = 68
+const CARD_GAP_PX = 6
+const CARD_PADDING_PX = 8
+const CARD_RADIUS_PX = 10
+const CARD_BORDER_PX = 2
+const ICON_TILE_SIZE_PX = 48
+const ICON_SIZE_PX = 40
+const TITLE_FONT_SIZE_PX = 24
+const BAR_HEIGHT_PX = 10
+const COUNT_WIDTH_PX = 64
+const COUNT_FONT_SIZE_PX = 28
+const CHECK_SIZE_PX = 46
 
-// This week's challenges: collection ones (Memory Match) and battle ones apart, each with a bar and
-// "2/3" (or "Done"), and the time until the Monday reset. Progress only, no reward yet.
+const DONE_COLOR = Color4.fromHexString('#2F6B33')
+const DONE_BACKGROUND = Color4.fromHexString('#2F6B3333')
+
+const METRIC_ICONS: Record<ChallengeMetric, { src: string; uvs: number[] }> = {
+  levelsCompleted: { src: BACK_IMAGE, uvs: MEMORY_ICON_UVS },
+  monstersCaught: { src: BACK_IMAGE, uvs: CODEX_BUTTON_UVS },
+  fightsPlayed: { src: FIGHT_HUD_SWORDS_IMAGE, uvs: [0, 0, 0, 1, 1, 1, 1, 0] },
+  fightsWon: { src: BACK_IMAGE, uvs: LEADERBOARD_BUTTON_UVS }
+}
+
+type Scale = (size: number) => number
+
+// This week's challenges: how many are done and the time until the Monday reset, then the collection
+// ones (Memory Match) and the battle ones apart, a card each. Progress only, no reward yet.
 export function ChallengesScreen() {
+  const scale = isMobile() ? 1 : DESKTOP_SCALE
+  const px = (size: number) => size * scale
+  const doneCount = WEEKLY_CHALLENGES.filter((challenge, index) => getProgress(index) >= challenge.target).length
   return (
     <Window title="Weekly Challenges" onClose={closeChallenges} minHeight="80%">
-      {renderSection('Collection', 'collection')}
-      {renderSection('Battle', 'battle')}
-      <GameText
-        text={`Resets in ${getTimeUntilResetText()}`}
-        color={TEXT_BROWN}
-        fontSize={BATTLE_TEXT_FONT_SIZE_PX}
-        uiTransform={{ margin: { top: 16 } }}
-      />
+      <UiEntity uiTransform={{ width: CONTENT_WIDTH, height: px(SUMMARY_HEIGHT_PX), flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <GameText text={`${doneCount}/${WEEKLY_CHALLENGES.length} completed`} color={TEXT_BROWN} fontSize={px(SUMMARY_FONT_SIZE_PX)} align="left" />
+        <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
+          <GameText text={`Resets in ${getTimeUntilResetText()}`} color={TEXT_BROWN} fontSize={px(SUMMARY_FONT_SIZE_PX)} align="right" uiTransform={{ margin: { right: px(4) } }} />
+          {renderIcon(BACK_IMAGE, TIMER_ICON_UVS, px(HOURGLASS_SIZE_PX))}
+        </UiEntity>
+      </UiEntity>
+      {renderSection('Collection', 'collection', px)}
+      {renderSection('Battle', 'battle', px)}
     </Window>
   )
 }
 
-function renderSection(title: string, kind: ChallengeDef['kind']) {
+function getProgress(index: number): number {
+  return challengeProgress[index] ?? 0
+}
+
+function renderIcon(src: string, uvs: number[], size: number) {
+  return <UiEntity uiTransform={{ width: size, height: size, flexShrink: 0 }} uiBackground={{ textureMode: 'stretch', texture: { src }, uvs }} />
+}
+
+// The section's name with a line out to the right edge, over its cards.
+function renderSection(title: string, kind: ChallengeDef['kind'], px: Scale) {
   return (
-    <UiEntity key={kind} uiTransform={{ width: '90%', flexDirection: 'column', alignItems: 'flex-start', flexShrink: 0, margin: { bottom: 12 } }}>
-      <GameText text={title} color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} align="left" />
-      {WEEKLY_CHALLENGES.map((challenge, index) => (challenge.kind === kind ? renderChallenge(challenge, challengeProgress[index] ?? 0) : null))}
+    <UiEntity key={kind} uiTransform={{ width: CONTENT_WIDTH, flexDirection: 'column', flexShrink: 0, margin: { top: px(CARD_GAP_PX) } }}>
+      <UiEntity key="title" uiTransform={{ width: '100%', height: px(SECTION_HEIGHT_PX), flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
+        <GameText text={title} color={CODEX_TEXT_SOFT} fontSize={px(SECTION_FONT_SIZE_PX)} align="left" />
+        <UiEntity uiTransform={{ width: 0, flexGrow: 1, height: 2, margin: { left: px(10) } }} uiBackground={{ color: CODEX_LINE }} />
+      </UiEntity>
+      {WEEKLY_CHALLENGES.map((challenge, index) => (challenge.kind === kind ? renderChallenge(challenge, getProgress(index), px) : null))}
     </UiEntity>
   )
 }
 
-function renderChallenge(challenge: ChallengeDef, progress: number) {
+// One card: its icon on a dark tile, the title over a progress bar, and "2/3" on the right. A
+// finished one turns green, with a check instead of the count.
+function renderChallenge(challenge: ChallengeDef, progress: number, px: Scale) {
   const done = progress >= challenge.target
+  const icon = METRIC_ICONS[challenge.metric]
   return (
     <UiEntity
       key={challenge.id}
       uiTransform={{
         width: '100%',
-        height: ROW_HEIGHT_PX,
+        height: px(CARD_HEIGHT_PX),
         flexShrink: 0,
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: { bottom: 1, top: 0, left: 0, right: 0 },
-        borderColor: SCREEN_TEXT_COLOR
+        margin: { bottom: px(CARD_GAP_PX) },
+        padding: { left: px(CARD_PADDING_PX), right: px(CARD_PADDING_PX) },
+        borderRadius: px(CARD_RADIUS_PX),
+        borderWidth: CARD_BORDER_PX,
+        borderColor: done ? DONE_COLOR : CODEX_LINE
       }}
+      uiBackground={{ color: done ? DONE_BACKGROUND : CODEX_DETAILS_BACKGROUND }}
     >
-      <GameText text={challenge.title} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX + 4} align="left" uiTransform={{ width: 0, flexGrow: 1 }} />
       <UiEntity
-        uiTransform={{ width: BAR_WIDTH_PX, height: TIMER_BAR_HEIGHT_PX, flexShrink: 0, borderRadius: TIMER_BAR_HEIGHT_PX / 2, margin: { right: 16 } }}
-        uiBackground={{ color: TIMER_BAR_TRACK_COLOR }}
+        key="icon"
+        uiTransform={{ width: px(ICON_TILE_SIZE_PX), height: px(ICON_TILE_SIZE_PX), flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: px(CARD_RADIUS_PX) }}
+        uiBackground={{ color: HUD_PANEL_BACKGROUND }}
       >
-        <UiEntity
-          uiTransform={{ width: BAR_WIDTH_PX * Math.min(1, progress / challenge.target), height: '100%', borderRadius: TIMER_BAR_HEIGHT_PX / 2 }}
-          uiBackground={{ color: MATCH_POPUP_BORDER_COLOR }}
-        />
+        {renderIcon(icon.src, icon.uvs, px(ICON_SIZE_PX))}
       </UiEntity>
-      <GameText
-        text={done ? 'Done' : `${progress}/${challenge.target}`}
-        color={TEXT_BROWN}
-        fontSize={BATTLE_TEXT_FONT_SIZE_PX + 4}
-        align="right"
-        uiTransform={{ width: 80 }}
-      />
+      <UiEntity key="progress" uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', margin: { left: px(14), right: px(14) } }}>
+        <GameText text={challenge.title} color={TEXT_BROWN} fontSize={px(TITLE_FONT_SIZE_PX)} align="left" />
+        <UiEntity
+          uiTransform={{ width: '100%', height: px(BAR_HEIGHT_PX), flexShrink: 0, borderRadius: px(BAR_HEIGHT_PX) / 2, margin: { top: px(4) } }}
+          uiBackground={{ color: CODEX_PROGRESS_TRACK }}
+        >
+          {progress > 0 && (
+            <UiEntity
+              uiTransform={{ width: `${100 * Math.min(1, progress / challenge.target)}%`, height: '100%', borderRadius: px(BAR_HEIGHT_PX) / 2 }}
+              uiBackground={{ color: done ? DONE_COLOR : ACCENT_COLOR }}
+            />
+          )}
+        </UiEntity>
+      </UiEntity>
+      <UiEntity key="count" uiTransform={{ width: px(COUNT_WIDTH_PX), height: '100%', flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
+        {done
+          ? renderIcon(ATLAS_02_IMAGE, WEEKLY_REWARDS_CHECKBOX_ON_UVS, px(CHECK_SIZE_PX))
+          : <GameText text={`${progress}/${challenge.target}`} color={TEXT_BROWN} fontSize={px(COUNT_FONT_SIZE_PX)} />}
+      </UiEntity>
     </UiEntity>
   )
 }
