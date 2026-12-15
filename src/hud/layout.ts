@@ -410,11 +410,8 @@ export const CLASH_SETTLE_S = 0.25
 export const CLASH_FALL_S = 1
 export const CLASH_RESULT_S = 1.4
 export const TABLE_CLASH_DURATION_S = 3.8
-// From the screen's centre, where the player stands, to the left edge of the panels that open on its right
-// (RivalsPanel, FightClash, FightResultPanel): half the avatar's width and some air.
-export function getPlayerClearancePx(): number {
-  return isMobile() ? 110 : 140
-}
+// From the screen's right edge to the panels that open right of the player (Window.tsx RightPanelArea).
+export const RIGHT_PANEL_MARGIN_PX = 100
 // Fight animations (BattleFight.tsx): each card turns over by squashing to nothing and back
 // (FLIP seconds), then the match-up's winner pops (grows to POP_SCALE and settles) while the loser
 // shakes sideways, and the final title pops in from RESULT_POP_SCALE.

@@ -23,9 +23,7 @@ import { CODEX_LINE, CODEX_PLAY_DISABLED, CODEX_PROGRESS_TRACK, CODEX_TEXT_SOFT,
 import { closeBattle } from '../../game/gameFlow'
 import { CELL_BACKGROUND, PARCHMENT, WOOD, WOOD_EDGE, renderIcon } from './CheckpointSelectScreen'
 import { renderHistoryView } from './BattleFight'
-import { FightResultPanel } from './FightResultPanel'
-import { FightClash } from './FightClash'
-import { battleStats, battleView, getUnseenDefenseCount, isFightResultShown, openHistory } from '../../game/battle'
+import { battleStats, battleView, getUnseenDefenseCount, openHistory } from '../../game/battle'
 import { getNextRank, getRankName } from '../../shared/stars'
 import {
   ALL_TYPES,
@@ -119,16 +117,10 @@ const CANCEL_BUTTON: ButtonColors = { background: Color4.fromHexString('#9C2F22'
 // of each type) in fight order (attacks pick a card per round instead). Edit opens it, in place of the
 // rank panel: tap a monster to add it (it takes the place of the one of its type), tap it again to take it out, the
 // arrows between two positions swap their rounds, then Save. The server checks and saves.
-// The fight shows here too; the rival selector is its own panel (RivalsPanel). Fights
+// The fight and the rival selector have no window: they show beside the player (MemoryMatchUi.tsx). Fights
 // only start from a fight table's FIGHT button: opened from the corner (as "Defense") it's just the
 // defence team, the rank and the history.
 export function BattleScreen() {
-  // The fight has no window: its rounds play in the fight HUD at the top (FightHud), the hand of
-  // cards (FightHand) is at the bottom, each round's clash (FightClash) and then the result show as
-  // a panel right of the player.
-  if (battleView === 'fight') {
-    return isFightResultShown() ? <FightResultPanel /> : <FightClash />
-  }
   return (
     <Window onClose={closeBattle} minHeight={isFullScreenWindowOpen() ? '100%' : '80%'}>
       {renderTitlePlank(t(battleView === 'history' ? 'history.title' : 'defense.title'), NAV_DEFENSE_ICON_UVS)}

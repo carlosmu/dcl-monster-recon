@@ -14,7 +14,7 @@ import { CollectButton } from './screens/CollectButton'
 import { WalkToCampHint } from './screens/WalkToCampHint'
 import { CornerNav } from './screens/CornerNav'
 import { isBoardWindowVisible } from './anim'
-import { FullScreenArea } from './Window'
+import { FullScreenArea, RightPanelArea } from './Window'
 import { getHudVisibility, isFullScreenWindowOpen, isRivalsPanelOpen } from './visibility'
 import { Countdown } from './screens/Countdown'
 import { BoardScreen } from './screens/BoardScreen'
@@ -24,8 +24,10 @@ import { LeaderboardScreen } from './screens/LeaderboardScreen'
 import { BattleScreen } from './screens/BattleScreen'
 import { FightHand, MobileFightButton } from './screens/FightHand'
 import { LeaveFightDialog } from './screens/FightExit'
-import { isHandShown, isLeaveAsked } from '../game/battle'
+import { battleView, isFightResultShown, isHandShown, isLeaveAsked } from '../game/battle'
 import { RivalsPanel } from './screens/RivalsPanel'
+import { FightClash } from './screens/FightClash'
+import { FightResultPanel } from './screens/FightResultPanel'
 import { ChallengesScreen } from './screens/ChallengesScreen'
 import { TutorialScreen } from './screens/TutorialScreen'
 import { NotificationFeed } from './screens/NotificationFeed'
@@ -149,7 +151,7 @@ export const MemoryMatchUi = () => (
           <LeaderboardScreen />
         )}
 
-        {screen === 'battle' && !isRivalsPanelOpen() && !isFullScreenWindowOpen() && (
+        {screen === 'battle' && !isRivalsPanelOpen() && battleView !== 'fight' && !isFullScreenWindowOpen() && (
           <BattleScreen />
         )}
         {screen === 'battle' && isHandShown() && <FightHand />}
@@ -185,7 +187,12 @@ export const MemoryMatchUi = () => (
 
     {screen === 'battle' && isHandShown() && <MobileFightButton />}
 
-    {isRivalsPanelOpen() && <RivalsPanel />}
+    {/* Beside the player: the rival selector, then each round of the fight and its result. */}
+    {screen === 'battle' && (battleView === 'rivals' || battleView === 'fight') && (
+      <RightPanelArea>
+        {battleView === 'rivals' ? <RivalsPanel /> : isFightResultShown() ? <FightResultPanel /> : <FightClash />}
+      </RightPanelArea>
+    )}
 
     {/* Secondary navigation, top-right corner of the screen (outside canvas_main), and the
     notification feed under it. When each one hides: see visibility.ts. */}

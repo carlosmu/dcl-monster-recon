@@ -1,7 +1,7 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { isMobile } from '@dcl/sdk/platform'
 import { ATLAS_02_IMAGE, ATLAS_03_IMAGE, ATLAS_04_IMAGE, BOARD_FRAME_IMAGE, CLOSE_BUTTON_UVS, FRAME_SLICE, TITLE_PLANK_UVS } from './atlas'
-import { CLOSE_BUTTON_SIZE_PX, FULL_SCREEN_MARGIN_PX, WINDOW_CLOSE_INSET_PX, getCanvasMainWidthPx, getFramePaddingPx, getFullScreenWidthPx } from './layout'
+import { CLOSE_BUTTON_SIZE_PX, FULL_SCREEN_MARGIN_PX, RIGHT_PANEL_MARGIN_PX, WINDOW_CLOSE_INSET_PX, getCanvasMainWidthPx, getFramePaddingPx, getFullScreenWidthPx } from './layout'
 import { isFullScreenWindowOpen } from './visibility'
 import { DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS } from '../debugFlags'
 import { GameText } from './GameText'
@@ -87,6 +87,25 @@ export function FullScreenArea(props: { children?: ReactEcs.JSX.ReactNode }) {
       }}
     >
       <UiEntity uiTransform={{ width: getFullScreenWidthPx(), height: '100%', flexShrink: 0 }}>{props.children}</UiEntity>
+    </UiEntity>
+  )
+}
+
+// Where the panels beside the player go (the rival selector, a fight's rounds and its result): against the
+// screen's right edge, inside RIGHT_PANEL_MARGIN_PX, centred in its height.
+export function RightPanelArea(props: { children?: ReactEcs.JSX.ReactNode }) {
+  return (
+    <UiEntity
+      uiTransform={{
+        positionType: 'absolute',
+        position: { top: 0, right: RIGHT_PANEL_MARGIN_PX },
+        height: '100%',
+        flexDirection: 'column',
+        alignItems: 'flex-end',
+        justifyContent: 'center'
+      }}
+    >
+      {props.children}
     </UiEntity>
   )
 }

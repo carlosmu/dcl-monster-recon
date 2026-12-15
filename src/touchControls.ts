@@ -17,13 +17,13 @@ const HIDDEN_BUTTONS = [
 
 // full-screen: every control hidden. fight: the jump button too, its place is Fight!'s
 // (hud/screens/FightHand.tsx MobileFightButton); it stays away for the whole fight, not just while
-// Fight! is up, so a second tap there doesn't make the player jump.
+// Fight! is up, so a second tap there doesn't make the player jump. The rival selector covers it too.
 type Mode = 'normal' | 'full-screen' | 'fight'
 let mode: Mode = 'normal'
 
 function getMode(): Mode {
   if (isFullScreenWindowOpen()) return 'full-screen'
-  return screen === 'battle' && battleView === 'fight' && currentFight !== null ? 'fight' : 'normal'
+  return screen === 'battle' && (battleView === 'rivals' || (battleView === 'fight' && currentFight !== null)) ? 'fight' : 'normal'
 }
 
 export function setupTouchControls() {

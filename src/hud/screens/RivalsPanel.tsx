@@ -24,7 +24,7 @@ import { ATTACK_WIN_STARS, RANKS, getRankName } from '../../shared/stars'
 import { ATLAS_03_IMAGE, BACK_IMAGE, FALLBACK_PROFILE_PIC_IMAGE, SCORE_ICON_UVS, SELECTOR_PLAY_UVS, SWORDS_ICON_UVS } from '../atlas'
 import { CODEX_LINE, CODEX_TEXT_SOFT } from '../codex/codexStyle'
 import { GameText, TEXT_BROWN, TEXT_IVORY, TEXT_RED, textIvory } from '../GameText'
-import { getFramePaddingPx, getPlayerClearancePx, getViewportHeightPx } from '../layout'
+import { getFramePaddingPx } from '../layout'
 import { Window, renderTitlePlank } from '../Window'
 import { WON_COLOR } from './BattleScreen'
 import { renderIcon } from './CheckpointSelectScreen'
@@ -48,18 +48,11 @@ const ATTACK_EDGE = Color4.fromHexString('#5E400A')
 // The level selector's brown triangle, turned a quarter to point down.
 const TRIANGLE_DOWN_UVS = [...SELECTOR_PLAY_UVS.slice(6), ...SELECTOR_PLAY_UVS.slice(0, 6)]
 
-// Centred in the screen's height, but on mobile higher: it has to end above the native jump button, which
-// starts 519px down the screen's 720.
-const MOBILE_TOP_PX = 30
-function getTopPx(height: number): number {
-  return isMobile() ? MOBILE_TOP_PX : (getViewportHeightPx() - height) / 2
-}
-
 // The rank filter's list, open over the rivals.
 let filterOpen = false
 
-// The rival selector, opened from a fight table: a panel right of the screen's centre, just
-// clear of the player. Three rivals at a time, the arrows page through the rest, and a drop-down
+// The rival selector, opened from a fight table: a panel on the screen's right (RightPanelArea),
+// over the native jump button's place on mobile, which touchControls.ts hides. Three rivals at a time, the arrows page through the rest, and a drop-down
 // filters them by rank. The practice rival comes first, marked "Practice" instead of a rank. One attack
 // per rival a day (the server enforces it; here it just shows).
 export function RivalsPanel() {
@@ -68,7 +61,7 @@ export function RivalsPanel() {
   const rowsHeight = RIVALS_PER_PAGE * sizes.row
   const height = 2 * getFramePaddingPx() + sizes.gap + sizes.filter + rowsHeight + sizes.status + sizes.pager
   return (
-    <UiEntity uiTransform={{ positionType: 'absolute', position: { top: getTopPx(height), left: '50%' }, margin: { left: getPlayerClearancePx() }, width: sizes.width, height }}>
+    <UiEntity uiTransform={{ width: sizes.width, height, flexShrink: 0 }}>
       <Window onClose={close} closeInsetPx={-8} minHeight="100%">
         {renderTitlePlank(t('rivals.title'), SWORDS_ICON_UVS, sizes.width, { width: sizes.width * TITLE_WIDTH_FRACTION, height: TITLE_HEIGHT_PX })}
         <UiEntity key="content" uiTransform={{ width: '100%', flexShrink: 0, flexDirection: 'column', alignItems: 'center', margin: { top: sizes.gap } }}>

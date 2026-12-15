@@ -7,8 +7,7 @@ import {
   CLASH_RESULT_S,
   CLASH_RUSH_S,
   CLASH_SETTLE_S,
-  HUD_PANEL_RADIUS_PX,
-  getPlayerClearancePx
+  HUD_PANEL_RADIUS_PX
 } from '../layout'
 import { ATLAS_03_IMAGE, LEAF_UVS, LEAF_MIRRORED_UVS } from '../atlas'
 import { currentFight, getClash, getRoundPreview } from '../../game/battle'
@@ -70,9 +69,8 @@ export function FightClash() {
     <UiEntity
       uiTransform={{
         width: PANEL_WIDTH_PX,
-        // The body centres it; moved so its left edge is clear of the player.
         positionType: 'relative',
-        position: { left: PANEL_WIDTH_PX / 2 + getPlayerClearancePx(), top: sizes.topPx },
+        position: { top: sizes.topPx },
         flexDirection: 'column',
         alignItems: 'center',
         flexShrink: 0,
