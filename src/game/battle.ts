@@ -149,6 +149,9 @@ export function setupBattle() {
   room.onMessage('rivalsUpdate', (data) => guard('rivalsUpdate', () => {
     rivals = data.rivals.map((r) => ({ ...r }))
     rivalsLoaded = true
+    // Nobody at the player's own rank: all of them rather than an empty list.
+    if (ownRankFilter && getShownRivals().length === 0) setRivalsRankFilter(-1)
+    ownRankFilter = false
     rivalsPage = Math.min(rivalsPage, Math.max(0, getRivalsPageCount() - 1))
     prefetchLeaderboardFaces(rivals.map((r) => r.address))
   }))
@@ -247,8 +250,11 @@ export let rivalsPage = 0
 
 // The rank filter's buttons: -1 = all rivals, else a RANKS index.
 export let rivalsRankFilter = -1
+// The filter is on the player's own rank because the selector just opened, not because they picked it.
+let ownRankFilter = false
 
 export function setRivalsRankFilter(index: number) {
+  ownRankFilter = false
   rivalsRankFilter = index
   rivalsPage = 0
 }
@@ -272,6 +278,14 @@ export function stepRivalsPage(delta: number) {
 // updateFightMusic); not in replays from the history or the tutorial's fight.
 export function isFightMusicView(): boolean {
   return battleView === 'rivals' || (battleView === 'fight' && fightReturnView === 'rivals' && fightLeaveOverride === null)
+}
+
+// The selector as opened from a fight table: on the player's own rank. Coming back from a fight
+// (leaveFight) keeps the filter as it was.
+export function openRivalsAtOwnRank() {
+  setRivalsRankFilter(getRankIndex(battleStats.stars))
+  ownRankFilter = true
+  openRivals()
 }
 
 export function openRivals() {
