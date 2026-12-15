@@ -4,7 +4,7 @@ import { timers } from '@dcl-sdk/utils'
 import { movePlayerTo } from '~system/RestrictedActions'
 import { CHECKPOINTS, COLLECTIONS, RESOLVED_COLLECTIONS, TOTAL_CHECKPOINTS, type ResolvedCollection, getCollectionForCheckpoint, getCollectionForSlot, getFeaturedCollection, getPublishedCollectionCount } from './collections'
 import { DEBUG_DUMP_BEST_TIMES, DEBUG_FAKE_LEADERBOARD, DEBUG_FAKE_LEADERBOARD_ENTRIES, DEBUG_TRIGGER_BACKUP, DEBUG_TRIGGER_TUTORIAL_CHASE, DEBUG_UNLOCK_ALL_CHECKPOINTS } from '../debugFlags'
-import { playAmbientMusic, playBoardEndSound, playBoardMusic, playFightMusic, stopFightMusic, playCountdownSound, playFailSound, playLoseAChanceSound, playMatchSound, playPointsCountSound, playPrizeSound, playTickingSound, playTimeoutSound, setupAudio, stopAmbientMusic, stopBoardMusic, stopTickingSound, musicMuted, toggleMusicMuted } from './audio'
+import { playAmbientMusic, playBoardEndSound, playBoardMusic, playFightMusic, stopFightMusic, playCountdownSound, playFailSound, playLoseAChanceSound, playMatchSound, playPointsCountSound, playPrizeSound, playTickingSound, playTimeoutSound, setupAudio, stopAmbientMusic, stopBoardMusic, stopTickingSound, musicMuted, sfxMuted, toggleMusicMuted, toggleSfxMuted } from './audio'
 import { setupCelebrationCamera, triggerCelebrationCamera, triggerDefeatEmote, updateCelebrationCamera } from '../celebration'
 import { hidePlayerFloorSpinner, showPlayerFloorSpinner, updatePlayerFloorSpinner } from '../floorSpinner'
 import { room } from '../shared/messages'
@@ -389,6 +389,13 @@ export function flipCell(cell: CellState) {
       playFailSound()
     }
   }
+}
+
+export function toggleSfx() {
+  toggleSfxMuted()
+  // The monster's cackle, if one is out.
+  const monster = getCurrentBobAnchor()
+  if (monster !== null) AudioSource.getMutable(monster).playing = !sfxMuted
 }
 
 export function toggleMusic() {

@@ -109,6 +109,8 @@ export const WEEKLY_REWARDS_BADGE_UVS = getUvsForBlock(4, 3, 1, 1, BACK_ATLAS_GR
 export const WEEKLY_REWARDS_CLAIM_UVS = getUvsForBlock(5, 6, 3, 1, BACK_ATLAS_GRID) // atlas_02.png F7-H7
 export const MUSIC_ON_UVS = getUvsForBlock(4, 2, 1, 1, BACK_ATLAS_GRID) // atlas_02.png E3
 export const MUSIC_OFF_UVS = getUvsForBlock(5, 2, 1, 1, BACK_ATLAS_GRID) // atlas_02.png F3
+export const SFX_ON_UVS = getUvsForBlock(2, 4, 1, 1, BACK_ATLAS_GRID) // atlas_02.png C5
+export const SFX_OFF_UVS = getUvsForBlock(3, 4, 1, 1, BACK_ATLAS_GRID) // atlas_02.png D5
 export const LOCK_ICON_UVS = getUvsForBlock(6, 2, 1, 1, BACK_ATLAS_GRID) // atlas_02.png G3
 // Backs the active pip in the board-progression bar.
 export const BOARD_PROGRESS_PIP_UVS = getUvsForBlock(6, 6, 1, 1, BACK_ATLAS_GRID) // atlas_01.png G7

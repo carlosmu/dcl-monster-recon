@@ -21,6 +21,8 @@ export const ROUND_LOST_CLIP = 'assets/audio/round_lost.wav'
 export const ROUND_WON_CLIP = 'assets/audio/get_points.mp3'
 export const FIGHT_WON_CLIP = 'assets/audio/wingame.mp3'
 export let musicMuted = false
+// Everything that isn't music: the one-shots below, the chase's ticking and the monster's cackle (prizeChase.ts).
+export let sfxMuted = false
 
 export let ambientMusicEntity: Entity
 export let boardMusicEntity: Entity
@@ -67,62 +69,76 @@ export function stopFightMusic() {
   AudioSource.getMutable(fightMusicEntity).playing = false
 }
 
+// The chase's ticking loop: remembered while muted, so it comes back if unmuted mid-chase.
+let tickingOn = false
+
 export function playTickingSound() {
-  AudioSource.getMutable(tickingEntity).playing = true
+  tickingOn = true
+  AudioSource.getMutable(tickingEntity).playing = !sfxMuted
 }
 
 export function stopTickingSound() {
+  tickingOn = false
   AudioSource.getMutable(tickingEntity).playing = false
 }
 
-export function playBoardEndSound() {
+// Plays a one-shot effect from its start, unless they're muted.
+const playedSfx = new Set<Entity>()
+
+function playSfx(entity: Entity, clip: string) {
+  if (sfxMuted) return
+  playedSfx.add(entity)
   // playSound() always emits a CRDT PUT, so repeated calls reliably retrigger from the start
   // (unlike toggling `playing` directly, which can collapse same-tick writes and no-op).
-  AudioSource.playSound(boardEndEntity, BOARD_END_CLIP, true)
+  AudioSource.playSound(entity, clip, true)
+}
+
+export function playBoardEndSound() {
+  playSfx(boardEndEntity, BOARD_END_CLIP)
 }
 
 export function playTimeoutSound() {
-  AudioSource.playSound(timeoutEntity, TIMEOUT_CLIP, true)
+  playSfx(timeoutEntity, TIMEOUT_CLIP)
 }
 
 export function playPrizeSound() {
-  AudioSource.playSound(prizeEntity, PRIZE_CLIP, true)
+  playSfx(prizeEntity, PRIZE_CLIP)
 }
 
 export function playMatchSound() {
-  AudioSource.playSound(matchEntity, MATCH_CLIP, true)
+  playSfx(matchEntity, MATCH_CLIP)
 }
 
 export function playCountdownSound() {
-  AudioSource.playSound(countdownEntity, COUNTDOWN_CLIP, true)
+  playSfx(countdownEntity, COUNTDOWN_CLIP)
 }
 
 export function playFailSound() {
-  AudioSource.playSound(failEntity, FAIL_CLIP, true)
+  playSfx(failEntity, FAIL_CLIP)
 }
 
 export function playLoseAChanceSound() {
-  AudioSource.playSound(loseAChanceEntity, LOSE_A_CHANCE_CLIP, true)
+  playSfx(loseAChanceEntity, LOSE_A_CHANCE_CLIP)
 }
 
 export function playLoserFallSound() {
-  AudioSource.playSound(loserFallEntity, LOSER_FALL_CLIP, true)
+  playSfx(loserFallEntity, LOSER_FALL_CLIP)
 }
 
 export function playPointsCountSound() {
-  AudioSource.playSound(pointsCountEntity, POINTS_COUNT_CLIP, true)
+  playSfx(pointsCountEntity, POINTS_COUNT_CLIP)
 }
 
 export function playRoundLostSound() {
-  AudioSource.playSound(roundLostEntity, ROUND_LOST_CLIP, true)
+  playSfx(roundLostEntity, ROUND_LOST_CLIP)
 }
 
 export function playRoundWonSound() {
-  AudioSource.playSound(roundWonEntity, ROUND_WON_CLIP, true)
+  playSfx(roundWonEntity, ROUND_WON_CLIP)
 }
 
 export function playFightWonSound() {
-  AudioSource.playSound(fightWonEntity, FIGHT_WON_CLIP, true)
+  playSfx(fightWonEntity, FIGHT_WON_CLIP)
 }
 
 // Creates every audio entity the game uses. Called once from setupGame().
@@ -194,4 +210,12 @@ export function setupAudio() {
 
 export function toggleMusicMuted() {
   musicMuted = !musicMuted
+}
+
+// Muting also cuts the effects still sounding. (Stopped rather than at volume 0: turning the volume back
+// up would write `playing: true` again and replay every one-shot.)
+export function toggleSfxMuted() {
+  sfxMuted = !sfxMuted
+  if (sfxMuted) for (const entity of playedSfx) AudioSource.stopSound(entity)
+  AudioSource.getMutable(tickingEntity).playing = tickingOn && !sfxMuted
 }

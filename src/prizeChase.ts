@@ -23,6 +23,7 @@ import { Vector3, Vector2, Color3, Color4 } from '@dcl/sdk/math'
 import { getWorldPosition, timers } from '@dcl-sdk/utils'
 import { EntityNames } from '../assets/scene/entity-names'
 import { guard } from './errorTrap'
+import { sfxMuted } from './game/audio'
 import { levelInCollection } from './game/collections'
 import { equipCollector, unequipCollector } from './heldCollector'
 
@@ -262,7 +263,7 @@ function spawnHop() {
   TweenSequence.createOrReplace(bobAnchor, { sequence: [], loop: TweenLoop.TL_YOYO })
   TriggerArea.setSphere(bobAnchor)
   triggerAreaEventsSystem.onTriggerEnter(bobAnchor, handleCatch)
-  AudioSource.create(bobAnchor, { audioClipUrl: MONSTER_CACKLE_CLIP, playing: true, loop: true })
+  AudioSource.create(bobAnchor, { audioClipUrl: MONSTER_CACKLE_CLIP, playing: !sfxMuted, loop: true })
 
   prizeModel = engine.addEntity()
   Transform.create(prizeModel, { parent: bobAnchor, scale: Vector3.create(PRIZE_PLANE_WIDTH, PRIZE_PLANE_HEIGHT, 1) })

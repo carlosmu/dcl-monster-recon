@@ -48,12 +48,14 @@ import {
   MEMORY_ICON_UVS,
   MUSIC_OFF_UVS,
   MUSIC_ON_UVS,
+  SFX_OFF_UVS,
+  SFX_ON_UVS,
   TIMER_ICON_UVS,
   SWORDS_ICON_UVS
 } from '../atlas'
 import { GameText, TEXT_IVORY } from '../GameText'
-import { GAME_DURATION, getNextCheckpoint, previousScreen, screen, timeRemaining, toggleMusic, won } from '../../game/gameFlow'
-import { musicMuted } from '../../game/audio'
+import { GAME_DURATION, getNextCheckpoint, previousScreen, screen, timeRemaining, toggleMusic, toggleSfx, won } from '../../game/gameFlow'
+import { musicMuted, sfxMuted } from '../../game/audio'
 import { ResolvedCollection, getFeaturedCollection, levelInCollection } from '../../game/collections'
 import { getPausedBlinkColor, getShownScore, getTimerColor, getTimerScale, isBoardReached, showingBoardProgress } from '../anim'
 import { getHudVisibility } from '../visibility'
@@ -66,7 +68,7 @@ import { COLLECTION_STYLES } from '../codex/codexStyle'
 // Exploring: Memory (weekly score) | Battle (stars) | the collection (level to play next), split by
 // thin gold lines.
 // On a board (or with a board paused behind a window): Memory | timer | boards 1-2-3.
-// The music toggle sits to the left of the bar in both modes.
+// The effects and music toggles sit to the left of the bar in both modes.
 // During a fight the bar gives way to the fight HUD (FightHud): both players and their cards.
 export function Header() {
   const onBoard = screen === 'board' || previousScreen === 'board'
@@ -83,7 +85,7 @@ export function Header() {
         borderColor: DEBUG_BORDER_RED
       }}
     >
-      {/* The plates; the music toggle hangs off its left edge so the plates stay centred. When the
+      {/* The plates; the sound toggles hang off its left edge so the plates stay centred. When the
       bar is hidden (visibility.ts) the row keeps its height, so the column below doesn't jump. */}
       {fighting && <FightHud />}
       {!fighting && getHudVisibility().hudBar && (
@@ -102,7 +104,8 @@ export function Header() {
           }}
           uiBackground={{ color: HUD_PANEL_BACKGROUND }}
         >
-          <MusicButton />
+          <SoundButton place={1} uvs={sfxMuted ? SFX_OFF_UVS : SFX_ON_UVS} onPress={toggleSfx} />
+          <SoundButton place={0} uvs={musicMuted ? MUSIC_OFF_UVS : MUSIC_ON_UVS} onPress={toggleMusic} />
           <MemorySection />
           <Divider />
           {onBoard ? <TimerPlate /> : <BattleSection />}
@@ -269,16 +272,16 @@ function BoardsPlate() {
   )
 }
 
-// Music on/off: a circle in the bar's look, 15% shorter than the bar and centred on it, at its left, whenever the bar is up: it silences the ambient music as
-// well as the board music (toggleMusic), so it isn't tied to the board any more.
-function MusicButton() {
+// Music or sound effects on/off: a circle in the bar's look, 15% shorter than the bar and centred on it, at its
+// left, whenever the bar is up. `place` counts from the bar outwards: music (all of it, toggleMusic), then effects.
+function SoundButton(props: { place: number; uvs: number[]; onPress: () => void }) {
   return (
     <UiEntity
       uiTransform={{
         positionType: 'absolute',
         // Centred on the bar's height (the bar has no top border, so its inside starts at its top).
         position: { right: '100%', top: (HUD_PLATE_HEIGHT_PX - HUD_MUSIC_BUTTON_SIZE_PX) / 2 },
-        margin: { right: HUD_MUSIC_BUTTON_GAP_PX + HUD_PANEL_BORDER_PX },
+        margin: { right: HUD_PANEL_BORDER_PX + HUD_MUSIC_BUTTON_GAP_PX + props.place * (HUD_MUSIC_BUTTON_SIZE_PX + HUD_MUSIC_BUTTON_GAP_PX) },
         width: HUD_MUSIC_BUTTON_SIZE_PX,
         height: HUD_MUSIC_BUTTON_SIZE_PX,
         alignItems: 'center',
@@ -288,11 +291,11 @@ function MusicButton() {
         borderRadius: HUD_MUSIC_BUTTON_SIZE_PX / 2
       }}
       uiBackground={{ color: HUD_PANEL_BACKGROUND }}
-      onMouseDown={() => toggleMusic()}
+      onMouseDown={props.onPress}
     >
       <UiEntity
         uiTransform={{ width: HUD_MUSIC_ICON_SIZE_PX, height: HUD_MUSIC_ICON_SIZE_PX, flexShrink: 0 }}
-        uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: musicMuted ? MUSIC_OFF_UVS : MUSIC_ON_UVS, color: TEXT_IVORY }}
+        uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: props.uvs, color: TEXT_IVORY }}
       />
     </UiEntity>
   )
