@@ -149,7 +149,7 @@ export const es: Strings = {
   'rivals.walkToTable': 'Ve a una mesa para pelear.',
 
   // Fight: the hand, the clash and the HUD
-  'fight.play': 'Jugar',
+  'fight.play': 'Pelear',
   'fight.final': '¡Final!',
   'fight.win': 'GANA',
   'fight.lose': 'PIERDE',

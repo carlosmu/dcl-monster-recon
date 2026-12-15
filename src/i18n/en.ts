@@ -150,7 +150,7 @@ export const en = {
   'rivals.walkToTable': 'Walk to a fight table to fight.',
 
   // Fight: the hand, the clash and the HUD
-  'fight.play': 'Play!',
+  'fight.play': 'Fight!',
   'fight.final': 'Final!',
   'fight.win': 'WIN',
   'fight.lose': 'LOSE',
