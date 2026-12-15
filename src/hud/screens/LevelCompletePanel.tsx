@@ -5,6 +5,7 @@ import {
   ACCENT_COLOR,
   BATTLE_RESULT_POP_DURATION,
   BATTLE_RESULT_POP_SCALE,
+  CANVAS_MAIN_PADDING_PX,
   CARD_MATCH_FLASH_DURATION,
   GAME_TEXT_LINE_HEIGHT_EM,
   HUD_PANEL_RADIUS_PX,
@@ -56,7 +57,8 @@ function countUp(index: number, value: number): number {
   return Math.round(value * Math.min(1, Math.max(0, partElapsed(index) / LEVEL_COMPLETE_COUNT)))
 }
 
-// "Board complete!" panel in the middle of the screen, in the fight result's look (FightResultPanel).
+// "Board complete!" panel at the bottom of the screen, so the player's face shows over it in the
+// celebration shot (celebration.ts), in the fight result's look (FightResultPanel).
 // After the board's last match flash: the title between laurels, the board's points, big, and under
 // them where they came from (pairs, time bonus, errors). Those show one by one, and the points add
 // them up as they do; then "New best time". Every part keeps its space from the start. Closes on its
@@ -78,7 +80,8 @@ export function LevelCompletePanel() {
         position: { top: 0, left: 0 },
         width: '100%',
         height: '100%',
-        alignItems: 'center',
+        padding: { bottom: CANVAS_MAIN_PADDING_PX },
+        alignItems: 'flex-end',
         justifyContent: 'center'
       }}
     >
