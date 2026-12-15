@@ -34,20 +34,20 @@ const BOTTOM_MARGIN_PX = 4
 const HAND_HEIGHT_PX = TYPES_HEIGHT_PX + MONSTERS_HEIGHT_PX + TIME_BAR_MARGIN_PX + TIME_BAR_HEIGHT_PX + INFO_HEIGHT_PX + BOTTOM_MARGIN_PX
 const FADE_WIDTH_PX = 1100
 // Across, from the middle: the picked monster, two on each side, an arrow, and on desktop Fight! on
-// the right, which ends 444px out (on mobile it's MobileFightButton).
+// the right, which ends 412px out (on mobile it's MobileFightButton).
 const MAX_MONSTERS = 5
 const MONSTER_WIDTH_PX = 61
 const PICKED_SCALE = 2.1
 const PICKED_WIDTH_PX = MONSTER_WIDTH_PX * PICKED_SCALE
 const MONSTER_GAP_PX = 10
 const GLOW_SIZE_PX = 225
-const ARROW_WIDTH_PX = 108
+const ARROW_WIDTH_PX = 76
 const ARROW_CENTER_PX = PICKED_WIDTH_PX / 2 + 2 * (MONSTER_WIDTH_PX + MONSTER_GAP_PX) + ARROW_WIDTH_PX / 2
 const TIME_BAR_WIDTH_PX = 320
 const TIME_BAR_LOW_FRACTION = 1 / 3 // red from here: the last 10 seconds
 const FIGHT_WIDTH_PX = 120
 const FIGHT_HEIGHT_PX = 50
-const FIGHT_RIGHT_PX = 444
+const FIGHT_RIGHT_PX = 412
 // Mobile's Fight!: the native jump button's circle, in the mobile client's own layout (godot-explorer,
 // joypad.tscn and hud_margins.tres), which uses the same 1600x720 canvas.
 const JUMP_BUTTON_SIZE_PX = 156
@@ -63,7 +63,7 @@ const TYPE_PADDING_PX = 14
 const TYPE_GAP_PX = 10
 const INFO_FONT_SIZE_PX = 21
 const INFO_GAP_PX = 12
-const ARROW_FONT_SIZE_PX = 104
+const ARROW_FONT_SIZE_PX = 72
 const FIGHT_FONT_SIZE_PX = 28
 const FIGHT_DISABLED_COLOR = Color4.create(ACCENT_COLOR.r, ACCENT_COLOR.g, ACCENT_COLOR.b, 0.35)
 
