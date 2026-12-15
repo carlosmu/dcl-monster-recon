@@ -24,7 +24,8 @@ import { CodexScreen } from './screens/CodexScreen'
 import { LeaderboardScreen } from './screens/LeaderboardScreen'
 import { BattleScreen } from './screens/BattleScreen'
 import { FightHand, MobileFightButton } from './screens/FightHand'
-import { isHandShown } from '../game/battle'
+import { FightExitButton, LeaveFightDialog } from './screens/FightExit'
+import { canLeaveFight, isHandShown, isLeaveAsked } from '../game/battle'
 import { ChallengesScreen } from './screens/ChallengesScreen'
 import { TutorialScreen } from './screens/TutorialScreen'
 import { NotificationFeed } from './screens/NotificationFeed'
@@ -182,6 +183,7 @@ export const MemoryMatchUi = () => (
     </UiEntity>
 
     {screen === 'battle' && isHandShown() && <MobileFightButton />}
+    {screen === 'battle' && canLeaveFight() && <FightExitButton />}
 
     {/* Secondary navigation, top-right corner of the screen (outside canvas_main), and the
     notification feed under it. When each one hides: see visibility.ts. */}
@@ -207,6 +209,9 @@ export const MemoryMatchUi = () => (
     )}
 
     {WEEKLY_REWARDS_ENABLED && !isFullScreenWindowOpen() && <WeeklyRewardsUi {...getWeeklyRewardsUiProps()} />}
+
+    {/* Over the hand and Fight!, which it covers. */}
+    {screen === 'battle' && isLeaveAsked() && <LeaveFightDialog />}
 
     {/* The Monster Codex on mobile: over the whole screen, everything else hidden (visibility.ts). */}
     {isFullScreenWindowOpen() && <CodexScreen fullScreen />}

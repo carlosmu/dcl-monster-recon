@@ -5,7 +5,7 @@ import { guard } from '../errorTrap'
 import { collectedMonsters, collectionCounts, elapsedTime } from './gameFlow'
 import { playBoardEndSound, playFailSound, playMatchSound, playPrizeSound, playTimeoutSound } from './audio'
 import { BATTLE_FLIP_DURATION, TABLE_CLASH_DURATION_S } from '../hud/layout'
-import type { FightMonster, MonsterType } from '../shared/combat'
+import { type FightMonster, type MonsterType, TRAINING_RIVAL } from '../shared/combat'
 import { TOTAL_CHECKPOINTS, getMonsterType } from './collections'
 import { RANKS, getRankIndex } from '../shared/stars'
 import { isAtFightTable } from './fightTables'
@@ -101,9 +101,11 @@ let clashAt: number[] = []
 // (getHandCard), the server reveals the rival's. pendingRound while a pick waits for its answer.
 let liveFight = false
 let pendingRound = false
-// The Battle window closed mid-fight: the server finishes it (finishFight) and its fightResult is
-// not shown.
+// The player left the fight: the server cancels it (cancelFight). If its last round was already on its
+// way, the fightResult that comes is not shown.
 let abandonedFight = false
+// The "Leave the fight?" question is open (FightExit.tsx).
+let leaveAsked = false
 // The type picked with the hand's type buttons (null = the first one left) and which of the
 // player's monsters of that type the big card shows (the arrows step it).
 let handType: MonsterType | null = null
@@ -312,6 +314,7 @@ function startLiveFight(rivalAddress: string, rivalName: string) {
   liveFight = true
   pendingRound = false
   abandonedFight = false
+  leaveAsked = false
   pickStartedAt = null
   soundedMatchUps = 0
   soundedResult = false
@@ -443,13 +446,46 @@ export function playCard(slot: number) {
   room.send('playRound', { slot })
 }
 
-// Closing the Battle window mid-fight: the server plays the rounds left and keeps the result.
+// Leaving a live fight: the server cancels it, with nothing won or lost.
 export function abandonLiveFight() {
   if (!liveFight) return
   liveFight = false
   pendingRound = false
   abandonedFight = true
-  room.send('finishFight', {})
+  room.send('cancelFight', {})
+}
+
+// Whether the fight on screen can be left: a live one until its last card is played (it's decided then,
+// and its result comes right after), a replay until its result shows (which has its own Continue).
+export function canLeaveFight(): boolean {
+  if (battleView !== 'fight' || currentFight === null) return false
+  if (liveFight) return currentFight.matchUps.length + (pendingRound ? 1 : 0) < 3
+  return fightReturnView === 'history' && !isFightResultShown()
+}
+
+// The exit button: a live fight asks first, a replay just closes.
+export function askLeaveFight() {
+  if (liveFight) leaveAsked = true
+  else leaveFight()
+}
+
+export function isLeaveAsked(): boolean {
+  return leaveAsked && liveFight && canLeaveFight()
+}
+
+export function answerLeaveFight(leave: boolean) {
+  leaveAsked = false
+  if (!leave) return
+  abandonLiveFight()
+  leaveFight()
+}
+
+// Leaving now uses up today's attack on this rival (the server's cancelFight): a round was played, and
+// it isn't a practice fight.
+export function doesLeavingUseAttack(): boolean {
+  const fight = currentFight
+  if (fight === null || fight.rivalAddress === TRAINING_RIVAL.address) return false
+  return fight.matchUps.length > 0 || pendingRound
 }
 
 export const FIGHT_TABLE_HINT = 'Walk to a fight table to attack.'

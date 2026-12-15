@@ -342,8 +342,8 @@ export function setupBattle(deps: BattleDeps) {
     const refuse = (error: string) => room.send('fightStarted', { error, defenderAddress: '', defenderName: '' }, { to: [attacker] })
     if (defender === attacker) return refuse("You can't attack yourself.")
     const table = Number.isInteger(data.table) && data.table >= 0 && data.table < MAX_FIGHT_TABLES ? data.table : -1
-    // A fight left open (the scene reloaded mid-fight) ends first, so its result still counts.
-    if (openFights.has(attacker)) await finishFight(attacker)
+    // A fight left open (the scene reloaded mid-fight) is cancelled first.
+    if (openFights.has(attacker)) await cancelFight(attacker)
     // One fight per table, so its 3D cards show one fight.
     for (const [other, fight] of openFights) {
       if (other !== attacker && table >= 0 && fight.table === table) return refuse('This table is busy. Try another one.')
@@ -391,11 +391,12 @@ export function setupBattle(deps: BattleDeps) {
     if (fight.picks.some((pick) => pick.type === getMonsterType(slot))) return refuse('You already played that type.')
     if (fight.picks.length >= 3) return
     const pick: FightMonster = { slot, type: getMonsterType(slot), level: monsterLevel(slot), captures: (await deps.getCollectionCounts(attacker))[slot] ?? 0 }
+    if (openFights.get(attacker) !== fight) return // left while this was loading
     playPick(attacker, fight, pick)
     if (fight.picks.length === 3) await finishFight(attacker)
   })
 
-  // A fight whose player left the scene ends (as if they closed it), so its table frees up.
+  // A fight whose player left the scene is cancelled, so its table frees up.
   let leaveCheckTimer = 0
   engine.addSystem((dt) => {
     leaveCheckTimer += dt
@@ -404,7 +405,7 @@ export function setupBattle(deps: BattleDeps) {
     const present = new Set<string>()
     for (const [, identity] of engine.getEntitiesWith(PlayerIdentityData)) present.add(identity.address.toLowerCase())
     for (const attacker of [...openFights.keys()]) {
-      if (!present.has(attacker.toLowerCase())) void finishFight(attacker)
+      if (!present.has(attacker.toLowerCase())) void cancelFight(attacker)
     }
   })
 
@@ -416,9 +417,9 @@ export function setupBattle(deps: BattleDeps) {
     }
   })
 
-  room.onMessage('finishFight', async (_data, context) => {
+  room.onMessage('cancelFight', async (_data, context) => {
     if (!context) return
-    await finishFight(context.from)
+    await cancelFight(context.from)
   })
 
   // Sends one round's result: the pick against the defence monster in the same position.
@@ -431,25 +432,25 @@ export function setupBattle(deps: BattleDeps) {
     room.send('roundResult', { error: '', round, attacker: pick, defender: fight.defenderTeam[round], winner: matchUp.winner, reason: matchUp.reason }, { to: [attacker] })
   }
 
-  // Ends the attacker's open fight: plays any round left with the highest-level caught monster of
-  // each type not played yet (the highest slot), then stores it and sends fightResult as a whole.
+  // The attacker left their open fight: nobody wins or loses anything and it isn't kept. The daily attack
+  // comes back only if no round was played; after that they've seen cards of the defence, and could
+  // leave and try again knowing them.
+  async function cancelFight(attacker: string) {
+    const fight = openFights.get(attacker)
+    if (fight === undefined) return
+    openFights.delete(attacker)
+    broadcastTableFight(fight, 'cancel')
+    if (fight.practice || fight.picks.length > 0) return
+    const daily = await getDailyAttacks(attacker)
+    daily.targets = daily.targets.filter((target) => target !== fight.defenderAddress)
+    await Storage.player.set(attacker, DAILY_KEY, daily)
+  }
+
+  // Ends the attacker's open fight, its three rounds played: stores it and sends fightResult as a whole.
   async function finishFight(attacker: string) {
     const fight = openFights.get(attacker)
     if (fight === undefined) return
-    if (fight.picks.length < 3) {
-      const collected = await deps.getCollectedMonsters(attacker)
-      const counts = await deps.getCollectionCounts(attacker)
-      for (const type of MONSTER_TYPES) {
-        if (fight.picks.some((pick) => pick.type === type)) continue
-        let best = -1
-        for (let slot = 0; slot < collected.length; slot++) {
-          if (collected[slot] === true && getMonsterType(slot) === type) best = slot
-        }
-        if (best !== -1) playPick(attacker, fight, { slot: best, type, level: monsterLevel(best), captures: counts[best] ?? 0 })
-      }
-    }
     openFights.delete(attacker)
-    if (fight.picks.length < 3) return broadcastTableFight(fight, 'cancel')
     const attackerTeam: FightTeam = [fight.picks[0], fight.picks[1], fight.picks[2]]
     const outcome = resolveFight(attackerTeam, fight.defenderTeam)
     broadcastTableFight(fight, outcome.winner)

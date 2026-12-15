@@ -146,6 +146,7 @@ interface DailyAttacks {
 
 - Clave `battle-daily` (jugador). Si `dayId` no es el de hoy, se toma como vacío. Corte 10:00 UTC.
 - El servidor rechaza un ataque a una wallet que ya está en `targets`. El presencial no cuenta.
+- Salir de una pelea la cancela: no se guarda y nadie gana ni pierde estrellas. El ataque del día vuelve solo si no se jugó ninguna ronda (decidido 2026-12-15).
 
 ## 5. Estrellas y rangos
 

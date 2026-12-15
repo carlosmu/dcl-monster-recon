@@ -184,13 +184,13 @@ export const Messages = {
     winner: Schemas.String,
     reason: Schemas.String
   }),
-  // Client -> Server: end the open fight now (the Battle window was closed mid-fight); the server
-  // plays the rounds left with the highest-level monster of each type left.
-  finishFight: Schemas.Map({}),
+  // Client -> Server: the player left the open fight. It's cancelled: no result, no stars. The daily
+  // attack comes back only if no round was played (no card of the rival's was seen).
+  cancelFight: Schemas.Map({}),
   // Server -> every client: what's on a fight table, for its 3D cards (game/tableFightView.ts) - at
   // the start, after each round and at the end. attacker / defender are the slots played so far
   // (the defence only as far as revealed), winners each round's winner. result is '' while it's
-  // playing, the fight's winner once it's over, or 'cancel' when it ended with nothing to show.
+  // playing, the fight's winner once it's over, or 'cancel' when the player left it.
   // The addresses are for the players' faces.
   // Client -> Server: requestTableFights, for the fights already on when the scene loads.
   tableFight: Schemas.Map({

@@ -1,5 +1,6 @@
 import { isMobile } from '@dcl/sdk/platform'
 import { isBoardSequenceRunning, screen } from '../game/gameFlow'
+import { battleView } from '../game/battle'
 import { isCelebrationCameraActive } from '../celebration'
 import { isTutorialCinematicActive } from '../tutorialChase'
 import { isSplashActive } from '../splash'
@@ -14,6 +15,7 @@ import { isBoardWindowVisible } from './anim'
 // | Celebration camera (3s orbit)           |   yes   |     no     |  no  |
 // | Board window up                         |   yes   |     no     |  no  |
 // | Combat tutorial window                  |   yes   |     no     |  yes |
+// | Fight (its exit button goes there)      |   yes   |     no     |  yes |
 // | Win sequence, chase, "Time's up"        |   yes   |     no     |  yes |
 // | Anything else                           |   yes   |     yes    |  yes |
 //
@@ -40,7 +42,7 @@ export function getHudVisibility(): HudVisibility {
   const onBoard = isBoardWindowVisible()
   return {
     hudBar: true,
-    cornerRow: !celebrating && !onBoard && !isBoardSequenceRunning() && screen !== 'tutorial',
+    cornerRow: !celebrating && !onBoard && !isBoardSequenceRunning() && screen !== 'tutorial' && !(screen === 'battle' && battleView === 'fight'),
     notificationFeed: !celebrating && !onBoard
   }
 }
