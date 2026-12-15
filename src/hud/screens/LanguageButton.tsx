@@ -94,7 +94,7 @@ export function LanguageList(props: { place: number; barWidthPx: number }) {
               {/* Not GameText: its font can't write every name. */}
               <Label
                 value={name}
-                font="sans-serif"
+                font="serif"
                 fontSize={ROW_FONT_SIZE_PX}
                 color={id === language ? TEXT_BROWN : TEXT_IVORY}
                 textAlign="middle-left"
