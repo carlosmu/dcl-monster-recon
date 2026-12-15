@@ -133,29 +133,43 @@ export function getViewportHeightPx(): number {
   return canvas.height / scale
 }
 
-// The "Mismatches | Best Time" plate under the board window (BoardScreen.tsx).
-export const BOARD_STATS_PLATE_WIDTH_PX = 520
-export const BOARD_STATS_PLATE_HEIGHT_PX = 56
-export const BOARD_STATS_PLATE_GAP_PX = 10
-// Placeholder fill until the plate sprite exists: the dark wood of the HUD plates' insides.
-export const BOARD_STATS_PLATE_COLOR = Color4.fromHexString('#3a2210f2')
+// The board's two plates (BoardScreen.tsx): the title hanging over the window's top edge, sticking out
+// titleRise above it, and "Mismatches | Best Time" right under the window. Heights follow the images.
+// On mobile the title stays within the body's padding, to leave the height to the cards.
+export function getBoardPlates() {
+  return isMobile()
+    ? { titleWidth: 500, titleHeight: 67, titleRise: 18, titleFont: 34, statsWidth: 600, statsHeight: 64, statsFont: 24 }
+    : { titleWidth: 550, titleHeight: 73, titleRise: 44, titleFont: 38, statsWidth: 690, statsHeight: 73, statsFont: 27 }
+}
+// Room over the window for the part of the title the body's padding doesn't hold.
+export function getBoardTopMarginPx(): number {
+  return Math.max(0, getBoardPlates().titleRise - BODY_PADDING_PX)
+}
+// How far the title reaches into the window's content: the grid's top margin.
+export function getBoardTitleOverlapPx(): number {
+  const { titleHeight, titleRise } = getBoardPlates()
+  return Math.max(0, titleHeight - titleRise - getFramePaddingPx())
+}
 
 // Share of the board window's inner width the grid may take.
-export const BOARD_GRID_WIDTH_FRACTION = 0.85
+export const BOARD_GRID_WIDTH_FRACTION = 0.965
+// Space between cards, as a share of a grid cell.
+export const BOARD_CARD_GAP_FRACTION = 0.04
+// The board's X sticks out of the window's corner, so it doesn't cover the last card.
+export const BOARD_CLOSE_INSET_PX = -16
 
 // Everything stacked above and below the grid on the board screen, top to bottom: canvas_main's
-// padding, the HUD bar, body padding, then the window's frame padding and title, and the stats
-// plate under the window. A line of game text is GAME_TEXT_LINE_HEIGHT_EM x its font size tall.
+// padding, the HUD bar, body padding, the title plate, the window's frame padding, and the stats
+// plate under the window.
 function getBoardChromeHeightPx(): number {
   return (
     2 * CANVAS_MAIN_PADDING_PX +
     HUD_PLATE_HEIGHT_PX +
     2 * BODY_PADDING_PX +
     2 * getFramePaddingPx() +
-    SCREEN_TITLE_FONT_SIZE_PX * GAME_TEXT_LINE_HEIGHT_EM +
-    WINDOW_TITLE_MARGIN_BOTTOM_PX +
-    BOARD_STATS_PLATE_GAP_PX +
-    BOARD_STATS_PLATE_HEIGHT_PX
+    getBoardTopMarginPx() +
+    getBoardTitleOverlapPx() +
+    getBoardPlates().statsHeight
   )
 }
 

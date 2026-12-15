@@ -36,6 +36,11 @@ export const LEADERBOARD_TITLE_IMAGE = 'assets/images/leaderboard_title.png'
 export const LEADERBOARD_MEDALS_IMAGE = 'assets/images/leaderboard_medals.png'
 export const LEADERBOARD_ROWS_IMAGE = 'assets/images/leaderboard_rows.png'
 
+// The Memory board's plates (BoardScreen.tsx): the parchment title over its top edge and the wooden one
+// under it for mismatches and best time. No text baked in.
+export const BOARD_TITLE_IMAGE = 'assets/images/board_title.png'
+export const BOARD_STATS_IMAGE = 'assets/images/board_stats.png'
+
 // The corner row's icons (CornerNav.tsx), a 2x2 sheet. The challenge cards use two of them.
 export const NAV_ICONS_IMAGE = 'assets/images/nav_icons.png'
 
@@ -50,6 +55,8 @@ export const PRELOAD_TEXTURES: string[] = [
   ATLAS_02_IMAGE,
   SPINNER_IMAGE,
   BOARD_FRAME_IMAGE,
+  BOARD_TITLE_IMAGE,
+  BOARD_STATS_IMAGE,
   FALLBACK_PROFILE_PIC_IMAGE,
   FIGHT_RESULT_ICONS_IMAGE,
   FIGHT_HUD_BAR_IMAGE,
