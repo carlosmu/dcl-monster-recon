@@ -196,8 +196,6 @@ export const WINDOW_CLOSE_INSET_PX = 8
 export function getPlankContentTopPx(): number {
   return WINDOW_CLOSE_INSET_PX + CLOSE_BUTTON_SIZE_PX - getFramePaddingPx() + 4
 }
-// Space between a window's title and the content below it.
-export const WINDOW_TITLE_MARGIN_BOTTOM_PX = 12
 // HUD bar stat plates (score, timer, progress): width, icon and number size, raw px.
 export const HEADER_LEFT_BOX_WIDTH_PX = 180
 export const STAT_ICON_SIZE_PX = 51

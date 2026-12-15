@@ -112,7 +112,9 @@ export function BattleScreen() {
   if (battleView === 'rivals') {
     return (
       <UiEntity uiTransform={{ width: '100%', height: '100%', flexDirection: 'column', justifyContent: 'flex-end' }}>
-        <Window title="Find a rival" onClose={closeBattle} minHeight="10%">
+        <Window onClose={closeBattle} minHeight="10%">
+          {renderTitlePlank('Find a rival')}
+          <UiEntity key="top" uiTransform={{ width: '100%', height: getPlankContentTopPx(), flexShrink: 0 }} />
           {renderRivalsView()}
         </Window>
       </UiEntity>

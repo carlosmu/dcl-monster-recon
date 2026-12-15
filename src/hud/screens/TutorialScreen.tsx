@@ -5,7 +5,8 @@ import {
   BATTLE_ROW_GAP_PX,
   BATTLE_TEAM_CARD_WIDTH_PX,
   BATTLE_TEXT_FONT_SIZE_PX,
-  SCREEN_SUBTITLE_FONT_SIZE_PX
+  SCREEN_SUBTITLE_FONT_SIZE_PX,
+  getPlankContentTopPx
 } from '../layout'
 import { handlePlayPressed, playerInPlayArea } from '../../game/gameFlow'
 import {
@@ -25,7 +26,7 @@ import { getCollectionForSlot, getMonsterType } from '../../game/collections'
 import { TRAINING_RIVAL, TYPE_BONUS } from '../../shared/combat'
 import { renderMonsterCard } from '../MonsterCard'
 import { GameText, TEXT_BROWN, TEXT_RED } from '../GameText'
-import { Window } from '../Window'
+import { Window, renderTitlePlank } from '../Window'
 import { getSwapWidthPx, renderButton, renderSwap } from './BattleScreen'
 import { renderFightView } from './BattleFight'
 
@@ -39,7 +40,9 @@ const TITLES: Record<string, string> = { welcome: 'Welcome!', done: 'Well done!'
 // skips it from any step.
 export function TutorialScreen() {
   return (
-    <Window title={TITLES[tutorialStep] ?? 'How to battle'} onClose={closeTutorial} minHeight="80%">
+    <Window onClose={closeTutorial} minHeight="80%">
+      {renderTitlePlank(TITLES[tutorialStep] ?? 'How to battle')}
+      <UiEntity key="top" uiTransform={{ width: '100%', height: getPlankContentTopPx(), flexShrink: 0 }} />
       {tutorialStep === 'welcome' && renderWelcome()}
       {tutorialStep === 'types' && renderTypes()}
       {tutorialStep === 'order' && renderOrder()}

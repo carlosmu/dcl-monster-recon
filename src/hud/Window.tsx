@@ -1,9 +1,9 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { isMobile } from '@dcl/sdk/platform'
 import { ATLAS_02_IMAGE, BOARD_FRAME_IMAGE, CLOSE_BUTTON_UVS, FRAME_SLICE, LEADERBOARD_TITLE_IMAGE } from './atlas'
-import { CLOSE_BUTTON_SIZE_PX, SCREEN_TITLE_FONT_SIZE_PX, WINDOW_CLOSE_INSET_PX, WINDOW_TITLE_MARGIN_BOTTOM_PX, getCanvasMainWidthPx, getFramePaddingPx } from './layout'
-import { DEBUG_BORDER_RED, DEBUG_BORDER_WHITE, DEBUG_LAYOUT_BORDERS } from '../debugFlags'
-import { GameText, TEXT_BROWN } from './GameText'
+import { CLOSE_BUTTON_SIZE_PX, WINDOW_CLOSE_INSET_PX, getCanvasMainWidthPx, getFramePaddingPx } from './layout'
+import { DEBUG_BORDER_RED, DEBUG_LAYOUT_BORDERS } from '../debugFlags'
+import { GameText } from './GameText'
 
 // The title plank (leaderboard_title.png) hanging over a window's top edge.
 const PLANK_WIDTH_PX = 600
@@ -43,8 +43,6 @@ export function renderTitlePlank(text: string, windowWidthPx: number = getCanvas
 }
 
 export interface WindowProps {
-  // Omit for a window that lays out its own heading (a title plank, the board's plate).
-  title?: string
   // Omit for a window that's closed from elsewhere (the board: its X lives in the HUD bar).
   onClose?: () => void
   // Where the X sits from the window's top-right corner; negative sticks out of it.
@@ -54,9 +52,9 @@ export interface WindowProps {
   children?: ReactEcs.JSX.ReactNode
 }
 
-// The parchment frame every screen opens in: nine-sliced frame_02.png, the title in the brown bitmap
-// font, and the close (X) button in the top-right corner. The X is the last child so it draws over
-// the content if a narrow screen ever pushes the two together.
+// The parchment frame every screen opens in: nine-sliced frame_02.png and the close (X) button
+// in the top-right corner. Each screen draws its own heading (renderTitlePlank, the board's plate). The X
+// is the last child so it draws over the content if a narrow screen ever pushes the two together.
 export function Window(props: WindowProps) {
   return (
     <UiEntity
@@ -77,18 +75,6 @@ export function Window(props: WindowProps) {
         textureSlices: { top: FRAME_SLICE, bottom: FRAME_SLICE, left: FRAME_SLICE, right: FRAME_SLICE }
       }}
     >
-      {props.title !== undefined && (
-        <GameText
-          text={props.title}
-          color={TEXT_BROWN}
-          fontSize={SCREEN_TITLE_FONT_SIZE_PX}
-          uiTransform={{
-            margin: { bottom: WINDOW_TITLE_MARGIN_BOTTOM_PX },
-            borderWidth: DEBUG_LAYOUT_BORDERS ? 2 : 0,
-            borderColor: DEBUG_BORDER_WHITE
-          }}
-        />
-      )}
       {props.children}
       {props.onClose !== undefined && (
         <UiEntity
