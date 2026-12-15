@@ -1,6 +1,7 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import type { ResolvedCollection } from '../../game/collections'
 import { renderCollectionArrow } from '../components'
+import { ATLAS_02_IMAGE } from '../atlas'
 import { GameText, TEXT_IVORY } from '../GameText'
 import {
   CODEX_BANNER_HEIGHT_PX,
@@ -15,14 +16,13 @@ import {
   CODEX_SPACING_PX,
   COLLECTION_STYLES,
   DEFAULT_COLLECTION_STYLE,
-  PORTRAIT_ASPECT,
   getCodexCollectionNameFontPx
 } from './codexStyle'
 
 // Top of the Codex's grid column: "<  [ [icon] Insects     15/20 ]  >" - a ribbon in the
 // collection's colour, thin gold edge, the name centred in ivory, the count at its right end, the
 // arrows outside it at both ends - and right under it a bar of how much of the collection is caught.
-// PLACEHOLDER ART: the emblem is a monster's white silhouette tinted ivory like the name (COLLECTION_STYLES emblem), the
+// The emblem is the collection's atlas icon (COLLECTION_STYLES emblemUvs). PLACEHOLDER ART: the
 // arrows the level selector's.
 export function CollectionHeader(props: { collection: ResolvedCollection; collectionIndex: number; caught: number; onStep: (delta: number) => void }) {
   const { collection, collectionIndex, caught, onStep } = props
@@ -54,10 +54,10 @@ export function CollectionHeader(props: { collection: ResolvedCollection; collec
           }}
           uiBackground={{ color: style.color }}
         >
-          {style.emblem && (
+          {style.emblemUvs && (
             <UiEntity
-              uiTransform={{ width: CODEX_BANNER_ICON_PX * PORTRAIT_ASPECT, height: CODEX_BANNER_ICON_PX, flexShrink: 0, margin: { right: 10 } }}
-              uiBackground={{ textureMode: 'stretch', texture: { src: style.emblem }, color: TEXT_IVORY }}
+              uiTransform={{ width: CODEX_BANNER_ICON_PX, height: CODEX_BANNER_ICON_PX, flexShrink: 0, margin: { right: 10 } }}
+              uiBackground={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: style.emblemUvs }}
             />
           )}
           <GameText text={collection.name} color={TEXT_IVORY} fontSize={getCodexCollectionNameFontPx()} />

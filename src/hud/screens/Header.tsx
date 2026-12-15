@@ -41,7 +41,7 @@ import {
   SCORE_ICON_UVS,
   TIMER_ICON_UVS
 } from '../atlas'
-import { GameText, TEXT_IVORY } from '../GameText'
+import { GameText } from '../GameText'
 import { GAME_DURATION, getNextCheckpoint, previousScreen, screen, timeRemaining, toggleMusic, won } from '../../game/gameFlow'
 import { musicMuted } from '../../game/audio'
 import { ResolvedCollection, getFeaturedCollection, levelInCollection } from '../../game/collections'
@@ -49,7 +49,7 @@ import { getPausedBlinkColor, getShownScore, getTimerColor, getTimerScale, isBoa
 import { getHudVisibility } from '../visibility'
 import { battleStats, battleView, currentFight } from '../../game/battle'
 import { FightHud } from './FightHud'
-import { COLLECTION_STYLES, PORTRAIT_ASPECT } from '../codex/codexStyle'
+import { COLLECTION_STYLES } from '../codex/codexStyle'
 
 // Top HUD bar, centred at the top of the column: one wooden plank (hud_bg.png, nine-sliced) behind
 // its sections, side by side.
@@ -266,16 +266,16 @@ function getCurrentCollection(): ResolvedCollection {
   return getFeaturedCollection()
 }
 
-// The collection: its emblem (the Codex ribbon's ivory silhouette), its name, and "Lv N/total" -
+// The collection: its emblem (the Codex ribbon's), its name, and "Lv N/total" -
 // the level to play next out of the collection's levels.
 function CollectionSection() {
   const collection = getCurrentCollection()
-  const emblem = COLLECTION_STYLES[collection.id]?.emblem
+  const emblemUvs = COLLECTION_STYLES[collection.id]?.emblemUvs
   const total = collection.end - collection.start + 1
   return (
     <StatSection
       width={HUD_COLLECTION_SECTION_WIDTH_PX}
-      icon={emblem && <SectionIcon width={STAT_ICON_SIZE_PX * PORTRAIT_ASPECT} background={{ textureMode: 'stretch', texture: { src: emblem }, color: TEXT_IVORY }} />}
+      icon={emblemUvs && <SectionIcon background={{ textureMode: 'stretch', texture: { src: ATLAS_02_IMAGE }, uvs: emblemUvs }} />}
       title={collection.name}
       value={`Lv ${levelInCollection(getNextCheckpoint(collection) - 1)}/${total}`}
     />

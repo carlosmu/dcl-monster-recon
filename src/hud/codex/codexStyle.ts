@@ -1,6 +1,7 @@
 import { Color4 } from '@dcl/sdk/math'
 import { isMobile } from '@dcl/sdk/platform'
 import type { MonsterType } from '../../shared/combat'
+import { INSECTS_EMBLEM_UVS, VEGETABLES_EMBLEM_UVS } from '../atlas'
 import {
   BODY_PADDING_PX,
   CANVAS_MAIN_PADDING_PX,
@@ -34,13 +35,13 @@ export const TYPE_COLORS: Record<MonsterType, Color4> = {
 
 export const CODEX_THUMB_BORDER = Color4.fromHexString('#938B80') // every thumbnail's inner frame
 
-// Each collection's ribbon colour and emblem: a white silhouette of one of its monsters (its prize
-// sheet cell's alpha, 96x120; Vegetables #16, Insects #7), until there is real emblem art. Keyed by CollectionConfig id.
-export const COLLECTION_STYLES: Record<string, { color: Color4; emblem?: string }> = {
-  prizes_01: { color: Color4.fromHexString('#A84E16'), emblem: 'assets/images/codex/emblem_prizes_01.png' }, // Vegetables: dark orange
-  prizes_02: { color: Color4.fromHexString('#2F6B33'), emblem: 'assets/images/codex/emblem_prizes_02.png' } // Insects: dark green
+// Each collection's ribbon colour and emblem (a square atlas_02.png icon, used by the Codex ribbon
+// and the HUD bar). Keyed by CollectionConfig id.
+export const COLLECTION_STYLES: Record<string, { color: Color4; emblemUvs?: number[] }> = {
+  prizes_01: { color: Color4.fromHexString('#A84E16'), emblemUvs: VEGETABLES_EMBLEM_UVS }, // Vegetables: dark orange
+  prizes_02: { color: Color4.fromHexString('#2F6B33'), emblemUvs: INSECTS_EMBLEM_UVS } // Insects: dark green
 }
-export const DEFAULT_COLLECTION_STYLE: { color: Color4; emblem?: string } = { color: Color4.fromHexString('#5b3a1e') }
+export const DEFAULT_COLLECTION_STYLE: { color: Color4; emblemUvs?: number[] } = { color: Color4.fromHexString('#5b3a1e') }
 
 // Rows, in this order; each holds its type's monsters in slot order.
 export const CODEX_TYPE_ORDER: MonsterType[] = ['Strength', 'Instinct', 'Focus']
