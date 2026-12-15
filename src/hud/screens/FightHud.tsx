@@ -48,7 +48,6 @@ const SCORE_FONT_SIZE_PX = 42
 const SCORE_DIGIT_WIDTH_PX = 30
 const SWORDS_SIZE_PX = 38
 const FINAL_FONT_SIZE_PX = 18
-const BADGE_FONT_SIZE_PX = 14
 
 const CARD_FILL = Color4.fromHexString('#3B2617')
 const WAITING_FRAME = Color4.fromHexString('#8A6A35')
@@ -65,7 +64,7 @@ const UNPLAYED_CARD: FightMonster = { slot: 0, type: 'Strength', level: 0, captu
 // screen's top edge. The player on the left and the rival on the right, each with their face at the
 // bar's end and their name over three round cards; the rounds each has won in the middle. A round's
 // cards turn over when it's played: the winner's gets a bright frame and a crown, the loser's goes
-// dark; on a draw both stay plain.
+// dark; on a draw both stay plain. The cards carry no type, level or captures: just the monster.
 export function FightHud() {
   const fight = currentFight
   if (fight === null) return null
@@ -223,7 +222,7 @@ function renderCard(side: 'attacker' | 'defender', index: number, leftPx: number
         uiBackground={{ color: CARD_FILL }}
       >
         {motion.faceUp ? (
-          renderMonsterCard(monster.slot, FIGHT_HUD_CARD_WIDTH_PX * motion.scale, undefined, monster.captures, motion.squash, true, true, BADGE_FONT_SIZE_PX)
+          renderMonsterCard(monster.slot, FIGHT_HUD_CARD_WIDTH_PX * motion.scale, undefined, monster.captures, motion.squash, true, false)
         ) : (
           <UiEntity key="back" uiTransform={{ width: FIGHT_HUD_CARD_WIDTH_PX * motion.squash, height: heightPx, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
             <GameText text="?" color={active ? TEXT_IVORY : textIvory(0.5)} fontSize={30} />
