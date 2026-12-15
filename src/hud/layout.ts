@@ -399,7 +399,7 @@ export const FIGHT_HUD_FACE_SIZE_PX = 68
 // at each other at HIT and crash RUSH later: the winner slides to the middle (SETTLE) while the loser
 // is knocked off, falling and spinning out of sight (FALL; on a draw both bounce back), the winner
 // grows at RESULT, and at DURATION the clash clears and the round turns over in both fight HUDs
-// (the table's row of cards, FightHud).
+// (3D top row, FightHud).
 export const CLASH_REVEAL_S = 0.9
 export const CLASH_HIT_S = 1.7
 export const CLASH_RUSH_S = 0.18
