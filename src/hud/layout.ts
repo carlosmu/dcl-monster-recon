@@ -394,7 +394,7 @@ export const CLASH_FALL_S = 1
 export const CLASH_RESULT_S = 2.2
 export const TABLE_CLASH_DURATION_S = 3.8
 // From the screen's centre, where the player stands, to the left edge of the panels that open on its right
-// (RivalsPanel, FightClash): half the avatar's width and some air.
+// (RivalsPanel, FightClash, FightResultPanel): half the avatar's width and some air.
 export function getPlayerClearancePx(): number {
   return isMobile() ? 110 : 140
 }

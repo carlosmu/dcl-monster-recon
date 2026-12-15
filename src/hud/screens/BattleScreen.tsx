@@ -109,8 +109,8 @@ const CANCEL_BUTTON: ButtonColors = { background: Color4.fromHexString('#9C2F22'
 // defence team, the rank and the history.
 export function BattleScreen() {
   // The fight has no window: its rounds play in the fight HUD at the top (FightHud), the hand of
-  // cards (FightHand) is at the bottom, each round's clash (FightClash) shows right of the
-  // player and then the result as a panel in the middle.
+  // cards (FightHand) is at the bottom, each round's clash (FightClash) and then the result show as
+  // a panel right of the player.
   if (battleView === 'fight') {
     return isFightResultShown() ? <FightResultPanel /> : <FightClash />
   }

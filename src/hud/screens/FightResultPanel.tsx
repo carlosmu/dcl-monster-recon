@@ -6,14 +6,13 @@ import {
   ACCENT_COLOR,
   BATTLE_RESULT_POP_DURATION,
   BATTLE_RESULT_POP_SCALE,
-  BODY_PADDING_PX,
   CLOSE_BUTTON_SIZE_PX,
   GAME_TEXT_LINE_HEIGHT_EM,
   HUD_PANEL_RADIUS_PX,
   MATCH_POPUP_BORDER_COLOR,
   MATCH_POPUP_RADIUS_PX,
   WINDOW_CLOSE_INSET_PX,
-  getCanvasMainWidthPx
+  getPlayerClearancePx
 } from '../layout'
 import {
   ATLAS_02_IMAGE,
@@ -75,15 +74,16 @@ const FULL_IMAGE_UVS = [0, 0, 0, 1, 1, 1, 1, 0]
 let openRound: { fight: ShownFight; index: number } | null = null
 
 // The sizes that follow the screen's height: on mobile (720 virtual px tall) the whole panel has to
-// fit between the fight HUD and the bottom edge, about 540px.
+// fit between the fight HUD and the bottom edge, about 540px. width: the three rounds and the side
+// padding, narrow enough to fit between the player and the screen's right edge.
 function getSizes() {
   return isMobile()
-    ? { paddingPx: 18, titleFontPx: 54, scoreFontPx: 80, facePx: 78, portraitWidthPx: 76 }
-    : { paddingPx: 26, titleFontPx: 64, scoreFontPx: 104, facePx: 104, portraitWidthPx: 92 }
+    ? { widthPx: 640, paddingPx: 18, titleFontPx: 54, scoreFontPx: 80, facePx: 78, portraitWidthPx: 76 }
+    : { widthPx: 740, paddingPx: 26, titleFontPx: 64, scoreFontPx: 104, facePx: 104, portraitWidthPx: 92 }
 }
 
-// The fight's result, at the bottom of the screen so the player's face shows over it in the
-// celebration shot (celebration.ts), to be read in two seconds: the
+// The fight's result, right of the player like the rounds (FightClash), so the celebration shot
+// (celebration.ts) shows beside it, to be read in two seconds: the
 // title, the score between both players, the stars won or lost, and the three rounds as portraits
 // (the winner crowned, the loser greyed out). Why a round went that way only shows when it's
 // tapped. Every part keeps its space from the start, so the panel doesn't grow as they appear.
@@ -101,12 +101,11 @@ export function FightResultPanel() {
   return (
     <UiEntity
       uiTransform={{
-        width: getCanvasMainWidthPx(),
+        width: sizes.widthPx,
         flexShrink: 0,
-        // At the bottom of the body, over its padding.
-        alignSelf: 'flex-end',
+        // The body centres it; moved so its left edge is clear of the player.
         positionType: 'relative',
-        position: { top: BODY_PADDING_PX },
+        position: { left: sizes.widthPx / 2 + getPlayerClearancePx() },
         flexDirection: 'column',
         alignItems: 'center',
         padding: { top: sizes.paddingPx, bottom: sizes.paddingPx, left: PANEL_SIDE_PADDING_PX, right: PANEL_SIDE_PADDING_PX },
