@@ -124,7 +124,8 @@ export function isDebugPanelEnabled(): boolean {
   return isPreviewRealm() || PLAYTEST_DEBUG_PANEL
 }
 
-// Adds the made-up rivals below to every player's rival selector, so fights against different
+// Adds the made-up rivals below to every player's rival selector (the debug panel's "Fake rivals" hides
+// them for one account), so fights against different
 // teams and levels can be tried with one account. Fought like the Training Scout: resolved with
 // their teams, but no stars, no history, no daily limit and no challenge progress. Their stars only
 // set the rank shown. Read by the server. Must be false before v2 is merged into master.

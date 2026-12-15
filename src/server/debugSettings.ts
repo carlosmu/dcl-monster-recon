@@ -9,9 +9,9 @@ import { PLAYTEST_DEBUG_PANEL, PLAYTEST_STARTER_PACK } from '../debugFlags'
 // that account is shown (never its saved progress), so nothing here needs validating.
 const DEBUG_SETTINGS_KEY = 'debug-settings'
 
-type DebugSettings = { skipSplash: boolean; starterMonsters: boolean; allMonsters: boolean }
+type DebugSettings = { skipSplash: boolean; starterMonsters: boolean; allMonsters: boolean; fakeRivals: boolean }
 
-const DEFAULTS: DebugSettings = { skipSplash: true, starterMonsters: true, allMonsters: false }
+const DEFAULTS: DebugSettings = { skipSplash: true, starterMonsters: true, allMonsters: false, fakeRivals: true }
 
 // Cached by promise, like server.ts's progressCache, so concurrent reads share one Storage read.
 const cache = new Map<string, Promise<DebugSettings>>()
@@ -34,16 +34,21 @@ export async function getDebugMonsters(address: string): Promise<'none' | 'start
   return settings.allMonsters ? 'all' : settings.starterMonsters ? 'starter' : 'none'
 }
 
+// Whether the account's rival selector lists the made-up rivals (debugFlags DEBUG_FAKE_RIVALS).
+export async function showsFakeRivals(address: string): Promise<boolean> {
+  return (await getDebugSettings(address)).fakeRivals
+}
+
 // onMonstersChanged: the account's shown monsters changed, so it gets its progress again.
 export function setupDebugSettings(onMonstersChanged: (address: string) => void) {
   room.onMessage('requestDebugSettings', async (_data, context) => {
     if (!context) return
-    const { skipSplash, starterMonsters, allMonsters } = await getDebugSettings(context.from)
-    room.send('debugSettingsUpdate', { skipSplash, starterMonsters, allMonsters }, { to: [context.from] })
+    const { skipSplash, starterMonsters, allMonsters, fakeRivals } = await getDebugSettings(context.from)
+    room.send('debugSettingsUpdate', { skipSplash, starterMonsters, allMonsters, fakeRivals }, { to: [context.from] })
   })
   room.onMessage('saveDebugSettings', async (data, context) => {
     if (!context) return
-    const settings: DebugSettings = { skipSplash: data.skipSplash, starterMonsters: data.starterMonsters, allMonsters: data.allMonsters }
+    const settings: DebugSettings = { skipSplash: data.skipSplash, starterMonsters: data.starterMonsters, allMonsters: data.allMonsters, fakeRivals: data.fakeRivals }
     cache.set(context.from, Promise.resolve(settings))
     await Storage.player.set<DebugSettings>(context.from, DEBUG_SETTINGS_KEY, settings)
     onMonstersChanged(context.from)

@@ -7,6 +7,7 @@ import { getDefenders, getPlayerTeams, isTeamComplete } from './teams'
 import { getRankName, starsFor } from '../shared/stars'
 import { resetDayIdFor, weekIdFor } from '../shared/weeks'
 import { countChallenge } from './challenges'
+import { showsFakeRivals } from './debugSettings'
 import { DEBUG_FAKE_RIVALS, DEBUG_FAKE_RIVAL_ENTRIES, DEBUG_RIVAL_PREFIX } from '../debugFlags'
 
 // Async PvP (design/data-v2.md, section 4): the rival selector, the attack against a saved defence,
@@ -330,7 +331,8 @@ export function setupBattle(deps: BattleDeps) {
     )
     rivals.sort((a, b) => b.stars - a.stars)
     // The Training Scout shows as "Practice"; debug rivals look like real ones (rank from stars).
-    const practice = getPracticeRivals().map((rival) => ({
+    const fakeRivals = await showsFakeRivals(context.from)
+    const practice = getPracticeRivals().filter((rival) => fakeRivals || rival.address === TRAINING_RIVAL.address).map((rival) => ({
       address: rival.address,
       playerName: rival.playerName,
       stars: rival.stars,

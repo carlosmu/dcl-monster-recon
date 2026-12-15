@@ -228,9 +228,10 @@ export const Messages = {
   // Preview debug panel options, kept per account so they survive a scene reload. Client -> Server:
   // ask for them / save them. Server -> Client: the saved ones (server/debugSettings.ts DEFAULTS when
   // never saved). starterMonsters / allMonsters add monsters to the progress the game sees, unsaved.
+  // fakeRivals lists the made-up rivals (debugFlags DEBUG_FAKE_RIVALS).
   requestDebugSettings: Schemas.Map({}),
-  saveDebugSettings: Schemas.Map({ skipSplash: Schemas.Boolean, starterMonsters: Schemas.Boolean, allMonsters: Schemas.Boolean }),
-  debugSettingsUpdate: Schemas.Map({ skipSplash: Schemas.Boolean, starterMonsters: Schemas.Boolean, allMonsters: Schemas.Boolean }),
+  saveDebugSettings: Schemas.Map({ skipSplash: Schemas.Boolean, starterMonsters: Schemas.Boolean, allMonsters: Schemas.Boolean, fakeRivals: Schemas.Boolean }),
+  debugSettingsUpdate: Schemas.Map({ skipSplash: Schemas.Boolean, starterMonsters: Schemas.Boolean, allMonsters: Schemas.Boolean, fakeRivals: Schemas.Boolean }),
   // Client -> Server: ask for this week's battle ranking of one rank (shared/stars.ts RANKS name).
   // Server -> Client: its top entries by stars gained since Monday 10:00 UTC, and the caller's own
   // position in it (0 = not in it).

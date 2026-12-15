@@ -6,9 +6,11 @@ import { closeTutorial, debugShowWelcome } from '../../game/tutorial'
 import { screen } from '../../game/gameFlow'
 import {
   debugAllMonsters,
+  debugFakeRivals,
   debugSkipSplash,
   debugStarterMonsters,
   setDebugAllMonsters,
+  setDebugFakeRivals,
   setDebugSkipSplash,
   setDebugStarterMonsters
 } from '../../game/debugSettings'
@@ -18,19 +20,19 @@ import {
 // isDebugPanelEnabled()).
 // One checkbox per tool. "Unlock 3 monsters" (each collection's first three) and "Give all monsters"
 // only add monsters to what the game sees, never to the saved progress, so switching them off
-// brings it back. Settings that should survive a reload go through game/debugSettings.ts.
+// brings it back. "Fake rivals" lists the made-up ones in the rival selector. Settings that should survive a reload go through game/debugSettings.ts.
 // On mobile the client's own profile and minimap cover the top-left corner, so the panel moves
 // right of them and under the HUD bar.
 const DEBUG_PANEL_LEFT_PX = 65
 const DEBUG_PANEL_TOP_PX = 205
 const DEBUG_PANEL_LEFT_MOBILE_PX = 120
 const DEBUG_PANEL_TOP_MOBILE_PX = 130
-const DEBUG_PANEL_WIDTH_PX = 250
+const DEBUG_PANEL_WIDTH_PX = 340
 const DEBUG_PANEL_PADDING_PX = 12
-const DEBUG_PANEL_TITLE_FONT_SIZE_PX = 14
-const DEBUG_ROW_HEIGHT_PX = 40
+const DEBUG_PANEL_TITLE_FONT_SIZE_PX = 24
+const DEBUG_ROW_HEIGHT_PX = 44
 const DEBUG_CHECKBOX_SIZE_PX = 32
-const DEBUG_LABEL_FONT_SIZE_PX = 16
+const DEBUG_LABEL_FONT_SIZE_PX = 24
 const DEBUG_PANEL_COLOR = Color4.create(0, 0, 0, 0.75)
 
 export function DebugPanel() {
@@ -59,6 +61,7 @@ export function DebugPanel() {
       <DebugCheckbox label="Skip splash" checked={debugSkipSplash} onToggle={() => setDebugSkipSplash(!debugSkipSplash)} />
       <DebugCheckbox label="Tutorial" checked={screen === 'tutorial'} onToggle={() => (screen === 'tutorial' ? closeTutorial() : debugShowWelcome())} />
       <DebugCheckbox label="Give all monsters" checked={debugAllMonsters} onToggle={() => setDebugAllMonsters(!debugAllMonsters)} />
+      <DebugCheckbox label="Fake rivals" checked={debugFakeRivals} onToggle={() => setDebugFakeRivals(!debugFakeRivals)} />
     </UiEntity>
   )
 }

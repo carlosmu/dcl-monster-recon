@@ -11,12 +11,14 @@ import { PLAYTEST_DEBUG_PANEL } from '../debugFlags'
 export let debugSkipSplash = true
 export let debugStarterMonsters = true
 export let debugAllMonsters = false
+export let debugFakeRivals = true
 
 export function setupDebugSettings() {
   room.onMessage('debugSettingsUpdate', (data) => guard('debugSettingsUpdate', () => {
     debugSkipSplash = data.skipSplash
     debugStarterMonsters = data.starterMonsters
     debugAllMonsters = data.allMonsters
+    debugFakeRivals = data.fakeRivals
   }))
   executeTask(async () => {
     const { realmInfo } = await getRealm({})
@@ -39,6 +41,13 @@ export function setDebugAllMonsters(on: boolean) {
   saveDebugSettings()
 }
 
+export function setDebugFakeRivals(on: boolean) {
+  debugFakeRivals = on
+  saveDebugSettings()
+  // Refreshes the rival selector if it's open.
+  room.send('requestRivals', {})
+}
+
 function saveDebugSettings() {
-  room.send('saveDebugSettings', { skipSplash: debugSkipSplash, starterMonsters: debugStarterMonsters, allMonsters: debugAllMonsters })
+  room.send('saveDebugSettings', { skipSplash: debugSkipSplash, starterMonsters: debugStarterMonsters, allMonsters: debugAllMonsters, fakeRivals: debugFakeRivals })
 }
