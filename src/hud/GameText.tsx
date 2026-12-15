@@ -29,7 +29,7 @@ interface GameTextProps {
   // Merged over the estimated box (width/height below), so a caller's own width/height win.
   uiTransform?: UiTransformProps
   align?: 'left' | 'center' | 'right' // default centre
-  // Wrap at this width (px) instead of growing the box.
+  // Wrap at this width (px), if the text is longer than it, instead of growing the box.
   maxWidth?: number
 }
 
@@ -40,6 +40,9 @@ interface GameTextProps {
 export function GameText(props: GameTextProps) {
   const { text, fontSize, maxWidth } = props
   const { width, height } = measureGameText(text, fontSize, maxWidth)
+  // Only a text estimated wider than maxWidth wraps: a short one can come out a bit wider than its
+  // estimated box (wide letters), and wrapping there cut names in two ("Ryu / mi").
+  const wraps = maxWidth !== undefined && measureGameText(text, fontSize).width > maxWidth
   const textAlign = props.align === 'left' ? 'middle-left' : props.align === 'right' ? 'middle-right' : 'middle-center'
   return (
     <Label
@@ -49,7 +52,7 @@ export function GameText(props: GameTextProps) {
       font={GAME_FONT_FALLBACK}
       fontSrc={GAME_FONT_SRC}
       textAlign={textAlign}
-      textWrap={maxWidth !== undefined ? 'wrap' : 'nowrap'}
+      textWrap={wraps ? 'wrap' : 'nowrap'}
       uiTransform={{ width, height, flexShrink: 0, ...props.uiTransform }}
     />
   )
