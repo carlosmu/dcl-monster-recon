@@ -4,7 +4,6 @@ import { isMobile } from '@dcl/sdk/platform'
 import {
   ACCENT_COLOR,
   BATTLE_BUTTON_FONT_SIZE_PX,
-  CLOSE_BUTTON_SIZE_PX,
   CTA_BORDER_COLOR,
   CTA_BORDER_PX,
   CTA_COLOR,
@@ -15,9 +14,9 @@ import {
   MATCH_POPUP_BORDER_COLOR,
   MATCH_POPUP_BORDER_PX,
   MATCH_POPUP_RADIUS_PX,
-  WINDOW_CLOSE_INSET_PX,
   getCanvasMainWidthPx,
-  getFramePaddingPx
+  getFramePaddingPx,
+  getPlankContentTopPx
 } from '../layout'
 import { ATLAS_02_IMAGE, BACK_IMAGE, SCORE_ICON_UVS, SELECTOR_ARROW_LEFT_UVS, SELECTOR_ARROW_RIGHT_UVS, SELECTOR_ICONS_IMAGE, WEEKLY_REWARDS_CHECKBOX_ON_UVS } from '../atlas'
 import { TypeIcon } from '../codex/TypeIcon'
@@ -64,11 +63,6 @@ function getSizes() {
 }
 type Sizes = ReturnType<typeof getSizes>
 const WON_COLOR = Color4.fromHexString('#2F6B33') // a finished challenge's green
-
-// The content starts under the part of the close (X) button that reaches into it, clear of the title plank too.
-function getContentTopPx(): number {
-  return WINDOW_CLOSE_INSET_PX + CLOSE_BUTTON_SIZE_PX - getFramePaddingPx() + 4
-}
 
 // The defence team being edited and its picker, in mobile's px, where they fill the window; desktop draws them
 // DESKTOP_SCALE times bigger. The picker fits PICK_ROWS rows whatever the number of monsters.
@@ -133,7 +127,7 @@ export function BattleScreen() {
   return (
     <Window onClose={closeBattle} minHeight="80%">
       {renderTitlePlank(battleView === 'history' ? 'Fight History' : 'My Defense')}
-      <UiEntity key="top" uiTransform={{ width: '100%', height: getContentTopPx(), flexShrink: 0 }} />
+      <UiEntity key="top" uiTransform={{ width: '100%', height: getPlankContentTopPx(), flexShrink: 0 }} />
       {battleView === 'teams' && renderTeamsView()}
       {battleView === 'history' && renderHistoryView()}
     </Window>
@@ -309,6 +303,7 @@ function renderAction(key: string, label: string, onPress: () => void, main: boo
 
 // The draft while editing: its three positions with a swap button between them, Save and Cancel.
 function renderDraftRow() {
+  const tileHeight = px(getTileHeight(TEAM_IMAGE_WIDTH_PX))
   return (
     <UiEntity key="draft" uiTransform={{ width: px(CONTENT_WIDTH_PX), flexDirection: 'row', alignItems: 'center', flexShrink: 0, margin: { bottom: px(ROW_GAP_PX) } }}>
       <UiEntity uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', alignItems: 'flex-start' }}>
@@ -317,9 +312,9 @@ function renderDraftRow() {
       </UiEntity>
       <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'flex-end', flexShrink: 0 }}>
         {renderTeamPosition(0)}
-        {renderSwap(0)}
+        {renderSwap(0, tileHeight, swapWithNext)}
         {renderTeamPosition(1)}
-        {renderSwap(1)}
+        {renderSwap(1, tileHeight, swapWithNext)}
         {renderTeamPosition(2)}
       </UiEntity>
       <UiEntity uiTransform={{ width: 0, flexGrow: 1, flexDirection: 'column', alignItems: 'flex-end' }}>
@@ -343,13 +338,17 @@ function renderTeamPosition(position: number) {
   )
 }
 
-// Between two positions, as tall as them: a right arrow over a left one, to swap the two.
-function renderSwap(position: number) {
+// Between two positions, as tall as them: a right arrow over a left one, to swap the two. The tutorial's too.
+export function getSwapWidthPx(): number {
+  return px(SWAP_WIDTH_PX)
+}
+
+export function renderSwap(position: number, heightPx: number, onSwap: (position: number) => void) {
   return (
     <UiEntity
       key={`swap-${position}`}
-      uiTransform={{ width: px(SWAP_WIDTH_PX), height: px(getTileHeight(TEAM_IMAGE_WIDTH_PX)), flexShrink: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}
-      onMouseDown={() => swapWithNext(position)}
+      uiTransform={{ width: getSwapWidthPx(), height: heightPx, flexShrink: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}
+      onMouseDown={() => onSwap(position)}
     >
       {renderIcon(SELECTOR_ICONS_IMAGE, SELECTOR_ARROW_RIGHT_UVS, px(SWAP_ARROW_PX))}
       {renderIcon(SELECTOR_ICONS_IMAGE, SELECTOR_ARROW_LEFT_UVS, px(SWAP_ARROW_PX))}

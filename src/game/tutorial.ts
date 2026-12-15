@@ -15,10 +15,8 @@ import { closeTutorialScreen, screen, showTutorialScreen, toastPhase } from './g
 export type TutorialStep = 'welcome' | 'types' | 'order' | 'fight' | 'done'
 
 export let tutorialStep: TutorialStep = 'welcome'
-// The player's loaned trio in fight order, the position picked as the first half of a swap, and why
-// the last try didn't win (shown on the order step).
+// The player's loaned trio in fight order, and why the last try didn't win (shown on the order step).
 export let tutorialOrder: number[] = []
-export let tutorialSelectedPosition: number | null = null
 export let tutorialMessage = ''
 // The rival's trio in fight order: Instinct, Focus, Strength. Only Strength, Instinct, Focus against
 // it wins all three match-ups (levels 1-3, so the type bonus always decides); every other order draws or loses.
@@ -49,7 +47,6 @@ function openTutorial(step: TutorialStep, fromBattle: boolean) {
   openedFromBattle = fromBattle
   tutorialStep = step
   tutorialOrder = [...START_ORDER]
-  tutorialSelectedPosition = null
   tutorialMessage = ''
   showTutorialScreen()
 }
@@ -80,18 +77,11 @@ export function closeTutorial() {
   closeTutorialScreen(openedFromBattle)
 }
 
-// Tapping two of the player's positions swaps them; tapping the same one again lets it go.
-export function tapTutorialPosition(position: number) {
-  if (tutorialSelectedPosition === null) {
-    tutorialSelectedPosition = position
-    return
-  }
-  if (tutorialSelectedPosition !== position) {
-    const swapped = tutorialOrder[tutorialSelectedPosition]
-    tutorialOrder[tutorialSelectedPosition] = tutorialOrder[position]
-    tutorialOrder[position] = swapped
-  }
-  tutorialSelectedPosition = null
+// Swaps one of the player's positions with the next one.
+export function swapTutorialWithNext(position: number) {
+  const swapped = tutorialOrder[position]
+  tutorialOrder[position] = tutorialOrder[position + 1]
+  tutorialOrder[position + 1] = swapped
 }
 
 export function toTutorialMonster(slot: number): FightMonster {
@@ -101,7 +91,6 @@ export function toTutorialMonster(slot: number): FightMonster {
 // Fights in the shared fight view. Continue goes to the end on a win, or back to the order to try
 // again.
 export function startTutorialFight() {
-  tutorialSelectedPosition = null
   tutorialMessage = ''
   const playerTeam = tutorialOrder.map(toTutorialMonster) as FightTeam
   const rivalTeam = TUTORIAL_RIVAL_ORDER.map(toTutorialMonster) as FightTeam

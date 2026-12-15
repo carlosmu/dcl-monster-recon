@@ -1,12 +1,10 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
-import { Color4 } from '@dcl/sdk/math'
 import {
   BATTLE_CARD_FRAME_PX,
   BATTLE_CARD_GAP_PX,
   BATTLE_ROW_GAP_PX,
   BATTLE_TEAM_CARD_WIDTH_PX,
   BATTLE_TEXT_FONT_SIZE_PX,
-  MATCH_POPUP_BORDER_COLOR,
   SCREEN_SUBTITLE_FONT_SIZE_PX
 } from '../layout'
 import { handlePlayPressed, playerInPlayArea } from '../../game/gameFlow'
@@ -18,21 +16,19 @@ import {
   showTutorialOrder,
   startTutorialFight,
   startTutorialLesson,
-  tapTutorialPosition,
+  swapTutorialWithNext,
   tutorialMessage,
   tutorialOrder,
-  tutorialSelectedPosition,
   tutorialStep
 } from '../../game/tutorial'
-import { getMonsterType } from '../../game/collections'
+import { getCollectionForSlot, getMonsterType } from '../../game/collections'
 import { TRAINING_RIVAL, TYPE_BONUS } from '../../shared/combat'
 import { renderMonsterCard } from '../MonsterCard'
 import { GameText, TEXT_BROWN, TEXT_RED } from '../GameText'
 import { Window } from '../Window'
-import { renderButton } from './BattleScreen'
+import { getSwapWidthPx, renderButton, renderSwap } from './BattleScreen'
 import { renderFightView } from './BattleFight'
 
-const NO_FRAME = Color4.create(0, 0, 0, 0)
 const TEXT_MAX_WIDTH_PX = 900
 // The loaned trio in collection order (Strength, Instinct, Focus), for the welcome, types and end.
 const LOANED = TRAINING_RIVAL.defense
@@ -77,38 +73,26 @@ function renderTypes() {
   )
 }
 
-// The rival's trio on top, the player's loaned trio below: each fights the one above it.
+// The rival's trio on top, the player's loaned trio below, with the swap arrows between them: each
+// fights the one above it, so both rows have the same gaps.
 function renderOrder() {
+  const { prizeGridCols, prizeGridRows } = getCollectionForSlot(tutorialOrder[0])
+  const cardHeight = BATTLE_TEAM_CARD_WIDTH_PX * (prizeGridCols / prizeGridRows)
   return (
     <UiEntity key="order" uiTransform={{ width: '90%', flexDirection: 'column', alignItems: 'center' }}>
       <GameText text={TRAINING_RIVAL.playerName} color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
-      {renderCardRow('rival', TUTORIAL_RIVAL_ORDER, true)}
+      {renderCardRow('rival', TUTORIAL_RIVAL_ORDER, true, getSwapWidthPx())}
       <UiEntity uiTransform={{ flexDirection: 'row', flexShrink: 0, margin: { top: 4, bottom: 4 } }}>
-        {tutorialOrder.map((slot, position) => renderOrderPosition(slot, position))}
+        {renderMonsterCard(tutorialOrder[0], BATTLE_TEAM_CARD_WIDTH_PX, undefined, TUTORIAL_CAPTURES)}
+        {renderSwap(0, cardHeight, swapTutorialWithNext)}
+        {renderMonsterCard(tutorialOrder[1], BATTLE_TEAM_CARD_WIDTH_PX, undefined, TUTORIAL_CAPTURES)}
+        {renderSwap(1, cardHeight, swapTutorialWithNext)}
+        {renderMonsterCard(tutorialOrder[2], BATTLE_TEAM_CARD_WIDTH_PX, undefined, TUTORIAL_CAPTURES)}
       </UiEntity>
       <GameText text="You" color={TEXT_BROWN} fontSize={SCREEN_SUBTITLE_FONT_SIZE_PX} />
-      {renderParagraph('Each of your monsters fights the one above it. Win more match-ups to win.\nTap two of your monsters to swap them.')}
+      {renderParagraph('Each of your monsters fights the one above it. Win more match-ups to win.\nUse the arrows to swap your monsters.')}
       {tutorialMessage !== '' && <GameText text={tutorialMessage} color={TEXT_RED} fontSize={BATTLE_TEXT_FONT_SIZE_PX} uiTransform={{ margin: { top: 6 } }} />}
       {renderButton('Fight!', startTutorialFight, true, BATTLE_ROW_GAP_PX)}
-    </UiEntity>
-  )
-}
-
-function renderOrderPosition(slot: number, position: number) {
-  const lit = tutorialSelectedPosition === position
-  return (
-    <UiEntity
-      key={`pos-${position}`}
-      uiTransform={{
-        flexShrink: 0,
-        margin: { left: position === 0 ? 0 : BATTLE_CARD_GAP_PX },
-        borderWidth: BATTLE_CARD_FRAME_PX,
-        borderColor: lit ? MATCH_POPUP_BORDER_COLOR : NO_FRAME,
-        borderRadius: 8
-      }}
-      onMouseDown={() => tapTutorialPosition(position)}
-    >
-      {renderMonsterCard(slot, BATTLE_TEAM_CARD_WIDTH_PX, () => tapTutorialPosition(position), TUTORIAL_CAPTURES)}
     </UiEntity>
   )
 }
@@ -152,13 +136,13 @@ function renderParagraph(text: string) {
 }
 
 // Three cards face up at level 1, optionally with each one's type written under it.
-function renderCardRow(key: string, slots: number[], withTypes: boolean) {
+function renderCardRow(key: string, slots: number[], withTypes: boolean, gap: number = BATTLE_CARD_GAP_PX + 2 * BATTLE_CARD_FRAME_PX) {
   return (
     <UiEntity key={key} uiTransform={{ flexDirection: 'row', flexShrink: 0 }}>
       {slots.map((slot, index) => (
         <UiEntity
           key={`${key}-${slot}`}
-          uiTransform={{ flexDirection: 'column', alignItems: 'center', flexShrink: 0, margin: { left: index === 0 ? 0 : BATTLE_CARD_GAP_PX + 2 * BATTLE_CARD_FRAME_PX } }}
+          uiTransform={{ flexDirection: 'column', alignItems: 'center', flexShrink: 0, margin: { left: index === 0 ? 0 : gap } }}
         >
           {renderMonsterCard(slot, BATTLE_TEAM_CARD_WIDTH_PX, undefined, TUTORIAL_CAPTURES)}
           {withTypes && <GameText text={getMonsterType(slot)} color={TEXT_BROWN} fontSize={BATTLE_TEXT_FONT_SIZE_PX} />}
