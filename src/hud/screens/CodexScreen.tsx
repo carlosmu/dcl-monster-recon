@@ -73,7 +73,7 @@ export function CodexScreen(props: { fullScreen?: boolean }) {
               uiTransform={{ width: CODEX_DIVIDER_PX, height: '100%', flexShrink: 0, margin: { left: CODEX_COLUMN_GAP_PX, right: CODEX_COLUMN_GAP_PX } }}
               uiBackground={{ color: CODEX_LINE }}
             />
-            <UiEntity uiTransform={{ width: getCodexGridWidthPx(), height: '100%', flexDirection: 'column', flexShrink: 0 }}>
+            <UiEntity uiTransform={{ width: getCodexGridWidthPx(), height: '100%', flexDirection: 'column', justifyContent: props.fullScreen === true ? 'flex-start' : 'space-between', flexShrink: 0 }}>
               <CollectionHeader collection={collection} caught={caught} onStep={stepCodexCollection} />
               {slotsByType.map(({ type, slots }) => MonsterTypeRow({ type, slots, thumbSizePx, selectedSlot: selected, onSelect: selectCodexSlot }))}
             </UiEntity>

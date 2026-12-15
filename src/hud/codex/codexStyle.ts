@@ -114,14 +114,18 @@ export function getCodexDetailsWidthPx(): number {
 
 // Slack left under the window, so a header a few px taller than HUD_PLATE_HEIGHT_PX doesn't push it off.
 const CODEX_HEIGHT_SAFETY_PX = 8
+// Desktop: the grid needs about 510, its thumbnails being limited by the width; the rest is for the portrait.
+const CODEX_MAX_CONTENT_HEIGHT_PX = 560
 
 // The columns' height, without scrolling: the visible screen minus the HUD bar, canvas_main's and
 // the body's padding (or, full screen, its margin), the frame's padding and the room under the title plank.
+// In a window (desktop) no more than CODEX_MAX_CONTENT_HEIGHT_PX.
 export function getCodexContentHeightPx(): number {
   const outside = isFullScreenWindowOpen()
     ? 2 * CODEX_FULL_SCREEN_MARGIN_PX
     : 2 * CANVAS_MAIN_PADDING_PX + HUD_PLATE_HEIGHT_PX + 2 * BODY_PADDING_PX
-  return getViewportHeightPx() - outside - 2 * getFramePaddingPx() - getPlankContentTopPx() - CODEX_HEIGHT_SAFETY_PX
+  const available = getViewportHeightPx() - outside - 2 * getFramePaddingPx() - getPlankContentTopPx() - CODEX_HEIGHT_SAFETY_PX
+  return isFullScreenWindowOpen() ? available : Math.min(available, CODEX_MAX_CONTENT_HEIGHT_PX)
 }
 
 // One square thumbnail, outer border included: as big as lets the longest row (maxPerRow cards) fit
