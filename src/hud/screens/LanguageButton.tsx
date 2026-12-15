@@ -19,7 +19,7 @@ const COLUMN_WIDTH_PX = 210
 const LIST_PADDING_PX = 6
 const ROW_HEIGHT_PX = 58
 const ROW_FLAG_SIZE_PX = 40
-const ROW_FONT_SIZE_PX = 26
+const ROW_FONT_SIZE_PX = 20
 
 // From the bar's outer edge to the button's right one (place: as in Header.tsx's SoundButton).
 function getOffsetPx(place: number): number {
@@ -94,7 +94,7 @@ export function LanguageList(props: { place: number; barWidthPx: number }) {
               {/* Not GameText: its font can't write every name. */}
               <Label
                 value={name}
-                font="serif"
+                font="sans-serif"
                 fontSize={ROW_FONT_SIZE_PX}
                 color={id === language ? TEXT_BROWN : TEXT_IVORY}
                 textAlign="middle-left"
