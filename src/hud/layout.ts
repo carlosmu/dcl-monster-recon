@@ -79,11 +79,13 @@ export const NOTIFICATION_FEED_GAP_PX = 8
 // The corner panel's padding left and right of the buttons.
 export const CORNER_PANEL_PADDING_PX = 8
 // The look the HUD bar and the corner panel share: dark brown, a cream edge, the same corners. Both
-// sit at the same top (CORNER_BUTTON_TOP_PX) and height (HUD_PLATE_HEIGHT_PX).
+// hang from the screen's top edge (CORNER_BUTTON_TOP_PX 0), so only their bottom corners are round,
+// and share a height (HUD_PLATE_HEIGHT_PX).
 export const HUD_PANEL_BACKGROUND = Color4.fromHexString('#2A1A0F')
 export const HUD_PANEL_BORDER_COLOR = Color4.fromHexString('#F5BE80')
 export const HUD_PANEL_BORDER_PX = 3
 export const HUD_PANEL_RADIUS_PX = 24
+export const HUD_PANEL_CORNERS = { topLeft: 0, topRight: 0, bottomLeft: HUD_PANEL_RADIUS_PX, bottomRight: HUD_PANEL_RADIUS_PX }
 // The lock drawn over an icon whose screen isn't built yet.
 export const CORNER_BUTTON_LOCK_SIZE_PX = 26
 
@@ -191,8 +193,8 @@ export const STAT_ICON_SIZE_PX = 51
 export const STAT_FONT_SIZE_PX = 32
 export const HEADER_LEFT_BOX_PADDING_PX = 22
 
-// Corner row top: same top as the HUD bar (canvas_main's top padding).
-export const CORNER_BUTTON_TOP_PX = CANVAS_MAIN_PADDING_PX
+// Corner row top: flush with the screen's top edge, like the HUD bar.
+export const CORNER_BUTTON_TOP_PX = 0
 // The notification feed starts under the corner panel (as tall as the HUD bar), one gap below it.
 export const NOTIFICATION_FEED_TOP_PX = CORNER_BUTTON_TOP_PX + HUD_PLATE_HEIGHT_PX + NOTIFICATION_FEED_GAP_PX
 

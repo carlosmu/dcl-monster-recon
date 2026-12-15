@@ -21,7 +21,7 @@ import {
   HUD_PANEL_BACKGROUND,
   HUD_PANEL_BORDER_COLOR,
   HUD_PANEL_BORDER_PX,
-  HUD_PANEL_RADIUS_PX,
+  HUD_PANEL_CORNERS,
   HUD_PLATE_HEIGHT_PX,
   CORNER_BUTTON_BADGE_COLOR,
   CORNER_BUTTON_BADGE_SIZE_PX,
@@ -156,7 +156,7 @@ export function CornerNav() {
           height: HUD_PLATE_HEIGHT_PX,
           borderWidth: HUD_PANEL_BORDER_PX,
           borderColor: HUD_PANEL_BORDER_COLOR,
-          borderRadius: HUD_PANEL_RADIUS_PX
+          borderRadius: HUD_PANEL_CORNERS
         }}
         uiBackground={{ color: HUD_PANEL_BACKGROUND }}
       />

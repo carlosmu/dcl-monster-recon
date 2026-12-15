@@ -23,7 +23,8 @@ import {
   HUD_PANEL_BACKGROUND,
   HUD_PANEL_BORDER_COLOR,
   HUD_PANEL_BORDER_PX,
-  HUD_PANEL_RADIUS_PX,
+  CANVAS_MAIN_PADDING_PX,
+  HUD_PANEL_CORNERS,
   HUD_PLATE_HEIGHT_PX,
   STAT_FONT_SIZE_PX,
   STAT_ICON_SIZE_PX,
@@ -83,11 +84,15 @@ export function Header() {
         <UiEntity
           uiTransform={{
             height: HUD_PLATE_HEIGHT_PX,
+            // Flush with the screen's top edge: shifted up over canvas_main's top padding without
+            // changing the layout below it.
+            positionType: 'relative',
+            position: { top: -CANVAS_MAIN_PADDING_PX },
             flexDirection: 'row',
             alignItems: 'center',
             borderWidth: HUD_PANEL_BORDER_PX,
             borderColor: HUD_PANEL_BORDER_COLOR,
-            borderRadius: HUD_PANEL_RADIUS_PX
+            borderRadius: HUD_PANEL_CORNERS
           }}
           uiBackground={{ color: HUD_PANEL_BACKGROUND }}
         >
