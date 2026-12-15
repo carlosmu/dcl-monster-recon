@@ -1,4 +1,5 @@
 import { engine } from '@dcl/sdk/ecs'
+import { getPlayer } from '@dcl/sdk/players'
 import { room } from '../shared/messages'
 import { guard } from '../errorTrap'
 import { isSplashActive } from '../splash'
@@ -6,6 +7,7 @@ import { type FightMonster, type FightTeam, TRAINING_RIVAL, monsterLevel, resolv
 import { getMonsterType } from './collections'
 import { showLocalFight } from './battle'
 import { closeTutorialScreen, screen, showTutorialScreen, toastPhase } from './gameFlow'
+import { prefetchLeaderboardFaces } from '../leaderboardProfileCache'
 import { t } from '../i18n'
 
 // First-session experience: a welcome panel for new players, then a short combat tutorial with
@@ -49,6 +51,7 @@ function openTutorial(step: TutorialStep, fromBattle: boolean) {
   tutorialStep = step
   tutorialOrder = [...START_ORDER]
   tutorialMessage = ''
+  prefetchLeaderboardFaces([getPlayer()?.userId ?? '', TRAINING_RIVAL.address])
   showTutorialScreen()
 }
 

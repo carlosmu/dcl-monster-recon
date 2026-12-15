@@ -1,8 +1,9 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { isMobile } from '@dcl/sdk/platform'
-import { BATTLE_FLIP_DURATION, BATTLE_RESULT_POP_DURATION, BATTLE_RESULT_POP_SCALE, getCanvasMainWidthPx, getFramePaddingPx, getPlankContentTopPx } from '../layout'
-import { ATLAS_03_IMAGE, SELECTOR_ARROW_RIGHT_UVS } from '../atlas'
+import { getPlayer } from '@dcl/sdk/players'
+import { BATTLE_FLIP_DURATION, BATTLE_RESULT_POP_DURATION, BATTLE_RESULT_POP_SCALE, GAME_TEXT_LINE_HEIGHT_EM, MATCH_POPUP_BORDER_COLOR, getCanvasMainWidthPx, getFramePaddingPx, getPlankContentTopPx } from '../layout'
+import { ATLAS_03_IMAGE, FALLBACK_PROFILE_PIC_IMAGE, SELECTOR_ARROW_RIGHT_UVS } from '../atlas'
 import { CODEX_LINE, PORTRAIT_ASPECT, TYPE_COLORS } from '../codex/codexStyle'
 import { TypeIcon } from '../codex/TypeIcon'
 import { currentFight, getFightResultTime, getMatchUpAnticipation, getMatchUpRevealTime, isAwaitingFinalMatchUp, isFightResultShown, leaveFight } from '../../game/battle'
@@ -21,6 +22,7 @@ import {
   tutorialStep
 } from '../../game/tutorial'
 import { getMonsterType } from '../../game/collections'
+import { getLeaderboardFaceUrl } from '../../leaderboardProfileCache'
 import { TRAINING_RIVAL, TYPE_BONUS, monsterLevel, typeBeats } from '../../shared/combat'
 import { renderMonsterCard } from '../MonsterCard'
 import { GameText, TEXT_BROWN, TEXT_RED, textIvory } from '../GameText'
@@ -33,11 +35,14 @@ import { messageText, t, typeName } from '../../i18n'
 import type { StringKey } from '../../i18n/en'
 
 // The order and fight steps' two rows of cards, sized so both fit on mobile with what goes under them.
-// label: the column saying whose row it is. outcome, why: each match-up's result between the rows of the fight.
+// label: the column saying whose row it is, with their face over their name (ownerFont). outcome, why: each match-up's result between the rows of the fight.
 function getRowSizes() {
-  return isMobile() ? { row: 146, portrait: 98, label: 80, typeIcon: 22, font: 17, outcomeFont: 22, whyFont: 14 } : { row: 200, portrait: 144, label: 100, typeIcon: 28, font: 21, outcomeFont: 28, whyFont: 16 }
+  return isMobile() ? { row: 146, portrait: 98, label: 80, face: 62, ownerFont: 16, typeIcon: 22, font: 17, outcomeFont: 22, whyFont: 14 } : { row: 200, portrait: 144, label: 100, face: 80, ownerFont: 20, typeIcon: 28, font: 21, outcomeFont: 28, whyFont: 16 }
 }
 const FIGHTER_BORDER_PX = 4
+// The owner's face and name plate: clear of the cards, green for the player and red for the rival.
+const OWNER_GAP_PX = 10
+const OWNER_PLATE_COLORS = { player: Color4.fromHexString('#2F6B33'), rival: Color4.fromHexString('#8E2B22') }
 const LOSER_SHADE = Color4.create(0, 0, 0, 0.55)
 const WIN_COLOR = Color4.fromHexString('#2F6B33') // My Defense's fights won
 // A card that isn't in a fight: face up and still.
@@ -171,18 +176,54 @@ function renderFight(sizes: Sizes) {
 }
 
 // Whose trio it is, then its three cards (renderFighter) with something as wide as a swap button between them.
-function renderTrioRow(key: string, owner: string, cards: ReactEcs.JSX.Element[], between01: ReactEcs.JSX.Element, between12: ReactEcs.JSX.Element) {
-  const { row, label, font } = getRowSizes()
+function renderTrioRow(key: 'rival' | 'player', owner: string, cards: ReactEcs.JSX.Element[], between01: ReactEcs.JSX.Element, between12: ReactEcs.JSX.Element) {
+  const { row } = getRowSizes()
   return (
     <UiEntity key={key} uiTransform={{ width: '100%', height: row, flexShrink: 0, flexDirection: 'row', alignItems: 'center' }}>
-      <UiEntity uiTransform={{ width: label, height: '100%', flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}>
-        <GameText text={owner} color={TEXT_BROWN} fontSize={font} />
-      </UiEntity>
+      {renderOwner(key, owner)}
       {cards[0]}
       {between01}
       {cards[1]}
       {between12}
       {cards[2]}
+    </UiEntity>
+  )
+}
+
+// Whose row it is: their face in a gold ring (like the fight HUD's) over their name on a coloured plate.
+function renderOwner(side: 'rival' | 'player', name: string) {
+  const { label, face, ownerFont } = getRowSizes()
+  const address = side === 'rival' ? TRAINING_RIVAL.address : getPlayer()?.userId ?? ''
+  return (
+    <UiEntity key="owner" uiTransform={{ width: label, height: '100%', flexShrink: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: { right: OWNER_GAP_PX } }}>
+      <UiEntity
+        key="face"
+        uiTransform={{ width: face, height: face, flexShrink: 0, borderRadius: face / 2, borderWidth: 3, borderColor: MATCH_POPUP_BORDER_COLOR }}
+        uiBackground={{ color: WOOD }}
+      >
+        {/* Its own entity over the fill: a face's background is see-through. */}
+        <UiEntity
+          uiTransform={{ width: '100%', height: '100%', borderRadius: face / 2 }}
+          uiBackground={{ textureMode: 'stretch', texture: { src: getLeaderboardFaceUrl(address) ?? FALLBACK_PROFILE_PIC_IMAGE }, uvs: [0, 0, 0, 1, 1, 1, 1, 0], color: Color4.White() }}
+        />
+      </UiEntity>
+      <UiEntity
+        key="name"
+        uiTransform={{
+          width: label - OWNER_GAP_PX,
+          height: name.split('\n').length * ownerFont * GAME_TEXT_LINE_HEIGHT_EM + 8,
+          flexShrink: 0,
+          alignItems: 'center',
+          justifyContent: 'center',
+          margin: { top: 4 },
+          borderRadius: 8,
+          borderWidth: 2,
+          borderColor: MATCH_POPUP_BORDER_COLOR
+        }}
+        uiBackground={{ color: OWNER_PLATE_COLORS[side] }}
+      >
+        <GameText text={name} fontSize={ownerFont} />
+      </UiEntity>
     </UiEntity>
   )
 }
